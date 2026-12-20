@@ -7,7 +7,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://cdn.jsdelivr.net https://cloudflareinsights.com",
+  "connect-src 'self' https://cdn.jsdelivr.net https://cloudflareinsights.com https://txymidpbzngxmdibgots.supabase.co wss://txymidpbzngxmdibgots.supabase.co",
   "frame-src 'self' blob: data:",
   "worker-src 'self' blob:",
   "object-src 'none'",

@@ -4,6 +4,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
+const inFlightExchanges = new Map<string, Promise<void>>();
+
 function safeNext(value: string | null): string {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/account";
   return value;
@@ -38,26 +40,49 @@ function Callback() {
     }
 
     let active = true;
-    (async () => {
-      const { data, error: exchangeError } = await client.auth.exchangeCodeForSession(code);
-      if (!active) return;
-      if (exchangeError || !data.session) {
-        setError(exchangeError?.message || "Could not complete sign-in.");
+
+    const runExchange = async () => {
+      // Reuse an in-flight exchange for the same code. This prevents
+      // React Strict Mode from exchanging one authorization code twice.
+      const existing = inFlightExchanges.get(code);
+      if (existing) {
+        await existing;
         return;
       }
-      const response = await fetch("/api/auth/supabase", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ accessToken: data.session.access_token }),
-      });
-      if (!active) return;
-      if (!response.ok) {
-        const body = (await response.json().catch(() => ({}))) as { message?: string };
-        setError(body.message || "Could not create your session.");
-        return;
+
+      const exchangePromise = (async () => {
+        const { data: existingSession } = await client.auth.getSession();
+        if (existingSession.session) {
+          await syncSession(existingSession.session.access_token, next, (message) => {
+            if (active) setError(message);
+          }, () => {
+            if (active) router.replace(next);
+          });
+          return;
+        }
+
+        const { data, error: exchangeError } = await client.auth.exchangeCodeForSession(code);
+        if (exchangeError || !data.session) {
+          throw new Error(exchangeError?.message || "Could not complete sign-in.");
+        }
+        await syncSession(data.session.access_token, next, (message) => {
+          if (active) setError(message);
+        }, () => {
+          if (active) router.replace(next);
+        });
+      })();
+
+      inFlightExchanges.set(code, exchangePromise);
+      try {
+        await exchangePromise;
+      } finally {
+        // Keep the promise cached until navigation/unmount to avoid duplicates.
       }
-      router.replace(next);
-    })();
+    };
+
+    runExchange().catch((exchangeError) => {
+      if (active) setError(exchangeError instanceof Error ? exchangeError.message : "Could not complete sign-in.");
+    });
 
     return () => {
       active = false;
@@ -74,6 +99,29 @@ function Callback() {
     );
   }
   return <main className="mx-auto max-w-md p-6">Completing sign-in…</main>;
+}
+
+async function syncSession(
+  accessToken: string,
+  next: string,
+  onError: (message: string) => void,
+  onSuccess: () => void,
+) {
+  try {
+    const response = await fetch("/api/auth/supabase", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ accessToken }),
+    });
+    if (!response.ok) {
+      const body = (await response.json().catch(() => ({}))) as { message?: string };
+      onError(body.message || "Could not create your session.");
+      return;
+    }
+    onSuccess();
+  } catch {
+    onError("Network error while creating your session. Check your connection and try again.");
+  }
 }
 
 export default function AuthCallbackPage() {
