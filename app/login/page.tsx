@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { Badge, Button, Panel } from "@/components/ui";
+import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export default function LoginPage() {
   return (
@@ -22,6 +23,26 @@ function LoginForm() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(params.get("error") === "state" ? "The sign-in link expired. Try again." : null);
   const [busy, setBusy] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState<string | null>(null);
+
+  const startOAuth = async (provider: "google" | "github") => {
+    const client = getSupabaseBrowserClient();
+    if (!client) {
+      setError("Supabase is not configured.");
+      return;
+    }
+    setOauthBusy(provider);
+    setError(null);
+    const next = params.get("next") || "/account";
+    const { error: oauthError } = await client.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    });
+    if (oauthError) {
+      setError(oauthError.message);
+      setOauthBusy(null);
+    }
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -109,12 +130,22 @@ function LoginForm() {
           </div>
 
           <div className="mt-3 grid gap-2">
-            <a href="/api/auth/oauth/google" className="rounded-lg border border-line bg-panel px-3 py-2 text-center text-sm font-medium text-ink hover:border-[#33507f]">
-              Continue with Google
-            </a>
-            <a href="/api/auth/oauth/github" className="rounded-lg border border-line bg-panel px-3 py-2 text-center text-sm font-medium text-ink hover:border-[#33507f]">
-              Continue with GitHub
-            </a>
+            <button
+              type="button"
+              onClick={() => startOAuth("google")}
+              disabled={oauthBusy !== null}
+              className="rounded-lg border border-line bg-panel px-3 py-2 text-center text-sm font-medium text-ink hover:border-[#33507f] disabled:opacity-60"
+            >
+              {oauthBusy === "google" ? "Redirecting…" : "Continue with Google"}
+            </button>
+            <button
+              type="button"
+              onClick={() => startOAuth("github")}
+              disabled={oauthBusy !== null}
+              className="rounded-lg border border-line bg-panel px-3 py-2 text-center text-sm font-medium text-ink hover:border-[#33507f] disabled:opacity-60"
+            >
+              {oauthBusy === "github" ? "Redirecting…" : "Continue with GitHub"}
+            </button>
           </div>
 
           <p className="caption-5 mt-4 text-dim">
