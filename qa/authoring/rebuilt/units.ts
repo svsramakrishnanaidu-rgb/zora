@@ -1,0 +1,53 @@
+/** Unit map for the rebuilt HTML / CSS / TypeScript / SQL curriculum. */
+export type UnitMeta = { number: number; title: string; focus: string };
+
+export const UNITS: Record<"HTML" | "CSS" | "TS" | "SQL", UnitMeta[]> = {
+  HTML: [
+    { number: 1, title: "Document structure and basic elements", focus: "Doctype, head, headings, paragraphs and inline text" },
+    { number: 2, title: "Links, images, lists and navigation", focus: "Paths, descriptive links, images, lists and nav" },
+    { number: 3, title: "Tables and structured information", focus: "Captions, header cells, spans and descriptions" },
+    { number: 4, title: "Forms and input validation", focus: "Labels, input types, constraints and buttons" },
+    { number: 5, title: "Semantic HTML and accessibility", focus: "Landmarks, headings, names and focus order" },
+    { number: 6, title: "Audio, video and embedded content", focus: "Media controls, tracks, pictures and frames" },
+    { number: 7, title: "Metadata and SEO fundamentals", focus: "Description, viewport, canonical, social and structured data" },
+    { number: 8, title: "Accessible website components", focus: "Navigation, dialogs, disclosure, tabs and form groups" },
+    { number: 9, title: "Real-world page structures", focus: "Article, product, docs, pricing, event and contact pages" },
+    { number: 10, title: "Complete website projects", focus: "Accessible multi-section sites with working navigation" },
+  ],
+  CSS: [
+    { number: 1, title: "Selectors, colors and backgrounds", focus: "Element, class, id, attribute, pseudo and cascade rules" },
+    { number: 2, title: "Typography, units and spacing", focus: "Fonts, rem and em, line height, measure and wrapping" },
+    { number: 3, title: "Box model and positioning", focus: "Padding, border, margin, overflow and positioned layers" },
+    { number: 4, title: "Flexbox layout", focus: "Direction, wrapping, alignment, order and flexible sizing" },
+    { number: 5, title: "CSS Grid layout", focus: "Tracks, areas, spanning, auto-fit and grid placement" },
+    { number: 6, title: "Responsive design and media queries", focus: "Mobile-first rules, breakpoints and container widths" },
+    { number: 7, title: "Transitions and animations", focus: "Timing, keyframes, motion reduction and state changes" },
+    { number: 8, title: "Variables, themes and reusable components", focus: "Custom properties, themes, cards, buttons and tokens" },
+    { number: 9, title: "Professional website layouts", focus: "Headers, sidebars, dashboards, pricing and gallery layouts" },
+    { number: 10, title: "Complete responsive website projects", focus: "End-to-end responsive themes tested at several widths" },
+  ],
+  TS: [
+    { number: 1, title: "Variables, primitive types and operators", focus: "Typed values, arithmetic, comparison and string building" },
+    { number: 2, title: "Conditions, loops and functions", focus: "Branches, loops and typed function contracts" },
+    { number: 3, title: "Arrays, objects and tuples", focus: "Typed collections, records and tuple positions" },
+    { number: 4, title: "Interfaces and type aliases", focus: "Shaping objects, optional fields and unions" },
+    { number: 5, title: "Classes and object-oriented programming", focus: "Constructors, methods, inheritance and encapsulation" },
+    { number: 6, title: "Generics and reusable functions", focus: "Type parameters, constraints and reusable helpers" },
+    { number: 7, title: "Type narrowing and error handling", focus: "Guards, unions, unknown values and error results" },
+    { number: 8, title: "Promises, async await and mocked API data", focus: "Async flows, retries, caching and API result shapes" },
+    { number: 9, title: "DOM interaction and application state", focus: "Real page DOM updates, events and state reducers" },
+    { number: 10, title: "Real-world typed web application projects", focus: "Complete typed domain modules for an app" },
+  ],
+  SQL: [
+    { number: 1, title: "SELECT, columns and basic queries", focus: "Choosing columns, aliases, expressions and ordering" },
+    { number: 2, title: "WHERE, filtering and sorting", focus: "Comparisons, patterns, null checks and limits" },
+    { number: 3, title: "INSERT, UPDATE and DELETE", focus: "Changing rows safely and checking the result" },
+    { number: 4, title: "Aggregate functions and GROUP BY", focus: "Counts, sums, averages and grouped reports" },
+    { number: 5, title: "JOINs and relationships", focus: "INNER JOIN, LEFT JOIN and multi-table reports" },
+    { number: 6, title: "Subqueries and common table expressions", focus: "Scalar, correlated, EXISTS and WITH queries" },
+    { number: 7, title: "Tables, constraints and relationships", focus: "CREATE TABLE, keys, checks and defaults" },
+    { number: 8, title: "Transactions, views and indexes", focus: "Commit, rollback, views and index definitions" },
+    { number: 9, title: "Window functions and analytics", focus: "Ranking, running totals, LAG and partitions" },
+    { number: 10, title: "E-commerce and website database projects", focus: "Complete relational reports for a shop" },
+  ],
+};

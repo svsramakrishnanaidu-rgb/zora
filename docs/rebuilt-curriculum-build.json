@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-19T12:35:33.136Z",
+  "tracks": {
+    "HTML": 100,
+    "CSS": 100,
+    "TS": 100,
+    "SQL": 100
+  },
+  "publicTestCases": 1200,
+  "hiddenTestCases": 800,
+  "specs": 400,
+  "references": 400,
+  "sqlDatasetsPerTask": 5
+}

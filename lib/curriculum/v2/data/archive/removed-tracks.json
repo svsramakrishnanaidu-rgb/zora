@@ -1,0 +1,5498 @@
+{
+  "archivedAt": "2026-12-20",
+  "reason": "PL/SQL and T-SQL removed from the active curriculum",
+  "tracks": [
+    {
+      "id": "PLS",
+      "language": "PL/SQL",
+      "path": "Full Stack",
+      "focus": "Create an Oracle library package",
+      "sourcePage": 786,
+      "setup": {
+        "tools": "Oracle Database with SQL Developer or SQLcl in a practice schema.",
+        "run": "Use script mode and enable DBMS Output. The slash on a new line submits the anonymous block in SQLcl. Then load the fixture on the next page.",
+        "sample": "SET SERVEROUTPUT ON\nDECLARE\n  points NUMBER := 6;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(points + 2);\nEND;\n/",
+        "explanation": "DECLARE introduces a variable and BEGIN starts executable statements. The output line contains 8.",
+        "tip": "For tasks 1 to 60 run each SELECT directly. For additional practice embed single-row results in SELECT INTO and multi-row results in a cursor. Keep DDL outside rollback drills.",
+        "reference": "https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/"
+      },
+      "units": [
+        {
+          "number": 1,
+          "title": "Read a table",
+          "focus": "SELECT and WHERE"
+        },
+        {
+          "number": 2,
+          "title": "Filter and transform",
+          "focus": "CASE and COALESCE"
+        },
+        {
+          "number": 3,
+          "title": "Summarize records",
+          "focus": "GROUP BY and HAVING"
+        },
+        {
+          "number": 4,
+          "title": "Join related tables",
+          "focus": "JOIN and EXISTS"
+        },
+        {
+          "number": 5,
+          "title": "Subqueries and sets",
+          "focus": "CTEs and subqueries"
+        },
+        {
+          "number": 6,
+          "title": "Analytic windows",
+          "focus": "Analytic functions"
+        },
+        {
+          "number": 7,
+          "title": "Procedural logic",
+          "focus": "PL/SQL blocks and exceptions"
+        },
+        {
+          "number": 8,
+          "title": "Data integrity",
+          "focus": "Transactions and savepoints"
+        },
+        {
+          "number": 9,
+          "title": "Engine-specific features",
+          "focus": "Cursors, collections and packages"
+        },
+        {
+          "number": 10,
+          "title": "Build the ledger",
+          "focus": "Library package and audit trail"
+        }
+      ],
+      "fixtures": {
+        "schema": [
+          "teams(team INT PRIMARY KEY,label VARCHAR(10))",
+          "worklog(id INT PRIMARY KEY,who VARCHAR(20),team INT REFERENCES teams(team),pts INT)"
+        ],
+        "teams": [
+          [
+            1,
+            "Red"
+          ],
+          [
+            2,
+            "Blue"
+          ],
+          [
+            3,
+            "Gold"
+          ]
+        ],
+        "worklog": {
+          "A": [
+            [
+              1,
+              "Ana",
+              1,
+              7
+            ],
+            [
+              2,
+              "Dev",
+              1,
+              3
+            ],
+            [
+              3,
+              "Ira",
+              2,
+              7
+            ],
+            [
+              4,
+              "Sam",
+              2,
+              null
+            ],
+            [
+              5,
+              "Kai",
+              1,
+              0
+            ]
+          ],
+          "B": [
+            [
+              1,
+              "Ana",
+              2,
+              null
+            ],
+            [
+              2,
+              "Bo",
+              2,
+              2
+            ],
+            [
+              3,
+              "Jo",
+              2,
+              2
+            ]
+          ],
+          "C": []
+        },
+        "reset": "Load a single worklog dataset into a clean temporary schema for each case. Preserve all three teams.",
+        "dialect": "Oracle PL/SQL"
+      },
+      "tasks": [
+        {
+          "id": "PLS-001",
+          "n": 1,
+          "unit": 1,
+          "page": 789,
+          "minutes": 10,
+          "kind": "query",
+          "title": "First result",
+          "concept": "SELECT chooses columns and FROM identifies the source.",
+          "question": "Read all id values from worklog in ascending order.",
+          "hint": "Use ORDER BY id to fix the output order.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1, 2, 3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-002",
+          "n": 2,
+          "unit": 1,
+          "page": 789,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Find the names",
+          "concept": "A projection can expose just one field.",
+          "question": "Return who in id order.",
+          "hint": "A sort key can differ from the displayed column.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Dev, Ira, Sam, Kai]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana, Bo, Jo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-003",
+          "n": 3,
+          "unit": 1,
+          "page": 790,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Two fields",
+          "concept": "A row can contain several selected values.",
+          "question": "Return who and pts in id order.",
+          "hint": "List the columns in the requested order.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana/7, Dev/3, Ira/7, Sam/NULL, Kai/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana/NULL, Bo/2, Jo/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-004",
+          "n": 4,
+          "unit": 1,
+          "page": 790,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Named column",
+          "concept": "An alias changes the result heading.",
+          "question": "Return pts under alias score in id order. Check the heading too.",
+          "hint": "Apply AS to the selected expression.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[7, 3, 7, NULL, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[NULL, 2, 2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-005",
+          "n": 5,
+          "unit": 1,
+          "page": 791,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Team members",
+          "concept": "WHERE keeps rows satisfying a condition.",
+          "question": "Show who for team 1 in id order.",
+          "hint": "Compare team with the integer key.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Dev, Kai]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-006",
+          "n": 6,
+          "unit": 1,
+          "page": 791,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Score floor",
+          "concept": "A numeric predicate filters before display.",
+          "question": "Show id values with pts at least 3, in id order.",
+          "hint": "Include equality and leave unknown scores out.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-007",
+          "n": 7,
+          "unit": 1,
+          "page": 792,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Name match",
+          "concept": "Text literals need single quotes.",
+          "question": "Find the id for the exact stored name Ana.",
+          "hint": "Use equality on who.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-008",
+          "n": 8,
+          "unit": 1,
+          "page": 792,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Unscored work",
+          "concept": "NULL means a value is unknown.",
+          "question": "Show names with missing pts in id order.",
+          "hint": "Test absence using IS NULL.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Sam]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-009",
+          "n": 9,
+          "unit": 1,
+          "page": 793,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Scored work",
+          "concept": "A known zero is different from missing data.",
+          "question": "Return all known pts including zero in id order.",
+          "hint": "Check the column with IS NOT NULL.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[7, 3, 7, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2, 2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-010",
+          "n": 10,
+          "unit": 1,
+          "page": 793,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Checkpoint · score sheet",
+          "concept": "A secondary key makes ties reproducible.",
+          "question": "Show who and pts for known scores in descending score order, ties by id ascending.",
+          "hint": "Filter first and specify both sort directions.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana/7, Ira/7, Dev/3, Kai/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Bo/2, Jo/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-011",
+          "n": 11,
+          "unit": 2,
+          "page": 794,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Bounded range",
+          "concept": "BETWEEN includes both bounds.",
+          "question": "List IDs with scores from 2 through 7 inclusive in id order.",
+          "hint": "Apply it to pts and use integer endpoints.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2, 3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-012",
+          "n": 12,
+          "unit": 2,
+          "page": 794,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Chosen IDs",
+          "concept": "IN checks membership in a list.",
+          "question": "Return names for ids 1, 3 and 5 in id order.",
+          "hint": "Keep the requested IDs in a single predicate.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Ira, Kai]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana, Jo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-013",
+          "n": 13,
+          "unit": 2,
+          "page": 795,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Multiple rules",
+          "concept": "AND requires both conditions.",
+          "question": "Return ids from team 1 with a positive score in id order.",
+          "hint": "Exclude zero using a strict comparison.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-014",
+          "n": 14,
+          "unit": 2,
+          "page": 795,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Either rule",
+          "concept": "OR accepts either condition.",
+          "question": "List ids with missing pts or zero points in id order.",
+          "hint": "Use a null test and a separate numeric comparison.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[4, 5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-015",
+          "n": 15,
+          "unit": 2,
+          "page": 796,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Initial letter",
+          "concept": "LIKE can match a pattern of characters.",
+          "question": "Show names beginning with A in id order.",
+          "hint": "Place the percent wildcard after the letter.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-016",
+          "n": 16,
+          "unit": 2,
+          "page": 796,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Name length",
+          "concept": "One underscore in LIKE stands for a single character.",
+          "question": "Show names having exactly three characters, in id order.",
+          "hint": "Use three single-character wildcards.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Dev, Ira, Sam, Kai]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-017",
+          "n": 17,
+          "unit": 2,
+          "page": 797,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Distinct teams",
+          "concept": "DISTINCT collapses repeated output rows.",
+          "question": "List represented team keys exactly once in ascending order.",
+          "hint": "Select only the key before removing duplicates.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-018",
+          "n": 18,
+          "unit": 2,
+          "page": 797,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Bonus points",
+          "concept": "Arithmetic on a null score gives a null result.",
+          "question": "Add 2 to each known score. Leave missing results unknown. Return adjusted values by id.",
+          "hint": "Use a calculated SELECT expression.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[9, 5, 9, NULL, 2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[NULL, 4, 4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-019",
+          "n": 19,
+          "unit": 2,
+          "page": 798,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Missing fallback",
+          "concept": "COALESCE selects the first non-null choice.",
+          "question": "Return pts with missing scores replaced by 0, in id order.",
+          "hint": "Keep real zeroes unchanged.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[7, 3, 7, 0, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0, 2, 2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-020",
+          "n": 20,
+          "unit": 2,
+          "page": 798,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Checkpoint · status labels",
+          "concept": "CASE chooses the first satisfied branch.",
+          "question": "List status per id in id order. Use wait for unknown, pass for at least 3 and retry otherwise.",
+          "hint": "Handle missing data before numeric comparisons.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[pass, pass, pass, wait, retry]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[wait, retry, retry]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-021",
+          "n": 21,
+          "unit": 3,
+          "page": 799,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Count the log",
+          "concept": "An aggregate summarizes a set.",
+          "question": "Return a single count of all records.",
+          "hint": "Count rows including those with missing points.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-022",
+          "n": 22,
+          "unit": 3,
+          "page": 799,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Count submissions",
+          "concept": "COUNT of a field skips its null values.",
+          "question": "Return [total rows, known scores] as one row.",
+          "hint": "Compare COUNT star with COUNT of pts.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[5/4]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[3/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0/0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-023",
+          "n": 23,
+          "unit": 3,
+          "page": 800,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Unique participants",
+          "concept": "A distinct aggregate works on unique known values.",
+          "question": "Count represented team IDs.",
+          "hint": "Put DISTINCT inside the aggregate.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-024",
+          "n": 24,
+          "unit": 3,
+          "page": 800,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Total score",
+          "concept": "SUM ignores nulls but an empty input has no sum.",
+          "question": "Return the sum of known points or 0 for no scores.",
+          "hint": "Wrap the aggregate result with a default.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[17]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-025",
+          "n": 25,
+          "unit": 3,
+          "page": 801,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Minimum and maximum",
+          "concept": "Extrema describe endpoints of a data set.",
+          "question": "Return minimum and maximum known scores in one row, leaving missing results NULL.",
+          "hint": "Combine two aggregates without grouping.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[0/7]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[NULL/NULL]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-026",
+          "n": 26,
+          "unit": 3,
+          "page": 801,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Spread",
+          "concept": "Aggregate expressions can use arithmetic.",
+          "question": "Subtract the lowest known score from the highest. Return 0 if no scores exist.",
+          "hint": "Coalesce after subtraction.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[7]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-027",
+          "n": 27,
+          "unit": 3,
+          "page": 802,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Roster size",
+          "concept": "GROUP BY builds a separate group for each key.",
+          "question": "Show team and row count for each represented team, ordered by team.",
+          "hint": "Keep the team in both SELECT and GROUP BY.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/3, 2/2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-028",
+          "n": 28,
+          "unit": 3,
+          "page": 802,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Group totals",
+          "concept": "Aggregates are calculated independently per group.",
+          "question": "Show team and sum of known points for represented teams, sorted by team.",
+          "hint": "Use a zero fallback for an all-missing group.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/10, 2/7]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-029",
+          "n": 29,
+          "unit": 3,
+          "page": 803,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Busy teams",
+          "concept": "HAVING filters groups after aggregation.",
+          "question": "Return team IDs with at least three records in team order.",
+          "hint": "Do not place the aggregate in WHERE.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-030",
+          "n": 30,
+          "unit": 3,
+          "page": 803,
+          "minutes": 25,
+          "kind": "query",
+          "title": "Checkpoint · completion",
+          "concept": "The difference of two counts measures missing entries.",
+          "question": "Show team, scored count and unscored count for each represented team by team.",
+          "hint": "Subtract known values from total rows.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/3/0, 2/1/1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/2/1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-031",
+          "n": 31,
+          "unit": 4,
+          "page": 804,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Attach team names",
+          "concept": "A join matches equal keys from two sources.",
+          "question": "Show who and team label by worklog id.",
+          "hint": "Qualify team on both sides of the join.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana/Red, Dev/Red, Ira/Blue, Sam/Blue, Kai/Red]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana/Blue, Bo/Blue, Jo/Blue]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-032",
+          "n": 32,
+          "unit": 4,
+          "page": 804,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Blue group",
+          "concept": "A joined label can filter the original records.",
+          "question": "Show names from the team labeled Blue, sorted by id.",
+          "hint": "Use the label rather than a numeric constant.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ira, Sam]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana, Bo, Jo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-033",
+          "n": 33,
+          "unit": 4,
+          "page": 805,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Complete roster",
+          "concept": "A left join preserves unmatched left-side rows.",
+          "question": "List every team label with member count including zero, by team key.",
+          "hint": "Count the matched worklog id instead of star.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/3, Blue/2, Gold/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red/0, Blue/3, Gold/0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-034",
+          "n": 34,
+          "unit": 4,
+          "page": 805,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Teams without work",
+          "concept": "A null right-side key reveals an unmatched left join.",
+          "question": "Show team labels absent from worklog in team order.",
+          "hint": "Filter after joining all teams.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Gold]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red, Gold]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red, Blue, Gold]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-035",
+          "n": 35,
+          "unit": 4,
+          "page": 806,
+          "minutes": 20,
+          "kind": "query",
+          "title": "All team scores",
+          "concept": "A grouped outer join retains categories with no facts.",
+          "question": "Show each team label and total points including zero for empty teams, by team.",
+          "hint": "Default an empty total to zero.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/10, Blue/7, Gold/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red/0, Blue/4, Gold/0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-036",
+          "n": 36,
+          "unit": 4,
+          "page": 806,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Qualifying members",
+          "concept": "A predicate in the join condition can preserve unmatched teams.",
+          "question": "Count scores of at least 3 per team. Show label and count for all teams in team order.",
+          "hint": "Restrict right-hand rows in ON and count matching IDs.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/2, Blue/1, Gold/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-037",
+          "n": 37,
+          "unit": 4,
+          "page": 807,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Peer pairs",
+          "concept": "A self-join views the same table in two roles.",
+          "question": "Return all unordered pairs of different IDs on the same team sorted by first then second ID.",
+          "hint": "Require the first id to be smaller to avoid mirrored pairs.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/2, 1/5, 2/5, 3/4]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1/2, 1/3, 2/3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-038",
+          "n": 38,
+          "unit": 4,
+          "page": 807,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Roster combinations",
+          "concept": "A cross join enumerates every pair.",
+          "question": "Count all possible pairs of one worklog row and one team, ignoring membership.",
+          "hint": "Count the product without any join condition.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[15]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[9]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-039",
+          "n": 39,
+          "unit": 4,
+          "page": 808,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Exists check",
+          "concept": "A correlated test asks about each outer row.",
+          "question": "Use EXISTS to return labels having at least one recorded score, by team.",
+          "hint": "Match team and require non-null points inside the subquery.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red, Blue]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Blue]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-040",
+          "n": 40,
+          "unit": 4,
+          "page": 808,
+          "minutes": 25,
+          "kind": "query",
+          "title": "Checkpoint · coverage",
+          "concept": "NOT EXISTS expresses the absence of a qualifying related row.",
+          "question": "List every label with no score at or above 3 by team key, including empty teams.",
+          "hint": "Search for one disqualifying score per team.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Gold]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red, Blue, Gold]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red, Blue, Gold]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-041",
+          "n": 41,
+          "unit": 5,
+          "page": 809,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Overall leaders",
+          "concept": "A scalar subquery can provide one comparison value.",
+          "question": "Return names tied for the maximum known score by id.",
+          "hint": "Compare each row with the global maximum.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Ira]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Bo, Jo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-042",
+          "n": 42,
+          "unit": 5,
+          "page": 809,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Above average",
+          "concept": "The mean should retain fractional precision.",
+          "question": "List IDs above the exact mean of known scores by id.",
+          "hint": "Multiply by 1.0 before averaging in integer-based systems.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-043",
+          "n": 43,
+          "unit": 5,
+          "page": 810,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Team champions",
+          "concept": "A correlated aggregate calculates a local benchmark.",
+          "question": "Return every id tied for the maximum known score on its own team in id order.",
+          "hint": "Match the inner team to the outer team.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2, 3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-044",
+          "n": 44,
+          "unit": 5,
+          "page": 810,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Second score",
+          "concept": "A second maximum excludes all copies of the largest value.",
+          "question": "Return the second distinct highest known score as one value or NULL if absent.",
+          "hint": "Find the maximum strictly below the global maximum.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[NULL]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[NULL]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-045",
+          "n": 45,
+          "unit": 5,
+          "page": 811,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Scoring teams",
+          "concept": "A common table expression names a result within a statement.",
+          "question": "Use a CTE to return team IDs with total points at least 5 in key order.",
+          "hint": "Group first and filter the named result.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-046",
+          "n": 46,
+          "unit": 5,
+          "page": 811,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Mean-free comparison",
+          "concept": "Cross multiplication avoids rounding the average.",
+          "question": "Return IDs whose score exceeds their team average in id order without division.",
+          "hint": "Compare score times known count with the team sum.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-047",
+          "n": 47,
+          "unit": 5,
+          "page": 812,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Any active key",
+          "concept": "UNION removes duplicates across results.",
+          "question": "Return distinct IDs that have either a known score or team 1 membership, sorted ascending. Use a set union.",
+          "hint": "Select the same column from each branch.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 3, 5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2, 3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-048",
+          "n": 48,
+          "unit": 5,
+          "page": 812,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Shared membership",
+          "concept": "An intersection keeps only common rows.",
+          "question": "Return IDs present in both the team 1 and known-score sets by id. Use INTERSECT.",
+          "hint": "Project just the id in each part.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-049",
+          "n": 49,
+          "unit": 5,
+          "page": 813,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Conditional total",
+          "concept": "An aggregate can count only qualifying expressions.",
+          "question": "Count passing scores at least 3 and known scores under 3 as one row.",
+          "hint": "Have unmatched CASE branches yield null.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[3/1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0/0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-050",
+          "n": 50,
+          "unit": 5,
+          "page": 813,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Checkpoint · team summary",
+          "concept": "Preaggregation prevents duplicate membership rows in the final join.",
+          "question": "Use two query stages to show all team labels with passing counts, sorted by pass count descending then team id.",
+          "hint": "Group qualifying work first, then left join to teams.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/2, Blue/1, Gold/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-051",
+          "n": 51,
+          "unit": 6,
+          "page": 814,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Sequence numbers",
+          "concept": "ROW_NUMBER assigns each row its own position.",
+          "question": "For known scores show id and row number ordered by points descending then id.",
+          "hint": "Use matching orders inside and outside the window.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/1, 3/2, 2/3, 5/4]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/1, 3/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-052",
+          "n": 52,
+          "unit": 6,
+          "page": 814,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Competition rank",
+          "concept": "RANK uses only ordering fields to define peers.",
+          "question": "For known scores return id and rank in id order. Equal scores share a rank and leave gaps.",
+          "hint": "Rank by score descending without adding id inside the window.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/1, 2/3, 3/1, 5/4]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/1, 3/1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-053",
+          "n": 53,
+          "unit": 6,
+          "page": 815,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Dense rank",
+          "concept": "DENSE_RANK leaves no gaps after ties.",
+          "question": "Return id and descending dense score rank by id for scored rows.",
+          "hint": "Keep display order separate from scoring order.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/1, 2/2, 3/1, 5/3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/1, 3/1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-054",
+          "n": 54,
+          "unit": 6,
+          "page": 815,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Running total",
+          "concept": "An ordered window retains each detail row.",
+          "question": "Show cumulative points by id with missing values treated as zero.",
+          "hint": "Use ROWS from unbounded preceding to current row.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[7, 10, 17, 17, 17]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0, 2, 4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-055",
+          "n": 55,
+          "unit": 6,
+          "page": 816,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Team running total",
+          "concept": "PARTITION BY resets the total for each group.",
+          "question": "Return id and cumulative points within team by id. Treat missing points as zero.",
+          "hint": "Order by id inside each partition.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/7, 2/10, 3/7, 4/7, 5/10]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1/0, 2/2, 3/4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-056",
+          "n": 56,
+          "unit": 6,
+          "page": 816,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Previous entry",
+          "concept": "LAG reads an earlier row without a self-join.",
+          "question": "Return the immediately preceding name for each row in id order. Use NULL for the first.",
+          "hint": "Set the window order to id.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[NULL, Ana, Dev, Ira, Sam]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[NULL, Ana, Bo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-057",
+          "n": 57,
+          "unit": 6,
+          "page": 817,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Score change",
+          "concept": "A lagged difference measures change between observations.",
+          "question": "Use zero for missing points. Return current minus previous score in id order. Before the first row use zero.",
+          "hint": "Apply a zero fallback to both sides.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[7, -4, 4, -7, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0, 2, 0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-058",
+          "n": 58,
+          "unit": 6,
+          "page": 817,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Rolling pair",
+          "concept": "A bounded frame includes only nearby rows.",
+          "question": "Return sums for current and previous row in id order, using zero for missing points.",
+          "hint": "Choose one preceding through current row.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[7, 10, 10, 7, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0, 2, 4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-059",
+          "n": 59,
+          "unit": 6,
+          "page": 818,
+          "minutes": 35,
+          "kind": "query",
+          "title": "One winner",
+          "concept": "A ranked CTE can be filtered after window evaluation.",
+          "question": "For every team having a score, return the id of its highest scorer. Break ties by lowest id. Order by team.",
+          "hint": "Partition by team and take row number one.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-060",
+          "n": 60,
+          "unit": 6,
+          "page": 818,
+          "minutes": 40,
+          "kind": "query",
+          "title": "Checkpoint · standings",
+          "concept": "A grouped result can feed a second ranking stage.",
+          "question": "For all team labels show total points and dense rank, highest total first then team key ascending. Treat empty sums as zero.",
+          "hint": "Rank by total alone and use key only for final order.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/10/1, Blue/7/2, Gold/0/3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Blue/4/1, Red/0/2, Gold/0/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0/1, Blue/0/1, Gold/0/1]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-061",
+          "n": 61,
+          "unit": 7,
+          "page": 819,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "First block",
+          "concept": "A local variable stores state during one execution.",
+          "question": "Use a DECLARE block to store an integer and report double its value.",
+          "hint": "Use DBMS_OUTPUT.PUT_LINE to inspect the result.",
+          "checks": [
+            {
+              "input": "4",
+              "expected": "8"
+            },
+            {
+              "input": "0",
+              "expected": "0"
+            },
+            {
+              "input": "-3",
+              "expected": "-6"
+            }
+          ]
+        },
+        {
+          "id": "PLS-062",
+          "n": 62,
+          "unit": 7,
+          "page": 819,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Null branch",
+          "concept": "A null needs its own branch.",
+          "question": "Build a PL/SQL routine that labels a null input wait, zero retry and positive values scored.",
+          "hint": "Use IS NULL before comparing numbers.",
+          "checks": [
+            {
+              "input": "NULL",
+              "expected": "wait"
+            },
+            {
+              "input": "0",
+              "expected": "retry"
+            },
+            {
+              "input": "7",
+              "expected": "scored"
+            }
+          ]
+        },
+        {
+          "id": "PLS-063",
+          "n": 63,
+          "unit": 7,
+          "page": 820,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Counter loop",
+          "concept": "A loop condition controls whether another step runs.",
+          "question": "Use a WHILE loop to sum 1 through n, for 0..100.",
+          "hint": "Start from a total of zero and increment the counter once.",
+          "checks": [
+            {
+              "input": "5",
+              "expected": "15"
+            },
+            {
+              "input": "1",
+              "expected": "1"
+            },
+            {
+              "input": "0",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-064",
+          "n": 64,
+          "unit": 7,
+          "page": 820,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Range guard",
+          "concept": "A guard prevents bad values from reaching a write.",
+          "question": "Accept whole-number points in 0..100. Signal an exception for other or NULL inputs and catch it in the caller.",
+          "hint": "Use RAISE_APPLICATION_ERROR in the guarded routine.",
+          "checks": [
+            {
+              "input": "0",
+              "expected": "accepted"
+            },
+            {
+              "input": "101",
+              "expected": "caught"
+            },
+            {
+              "input": "NULL",
+              "expected": "caught"
+            }
+          ]
+        },
+        {
+          "id": "PLS-065",
+          "n": 65,
+          "unit": 7,
+          "page": 821,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Bonus function",
+          "concept": "A function returns a value to its caller.",
+          "question": "Create a scalar function adding 2 to a known score capped at 100 and preserving NULL.",
+          "hint": "Handle NULL explicitly before using a cap.",
+          "checks": [
+            {
+              "input": "5",
+              "expected": "7"
+            },
+            {
+              "input": "99",
+              "expected": "100"
+            },
+            {
+              "input": "NULL",
+              "expected": "NULL"
+            }
+          ]
+        },
+        {
+          "id": "PLS-066",
+          "n": 66,
+          "unit": 7,
+          "page": 821,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Output parameter",
+          "concept": "An output parameter returns a result separately from inputs.",
+          "question": "Write a routine with an output parameter for integer n squared, with absolute n below 1000.",
+          "hint": "Declare the OUT parameter on the procedure.",
+          "checks": [
+            {
+              "input": "3",
+              "expected": "9"
+            },
+            {
+              "input": "-4",
+              "expected": "16"
+            },
+            {
+              "input": "0",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-067",
+          "n": 67,
+          "unit": 7,
+          "page": 822,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Read one row",
+          "concept": "A lookup may return no row.",
+          "question": "Using dataset A, return the name for a given id or missing.",
+          "hint": "Check NO_DATA_FOUND.",
+          "checks": [
+            {
+              "input": "1",
+              "expected": "Ana"
+            },
+            {
+              "input": "2",
+              "expected": "Dev"
+            },
+            {
+              "input": "9",
+              "expected": "missing"
+            }
+          ]
+        },
+        {
+          "id": "PLS-068",
+          "n": 68,
+          "unit": 7,
+          "page": 822,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Single team total",
+          "concept": "A scalar aggregate returns a row even for empty input.",
+          "question": "Write a routine returning the sum for one team in dataset B, defaulting to 0.",
+          "hint": "Use a distinct parameter name and qualify the team column.",
+          "checks": [
+            {
+              "input": "1",
+              "expected": "0"
+            },
+            {
+              "input": "2",
+              "expected": "4"
+            },
+            {
+              "input": "3",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-069",
+          "n": 69,
+          "unit": 7,
+          "page": 823,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Change count",
+          "concept": "Row count identifies what a statement actually changed.",
+          "question": "In dataset B update NULL scores for a given team to zero. Report the affected rows and roll back.",
+          "hint": "Capture SQL%ROWCOUNT immediately.",
+          "checks": [
+            {
+              "input": "team 2",
+              "expected": "1"
+            },
+            {
+              "input": "team 1",
+              "expected": "0"
+            },
+            {
+              "input": "team 3",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-070",
+          "n": 70,
+          "unit": 7,
+          "page": 823,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Checkpoint · safe change",
+          "concept": "Validation and existence are separate failure modes.",
+          "question": "In a fresh copy of B change a single known id to a score within 0..100. Return updated, invalid or missing.",
+          "hint": "Reject invalid values before executing the update.",
+          "checks": [
+            {
+              "input": "id 1 score 8",
+              "expected": "updated"
+            },
+            {
+              "input": "id 5 score 3",
+              "expected": "missing"
+            },
+            {
+              "input": "id 1 score -1",
+              "expected": "invalid"
+            }
+          ]
+        },
+        {
+          "id": "PLS-071",
+          "n": 71,
+          "unit": 8,
+          "page": 824,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Temporary staging",
+          "concept": "Staging isolates pending changes.",
+          "question": "Create a global temporary table and stage integer values. Count rows.",
+          "hint": "Define the table before the test transaction and empty it between cases.",
+          "checks": [
+            {
+              "input": "4 5 5",
+              "expected": "3"
+            },
+            {
+              "input": "0",
+              "expected": "1"
+            },
+            {
+              "input": "empty",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-072",
+          "n": 72,
+          "unit": 8,
+          "page": 824,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Deduplicate first",
+          "concept": "A grouped aggregate can collapse repeated input.",
+          "question": "From staged id and score pairs keep the highest score for each id. Return scores by id.",
+          "hint": "Test a tie and repeated ids.",
+          "checks": [
+            {
+              "input": "1:2 1:4 2:1",
+              "expected": "[4,1]"
+            },
+            {
+              "input": "2:3 2:3",
+              "expected": "[3]"
+            },
+            {
+              "input": "empty",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-073",
+          "n": 73,
+          "unit": 8,
+          "page": 825,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Batch guard",
+          "concept": "A single failing row can invalidate a set.",
+          "question": "Validate a staged batch of mandatory 0..100 scores. Reject the entire batch on any invalid row. Return accepted count.",
+          "hint": "Check absence as well as range before copying.",
+          "checks": [
+            {
+              "input": "5 8",
+              "expected": "2"
+            },
+            {
+              "input": "5 -1",
+              "expected": "0"
+            },
+            {
+              "input": "NULL 4",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-074",
+          "n": 74,
+          "unit": 8,
+          "page": 825,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Duplicate keys",
+          "concept": "A key constraint keeps identity unique.",
+          "question": "Create a scratch table with integer primary key. Insert each key separately. Handle duplicates and count saved rows.",
+          "hint": "Handle DUP_VAL_ON_INDEX and keep other rows.",
+          "checks": [
+            {
+              "input": "1 2 1",
+              "expected": "2"
+            },
+            {
+              "input": "2 2",
+              "expected": "1"
+            },
+            {
+              "input": "empty",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-075",
+          "n": 75,
+          "unit": 8,
+          "page": 826,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Rollback change",
+          "concept": "Transaction boundaries protect a multi-step change.",
+          "question": "Start a test row at 7. Add a signed amount. Roll back on a negative resulting value. Return the stored value.",
+          "hint": "Keep schema creation outside the transaction.",
+          "checks": [
+            {
+              "input": "+2",
+              "expected": "9"
+            },
+            {
+              "input": "-7",
+              "expected": "0"
+            },
+            {
+              "input": "-8",
+              "expected": "7"
+            }
+          ]
+        },
+        {
+          "id": "PLS-076",
+          "n": 76,
+          "unit": 8,
+          "page": 826,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Partial rollback",
+          "concept": "A savepoint identifies a recoverable state.",
+          "question": "Start from 10 and apply +2, mark a savepoint, then attempt a second signed change. Undo only the second change if it would go negative.",
+          "hint": "Use SAVEPOINT in a caller transaction.",
+          "checks": [
+            {
+              "input": "+5",
+              "expected": "17"
+            },
+            {
+              "input": "-15",
+              "expected": "12"
+            },
+            {
+              "input": "-12",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-077",
+          "n": 77,
+          "unit": 8,
+          "page": 827,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Write audit",
+          "concept": "An audit table can record accepted changes.",
+          "question": "For one test row at 2, append [old,new] only when a successful update changes the score.",
+          "hint": "Keep the update and audit insert in a single transaction.",
+          "checks": [
+            {
+              "input": "5",
+              "expected": "[2,5]"
+            },
+            {
+              "input": "2",
+              "expected": "[]"
+            },
+            {
+              "input": "invalid",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-078",
+          "n": 78,
+          "unit": 8,
+          "page": 827,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Block missing parents",
+          "concept": "A foreign key requires a matching parent for non-null keys.",
+          "question": "Create a foreign key from scratch rows to teams. Try one insert and return accepted or blocked.",
+          "hint": "Use a disposable table with non-null team and catch the constraint error.",
+          "checks": [
+            {
+              "input": "1",
+              "expected": "accepted"
+            },
+            {
+              "input": "3",
+              "expected": "accepted"
+            },
+            {
+              "input": "9",
+              "expected": "blocked"
+            }
+          ]
+        },
+        {
+          "id": "PLS-079",
+          "n": 79,
+          "unit": 8,
+          "page": 828,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Compare plans",
+          "concept": "An index may affect access cost without changing the answer.",
+          "question": "Create an index on worklog.team. For B, compare filtered results before and after using EXPLAIN PLAN. Report the row count.",
+          "hint": "Record the plan even if the small table still uses a scan.",
+          "checks": [
+            {
+              "input": "team 2",
+              "expected": "3"
+            },
+            {
+              "input": "team 3",
+              "expected": "0"
+            },
+            {
+              "input": "team 1",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-080",
+          "n": 80,
+          "unit": 8,
+          "page": 828,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Checkpoint · repeatable load",
+          "concept": "Idempotent loading makes replays safe.",
+          "question": "Import a staging batch of distinct id and score pairs twice into an empty keyed table. Return [rows,sum] with an empty sum of zero.",
+          "hint": "Use MERGE on the key.",
+          "checks": [
+            {
+              "input": "1:2 2:4",
+              "expected": "[2,6]"
+            },
+            {
+              "input": "3:0",
+              "expected": "[1,0]"
+            },
+            {
+              "input": "empty",
+              "expected": "[0,0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-081",
+          "n": 81,
+          "unit": 9,
+          "page": 829,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Anchored variable",
+          "concept": "An anchored declaration follows the column type.",
+          "question": "Declare a variable with worklog.who%TYPE and fetch a name from A. Return missing on no data.",
+          "hint": "Handle NO_DATA_FOUND explicitly.",
+          "checks": [
+            {
+              "input": "id 1",
+              "expected": "Ana"
+            },
+            {
+              "input": "id 4",
+              "expected": "Sam"
+            },
+            {
+              "input": "id 7",
+              "expected": "missing"
+            }
+          ]
+        },
+        {
+          "id": "PLS-082",
+          "n": 82,
+          "unit": 9,
+          "page": 829,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Whole row",
+          "concept": "A record groups fields from the same row.",
+          "question": "Use worklog%ROWTYPE for one record in B and print its team and points. Show wait for NULL points.",
+          "hint": "Read fields through the record variable.",
+          "checks": [
+            {
+              "input": "id 1",
+              "expected": "2 wait"
+            },
+            {
+              "input": "id 2",
+              "expected": "2 2"
+            },
+            {
+              "input": "id 3",
+              "expected": "2 2"
+            }
+          ]
+        },
+        {
+          "id": "PLS-083",
+          "n": 83,
+          "unit": 9,
+          "page": 830,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Cursor loop",
+          "concept": "The loop manages open, fetch and close.",
+          "question": "Use a cursor FOR loop over names in id order and emit each name once.",
+          "hint": "Put ORDER BY in the cursor query.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "Ana Dev Ira Sam Kai"
+            },
+            {
+              "input": "B",
+              "expected": "Ana Bo Jo"
+            },
+            {
+              "input": "C",
+              "expected": "no output"
+            }
+          ]
+        },
+        {
+          "id": "PLS-084",
+          "n": 84,
+          "unit": 9,
+          "page": 830,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Explicit cursor",
+          "concept": "Cursor attributes report fetch state.",
+          "question": "Fetch known scores in id order and report the cursor row count before closing.",
+          "hint": "Exit on cursor%NOTFOUND after each fetch.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "4"
+            },
+            {
+              "input": "B",
+              "expected": "2"
+            },
+            {
+              "input": "C",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-085",
+          "n": 85,
+          "unit": 9,
+          "page": 831,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Associative array",
+          "concept": "A sparse collection can have nonconsecutive indices.",
+          "question": "Maintain counts by positive integer key with INDEX BY PLS_INTEGER. Report distinct keys.",
+          "hint": "Use EXISTS to initialize unseen keys.",
+          "checks": [
+            {
+              "input": "1 8 1",
+              "expected": "2"
+            },
+            {
+              "input": "9",
+              "expected": "1"
+            },
+            {
+              "input": "empty",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-086",
+          "n": 86,
+          "unit": 9,
+          "page": 831,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Bulk collect",
+          "concept": "Bulk collection can populate a list from a query.",
+          "question": "Bulk collect ordered ids from worklog into a nested table and report first and last IDs.",
+          "hint": "Test COUNT before indexing the first and last elements.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "[1,5]"
+            },
+            {
+              "input": "B",
+              "expected": "[1,3]"
+            },
+            {
+              "input": "C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-087",
+          "n": 87,
+          "unit": 9,
+          "page": 832,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "FORALL edits",
+          "concept": "FORALL batches a DML operation over indices.",
+          "question": "In a scratch copy of A apply a 1-point bonus to each listed id with FORALL. Report total affected rows.",
+          "hint": "Read SQL%ROWCOUNT after the statement.",
+          "checks": [
+            {
+              "input": "1 2",
+              "expected": "2"
+            },
+            {
+              "input": "3 8",
+              "expected": "1"
+            },
+            {
+              "input": "9",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-088",
+          "n": 88,
+          "unit": 9,
+          "page": 832,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Package interface",
+          "concept": "The package specification defines public entry points.",
+          "question": "Expose a package function status_for that labels NULL waiting, at least 3 pass, otherwise retry.",
+          "hint": "Match the function signature in the body.",
+          "checks": [
+            {
+              "input": "NULL",
+              "expected": "waiting"
+            },
+            {
+              "input": "3",
+              "expected": "pass"
+            },
+            {
+              "input": "2",
+              "expected": "retry"
+            }
+          ]
+        },
+        {
+          "id": "PLS-089",
+          "n": 89,
+          "unit": 9,
+          "page": 833,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Custom exception",
+          "concept": "An explicit RAISE can signal a domain condition.",
+          "question": "Name an exception for invalid points and handle it inside a procedure accepting whole numbers.",
+          "hint": "Check both limits before passing the value through.",
+          "checks": [
+            {
+              "input": "101",
+              "expected": "invalid"
+            },
+            {
+              "input": "0",
+              "expected": "0"
+            },
+            {
+              "input": "-1",
+              "expected": "invalid"
+            }
+          ]
+        },
+        {
+          "id": "PLS-090",
+          "n": 90,
+          "unit": 9,
+          "page": 833,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Compound trigger",
+          "concept": "Row and statement timing sections share per-statement state.",
+          "question": "Log one summary count per nonempty UPDATE on worklog using a compound trigger. Update all rows.",
+          "hint": "Increment in the row section and guard the final insert.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "[5]"
+            },
+            {
+              "input": "B",
+              "expected": "[3]"
+            },
+            {
+              "input": "C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-091",
+          "n": 91,
+          "unit": 10,
+          "page": 834,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · ledger",
+          "concept": "Constraints protect the stored shape.",
+          "question": "Build a separate library ledger with positive unique numeric id, team reference, amount 0..100 and version 1. Require every field.",
+          "hint": "Test in a clean schema using the three fixture teams.",
+          "checks": [
+            {
+              "input": "id 1 team 2 amount 5",
+              "expected": "saved"
+            },
+            {
+              "input": "id 0 team 1 amount 5",
+              "expected": "blocked"
+            },
+            {
+              "input": "id 2 team 9 amount 4",
+              "expected": "blocked"
+            }
+          ]
+        },
+        {
+          "id": "PLS-092",
+          "n": 92,
+          "unit": 10,
+          "page": 834,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · import",
+          "concept": "A staging area separates review from final data.",
+          "question": "Add a staging table. Reject duplicate identifiers within a batch or invalid amounts. Publish a clean batch as one transaction. Report saved count.",
+          "hint": "Use a known team and unique ids unless a test says otherwise.",
+          "checks": [
+            {
+              "input": "5 7",
+              "expected": "2"
+            },
+            {
+              "input": "5 101",
+              "expected": "0"
+            },
+            {
+              "input": "two rows with id 1",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "PLS-093",
+          "n": 93,
+          "unit": 10,
+          "page": 835,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · lookup",
+          "concept": "Views expose a stable read interface.",
+          "question": "Create a view returning every team label with ledger totals in team-key order. Use zero for missing totals. Return the three numbers.",
+          "hint": "Start from teams and join to a grouped ledger.",
+          "checks": [
+            {
+              "input": "1:8 2:3",
+              "expected": "[8,3,0]"
+            },
+            {
+              "input": "3:1 3:4",
+              "expected": "[0,0,5]"
+            },
+            {
+              "input": "empty",
+              "expected": "[0,0,0]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-094",
+          "n": 94,
+          "unit": 10,
+          "page": 835,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · adjustment",
+          "concept": "An update predicate can protect the new value.",
+          "question": "Start an entry at 5 and apply a signed adjustment through a routine that leaves out-of-range results unchanged.",
+          "hint": "Return the stored amount after the attempted adjustment.",
+          "checks": [
+            {
+              "input": "+7",
+              "expected": "12"
+            },
+            {
+              "input": "-6",
+              "expected": "5"
+            },
+            {
+              "input": "+96",
+              "expected": "5"
+            }
+          ]
+        },
+        {
+          "id": "PLS-095",
+          "n": 95,
+          "unit": 10,
+          "page": 836,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · version gate",
+          "concept": "Conditional updates detect stale edits.",
+          "question": "Start at version 2. Update a valid amount only if the submitted version matches. Increment on success and return the final version.",
+          "hint": "Add a version predicate in the same UPDATE.",
+          "checks": [
+            {
+              "input": "submitted 2",
+              "expected": "3"
+            },
+            {
+              "input": "submitted 1",
+              "expected": "2"
+            },
+            {
+              "input": "submitted 3",
+              "expected": "2"
+            }
+          ]
+        },
+        {
+          "id": "PLS-096",
+          "n": 96,
+          "unit": 10,
+          "page": 836,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · change history",
+          "concept": "An update and its log must commit together.",
+          "question": "Record accepted transitions from 5 in an audit table. Omit unchanged or invalid amounts. Return audit row count.",
+          "hint": "Use a row trigger with an actual-change test.",
+          "checks": [
+            {
+              "input": "6 then 7",
+              "expected": "2"
+            },
+            {
+              "input": "5 then 5",
+              "expected": "0"
+            },
+            {
+              "input": "101 then 3",
+              "expected": "1"
+            }
+          ]
+        },
+        {
+          "id": "PLS-097",
+          "n": 97,
+          "unit": 10,
+          "page": 837,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · recovery",
+          "concept": "Atomicity preserves the combined balance.",
+          "question": "Build a two-entry transfer routine starting at [9,1]. Reject insufficient source amounts. On simulated failure between writes undo both.",
+          "hint": "Test only in disposable tables with an explicit caller transaction.",
+          "checks": [
+            {
+              "input": "move 3",
+              "expected": "[6,4]"
+            },
+            {
+              "input": "move 10",
+              "expected": "[9,1]"
+            },
+            {
+              "input": "move 3 then fail mid-write",
+              "expected": "[9,1]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-098",
+          "n": 98,
+          "unit": 10,
+          "page": 837,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · ranking",
+          "concept": "Tied teams share one position.",
+          "question": "Return dense ranks of all three teams from the supplied totals, ordered by team id. Rank high totals first.",
+          "hint": "Order the display only after computing rank.",
+          "checks": [
+            {
+              "input": "[5,5,1]",
+              "expected": "[1,1,2]"
+            },
+            {
+              "input": "[0,0,0]",
+              "expected": "[1,1,1]"
+            },
+            {
+              "input": "[1,3,2]",
+              "expected": "[3,1,2]"
+            }
+          ]
+        },
+        {
+          "id": "PLS-099",
+          "n": 99,
+          "unit": 10,
+          "page": 838,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · reconcile",
+          "concept": "A reconciliation check detects drift.",
+          "question": "Compare a published total with the sum of accepted entries. Return the signed difference published minus actual and flag any nonzero difference.",
+          "hint": "Use zero for the sum over no rows.",
+          "checks": [
+            {
+              "input": "10 / [4,6]",
+              "expected": "0 ok"
+            },
+            {
+              "input": "9 / [5,5]",
+              "expected": "-1 flag"
+            },
+            {
+              "input": "2 / []",
+              "expected": "2 flag"
+            }
+          ]
+        },
+        {
+          "id": "PLS-100",
+          "n": 100,
+          "unit": 10,
+          "page": 838,
+          "minutes": 60,
+          "kind": "project",
+          "title": "Capstone · library package",
+          "concept": "A database feature should be reproducible in a clean environment.",
+          "question": "Deliver a PL/SQL package with public routines integrating tasks 91 to 99. Start from an empty ledger and include setup, test and restore scripts.",
+          "hint": "Use unique batch IDs and include one rollback demonstration.",
+          "checks": [
+            {
+              "input": "batch A of 4 and 6 twice",
+              "expected": "total 10 once"
+            },
+            {
+              "input": "batch of 2 and 111",
+              "expected": "no rows saved"
+            },
+            {
+              "input": "transfer fails after first write",
+              "expected": "original totals restored"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TSQL",
+      "language": "T-SQL",
+      "path": "Full Stack",
+      "focus": "Build a SQL Server training ledger",
+      "sourcePage": 839,
+      "setup": {
+        "tools": "SQL Server 2022 or a compatible local practice instance with a query editor.",
+        "run": "Open a new query in a disposable database. Run the batch below, then prepare the fixture on the following page.",
+        "sample": "DECLARE @points int = 6;\nSELECT @points + 2 AS score;",
+        "explanation": "Local variable names begin with @. SELECT returns one row with a score of 8. A batch groups statements for execution.",
+        "tip": "For tasks 1 to 60 use SELECT queries. End the previous statement before a CTE. For procedures use separate batches, explicit transactions and tests of affected row counts.",
+        "reference": "https://learn.microsoft.com/en-us/sql/t-sql/language-reference?view=sql-server-ver16"
+      },
+      "units": [
+        {
+          "number": 1,
+          "title": "Read a table",
+          "focus": "SELECT and WHERE"
+        },
+        {
+          "number": 2,
+          "title": "Filter and transform",
+          "focus": "CASE and COALESCE"
+        },
+        {
+          "number": 3,
+          "title": "Summarize records",
+          "focus": "GROUP BY and HAVING"
+        },
+        {
+          "number": 4,
+          "title": "Join related tables",
+          "focus": "JOIN and EXISTS"
+        },
+        {
+          "number": 5,
+          "title": "Subqueries and sets",
+          "focus": "CTEs and subqueries"
+        },
+        {
+          "number": 6,
+          "title": "Analytic windows",
+          "focus": "Window functions"
+        },
+        {
+          "number": 7,
+          "title": "Procedural logic",
+          "focus": "Variables and output parameters"
+        },
+        {
+          "number": 8,
+          "title": "Data integrity",
+          "focus": "Transactions and savepoints"
+        },
+        {
+          "number": 9,
+          "title": "Engine-specific features",
+          "focus": "APPLY, OUTPUT and procedures"
+        },
+        {
+          "number": 10,
+          "title": "Build the ledger",
+          "focus": "Training ledger and reconciliation"
+        }
+      ],
+      "fixtures": {
+        "schema": [
+          "teams(team INT PRIMARY KEY,label VARCHAR(10))",
+          "worklog(id INT PRIMARY KEY,who VARCHAR(20),team INT REFERENCES teams(team),pts INT)"
+        ],
+        "teams": [
+          [
+            1,
+            "Red"
+          ],
+          [
+            2,
+            "Blue"
+          ],
+          [
+            3,
+            "Gold"
+          ]
+        ],
+        "worklog": {
+          "A": [
+            [
+              1,
+              "Ana",
+              1,
+              8
+            ],
+            [
+              2,
+              "Dev",
+              1,
+              3
+            ],
+            [
+              3,
+              "Ira",
+              2,
+              8
+            ],
+            [
+              4,
+              "Sam",
+              2,
+              null
+            ],
+            [
+              5,
+              "Kai",
+              1,
+              0
+            ]
+          ],
+          "B": [
+            [
+              1,
+              "Ana",
+              2,
+              null
+            ],
+            [
+              2,
+              "Bo",
+              2,
+              2
+            ],
+            [
+              3,
+              "Jo",
+              2,
+              2
+            ]
+          ],
+          "C": []
+        },
+        "reset": "Load a single worklog dataset into a clean temporary schema for each case. Preserve all three teams.",
+        "dialect": "SQL Server T-SQL"
+      },
+      "tasks": [
+        {
+          "id": "TSQL-001",
+          "n": 1,
+          "unit": 1,
+          "page": 842,
+          "minutes": 10,
+          "kind": "query",
+          "title": "First result",
+          "concept": "SELECT chooses columns and FROM identifies the source.",
+          "question": "Read all id values from worklog in ascending order.",
+          "hint": "Use ORDER BY id to fix the output order.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1, 2, 3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-002",
+          "n": 2,
+          "unit": 1,
+          "page": 842,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Find the names",
+          "concept": "A projection can expose just one field.",
+          "question": "Return who in id order.",
+          "hint": "A sort key can differ from the displayed column.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Dev, Ira, Sam, Kai]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana, Bo, Jo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-003",
+          "n": 3,
+          "unit": 1,
+          "page": 843,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Two fields",
+          "concept": "A row can contain several selected values.",
+          "question": "Return who and pts in id order.",
+          "hint": "List the columns in the requested order.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana/8, Dev/3, Ira/8, Sam/NULL, Kai/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana/NULL, Bo/2, Jo/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-004",
+          "n": 4,
+          "unit": 1,
+          "page": 843,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Named column",
+          "concept": "An alias changes the result heading.",
+          "question": "Return pts under alias score in id order. Check the heading too.",
+          "hint": "Apply AS to the selected expression.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[8, 3, 8, NULL, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[NULL, 2, 2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-005",
+          "n": 5,
+          "unit": 1,
+          "page": 844,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Team members",
+          "concept": "WHERE keeps rows satisfying a condition.",
+          "question": "Show who for team 1 in id order.",
+          "hint": "Compare team with the integer key.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Dev, Kai]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-006",
+          "n": 6,
+          "unit": 1,
+          "page": 844,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Score floor",
+          "concept": "A numeric predicate filters before display.",
+          "question": "Show id values with pts at least 3, in id order.",
+          "hint": "Include equality and leave unknown scores out.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-007",
+          "n": 7,
+          "unit": 1,
+          "page": 845,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Name match",
+          "concept": "Text literals need single quotes.",
+          "question": "Find the id for the exact stored name Ana.",
+          "hint": "Use equality on who.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-008",
+          "n": 8,
+          "unit": 1,
+          "page": 845,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Unscored work",
+          "concept": "NULL means a value is unknown.",
+          "question": "Show names with missing pts in id order.",
+          "hint": "Test absence using IS NULL.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Sam]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-009",
+          "n": 9,
+          "unit": 1,
+          "page": 846,
+          "minutes": 10,
+          "kind": "query",
+          "title": "Scored work",
+          "concept": "A known zero is different from missing data.",
+          "question": "Return all known pts including zero in id order.",
+          "hint": "Check the column with IS NOT NULL.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[8, 3, 8, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2, 2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-010",
+          "n": 10,
+          "unit": 1,
+          "page": 846,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Checkpoint · score sheet",
+          "concept": "A secondary key makes ties reproducible.",
+          "question": "Show who and pts for known scores in descending score order, ties by id ascending.",
+          "hint": "Filter first and specify both sort directions.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana/8, Ira/8, Dev/3, Kai/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Bo/2, Jo/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-011",
+          "n": 11,
+          "unit": 2,
+          "page": 847,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Bounded range",
+          "concept": "BETWEEN includes both bounds.",
+          "question": "List IDs with scores from 2 through 8 inclusive in id order.",
+          "hint": "Apply it to pts and use integer endpoints.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2, 3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-012",
+          "n": 12,
+          "unit": 2,
+          "page": 847,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Chosen IDs",
+          "concept": "IN checks membership in a list.",
+          "question": "Return names for ids 1, 3 and 5 in id order.",
+          "hint": "Keep the requested IDs in a single predicate.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Ira, Kai]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana, Jo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-013",
+          "n": 13,
+          "unit": 2,
+          "page": 848,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Multiple rules",
+          "concept": "AND requires both conditions.",
+          "question": "Return ids from team 1 with a positive score in id order.",
+          "hint": "Exclude zero using a strict comparison.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-014",
+          "n": 14,
+          "unit": 2,
+          "page": 848,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Either rule",
+          "concept": "OR accepts either condition.",
+          "question": "List ids with missing pts or zero points in id order.",
+          "hint": "Use a null test and a separate numeric comparison.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[4, 5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-015",
+          "n": 15,
+          "unit": 2,
+          "page": 849,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Initial letter",
+          "concept": "LIKE can match a pattern of characters.",
+          "question": "Show names beginning with A in id order.",
+          "hint": "Place the percent wildcard after the letter.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-016",
+          "n": 16,
+          "unit": 2,
+          "page": 849,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Name length",
+          "concept": "One underscore in LIKE stands for a single character.",
+          "question": "Show names having exactly three characters, in id order.",
+          "hint": "Use three single-character wildcards.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Dev, Ira, Sam, Kai]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-017",
+          "n": 17,
+          "unit": 2,
+          "page": 850,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Distinct teams",
+          "concept": "DISTINCT collapses repeated output rows.",
+          "question": "List represented team keys exactly once in ascending order.",
+          "hint": "Select only the key before removing duplicates.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-018",
+          "n": 18,
+          "unit": 2,
+          "page": 850,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Bonus points",
+          "concept": "Arithmetic on a null score gives a null result.",
+          "question": "Add 2 to each known score. Leave missing results unknown. Return adjusted values by id.",
+          "hint": "Use a calculated SELECT expression.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[10, 5, 10, NULL, 2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[NULL, 4, 4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-019",
+          "n": 19,
+          "unit": 2,
+          "page": 851,
+          "minutes": 15,
+          "kind": "query",
+          "title": "Missing fallback",
+          "concept": "COALESCE selects the first non-null choice.",
+          "question": "Return pts with missing scores replaced by 0, in id order.",
+          "hint": "Keep real zeroes unchanged.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[8, 3, 8, 0, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0, 2, 2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-020",
+          "n": 20,
+          "unit": 2,
+          "page": 851,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Checkpoint · status labels",
+          "concept": "CASE chooses the first satisfied branch.",
+          "question": "List status per id in id order. Use wait for unknown, pass for at least 3 and retry otherwise.",
+          "hint": "Handle missing data before numeric comparisons.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[pass, pass, pass, wait, retry]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[wait, retry, retry]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-021",
+          "n": 21,
+          "unit": 3,
+          "page": 852,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Count the log",
+          "concept": "An aggregate summarizes a set.",
+          "question": "Return a single count of all records.",
+          "hint": "Count rows including those with missing points.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-022",
+          "n": 22,
+          "unit": 3,
+          "page": 852,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Count submissions",
+          "concept": "COUNT of a field skips its null values.",
+          "question": "Return [total rows, known scores] as one row.",
+          "hint": "Compare COUNT star with COUNT of pts.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[5/4]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[3/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0/0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-023",
+          "n": 23,
+          "unit": 3,
+          "page": 853,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Unique participants",
+          "concept": "A distinct aggregate works on unique known values.",
+          "question": "Count represented team IDs.",
+          "hint": "Put DISTINCT inside the aggregate.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-024",
+          "n": 24,
+          "unit": 3,
+          "page": 853,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Total score",
+          "concept": "SUM ignores nulls but an empty input has no sum.",
+          "question": "Return the sum of known points or 0 for no scores.",
+          "hint": "Wrap the aggregate result with a default.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[19]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-025",
+          "n": 25,
+          "unit": 3,
+          "page": 854,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Minimum and maximum",
+          "concept": "Extrema describe endpoints of a data set.",
+          "question": "Return minimum and maximum known scores in one row, leaving missing results NULL.",
+          "hint": "Combine two aggregates without grouping.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[0/8]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[NULL/NULL]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-026",
+          "n": 26,
+          "unit": 3,
+          "page": 854,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Spread",
+          "concept": "Aggregate expressions can use arithmetic.",
+          "question": "Subtract the lowest known score from the highest. Return 0 if no scores exist.",
+          "hint": "Coalesce after subtraction.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[8]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-027",
+          "n": 27,
+          "unit": 3,
+          "page": 855,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Roster size",
+          "concept": "GROUP BY builds a separate group for each key.",
+          "question": "Show team and row count for each represented team, ordered by team.",
+          "hint": "Keep the team in both SELECT and GROUP BY.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/3, 2/2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-028",
+          "n": 28,
+          "unit": 3,
+          "page": 855,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Group totals",
+          "concept": "Aggregates are calculated independently per group.",
+          "question": "Show team and sum of known points for represented teams, sorted by team.",
+          "hint": "Use a zero fallback for an all-missing group.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/11, 2/8]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-029",
+          "n": 29,
+          "unit": 3,
+          "page": 856,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Busy teams",
+          "concept": "HAVING filters groups after aggregation.",
+          "question": "Return team IDs with at least three records in team order.",
+          "hint": "Do not place the aggregate in WHERE.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-030",
+          "n": 30,
+          "unit": 3,
+          "page": 856,
+          "minutes": 25,
+          "kind": "query",
+          "title": "Checkpoint · completion",
+          "concept": "The difference of two counts measures missing entries.",
+          "question": "Show team, scored count and unscored count for each represented team by team.",
+          "hint": "Subtract known values from total rows.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/3/0, 2/1/1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/2/1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-031",
+          "n": 31,
+          "unit": 4,
+          "page": 857,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Attach team names",
+          "concept": "A join matches equal keys from two sources.",
+          "question": "Show who and team label by worklog id.",
+          "hint": "Qualify team on both sides of the join.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana/Red, Dev/Red, Ira/Blue, Sam/Blue, Kai/Red]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana/Blue, Bo/Blue, Jo/Blue]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-032",
+          "n": 32,
+          "unit": 4,
+          "page": 857,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Blue group",
+          "concept": "A joined label can filter the original records.",
+          "question": "Show names from the team labeled Blue, sorted by id.",
+          "hint": "Use the label rather than a numeric constant.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ira, Sam]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Ana, Bo, Jo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-033",
+          "n": 33,
+          "unit": 4,
+          "page": 858,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Complete roster",
+          "concept": "A left join preserves unmatched left-side rows.",
+          "question": "List every team label with member count including zero, by team key.",
+          "hint": "Count the matched worklog id instead of star.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/3, Blue/2, Gold/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red/0, Blue/3, Gold/0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-034",
+          "n": 34,
+          "unit": 4,
+          "page": 858,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Teams without work",
+          "concept": "A null right-side key reveals an unmatched left join.",
+          "question": "Show team labels absent from worklog in team order.",
+          "hint": "Filter after joining all teams.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Gold]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red, Gold]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red, Blue, Gold]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-035",
+          "n": 35,
+          "unit": 4,
+          "page": 859,
+          "minutes": 20,
+          "kind": "query",
+          "title": "All team scores",
+          "concept": "A grouped outer join retains categories with no facts.",
+          "question": "Show each team label and total points including zero for empty teams, by team.",
+          "hint": "Default an empty total to zero.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/11, Blue/8, Gold/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red/0, Blue/4, Gold/0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-036",
+          "n": 36,
+          "unit": 4,
+          "page": 859,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Qualifying members",
+          "concept": "A predicate in the join condition can preserve unmatched teams.",
+          "question": "Count scores of at least 3 per team. Show label and count for all teams in team order.",
+          "hint": "Restrict right-hand rows in ON and count matching IDs.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/2, Blue/1, Gold/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-037",
+          "n": 37,
+          "unit": 4,
+          "page": 860,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Peer pairs",
+          "concept": "A self-join views the same table in two roles.",
+          "question": "Return all unordered pairs of different IDs on the same team sorted by first then second ID.",
+          "hint": "Require the first id to be smaller to avoid mirrored pairs.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/2, 1/5, 2/5, 3/4]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1/2, 1/3, 2/3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-038",
+          "n": 38,
+          "unit": 4,
+          "page": 860,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Roster combinations",
+          "concept": "A cross join enumerates every pair.",
+          "question": "Count all possible pairs of one worklog row and one team, ignoring membership.",
+          "hint": "Count the product without any join condition.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[15]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[9]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-039",
+          "n": 39,
+          "unit": 4,
+          "page": 861,
+          "minutes": 20,
+          "kind": "query",
+          "title": "Exists check",
+          "concept": "A correlated test asks about each outer row.",
+          "question": "Use EXISTS to return labels having at least one recorded score, by team.",
+          "hint": "Match team and require non-null points inside the subquery.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red, Blue]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Blue]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-040",
+          "n": 40,
+          "unit": 4,
+          "page": 861,
+          "minutes": 25,
+          "kind": "query",
+          "title": "Checkpoint · coverage",
+          "concept": "NOT EXISTS expresses the absence of a qualifying related row.",
+          "question": "List every label with no score at or above 3 by team key, including empty teams.",
+          "hint": "Search for one disqualifying score per team.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Gold]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red, Blue, Gold]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red, Blue, Gold]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-041",
+          "n": 41,
+          "unit": 5,
+          "page": 862,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Overall leaders",
+          "concept": "A scalar subquery can provide one comparison value.",
+          "question": "Return names tied for the maximum known score by id.",
+          "hint": "Compare each row with the global maximum.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Ana, Ira]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Bo, Jo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-042",
+          "n": 42,
+          "unit": 5,
+          "page": 862,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Above average",
+          "concept": "The mean should retain fractional precision.",
+          "question": "List IDs above the exact mean of known scores by id.",
+          "hint": "Multiply by 1.0 before averaging in integer-based systems.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-043",
+          "n": 43,
+          "unit": 5,
+          "page": 863,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Team champions",
+          "concept": "A correlated aggregate calculates a local benchmark.",
+          "question": "Return every id tied for the maximum known score on its own team in id order.",
+          "hint": "Match the inner team to the outer team.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2, 3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-044",
+          "n": 44,
+          "unit": 5,
+          "page": 863,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Second score",
+          "concept": "A second maximum excludes all copies of the largest value.",
+          "question": "Return the second distinct highest known score as one value or NULL if absent.",
+          "hint": "Find the maximum strictly below the global maximum.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[NULL]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[NULL]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-045",
+          "n": 45,
+          "unit": 5,
+          "page": 864,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Scoring teams",
+          "concept": "A common table expression names a result within a statement.",
+          "question": "Use a CTE to return team IDs with total points at least 5 in key order.",
+          "hint": "Group first and filter the named result.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-046",
+          "n": 46,
+          "unit": 5,
+          "page": 864,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Mean-free comparison",
+          "concept": "Cross multiplication avoids rounding the average.",
+          "question": "Return IDs whose score exceeds their team average in id order without division.",
+          "hint": "Compare score times known count with the team sum.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-047",
+          "n": 47,
+          "unit": 5,
+          "page": 865,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Any active key",
+          "concept": "UNION removes duplicates across results.",
+          "question": "Return distinct IDs that have either a known score or team 1 membership, sorted ascending. Use a set union.",
+          "hint": "Select the same column from each branch.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 3, 5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2, 3]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-048",
+          "n": 48,
+          "unit": 5,
+          "page": 865,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Shared membership",
+          "concept": "An intersection keeps only common rows.",
+          "question": "Return IDs present in both the team 1 and known-score sets by id. Use INTERSECT.",
+          "hint": "Project just the id in each part.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 2, 5]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-049",
+          "n": 49,
+          "unit": 5,
+          "page": 866,
+          "minutes": 30,
+          "kind": "query",
+          "title": "Conditional total",
+          "concept": "An aggregate can count only qualifying expressions.",
+          "question": "Count passing scores at least 3 and known scores under 3 as one row.",
+          "hint": "Have unmatched CASE branches yield null.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[3/1]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[0/0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-050",
+          "n": 50,
+          "unit": 5,
+          "page": 866,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Checkpoint · team summary",
+          "concept": "Preaggregation prevents duplicate membership rows in the final join.",
+          "question": "Use two query stages to show all team labels with passing counts, sorted by pass count descending then team id.",
+          "hint": "Group qualifying work first, then left join to teams.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/2, Blue/1, Gold/0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0, Blue/0, Gold/0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-051",
+          "n": 51,
+          "unit": 6,
+          "page": 867,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Sequence numbers",
+          "concept": "ROW_NUMBER assigns each row its own position.",
+          "question": "For known scores show id and row number ordered by points descending then id.",
+          "hint": "Use matching orders inside and outside the window.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/1, 3/2, 2/3, 5/4]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/1, 3/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-052",
+          "n": 52,
+          "unit": 6,
+          "page": 867,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Competition rank",
+          "concept": "RANK uses only ordering fields to define peers.",
+          "question": "For known scores return id and rank in id order. Equal scores share a rank and leave gaps.",
+          "hint": "Rank by score descending without adding id inside the window.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/1, 2/3, 3/1, 5/4]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/1, 3/1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-053",
+          "n": 53,
+          "unit": 6,
+          "page": 868,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Dense rank",
+          "concept": "DENSE_RANK leaves no gaps after ties.",
+          "question": "Return id and descending dense score rank by id for scored rows.",
+          "hint": "Keep display order separate from scoring order.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/1, 2/2, 3/1, 5/3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2/1, 3/1]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-054",
+          "n": 54,
+          "unit": 6,
+          "page": 868,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Running total",
+          "concept": "An ordered window retains each detail row.",
+          "question": "Show cumulative points by id with missing values treated as zero.",
+          "hint": "Use ROWS from unbounded preceding to current row.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[8, 11, 19, 19, 19]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0, 2, 4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-055",
+          "n": 55,
+          "unit": 6,
+          "page": 869,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Team running total",
+          "concept": "PARTITION BY resets the total for each group.",
+          "question": "Return id and cumulative points within team by id. Treat missing points as zero.",
+          "hint": "Order by id inside each partition.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1/8, 2/11, 3/8, 4/8, 5/11]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[1/0, 2/2, 3/4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-056",
+          "n": 56,
+          "unit": 6,
+          "page": 869,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Previous entry",
+          "concept": "LAG reads an earlier row without a self-join.",
+          "question": "Return the immediately preceding name for each row in id order. Use NULL for the first.",
+          "hint": "Set the window order to id.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[NULL, Ana, Dev, Ira, Sam]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[NULL, Ana, Bo]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-057",
+          "n": 57,
+          "unit": 6,
+          "page": 870,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Score change",
+          "concept": "A lagged difference measures change between observations.",
+          "question": "Use zero for missing points. Return current minus previous score in id order. Before the first row use zero.",
+          "hint": "Apply a zero fallback to both sides.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[8, -5, 5, -8, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0, 2, 0]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-058",
+          "n": 58,
+          "unit": 6,
+          "page": 870,
+          "minutes": 35,
+          "kind": "query",
+          "title": "Rolling pair",
+          "concept": "A bounded frame includes only nearby rows.",
+          "question": "Return sums for current and previous row in id order, using zero for missing points.",
+          "hint": "Choose one preceding through current row.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[8, 11, 11, 8, 0]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[0, 2, 4]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-059",
+          "n": 59,
+          "unit": 6,
+          "page": 871,
+          "minutes": 35,
+          "kind": "query",
+          "title": "One winner",
+          "concept": "A ranked CTE can be filtered after window evaluation.",
+          "question": "For every team having a score, return the id of its highest scorer. Break ties by lowest id. Order by team.",
+          "hint": "Partition by team and take row number one.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[1, 3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-060",
+          "n": 60,
+          "unit": 6,
+          "page": 871,
+          "minutes": 40,
+          "kind": "query",
+          "title": "Checkpoint · standings",
+          "concept": "A grouped result can feed a second ranking stage.",
+          "question": "For all team labels show total points and dense rank, highest total first then team key ascending. Treat empty sums as zero.",
+          "hint": "Rank by total alone and use key only for final order.",
+          "checks": [
+            {
+              "input": "Dataset A",
+              "expected": "[Red/11/1, Blue/8/2, Gold/0/3]"
+            },
+            {
+              "input": "Dataset B",
+              "expected": "[Blue/4/1, Red/0/2, Gold/0/2]"
+            },
+            {
+              "input": "Dataset C",
+              "expected": "[Red/0/1, Blue/0/1, Gold/0/1]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-061",
+          "n": 61,
+          "unit": 7,
+          "page": 872,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "First block",
+          "concept": "A local variable stores state during one execution.",
+          "question": "Use a batch with DECLARE to store an integer and report double its value.",
+          "hint": "Use SELECT to inspect the result.",
+          "checks": [
+            {
+              "input": "4",
+              "expected": "8"
+            },
+            {
+              "input": "0",
+              "expected": "0"
+            },
+            {
+              "input": "-3",
+              "expected": "-6"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-062",
+          "n": 62,
+          "unit": 7,
+          "page": 872,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Null branch",
+          "concept": "A null needs its own branch.",
+          "question": "Build a T-SQL routine that labels a null input wait, zero retry and positive values scored.",
+          "hint": "Use IS NULL before comparing numbers.",
+          "checks": [
+            {
+              "input": "NULL",
+              "expected": "wait"
+            },
+            {
+              "input": "0",
+              "expected": "retry"
+            },
+            {
+              "input": "7",
+              "expected": "scored"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-063",
+          "n": 63,
+          "unit": 7,
+          "page": 873,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Counter loop",
+          "concept": "A loop condition controls whether another step runs.",
+          "question": "Use a WHILE loop to sum 1 through n, for 0..100.",
+          "hint": "Start from a total of zero and increment the counter once.",
+          "checks": [
+            {
+              "input": "5",
+              "expected": "15"
+            },
+            {
+              "input": "1",
+              "expected": "1"
+            },
+            {
+              "input": "0",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-064",
+          "n": 64,
+          "unit": 7,
+          "page": 873,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Range guard",
+          "concept": "A guard prevents bad values from reaching a write.",
+          "question": "Accept whole-number points in 0..100. Signal an exception for other or NULL inputs and catch it in the caller.",
+          "hint": "Use THROW in the guarded routine.",
+          "checks": [
+            {
+              "input": "0",
+              "expected": "accepted"
+            },
+            {
+              "input": "101",
+              "expected": "caught"
+            },
+            {
+              "input": "NULL",
+              "expected": "caught"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-065",
+          "n": 65,
+          "unit": 7,
+          "page": 874,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Bonus function",
+          "concept": "A function returns a value to its caller.",
+          "question": "Create a scalar function adding 2 to a known score capped at 100 and preserving NULL.",
+          "hint": "Handle NULL explicitly before using a cap.",
+          "checks": [
+            {
+              "input": "5",
+              "expected": "7"
+            },
+            {
+              "input": "99",
+              "expected": "100"
+            },
+            {
+              "input": "NULL",
+              "expected": "NULL"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-066",
+          "n": 66,
+          "unit": 7,
+          "page": 874,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Output parameter",
+          "concept": "An output parameter returns a result separately from inputs.",
+          "question": "Write a routine with an output parameter for integer n squared, with absolute n below 1000.",
+          "hint": "Declare the OUTPUT parameter at definition and call.",
+          "checks": [
+            {
+              "input": "3",
+              "expected": "9"
+            },
+            {
+              "input": "-4",
+              "expected": "16"
+            },
+            {
+              "input": "0",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-067",
+          "n": 67,
+          "unit": 7,
+          "page": 875,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Read one row",
+          "concept": "A lookup may return no row.",
+          "question": "Using dataset A, return the name for a given id or missing.",
+          "hint": "Check a NULL initialized variable after the query.",
+          "checks": [
+            {
+              "input": "1",
+              "expected": "Ana"
+            },
+            {
+              "input": "2",
+              "expected": "Dev"
+            },
+            {
+              "input": "9",
+              "expected": "missing"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-068",
+          "n": 68,
+          "unit": 7,
+          "page": 875,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Single team total",
+          "concept": "A scalar aggregate returns a row even for empty input.",
+          "question": "Write a routine returning the sum for one team in dataset B, defaulting to 0.",
+          "hint": "Use a distinct parameter name and qualify the team column.",
+          "checks": [
+            {
+              "input": "1",
+              "expected": "0"
+            },
+            {
+              "input": "2",
+              "expected": "4"
+            },
+            {
+              "input": "3",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-069",
+          "n": 69,
+          "unit": 7,
+          "page": 876,
+          "minutes": 40,
+          "kind": "proc",
+          "title": "Change count",
+          "concept": "Row count identifies what a statement actually changed.",
+          "question": "In dataset B update NULL scores for a given team to zero. Report the affected rows and roll back.",
+          "hint": "Capture @@ROWCOUNT immediately.",
+          "checks": [
+            {
+              "input": "team 2",
+              "expected": "1"
+            },
+            {
+              "input": "team 1",
+              "expected": "0"
+            },
+            {
+              "input": "team 3",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-070",
+          "n": 70,
+          "unit": 7,
+          "page": 876,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Checkpoint · safe change",
+          "concept": "Validation and existence are separate failure modes.",
+          "question": "In a fresh copy of B change a single known id to a score within 0..100. Return updated, invalid or missing.",
+          "hint": "Reject invalid values before executing the update.",
+          "checks": [
+            {
+              "input": "id 1 score 8",
+              "expected": "updated"
+            },
+            {
+              "input": "id 5 score 3",
+              "expected": "missing"
+            },
+            {
+              "input": "id 1 score -1",
+              "expected": "invalid"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-071",
+          "n": 71,
+          "unit": 8,
+          "page": 877,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Temporary staging",
+          "concept": "Staging isolates pending changes.",
+          "question": "Create a local temporary table and stage integer values. Count rows.",
+          "hint": "Define the table before the test transaction and empty it between cases.",
+          "checks": [
+            {
+              "input": "4 5 5",
+              "expected": "3"
+            },
+            {
+              "input": "0",
+              "expected": "1"
+            },
+            {
+              "input": "empty",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-072",
+          "n": 72,
+          "unit": 8,
+          "page": 877,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Deduplicate first",
+          "concept": "A grouped aggregate can collapse repeated input.",
+          "question": "From staged id and score pairs keep the highest score for each id. Return scores by id.",
+          "hint": "Test a tie and repeated ids.",
+          "checks": [
+            {
+              "input": "1:2 1:4 2:1",
+              "expected": "[4,1]"
+            },
+            {
+              "input": "2:3 2:3",
+              "expected": "[3]"
+            },
+            {
+              "input": "empty",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-073",
+          "n": 73,
+          "unit": 8,
+          "page": 878,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Batch guard",
+          "concept": "A single failing row can invalidate a set.",
+          "question": "Validate a staged batch of mandatory 0..100 scores. Reject the entire batch on any invalid row. Return accepted count.",
+          "hint": "Check absence as well as range before copying.",
+          "checks": [
+            {
+              "input": "5 8",
+              "expected": "2"
+            },
+            {
+              "input": "5 -1",
+              "expected": "0"
+            },
+            {
+              "input": "NULL 4",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-074",
+          "n": 74,
+          "unit": 8,
+          "page": 878,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Duplicate keys",
+          "concept": "A key constraint keeps identity unique.",
+          "question": "Create a scratch table with integer primary key. Insert each key separately. Handle duplicates and count saved rows.",
+          "hint": "Handle the duplicate key exception with TRY and CATCH and keep other rows.",
+          "checks": [
+            {
+              "input": "1 2 1",
+              "expected": "2"
+            },
+            {
+              "input": "2 2",
+              "expected": "1"
+            },
+            {
+              "input": "empty",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-075",
+          "n": 75,
+          "unit": 8,
+          "page": 879,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Rollback change",
+          "concept": "Transaction boundaries protect a multi-step change.",
+          "question": "Start a test row at 7. Add a signed amount. Roll back on a negative resulting value. Return the stored value.",
+          "hint": "Keep schema creation outside the transaction.",
+          "checks": [
+            {
+              "input": "+2",
+              "expected": "9"
+            },
+            {
+              "input": "-7",
+              "expected": "0"
+            },
+            {
+              "input": "-8",
+              "expected": "7"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-076",
+          "n": 76,
+          "unit": 8,
+          "page": 879,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Partial rollback",
+          "concept": "A savepoint identifies a recoverable state.",
+          "question": "Start from 10 and apply +2, mark a savepoint, then attempt a second signed change. Undo only the second change if it would go negative.",
+          "hint": "Use SAVE TRANSACTION and a named rollback.",
+          "checks": [
+            {
+              "input": "+5",
+              "expected": "17"
+            },
+            {
+              "input": "-15",
+              "expected": "12"
+            },
+            {
+              "input": "-12",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-077",
+          "n": 77,
+          "unit": 8,
+          "page": 880,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Write audit",
+          "concept": "An audit table can record accepted changes.",
+          "question": "For one test row at 2, append [old,new] only when a successful update changes the score.",
+          "hint": "Keep the update and audit insert in a single transaction.",
+          "checks": [
+            {
+              "input": "5",
+              "expected": "[2,5]"
+            },
+            {
+              "input": "2",
+              "expected": "[]"
+            },
+            {
+              "input": "invalid",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-078",
+          "n": 78,
+          "unit": 8,
+          "page": 880,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Block missing parents",
+          "concept": "A foreign key requires a matching parent for non-null keys.",
+          "question": "Create a foreign key from scratch rows to teams. Try one insert and return accepted or blocked.",
+          "hint": "Use a disposable table with non-null team and catch the constraint error.",
+          "checks": [
+            {
+              "input": "1",
+              "expected": "accepted"
+            },
+            {
+              "input": "3",
+              "expected": "accepted"
+            },
+            {
+              "input": "9",
+              "expected": "blocked"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-079",
+          "n": 79,
+          "unit": 8,
+          "page": 881,
+          "minutes": 45,
+          "kind": "proc",
+          "title": "Compare plans",
+          "concept": "An index may affect access cost without changing the answer.",
+          "question": "Create an index on worklog.team. For B, compare filtered results before and after using an estimated execution plan. Report the row count.",
+          "hint": "Record the plan even if the small table still uses a scan.",
+          "checks": [
+            {
+              "input": "team 2",
+              "expected": "3"
+            },
+            {
+              "input": "team 3",
+              "expected": "0"
+            },
+            {
+              "input": "team 1",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-080",
+          "n": 80,
+          "unit": 8,
+          "page": 881,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Checkpoint · repeatable load",
+          "concept": "Idempotent loading makes replays safe.",
+          "question": "Import a staging batch of distinct id and score pairs twice into an empty keyed table. Return [rows,sum] with an empty sum of zero.",
+          "hint": "Use an update and guarded insert in one transaction.",
+          "checks": [
+            {
+              "input": "1:2 2:4",
+              "expected": "[2,6]"
+            },
+            {
+              "input": "3:0",
+              "expected": "[1,0]"
+            },
+            {
+              "input": "empty",
+              "expected": "[0,0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-081",
+          "n": 81,
+          "unit": 9,
+          "page": 882,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Top with ties",
+          "concept": "The inner order controls tie membership.",
+          "question": "Return all highest-scoring IDs via TOP WITH TIES. Skip NULL scores and present IDs in order.",
+          "hint": "Sort IDs in the outer query only.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "[1,3]"
+            },
+            {
+              "input": "B",
+              "expected": "[2,3]"
+            },
+            {
+              "input": "C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-082",
+          "n": 82,
+          "unit": 9,
+          "page": 882,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Safe conversion",
+          "concept": "A failed supported conversion returns NULL.",
+          "question": "Use TRY_CONVERT for an integer text input and report bad on conversion failure.",
+          "hint": "Keep the success value numeric until display.",
+          "checks": [
+            {
+              "input": "12",
+              "expected": "12"
+            },
+            {
+              "input": "abc",
+              "expected": "bad"
+            },
+            {
+              "input": "0",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-083",
+          "n": 83,
+          "unit": 9,
+          "page": 883,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Apply latest",
+          "concept": "A correlated right side can return no row.",
+          "question": "Use OUTER APPLY to select the largest worklog id for each team in team order.",
+          "hint": "Use TOP 1 with descending id inside the apply.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "[5,4,NULL]"
+            },
+            {
+              "input": "B",
+              "expected": "[NULL,3,NULL]"
+            },
+            {
+              "input": "C",
+              "expected": "[NULL,NULL,NULL]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-084",
+          "n": 84,
+          "unit": 9,
+          "page": 883,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Output changes",
+          "concept": "OUTPUT can expose row state before and after a change.",
+          "question": "On B add 1 to one score treating NULL as 0. Output old and new pts using deleted and inserted.",
+          "hint": "Run each update in its own test transaction.",
+          "checks": [
+            {
+              "input": "id 1",
+              "expected": "[NULL,1]"
+            },
+            {
+              "input": "id 2",
+              "expected": "[2,3]"
+            },
+            {
+              "input": "id 8",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-085",
+          "n": 85,
+          "unit": 9,
+          "page": 884,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Temporary table",
+          "concept": "A local temporary table has a session scope.",
+          "question": "Insert known scores into a local temporary table and count rows before dropping it.",
+          "hint": "Name the table with a single leading hash.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "4"
+            },
+            {
+              "input": "B",
+              "expected": "2"
+            },
+            {
+              "input": "C",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-086",
+          "n": 86,
+          "unit": 9,
+          "page": 884,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Table variable",
+          "concept": "A table variable exists in its declaring scope.",
+          "question": "Declare a table variable of team IDs and insert the distinct represented keys. Return them in order.",
+          "hint": "Keep declaration and use in the same batch.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "[1,2]"
+            },
+            {
+              "input": "B",
+              "expected": "[2]"
+            },
+            {
+              "input": "C",
+              "expected": "[]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-087",
+          "n": 87,
+          "unit": 9,
+          "page": 885,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Joined update",
+          "concept": "A join can choose the target rows of an update.",
+          "question": "In a scratch copy add 1 to known scores on team Blue using UPDATE FROM. Return affected counts.",
+          "hint": "Capture @@ROWCOUNT before any additional statement.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "1"
+            },
+            {
+              "input": "B",
+              "expected": "2"
+            },
+            {
+              "input": "C",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-088",
+          "n": 88,
+          "unit": 9,
+          "page": 885,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Output procedure",
+          "concept": "A caller needs a variable to receive the result.",
+          "question": "Define a procedure that returns the count of worklog records through an OUTPUT parameter.",
+          "hint": "Use OUTPUT at the call site too.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "5"
+            },
+            {
+              "input": "B",
+              "expected": "3"
+            },
+            {
+              "input": "C",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-089",
+          "n": 89,
+          "unit": 9,
+          "page": 886,
+          "minutes": 50,
+          "kind": "proc",
+          "title": "Error recovery",
+          "concept": "A caught execution error can produce a controlled outcome.",
+          "question": "Use TRY and CATCH to handle an integer division of 12 by a supplied integer. Report zero on division by zero.",
+          "hint": "Keep the divisor in a variable and use standard arithmetic error settings.",
+          "checks": [
+            {
+              "input": "3",
+              "expected": "4"
+            },
+            {
+              "input": "5",
+              "expected": "2"
+            },
+            {
+              "input": "0",
+              "expected": "zero"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-090",
+          "n": 90,
+          "unit": 9,
+          "page": 886,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Ordered aggregation",
+          "concept": "WITHIN GROUP controls concatenation order.",
+          "question": "Use STRING_AGG to join worklog names in ascending id order with commas and no spaces. Use empty for no rows.",
+          "hint": "Replace the null aggregate with the word empty.",
+          "checks": [
+            {
+              "input": "A",
+              "expected": "Ana,Dev,Ira,Sam,Kai"
+            },
+            {
+              "input": "B",
+              "expected": "Ana,Bo,Jo"
+            },
+            {
+              "input": "C",
+              "expected": "empty"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-091",
+          "n": 91,
+          "unit": 10,
+          "page": 887,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · ledger",
+          "concept": "Constraints protect the stored shape.",
+          "question": "Build a separate training ledger with positive unique numeric id, team reference, amount 0..100 and version 1. Require every field.",
+          "hint": "Test in a clean schema using the three fixture teams.",
+          "checks": [
+            {
+              "input": "id 1 team 2 amount 5",
+              "expected": "saved"
+            },
+            {
+              "input": "id 0 team 1 amount 5",
+              "expected": "blocked"
+            },
+            {
+              "input": "id 2 team 9 amount 4",
+              "expected": "blocked"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-092",
+          "n": 92,
+          "unit": 10,
+          "page": 887,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · import",
+          "concept": "A staging area separates review from final data.",
+          "question": "Add a staging table. Reject duplicate identifiers within a batch or invalid amounts. Publish a clean batch as one transaction. Report saved count.",
+          "hint": "Use a known team and unique ids unless a test says otherwise.",
+          "checks": [
+            {
+              "input": "5 7",
+              "expected": "2"
+            },
+            {
+              "input": "5 101",
+              "expected": "0"
+            },
+            {
+              "input": "two rows with id 1",
+              "expected": "0"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-093",
+          "n": 93,
+          "unit": 10,
+          "page": 888,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · lookup",
+          "concept": "Views expose a stable read interface.",
+          "question": "Create a view returning every team label with ledger totals in team-key order. Use zero for missing totals. Return the three numbers.",
+          "hint": "Start from teams and join to a grouped ledger.",
+          "checks": [
+            {
+              "input": "1:8 2:3",
+              "expected": "[8,3,0]"
+            },
+            {
+              "input": "3:1 3:4",
+              "expected": "[0,0,5]"
+            },
+            {
+              "input": "empty",
+              "expected": "[0,0,0]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-094",
+          "n": 94,
+          "unit": 10,
+          "page": 888,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · adjustment",
+          "concept": "An update predicate can protect the new value.",
+          "question": "Start an entry at 5 and apply a signed adjustment through a routine that leaves out-of-range results unchanged.",
+          "hint": "Return the stored amount after the attempted adjustment.",
+          "checks": [
+            {
+              "input": "+7",
+              "expected": "12"
+            },
+            {
+              "input": "-6",
+              "expected": "5"
+            },
+            {
+              "input": "+96",
+              "expected": "5"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-095",
+          "n": 95,
+          "unit": 10,
+          "page": 889,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · version gate",
+          "concept": "Conditional updates detect stale edits.",
+          "question": "Start at version 2. Update a valid amount only if the submitted version matches. Increment on success and return the final version.",
+          "hint": "Add a version predicate in the same UPDATE.",
+          "checks": [
+            {
+              "input": "submitted 2",
+              "expected": "3"
+            },
+            {
+              "input": "submitted 1",
+              "expected": "2"
+            },
+            {
+              "input": "submitted 3",
+              "expected": "2"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-096",
+          "n": 96,
+          "unit": 10,
+          "page": 889,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · change history",
+          "concept": "An update and its log must commit together.",
+          "question": "Record accepted transitions from 5 in an audit table. Omit unchanged or invalid amounts. Return audit row count.",
+          "hint": "Use an OUTPUT INTO clause with an actual-change test.",
+          "checks": [
+            {
+              "input": "6 then 7",
+              "expected": "2"
+            },
+            {
+              "input": "5 then 5",
+              "expected": "0"
+            },
+            {
+              "input": "101 then 3",
+              "expected": "1"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-097",
+          "n": 97,
+          "unit": 10,
+          "page": 890,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · recovery",
+          "concept": "Atomicity preserves the combined balance.",
+          "question": "Build a two-entry transfer routine starting at [9,1]. Reject insufficient source amounts. On simulated failure between writes undo both.",
+          "hint": "Test only in disposable tables with an explicit caller transaction.",
+          "checks": [
+            {
+              "input": "move 3",
+              "expected": "[6,4]"
+            },
+            {
+              "input": "move 10",
+              "expected": "[9,1]"
+            },
+            {
+              "input": "move 3 then fail mid-write",
+              "expected": "[9,1]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-098",
+          "n": 98,
+          "unit": 10,
+          "page": 890,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · ranking",
+          "concept": "Tied teams share one position.",
+          "question": "Return dense ranks of all three teams from the supplied totals, ordered by team id. Rank high totals first.",
+          "hint": "Order the display only after computing rank.",
+          "checks": [
+            {
+              "input": "[5,5,1]",
+              "expected": "[1,1,2]"
+            },
+            {
+              "input": "[0,0,0]",
+              "expected": "[1,1,1]"
+            },
+            {
+              "input": "[1,3,2]",
+              "expected": "[3,1,2]"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-099",
+          "n": 99,
+          "unit": 10,
+          "page": 891,
+          "minutes": 55,
+          "kind": "proc",
+          "title": "Project · reconcile",
+          "concept": "A reconciliation check detects drift.",
+          "question": "Compare a published total with the sum of accepted entries. Return the signed difference published minus actual and flag any nonzero difference.",
+          "hint": "Use zero for the sum over no rows.",
+          "checks": [
+            {
+              "input": "10 / [4,6]",
+              "expected": "0 ok"
+            },
+            {
+              "input": "9 / [5,5]",
+              "expected": "-1 flag"
+            },
+            {
+              "input": "2 / []",
+              "expected": "2 flag"
+            }
+          ]
+        },
+        {
+          "id": "TSQL-100",
+          "n": 100,
+          "unit": 10,
+          "page": 891,
+          "minutes": 60,
+          "kind": "project",
+          "title": "Capstone · training ledger",
+          "concept": "A database feature should be reproducible in a clean environment.",
+          "question": "Deliver a T-SQL procedure suite integrating tasks 91 to 99. Start from an empty ledger and include setup, test and restore scripts.",
+          "hint": "Use unique batch IDs and include one rollback demonstration.",
+          "checks": [
+            {
+              "input": "batch A of 4 and 6 twice",
+              "expected": "total 10 once"
+            },
+            {
+              "input": "batch of 2 and 111",
+              "expected": "no rows saved"
+            },
+            {
+              "input": "transfer fails after first write",
+              "expected": "original totals restored"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

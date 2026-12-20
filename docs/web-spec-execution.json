@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-18T02:14:48.966Z",
+  "totalSpecs": 16,
+  "passed": 16,
+  "rows": {
+    "HTML-001": {
+      "status": "passed"
+    },
+    "HTML-002": {
+      "status": "passed"
+    },
+    "HTML-003": {
+      "status": "passed"
+    },
+    "HTML-004": {
+      "status": "passed"
+    },
+    "HTML-005": {
+      "status": "passed"
+    },
+    "HTML-006": {
+      "status": "passed"
+    },
+    "HTML-007": {
+      "status": "passed"
+    },
+    "HTML-008": {
+      "status": "passed"
+    },
+    "HTML-009": {
+      "status": "passed"
+    },
+    "CSS-001": {
+      "status": "passed"
+    },
+    "CSS-002": {
+      "status": "passed"
+    },
+    "CSS-003": {
+      "status": "passed"
+    },
+    "CSS-004": {
+      "status": "passed"
+    },
+    "CSS-005": {
+      "status": "passed"
+    },
+    "CSS-006": {
+      "status": "passed"
+    },
+    "CSS-007": {
+      "status": "passed"
+    }
+  }
+}

@@ -1,0 +1,191 @@
+/**
+ * Server-only access to the imported curriculum. Task bodies never reach the
+ * browser in bulk: pages ask for one task at a time through the API.
+ */
+import "server-only";
+import tracksJson from "./data/tracks.json";
+import labsJson from "./data/labs.json";
+import projectsJson from "./data/projects.json";
+
+export type TrackUnit = { number: number; title: string; focus: string };
+
+export type TrackTaskRecord = {
+  id: string;
+  n: number;
+  unit?: number;
+  page?: number;
+  minutes: number;
+  kind?: string;
+  title: string;
+  concept: string;
+  question: string;
+  hint: string;
+  checks: { input: string; expected: string | number }[];
+  syntax?: string;
+  difficulty?: string;
+  learningObjective?: string;
+  example?: string;
+  expectedOutput?: string;
+  starterCode?: string;
+  previewMarkup?: string;
+  curriculumVersion?: number;
+  exerciseVersion?: string;
+  xpReward?: number;
+  freeHints?: number;
+  sqlMode?: string;
+};
+
+export type TrackSetup = {
+  tools: string;
+  run: string;
+  sample: string;
+  explanation: string;
+  tip: string;
+  reference: string;
+};
+
+export type TrackRecord = {
+  id: string;
+  language: string;
+  path: string;
+  focus: string;
+  sourcePage?: number;
+  setup: TrackSetup;
+  units: TrackUnit[];
+  fixtures?: unknown;
+  tasks: TrackTaskRecord[];
+};
+
+export type LabRecord = {
+  id: string;
+  n: number;
+  minutes: number;
+  primaryTrack: string;
+  title: string;
+  concept: string;
+  question: string;
+  hint: string;
+  checks: { input: string; expected: string | number }[];
+  projectId: string;
+  projectTitle: string;
+  projectGoal: string;
+  projectSlug: string;
+  featureId: string;
+  featureName: string;
+  featureRule: string;
+  featureRoute: string;
+  featureInputs: { name: string; min: number; max: number }[];
+  featureCases: { input: string; expected: string | number }[];
+};
+
+const tracks = tracksJson as unknown as TrackRecord[];
+const labs = labsJson as unknown as LabRecord[];
+const projects = projectsJson as unknown as {
+  id: string;
+  slug: string;
+  title: string;
+  goal: string;
+  order: number;
+  features: {
+    id: string;
+    feature: string;
+    route: string;
+    rule: string;
+    inputs: { name: string; min: number; max: number }[];
+    cases: { input: string; expected: string | number }[];
+    labIds: string[];
+  }[];
+}[];
+
+export function listTrackMeta() {
+  return tracks.map((t) => ({
+    id: t.id,
+    language: t.language,
+    path: t.path,
+    focus: t.focus,
+    units: t.units,
+    setup: t.setup,
+    total: t.tasks.length,
+  }));
+}
+
+export function getTrackTasks(trackId: string) {
+  const track = tracks.find((t) => t.id === trackId);
+  if (!track) return null;
+  return {
+    id: track.id,
+    language: track.language,
+    units: track.units,
+    tasks: track.tasks.map((task) => ({
+      id: task.id,
+      n: task.n,
+      unit: task.unit ?? 1,
+      title: task.title,
+      minutes: task.minutes,
+      kind: task.kind ?? "program",
+    })),
+  };
+}
+
+export function getTrackTask(trackId: string, n: number) {
+  const track = tracks.find((t) => t.id === trackId);
+  if (!track) return null;
+  if (!Number.isInteger(n) || n < 1 || n > track.tasks.length) return null;
+  const task = track.tasks[n - 1];
+  const unit = track.units.find((u) => u.number === task.unit) ?? null;
+  const firstN = task.n;
+  return {
+    kind: "track" as const,
+    track: {
+      id: track.id,
+      language: track.language,
+      path: track.path,
+      focus: track.focus,
+      setup: track.setup,
+      units: track.units,
+    },
+    unit,
+    total: track.tasks.length,
+    first: firstN === 1,
+    task,
+  };
+}
+
+export function getLab(n: number) {
+  if (!Number.isInteger(n) || n < 1 || n > labs.length) return null;
+  const lab = labs[n - 1];
+  return { kind: "lab" as const, total: labs.length, lab };
+}
+
+export function getCatalogSummary() {
+  return {
+    tracks: listTrackMeta().map((t) => ({ id: t.id, language: t.language, path: t.path, focus: t.focus, total: t.total })),
+    projects: projects.map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      goal: p.goal,
+      order: p.order,
+      features: p.features.map((f) => ({
+        id: f.id,
+        feature: f.feature,
+        route: f.route,
+        rule: f.rule,
+        inputs: f.inputs,
+        cases: f.cases,
+        labIds: f.labIds,
+      })),
+    })),
+    labs: labs.map((l) => ({
+      id: l.id,
+      n: l.n,
+      title: l.title,
+      minutes: l.minutes,
+      primaryTrack: l.primaryTrack,
+      projectId: l.projectId,
+      projectTitle: l.projectTitle,
+      featureId: l.featureId,
+      featureName: l.featureName,
+    })),
+  };
+}

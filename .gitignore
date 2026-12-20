@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js and deployment build output
+.next/
+.open-next/
+out/
+freebuff-sites-build/
+cache/
+next-env.d.ts
+
+# Local tools and caches
+.tools/
+.cache/
+.turbo/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases
+.localdb/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+/preview-*.png
+verify-all.out
+verify-labs.out
+
+# Private grading answers and hidden fixtures
+qa/references/
+qa/references/**
+docs/*-grading*.json
+docs/*reference*.json
+docs/native-grading-qa.json
+docs/phase*-results.json
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Deployment artifacts
+.freebuff/
+freebuff-sites-build/

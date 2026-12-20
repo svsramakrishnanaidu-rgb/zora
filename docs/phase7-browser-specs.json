@@ -1,0 +1,7 @@
+{
+  "generatedAt": "2026-12-19T00:00:00.000Z",
+  "htmlSupported": 9,
+  "cssSupported": 7,
+  "missingSpecifications": 182,
+  "status": "NOT IMPLEMENTED - authoring 182 specs requires task-specific DOM/CSS assertions; Playwright Chromium not verified in this environment."
+}

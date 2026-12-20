@@ -1,0 +1,134 @@
+"use client";
+
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AppShell } from "@/components/AppShell";
+import { Badge, Button, Panel } from "@/components/ui";
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState<string | null>(params.get("error") === "state" ? "The sign-in link expired. Try again." : null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = (await response.json()) as { message?: string };
+      if (!response.ok) {
+        setError(data.message ?? "Could not sign in.");
+        return;
+      }
+      router.push(params.get("next") || "/account");
+    } catch {
+      setError("The network did not answer. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AppShell>
+      <div className="mx-auto max-w-md">
+        <Panel className="p-6">
+          <Badge tone="violet">Account</Badge>
+          <h1 className="heading-5 mt-3">Sign in to zora</h1>
+          <p className="body-6 mt-1 text-muted">Your device progress stays. An account adds sync and a profile.</p>
+
+          {error ? (
+            <p role="alert" className="mt-4 rounded-lg border border-[#6a2530] bg-[#2a0d12] p-2.5 text-sm text-[#ffb3b3]">
+              {error}
+            </p>
+          ) : null}
+
+          <form onSubmit={submit} className="mt-4 space-y-3">
+            <div>
+              <label htmlFor="email" className="caption-4 block text-muted">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="mt-1 w-full rounded-lg border border-line bg-abyss px-3 py-2 text-base text-ink outline-none focus:border-cyan"
+              />
+            </div>
+            <div>
+              <label htmlFor="password" className="caption-4 block text-muted">
+                Password
+              </label>
+              <div className="relative mt-1">
+                <input
+                  id="password"
+                  type={show ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="w-full rounded-lg border border-line bg-abyss px-3 py-2 pr-16 text-base text-ink outline-none focus:border-cyan"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShow((value) => !value)}
+                  className="absolute top-1 right-1 rounded px-2 py-1 text-xs text-muted hover:text-ink"
+                  aria-label={show ? "Hide password" : "Show password"}
+                >
+                  {show ? "Hide" : "Show"}
+                </button>
+              </div>
+            </div>
+            <Button type="submit" size="md" disabled={busy} className="w-full">
+              {busy ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+
+          <div className="mt-4 flex items-center gap-2 text-xs text-dim">
+            <span className="h-px flex-1 bg-line-soft" /> or <span className="h-px flex-1 bg-line-soft" />
+          </div>
+
+          <div className="mt-3 grid gap-2">
+            <a href="/api/auth/oauth/google" className="rounded-lg border border-line bg-panel px-3 py-2 text-center text-sm font-medium text-ink hover:border-[#33507f]">
+              Continue with Google
+            </a>
+            <a href="/api/auth/oauth/github" className="rounded-lg border border-line bg-panel px-3 py-2 text-center text-sm font-medium text-ink hover:border-[#33507f]">
+              Continue with GitHub
+            </a>
+          </div>
+
+          <p className="caption-5 mt-4 text-dim">
+            New here?{" "}
+            <Link href="/register" className="text-cyan underline underline-offset-2">
+              Create an account
+            </Link>
+            {" · "}
+            <Link href="/reset" className="text-cyan underline underline-offset-2">
+              Forgot password
+            </Link>
+          </p>
+        </Panel>
+      </div>
+    </AppShell>
+  );
+}

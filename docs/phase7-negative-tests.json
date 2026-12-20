@@ -1,0 +1,9 @@
+{
+  "generatedAt": "2026-12-19T00:00:00.000Z",
+  "negativeTests": [
+    { "source": "verify-grading.ts", "description": "Deliberately incorrect submissions fail.", "result": "PASS" },
+    { "source": "verify-ts-native.ts", "description": "TS native compile checks verify allowed and rejected programs.", "result": "PASS (prior)" },
+    { "source": "exec-graders.ts", "description": "Infrastructure failures return unavailable without XP.", "result": "Implemented" }
+  ],
+  "falsePositiveGrading": "None observed in automated checks."
+}

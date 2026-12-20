@@ -1,0 +1,2560 @@
+{
+  "generatedAt": "2026-12-19T10:40:31.862Z",
+  "totalTasks": 1700,
+  "gradableTasks": 1384,
+  "blockedTasks": 316,
+  "blocked": [
+    {
+      "task_id": "C-100",
+      "language": "C",
+      "kind": "project",
+      "title": "Capstone · parcel network",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CPP-100",
+      "language": "CPP",
+      "kind": "project",
+      "title": "Capstone · streaming median",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "JAVA-100",
+      "language": "JAVA",
+      "kind": "project",
+      "title": "Capstone · semester planner",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PY-100",
+      "language": "PY",
+      "kind": "project",
+      "title": "Capstone · autocomplete",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-010",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Profile page",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-011",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Study list",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-012",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Ranked steps",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-013",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Nested plans",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-014",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Glossary",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-015",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Relative navigation",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-016",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Parent folder",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-017",
+      "language": "HTML",
+      "kind": "view",
+      "title": "On-page anchor",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-018",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Email shortcut",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-019",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Descriptive links",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-020",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Contents page",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-021",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Main landmark",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-022",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Navigation labels",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-023",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Article structure",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-024",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Related reading",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-025",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Date and time",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-026",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Quotation",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-027",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Contact details",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-028",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Thematic break",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-029",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Skip navigation",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-030",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Magazine layout",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-031",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Purposeful images",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-032",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Decoration",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-033",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Image dimensions",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-034",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Figure caption",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-035",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Download link",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-036",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Audio controls",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-037",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Video captions",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-038",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Art direction",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-039",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Responsive candidates",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-040",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Accessible gallery",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-041",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Simple grid",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-042",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Table caption",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-043",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Column headers",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-044",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Row labels",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-045",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Body groups",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-046",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Span columns",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-047",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Span rows",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-048",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Complex headers",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-049",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Missing values",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-050",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Results board",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-051",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Text input",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-052",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Email rules",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-053",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Score range",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-054",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Pattern rule",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-055",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Long response",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-056",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Track choice",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-057",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Radio group",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-058",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Checkbox set",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-059",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Fieldset label",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-060",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Registration form",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-061",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Search request",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-062",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Post request",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-063",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Submit choices",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-064",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Safe helper button",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-065",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Read-only data",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-066",
+      "language": "HTML",
+      "kind": "view",
+      "title": "File picker",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-067",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Upload envelope",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-068",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Autocomplete hints",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-069",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Helpful instructions",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-070",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Survey workflow",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-071",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Collapsible help",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-072",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Expanded notes",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-073",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Progress reading",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-074",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Unknown duration",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-075",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Capacity meter",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-076",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Suggested values",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-077",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Result field",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-078",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Source example",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-079",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Reusable fragment",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-080",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Lesson sidebar",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-081",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Landmark repair",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-082",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Heading repair",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-083",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Label repair",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-084",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Keyboard links",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-085",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Accessible icons",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-086",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Error summary",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-087",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Bidirectional names",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-088",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Reading order",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-089",
+      "language": "HTML",
+      "kind": "view",
+      "title": "No-script fallback",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-090",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Access review",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-091",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Catalog shell",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-092",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Page identity",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-093",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Catalog cards",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-094",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Course details",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-095",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Timetable",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-096",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Media lesson",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-097",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Enrollment",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-098",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Return journey",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-099",
+      "language": "HTML",
+      "kind": "view",
+      "title": "Release audit",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "HTML-100",
+      "language": "HTML",
+      "kind": "project",
+      "title": "Capstone · course portal",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-008",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Attribute selector",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-009",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Cascade order",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-010",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Priority puzzle",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-011",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Inherited text",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-012",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Relative type",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-013",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Local units",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-014",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Line spacing",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-015",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Readable measure",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-016",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Alignment",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-017",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Text decoration",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-018",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Long identifiers",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-019",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Single-line preview",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-020",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Reading panel",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-021",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Content box",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-022",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Border box",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-023",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Centered column",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-024",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Percentage size",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-025",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Logical spacing",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-026",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Rounded avatar",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-027",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Aspect ratio",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-028",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Scrollable notes",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-029",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Inline badges",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-030",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Price component",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-031",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Flex row",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-032",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Vertical stack",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-033",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Space between",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-034",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Two-axis center",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-035",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Equal grow",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-036",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Weighted grow",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-037",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Fixed sidebar",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-038",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Wrapping tags",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-039",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Push action",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-040",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Toolbar",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-041",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Equal grid",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-042",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Fixed and fluid",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-043",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Repeating grid",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-044",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Wide banner",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-045",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Named regions",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-046",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Auto-fit cards",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-047",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Grid centering",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-048",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Implicit rows",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-049",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Long grid content",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-050",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Course grid",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-051",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Relative shift",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-052",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Anchored badge",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-053",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Fixed help",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-054",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Sticky heading",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-055",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Layer ordering",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-056",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Inset overlay",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-057",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Background crop",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-058",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Gradient",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-059",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Focus ring",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-060",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Floating study guide",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-061",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Fluid gutters",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-062",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Fluid title",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-063",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Calculated width",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-064",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Breakpoint edge",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-065",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Landscape rail",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-066",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Print view",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-067",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Theme preference",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-068",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Motion preference",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-069",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Container rule",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-070",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Responsive reader",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-071",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Custom property",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-072",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Local theme",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-073",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Fallback color",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-074",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Cascade layers",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-075",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Gentle default",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-076",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Alternating rows",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-077",
+      "language": "CSS",
+      "kind": "view",
+      "title": "First and last",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-078",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Focus group",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-079",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Invalid field",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-080",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Token system",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-081",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Hover feedback",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-082",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Transition limits",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-083",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Transform lift",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-084",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Loading indicator",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-085",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Progress fill",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-086",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Disabled styling",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-087",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Touch sizing",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-088",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Scroll margin",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-089",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Resizing panel",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-090",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Feedback panel",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-091",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Dashboard base",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-092",
+      "language": "CSS",
+      "kind": "view",
+      "title": "App shell",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-093",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Mobile controls",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-094",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Progress cards",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-095",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Editor workspace",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-096",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Mentor window",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-097",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Readable themes",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-098",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Layout stress test",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-099",
+      "language": "CSS",
+      "kind": "view",
+      "title": "Release polish",
+      "root_cause": "No authored browser grading specification for this task.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CSS-100",
+      "language": "CSS",
+      "kind": "project",
+      "title": "Capstone · learning dashboard",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "JS-100",
+      "language": "JS",
+      "kind": "project",
+      "title": "Capstone · study planner",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TS-100",
+      "language": "TS",
+      "kind": "project",
+      "title": "Capstone · ticket desk",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PHP-100",
+      "language": "PHP",
+      "kind": "project",
+      "title": "Capstone · storefront",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "CS-100",
+      "language": "CS",
+      "kind": "project",
+      "title": "Capstone · library desk",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "RB-100",
+      "language": "RB",
+      "kind": "project",
+      "title": "Capstone · workshop calendar",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "GO-100",
+      "language": "GO",
+      "kind": "project",
+      "title": "Capstone · delivery tracker",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "RS-100",
+      "language": "RS",
+      "kind": "project",
+      "title": "Capstone · device monitor",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "KT-100",
+      "language": "KT",
+      "kind": "project",
+      "title": "Capstone · habit journal",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-061",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "First block",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-062",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Null branch",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-063",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Counter loop",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-064",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Range guard",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-065",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Bonus function",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-066",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Output parameter",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-067",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Read one row",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-068",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Single team total",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-069",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Change count",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-070",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Checkpoint · safe change",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-071",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Temporary staging",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-072",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Deduplicate first",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-073",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Batch guard",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-074",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Duplicate keys",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-075",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Rollback change",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-076",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Partial rollback",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-077",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Write audit",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-078",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Block missing parents",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-079",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Compare plans",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-080",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Checkpoint · repeatable load",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-081",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "PostgreSQL series",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-082",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Filtered count",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-083",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Ordered array",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-084",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Distinct winner",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-085",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "JSON extraction",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-086",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Lateral lookup",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-087",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Recursive list",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-088",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Return the row",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-089",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Conflict policy",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-090",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Refresh summary",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-091",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Project · ledger",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-092",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Project · import",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-093",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Project · lookup",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-094",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Project · adjustment",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-095",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Project · version gate",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-096",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Project · change history",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-097",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Project · recovery",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-098",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Project · ranking",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-099",
+      "language": "SQL",
+      "kind": "proc",
+      "title": "Project · reconcile",
+      "root_cause": "PostgreSQL procedure runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "SQL-100",
+      "language": "SQL",
+      "kind": "project",
+      "title": "Capstone · rewards report",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-061",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "First block",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-062",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Null branch",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-063",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Counter loop",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-064",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Range guard",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-065",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Bonus function",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-066",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Output parameter",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-067",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Read one row",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-068",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Single team total",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-069",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Change count",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-070",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Checkpoint · safe change",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-071",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Temporary staging",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-072",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Deduplicate first",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-073",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Batch guard",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-074",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Duplicate keys",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-075",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Rollback change",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-076",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Partial rollback",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-077",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Write audit",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-078",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Block missing parents",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-079",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Compare plans",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-080",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Checkpoint · repeatable load",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-081",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Anchored variable",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-082",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Whole row",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-083",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Cursor loop",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-084",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Explicit cursor",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-085",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Associative array",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-086",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Bulk collect",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-087",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "FORALL edits",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-088",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Package interface",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-089",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Custom exception",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-090",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Compound trigger",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-091",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Project · ledger",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-092",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Project · import",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-093",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Project · lookup",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-094",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Project · adjustment",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-095",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Project · version gate",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-096",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Project · change history",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-097",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Project · recovery",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-098",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Project · ranking",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-099",
+      "language": "PLS",
+      "kind": "proc",
+      "title": "Project · reconcile",
+      "root_cause": "Oracle/PL-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "PLS-100",
+      "language": "PLS",
+      "kind": "project",
+      "title": "Capstone · library package",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-061",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "First block",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-062",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Null branch",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-063",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Counter loop",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-064",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Range guard",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-065",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Bonus function",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-066",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Output parameter",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-067",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Read one row",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-068",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Single team total",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-069",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Change count",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-070",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Checkpoint · safe change",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-071",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Temporary staging",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-072",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Deduplicate first",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-073",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Batch guard",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-074",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Duplicate keys",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-075",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Rollback change",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-076",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Partial rollback",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-077",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Write audit",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-078",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Block missing parents",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-079",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Compare plans",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-080",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Checkpoint · repeatable load",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-081",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Top with ties",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-082",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Safe conversion",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-083",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Apply latest",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-084",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Output changes",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-085",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Temporary table",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-086",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Table variable",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-087",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Joined update",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-088",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Output procedure",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-089",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Error recovery",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-090",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Ordered aggregation",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-091",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Project · ledger",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-092",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Project · import",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-093",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Project · lookup",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-094",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Project · adjustment",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-095",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Project · version gate",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-096",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Project · change history",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-097",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Project · recovery",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-098",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Project · ranking",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-099",
+      "language": "TSQL",
+      "kind": "proc",
+      "title": "Project · reconcile",
+      "root_cause": "SQL Server/T-SQL runner required (proc task).",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    },
+    {
+      "task_id": "TSQL-100",
+      "language": "TSQL",
+      "kind": "project",
+      "title": "Capstone · training ledger",
+      "root_cause": "Capstone project requires manual evidence review; no automated pass allowed.",
+      "status": "BLOCKED_INFRASTRUCTURE"
+    }
+  ],
+  "summaryByLanguage": {
+    "C": 1,
+    "CPP": 1,
+    "JAVA": 1,
+    "PY": 1,
+    "HTML": 91,
+    "CSS": 93,
+    "JS": 1,
+    "TS": 1,
+    "PHP": 1,
+    "CS": 1,
+    "RB": 1,
+    "GO": 1,
+    "RS": 1,
+    "KT": 1,
+    "SQL": 40,
+    "PLS": 40,
+    "TSQL": 40
+  },
+  "summaryByKind": {
+    "project": 17,
+    "view": 182,
+    "proc": 117
+  }
+}

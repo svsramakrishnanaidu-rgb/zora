@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="zora icon">
+  <rect width="512" height="512" rx="96" fill="#070a12"/>
+  <circle cx="256" cy="230" r="150" fill="none" stroke="#22d3ee" stroke-width="10" opacity="0.35"/>
+  <path d="M150 150 L362 150 L150 362 L362 362" fill="none" stroke="#22d3ee" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="150" cy="150" r="18" fill="#fbbf24"/>
+  <circle cx="362" cy="362" r="18" fill="#fbbf24"/>
+  <path d="M110 430 H402" stroke="#22304d" stroke-width="8" stroke-linecap="round"/>
+</svg>

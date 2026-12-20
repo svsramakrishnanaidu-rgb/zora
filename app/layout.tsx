@@ -1,0 +1,61 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import { ProgressProvider } from "@/components/ProgressProvider";
+import { SiteServices } from "@/components/SiteServices";
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  title: {
+    default: "zora · learn DSA and full stack by building",
+    template: "%s · zora",
+  },
+  description:
+    "zora is a game world where beginners learn data structures, algorithms and full stack development by writing real code and checking it against real tests.",
+  applicationName: "zora",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/icon.svg" }],
+  },
+  openGraph: {
+    type: "website",
+    siteName: "zora",
+    title: "zora · learn DSA and full stack by building",
+    description: "Quests, a coding studio, Professor Zora mentor, reviews, interviews and a simulated software company. Every reward follows real evidence.",
+    url: SITE,
+    images: [{ url: "/hero-nexus.jpg", width: 1184, height: 666, alt: "zora learning world" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "zora · learn DSA and full stack by building",
+    description: "A learning game with real tests, real reviews and honest evidence.",
+    images: ["/hero-nexus.jpg"],
+  },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#070a12",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" data-motion="normal" data-contrast="normal">
+      <head>
+        {/* The two fonts that paint the first screen load before the CSS asks for them. */}
+        <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/space-grotesk-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/assets/zora/Banners/hunter-banner.webp" as="image" fetchPriority="high" />
+      </head>
+      <body className="min-h-dvh antialiased">
+        <ProgressProvider>{children}</ProgressProvider>
+        <SiteServices />
+      </body>
+    </html>
+  );
+}

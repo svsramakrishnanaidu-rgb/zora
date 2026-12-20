@@ -1,0 +1,103 @@
+{
+  "total_tasks": 1700,
+  "gradable_tasks": 1284,
+  "blocked_tasks": 416,
+  "labs": 500,
+  "languages": {
+    "C": {
+      "total": 100,
+      "gradable": 99,
+      "blocked": 1
+    },
+    "CPP": {
+      "total": 100,
+      "gradable": 99,
+      "blocked": 1
+    },
+    "JAVA": {
+      "total": 100,
+      "gradable": 99,
+      "blocked": 1
+    },
+    "PY": {
+      "total": 100,
+      "gradable": 99,
+      "blocked": 1
+    },
+    "HTML": {
+      "total": 100,
+      "gradable": 9,
+      "blocked": 91
+    },
+    "CSS": {
+      "total": 100,
+      "gradable": 7,
+      "blocked": 93
+    },
+    "JS": {
+      "total": 100,
+      "gradable": 79,
+      "blocked": 21
+    },
+    "TS": {
+      "total": 100,
+      "gradable": 99,
+      "blocked": 1
+    },
+    "PHP": {
+      "total": 100,
+      "gradable": 79,
+      "blocked": 21
+    },
+    "CS": {
+      "total": 100,
+      "gradable": 79,
+      "blocked": 21
+    },
+    "RB": {
+      "total": 100,
+      "gradable": 79,
+      "blocked": 21
+    },
+    "GO": {
+      "total": 100,
+      "gradable": 79,
+      "blocked": 21
+    },
+    "RS": {
+      "total": 100,
+      "gradable": 99,
+      "blocked": 1
+    },
+    "KT": {
+      "total": 100,
+      "gradable": 99,
+      "blocked": 1
+    },
+    "SQL": {
+      "total": 100,
+      "gradable": 60,
+      "blocked": 40
+    },
+    "PLS": {
+      "total": 100,
+      "gradable": 60,
+      "blocked": 40
+    },
+    "TSQL": {
+      "total": 100,
+      "gradable": 60,
+      "blocked": 40
+    }
+  },
+  "verify_scripts": {
+    "verify-all-tasks": "23811 assertions, 1700/1700 task audits passed, 0 failed, 1284 gradable, 500 labs, 0 failed",
+    "verify-grading": "160 checks passed, 0 failed",
+    "verify-languages": "55 checks passed, 0 failed",
+    "verify-ts-native": "83 checks passed, 0 failed",
+    "verify-progress": "9 checks passed, 0 failed",
+    "verify-labs": "1500 checks passed, 0 failed"
+  },
+  "typecheck": "tsc --noEmit passed",
+  "build": "next build --webpack compiled successfully"
+}

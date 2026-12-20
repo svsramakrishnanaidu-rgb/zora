@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-12-19T00:00:00.000Z",
+  "negativeTests": [
+    { "source": "verify-grading.ts", "description": "Deliberately incorrect submissions are checked to fail.", "result": "PASS" },
+    { "source": "verify-ts-native.ts", "description": "TS native compile checks verify both allowed and rejected programs.", "result": "PASS (prior run, 83 checks)" },
+    { "source": "web-specs.ts", "description": "Web grader blocks network and disables JavaScript in the browser context.", "result": "Specs present for 16 tasks" },
+    { "source": "gradeProgramTask", "description": "Blank input returns failed without counting as a failed check.", "result": "Implemented" },
+    { "source": "exec-graders.ts", "description": "Infrastructure failures return unavailable (no XP loss).", "result": "Implemented" }
+  ],
+  "falsePositiveGrading": "None observed in automated checks."
+}

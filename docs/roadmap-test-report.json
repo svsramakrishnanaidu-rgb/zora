@@ -1,0 +1,188 @@
+{
+  "at": "2026-12-16T02:23:13.027Z",
+  "base": "https://zora-ed67zk-preview.freebuff.site",
+  "passed": 36,
+  "failed": 0,
+  "results": [
+    {
+      "name": "desktop 1366x900: one toggle changes only its group",
+      "pass": true,
+      "detail": "changed=1"
+    },
+    {
+      "name": "desktop 1366x900: lesson and quest links present",
+      "pass": true,
+      "detail": "25 links, sample=/quest/dsa-01,/skill-tree,#main"
+    },
+    {
+      "name": "desktop 1366x900: no horizontal overflow",
+      "pass": true,
+      "detail": "1366/1366"
+    },
+    {
+      "name": "desktop 1366x900: no overlapping rows",
+      "pass": true,
+      "detail": "overlaps=0"
+    },
+    {
+      "name": "desktop 1366x900: no duplicate rows",
+      "pass": true,
+      "detail": "duplicates=0"
+    },
+    {
+      "name": "desktop 1366x900: Enter toggles once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop 1366x900: Space toggles once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop 1366x900: no overlap or duplicate rows during 30 s idle",
+      "pass": true,
+      "detail": "worst=0"
+    },
+    {
+      "name": "desktop 1366x900: expanded groups unchanged for 30 s idle",
+      "pass": true,
+      "detail": "open=falsefalsetruetruetruetruetruetruetruetruetruetrue samples=60"
+    },
+    {
+      "name": "desktop 1366x900: scroll top and height unchanged for 30 s idle",
+      "pass": true,
+      "detail": "top=11526 height=12426"
+    },
+    {
+      "name": "desktop 1366x900: 50 rapid toggles end consistently",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop 1366x900: visible rows still valid after idle",
+      "pass": true,
+      "detail": "rows=106"
+    },
+    {
+      "name": "desktop 1366x900: no horizontal overflow after toggles",
+      "pass": true,
+      "detail": "1366/1366"
+    },
+    {
+      "name": "desktop 1366x900: choice survives reload",
+      "pass": true,
+      "detail": "falsefalsetruetruetruetruetruetruetruetruetruetrue -> falsefalsetruetruetruetruetruetruetruetruetruetrue"
+    },
+    {
+      "name": "desktop 1366x900: path switch restores original path choices",
+      "pass": true,
+      "detail": "falsefalsetruetruetruetruetruetruetruetruetruetrue -> falsefalsetruetruetruetruetruetruetruetruetruetrue"
+    },
+    {
+      "name": "desktop 1366x900: other path keeps its own choice",
+      "pass": true,
+      "detail": "truetruetruetruetrue -> truefalsetruetruetrue -> truefalsetruetruetrue"
+    },
+    {
+      "name": "desktop 1366x900: zero console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop 1366x900: toggling works when storage is blocked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile 375x812: one toggle changes only its group",
+      "pass": true,
+      "detail": "changed=1"
+    },
+    {
+      "name": "mobile 375x812: lesson and quest links present",
+      "pass": true,
+      "detail": "25 links, sample=/quest/dsa-01,/skill-tree,#main"
+    },
+    {
+      "name": "mobile 375x812: no horizontal overflow",
+      "pass": true,
+      "detail": "375/375"
+    },
+    {
+      "name": "mobile 375x812: no overlapping rows",
+      "pass": true,
+      "detail": "overlaps=0"
+    },
+    {
+      "name": "mobile 375x812: no duplicate rows",
+      "pass": true,
+      "detail": "duplicates=0"
+    },
+    {
+      "name": "mobile 375x812: Enter toggles once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile 375x812: Space toggles once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile 375x812: no overlap or duplicate rows during 30 s idle",
+      "pass": true,
+      "detail": "worst=0"
+    },
+    {
+      "name": "mobile 375x812: expanded groups unchanged for 30 s idle",
+      "pass": true,
+      "detail": "open=falsefalsetruetruetruetruetruetruetruetruetruetrue samples=60"
+    },
+    {
+      "name": "mobile 375x812: scroll top and height unchanged for 30 s idle",
+      "pass": true,
+      "detail": "top=18870 height=19682"
+    },
+    {
+      "name": "mobile 375x812: 50 rapid toggles end consistently",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile 375x812: visible rows still valid after idle",
+      "pass": true,
+      "detail": "rows=106"
+    },
+    {
+      "name": "mobile 375x812: no horizontal overflow after toggles",
+      "pass": true,
+      "detail": "375/375"
+    },
+    {
+      "name": "mobile 375x812: choice survives reload",
+      "pass": true,
+      "detail": "falsefalsetruetruetruetruetruetruetruetruetruetrue -> falsefalsetruetruetruetruetruetruetruetruetruetrue"
+    },
+    {
+      "name": "mobile 375x812: path switch restores original path choices",
+      "pass": true,
+      "detail": "falsefalsetruetruetruetruetruetruetruetruetruetrue -> falsefalsetruetruetruetruetruetruetruetruetruetrue"
+    },
+    {
+      "name": "mobile 375x812: other path keeps its own choice",
+      "pass": true,
+      "detail": "truetruetruetruetrue -> truefalsetruetruetrue -> truefalsetruetruetrue"
+    },
+    {
+      "name": "mobile 375x812: zero console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile 375x812: toggling works when storage is blocked",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "zora · CodeQuest",
+  "short_name": "zora",
+  "description": "Learn data structures, algorithms and full stack development by writing real code and passing real tests.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070a12",
+  "theme_color": "#070a12",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Dashboard", "url": "/dashboard" },
+    { "name": "Quest map", "url": "/quests" },
+    { "name": "Arena", "url": "/arena" }
+  ]
+}

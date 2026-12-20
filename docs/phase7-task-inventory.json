@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-19T00:00:00.000Z",
+  "totalTasks": 1700,
+  "verifiedRuntimePass": 0,
+  "implementedNotExecuted": 0,
+  "externallyBlocked": 416,
+  "pendingHumanReview": 17,
+  "notImplemented": 0,
+  "note": "No fresh runtime execution performed. Website/live API testing forbidden by master protocol. Counts reflect declared grader support only, not verified execution.",
+  "blockedBreakdown": {
+    "htmlCssMissingSpecs": 182,
+    "sqlProcTasks": 117,
+    "capstones": 17,
+    "nativeNonTsTasks": 100
+  }
+}

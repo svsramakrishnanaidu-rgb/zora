@@ -1,0 +1,283 @@
+{
+  "routes": [
+    {
+      "href": "/dashboard",
+      "status": 200,
+      "finalUrl": "/dashboard"
+    },
+    {
+      "href": "/learn",
+      "status": 200,
+      "finalUrl": "/learn"
+    },
+    {
+      "href": "/practice",
+      "status": 200,
+      "finalUrl": "/practice"
+    },
+    {
+      "href": "/studio",
+      "status": 200,
+      "finalUrl": "/studio"
+    },
+    {
+      "href": "/roadmap",
+      "status": 200,
+      "finalUrl": "/roadmap"
+    },
+    {
+      "href": "/rpg",
+      "status": 200,
+      "finalUrl": "/rpg"
+    },
+    {
+      "href": "/quests",
+      "status": 200,
+      "finalUrl": "/quests"
+    },
+    {
+      "href": "/arena",
+      "status": 200,
+      "finalUrl": "/arena"
+    },
+    {
+      "href": "/achievements",
+      "status": 200,
+      "finalUrl": "/achievements"
+    },
+    {
+      "href": "/final-dungeon",
+      "status": 200,
+      "finalUrl": "/final-dungeon"
+    },
+    {
+      "href": "/skill-tree",
+      "status": 200,
+      "finalUrl": "/skill-tree"
+    },
+    {
+      "href": "/analytics",
+      "status": 200,
+      "finalUrl": "/analytics"
+    },
+    {
+      "href": "/planner",
+      "status": 200,
+      "finalUrl": "/planner"
+    },
+    {
+      "href": "/twin",
+      "status": 200,
+      "finalUrl": "/twin"
+    },
+    {
+      "href": "/mistake-dungeon",
+      "status": 200,
+      "finalUrl": "/mistake-dungeon"
+    },
+    {
+      "href": "/project-generator",
+      "status": 200,
+      "finalUrl": "/project-generator"
+    },
+    {
+      "href": "/story",
+      "status": 200,
+      "finalUrl": "/story"
+    },
+    {
+      "href": "/boss",
+      "status": 200,
+      "finalUrl": "/boss"
+    },
+    {
+      "href": "/mentor",
+      "status": 200,
+      "finalUrl": "/mentor"
+    },
+    {
+      "href": "/curriculum",
+      "status": 200,
+      "finalUrl": "/curriculum"
+    },
+    {
+      "href": "/bookmarks",
+      "status": 200,
+      "finalUrl": "/bookmarks"
+    },
+    {
+      "href": "/lobby",
+      "status": 200,
+      "finalUrl": "/lobby"
+    },
+    {
+      "href": "/community",
+      "status": 200,
+      "finalUrl": "/community"
+    },
+    {
+      "href": "/guilds",
+      "status": 200,
+      "finalUrl": "/guilds"
+    },
+    {
+      "href": "/leaderboard",
+      "status": 200,
+      "finalUrl": "/leaderboard"
+    },
+    {
+      "href": "/interview",
+      "status": 200,
+      "finalUrl": "/interview"
+    },
+    {
+      "href": "/career",
+      "status": 200,
+      "finalUrl": "/career"
+    },
+    {
+      "href": "/company",
+      "status": 200,
+      "finalUrl": "/company"
+    },
+    {
+      "href": "/internet-lab",
+      "status": 200,
+      "finalUrl": "/internet-lab"
+    },
+    {
+      "href": "/teach-zeo",
+      "status": 200,
+      "finalUrl": "/teach-zeo"
+    },
+    {
+      "href": "/profile",
+      "status": 200,
+      "finalUrl": "/profile"
+    },
+    {
+      "href": "/account",
+      "status": 200,
+      "finalUrl": "/account"
+    },
+    {
+      "href": "/downloads",
+      "status": 200,
+      "finalUrl": "/downloads"
+    },
+    {
+      "href": "/settings/performance",
+      "status": 200,
+      "finalUrl": "/settings/performance"
+    },
+    {
+      "href": "/settings/memory",
+      "status": 200,
+      "finalUrl": "/settings/memory"
+    },
+    {
+      "href": "/help",
+      "status": 200,
+      "finalUrl": "/help"
+    }
+  ],
+  "customization": {
+    "twilightSaved": true,
+    "bannerCropSaved": true,
+    "twilightReloadSrc": "/assets/zora/Banners/twilight.webp",
+    "avatarUploaded": true,
+    "avatarCropSaved": true,
+    "media": {
+      "status": 200,
+      "type": "image/webp",
+      "size": 54132
+    },
+    "persistedAvatarSrc": "/api/profile/media/9e426724-d7e1-41cd-9183-270049862748/avatar?v=mxvhn7di",
+    "persistedBannerSrc": "/assets/zora/Banners/twilight.webp",
+    "invalidUpload": {
+      "status": 415,
+      "body": {
+        "ok": false,
+        "message": "The image could not be processed. Use a valid PNG, JPEG or WebP image."
+      }
+    },
+    "restoredDefaults": true
+  },
+  "consoleErrors": [
+    "http://127.0.0.1:3102/dashboard :: Failed to load resource: the server responded with a status of 415 (Unsupported Media Type)"
+  ],
+  "overflow": {
+    "360x800": {
+      "/dashboard": false,
+      "/learn": false,
+      "/practice": false,
+      "/rpg": false,
+      "/profile": false,
+      "/settings": false,
+      "/studio": false
+    },
+    "390x844": {
+      "/dashboard": false,
+      "/learn": false,
+      "/practice": false,
+      "/rpg": false,
+      "/profile": false,
+      "/settings": false,
+      "/studio": false
+    },
+    "430x932": {
+      "/dashboard": false,
+      "/learn": false,
+      "/practice": false,
+      "/rpg": false,
+      "/profile": false,
+      "/settings": false,
+      "/studio": false
+    },
+    "768x1024": {
+      "/dashboard": false,
+      "/learn": false,
+      "/practice": false,
+      "/rpg": false,
+      "/profile": false,
+      "/settings": false,
+      "/studio": false
+    },
+    "1024x768": {
+      "/dashboard": false,
+      "/learn": false,
+      "/practice": false,
+      "/rpg": false,
+      "/profile": false,
+      "/settings": false,
+      "/studio": false
+    },
+    "1366x768": {
+      "/dashboard": false,
+      "/learn": false,
+      "/practice": false,
+      "/rpg": false,
+      "/profile": false,
+      "/settings": false,
+      "/studio": false
+    },
+    "1586x992": {
+      "/dashboard": false,
+      "/learn": false,
+      "/practice": false,
+      "/rpg": false,
+      "/profile": false,
+      "/settings": false,
+      "/studio": false
+    },
+    "1920x1080": {
+      "/dashboard": false,
+      "/learn": false,
+      "/practice": false,
+      "/rpg": false,
+      "/profile": false,
+      "/settings": false,
+      "/studio": false
+    }
+  }
+}

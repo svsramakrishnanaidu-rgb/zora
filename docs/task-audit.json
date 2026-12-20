@@ -1,0 +1,130 @@
+{
+  "generatedAt": "2026-12-20T11:45:30.793Z",
+  "learnTasks": {
+    "total": 1500,
+    "passed": 1500,
+    "failed": 0,
+    "gradable": 1489,
+    "untestedExecution": 1500
+  },
+  "labs": {
+    "total": 500,
+    "passed": 500,
+    "failed": 0
+  },
+  "assertions": 21429,
+  "failures": [],
+  "perTrack": {
+    "C": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "CPP": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "JAVA": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "PY": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "HTML": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 100,
+      "hiddenTasks": 0
+    },
+    "CSS": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 100,
+      "hiddenTasks": 0
+    },
+    "JS": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "TS": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 100,
+      "hiddenTasks": 3
+    },
+    "PHP": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "CS": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "RB": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 4
+    },
+    "GO": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "RS": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "KT": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 99,
+      "hiddenTasks": 3
+    },
+    "SQL": {
+      "total": 100,
+      "passed": 100,
+      "failed": 0,
+      "gradable": 100,
+      "hiddenTasks": 0
+    }
+  },
+  "hiddenCodeTasks": 37,
+  "fixedInThisAudit": {
+    "quoteWrappedCheckValues": 163,
+    "affectedTasks": 121,
+    "misleadingFirstTaskInstructions": 12
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "at": "2026-12-18T00:56:25.044Z",
+  "base": "http://127.0.0.1:3100",
+  "routesChecked": 46,
+  "issues": [],
+  "summary": [
+    {
+      "route": "/dashboard",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/dashboard"
+    },
+    {
+      "route": "/learn",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/learn"
+    },
+    {
+      "route": "/learn/HTML",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/learn/HTML"
+    },
+    {
+      "route": "/learn/HTML/1",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/learn/HTML/1"
+    },
+    {
+      "route": "/practice",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/practice"
+    },
+    {
+      "route": "/practice/1",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/practice/1"
+    },
+    {
+      "route": "/profile",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/profile"
+    },
+    {
+      "route": "/final-dungeon",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/final-dungeon"
+    },
+    {
+      "route": "/roadmap",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/roadmap"
+    },
+    {
+      "route": "/quests",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/quests"
+    },
+    {
+      "route": "/studio",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/studio"
+    },
+    {
+      "route": "/mentor",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/mentor"
+    },
+    {
+      "route": "/help",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/help"
+    },
+    {
+      "route": "/developer",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/developer"
+    },
+    {
+      "route": "/account",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/login?next=%2Faccount"
+    },
+    {
+      "route": "/skill-tree",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/skill-tree"
+    },
+    {
+      "route": "/curriculum",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/curriculum"
+    },
+    {
+      "route": "/bookmarks",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/bookmarks"
+    },
+    {
+      "route": "/achievements",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/achievements"
+    },
+    {
+      "route": "/start",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/start"
+    },
+    {
+      "route": "/login",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/login"
+    },
+    {
+      "route": "/privacy",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/privacy"
+    },
+    {
+      "route": "/terms",
+      "viewport": "desktop",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/terms"
+    },
+    {
+      "route": "/dashboard",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/dashboard"
+    },
+    {
+      "route": "/learn",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/learn"
+    },
+    {
+      "route": "/learn/HTML",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/learn/HTML"
+    },
+    {
+      "route": "/learn/HTML/1",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/learn/HTML/1"
+    },
+    {
+      "route": "/practice",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/practice"
+    },
+    {
+      "route": "/practice/1",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/practice/1"
+    },
+    {
+      "route": "/profile",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/profile"
+    },
+    {
+      "route": "/final-dungeon",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/final-dungeon"
+    },
+    {
+      "route": "/roadmap",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/roadmap"
+    },
+    {
+      "route": "/quests",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/quests"
+    },
+    {
+      "route": "/studio",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/studio"
+    },
+    {
+      "route": "/mentor",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/mentor"
+    },
+    {
+      "route": "/help",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/help"
+    },
+    {
+      "route": "/developer",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/developer"
+    },
+    {
+      "route": "/account",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/login?next=%2Faccount"
+    },
+    {
+      "route": "/skill-tree",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/skill-tree"
+    },
+    {
+      "route": "/curriculum",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/curriculum"
+    },
+    {
+      "route": "/bookmarks",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/bookmarks"
+    },
+    {
+      "route": "/achievements",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/achievements"
+    },
+    {
+      "route": "/start",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/start"
+    },
+    {
+      "route": "/login",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/login"
+    },
+    {
+      "route": "/privacy",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/privacy"
+    },
+    {
+      "route": "/terms",
+      "viewport": "mobile",
+      "status": 200,
+      "overflow": 0,
+      "finalUrl": "/terms"
+    }
+  ]
+}

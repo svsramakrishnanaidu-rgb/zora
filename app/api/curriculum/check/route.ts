@@ -1,0 +1,57 @@
+import { NextResponse } from "next/server";
+import { MAX_SOURCE, gradeCodeTask } from "@/lib/curriculum/v2/exec-graders";
+import { currentSession } from "@/lib/auth/session";
+import { dbConfigured } from "@/lib/db";
+import { recordAccountPass } from "@/lib/curriculum/v2/progress-server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * Server-side Check Answer endpoint. Learner code is graded here, never in the
+ * browser, so a learner cannot claim a pass by editing client code.
+ */
+export async function POST(request: Request) {
+  let body: { taskId?: unknown; code?: unknown };
+  try {
+    body = (await request.json()) as { taskId?: unknown; code?: unknown };
+  } catch {
+    return NextResponse.json(
+      { status: "unavailable", results: [], message: "Bad request. Your draft is kept. Press Check Answer to retry." },
+      { status: 400, headers: { "cache-control": "no-store" } },
+    );
+  }
+  const taskId = typeof body.taskId === "string" ? body.taskId : "";
+  const code = typeof body.code === "string" ? body.code : "";
+  if (!/^(?:LAB|[A-Z]{1,4})-\d{3}$/.test(taskId)) {
+    return NextResponse.json(
+      { status: "unavailable", results: [], message: "Unknown task id. Nothing was graded." },
+      { status: 400, headers: { "cache-control": "no-store" } },
+    );
+  }
+  if (code.length > MAX_SOURCE) {
+    return NextResponse.json(
+      { status: "failed", results: [], message: "The code is too long to grade. Keep it below 40,000 characters." },
+      { headers: { "cache-control": "no-store" } },
+    );
+  }
+  try {
+    const result = await gradeCodeTask(taskId, code);
+    // A verified pass is stored on the account immediately. A failure updates
+    // the local state and syncs through /api/progress, so it is counted once.
+    if (result.status === "passed" && dbConfigured()) {
+      try {
+        const user = await currentSession();
+        if (user) await recordAccountPass(user.id, taskId, new Date().toISOString());
+      } catch {
+        /* account mirror is best effort; grading result is unchanged */
+      }
+    }
+    return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
+  } catch {
+    return NextResponse.json(
+      { status: "unavailable", results: [], message: "The grader hit a system error. Your draft is kept. Press Check Answer to retry." },
+      { status: 500, headers: { "cache-control": "no-store" } },
+    );
+  }
+}

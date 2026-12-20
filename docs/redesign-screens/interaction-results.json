@@ -1,0 +1,85 @@
+{
+  "checks": {
+    "notifications dropdown opens": {
+      "ok": true,
+      "detail": "Notifications\n\n0 unread\nVerified pass: GO-041 earned +10 XP.\n12/20/2026, 10:14:39 AM\nYou are Level 1, Rank E · Beginner Hunter. 1476 Learn tasks remain to Level 100.\nActive curriculum: 15 languages, 1,500 Learn tasks and 500 Practice labs. PL/SQL and T-SQL history is archived and preserved."
+    },
+    "account dropdown actions": {
+      "ok": true,
+      "detail": "Hunter |  | Profile and account |  | Profile | Customize profile | Settings | Account and sign in | Log out"
+    },
+    "Ctrl+K opens global search": {
+      "ok": true
+    },
+    "global search finds Rust": {
+      "ok": true,
+      "detail": "Rust\nLanguage · 100 Learn tasks\nRust RS-001 · Open the device monitor\nLearn · RS-001\nRust RS-002 · Label a device\nLearn · RS-002 · Locked: finish RS-001\nRust RS-003 · Remaining capacity\nLearn · RS-003 · Locked: finish RS-002\nRust RS-004 · Batch size\nLearn · RS-004 · Locked: finish RS-003\nRust RS-005"
+    },
+    "command palette closes": {
+      "ok": true
+    },
+    "sidebar collapses to 76px": {
+      "ok": true,
+      "detail": {
+        "widthBefore": 255,
+        "widthCollapsed": 76
+      }
+    },
+    "sidebar expands to 255px": {
+      "ok": true,
+      "detail": {
+        "widthRestored": 255
+      }
+    },
+    "RankUp overlay renders new badge and title": {
+      "ok": true,
+      "detail": "RANK UP |  | Rank D |  | Rising Hunter |  | Level 10 · Rank D · Rising Hunter |  | Skip animation"
+    },
+    "overlay skip dismisses": {
+      "ok": true
+    },
+    "Zora launcher visible": {
+      "ok": true,
+      "detail": {
+        "x": 1361.59375,
+        "y": 864,
+        "width": 208.40625,
+        "height": 112
+      }
+    },
+    "Zora mascot drag saves position": {
+      "ok": true,
+      "detail": {
+        "stored": "{\"x\":1101.59375,\"y\":724}",
+        "from": 1361.59375,
+        "to": 1101.59375
+      }
+    },
+    "Professor Zora chat opens": {
+      "ok": true
+    },
+    "workspace has Run Code and Check Answer": {
+      "ok": true
+    },
+    "workspace editor rendered": {
+      "ok": true
+    },
+    "workspace mobile no horizontal overflow": {
+      "ok": true,
+      "detail": false
+    },
+    "logout returns to login page": {
+      "ok": true,
+      "detail": "http://127.0.0.1:3102/login"
+    },
+    "login restores account progress": {
+      "ok": true,
+      "detail": {
+        "completionsBefore": 26,
+        "completionsAfter": 26
+      }
+    }
+  },
+  "consoleErrors": [],
+  "notificationsCount": 3
+}

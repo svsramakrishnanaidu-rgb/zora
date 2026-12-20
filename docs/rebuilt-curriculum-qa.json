@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-20T11:26:27.417Z",
+  "curriculumVersion": 2,
+  "exerciseVersion": "2026.12-rebuild-1",
+  "tracks": {
+    "CSS": {
+      "tasks": 100,
+      "passed": 100,
+      "publicCases": 300,
+      "hiddenCases": 200,
+      "wrongRejected": 100
+    },
+    "HTML": {
+      "tasks": 100,
+      "passed": 100,
+      "publicCases": 300,
+      "hiddenCases": 200,
+      "wrongRejected": 100
+    },
+    "SQL": {
+      "tasks": 100,
+      "passed": 100,
+      "publicCases": 300,
+      "hiddenCases": 200,
+      "wrongRejected": 100
+    },
+    "TS": {
+      "tasks": 100,
+      "passed": 100,
+      "publicCases": 300,
+      "hiddenCases": 200,
+      "wrongRejected": 100
+    }
+  },
+  "totals": {
+    "tasks": 400,
+    "passed": 400,
+    "failed": 0,
+    "publicCases": 1200,
+    "hiddenCases": 800,
+    "wrongRejected": 400
+  },
+  "failures": []
+}

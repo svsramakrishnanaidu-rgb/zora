@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="zora icon">
+  <rect width="512" height="512" fill="#070a12"/>
+  <circle cx="256" cy="256" r="170" fill="none" stroke="#22d3ee" stroke-width="8" opacity="0.3"/>
+  <path d="M168 168 L344 168 L168 344 L344 344" fill="none" stroke="#22d3ee" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
