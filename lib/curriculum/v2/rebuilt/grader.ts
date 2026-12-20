@@ -376,24 +376,11 @@ function tsDiagnostics(ts: TypeScriptModule, source: string, filePath: string): 
     .map((diagnostic) => `${ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")} (TS${diagnostic.code})`);
 }
 
-function findBun(): string | null {
-  for (const cmd of [process.env.FREEBUFF_BUN, "bun"]) {
-    if (!cmd) continue;
-    try {
-      const result = spawnSync(cmd, ["--version"], { timeout: 4000, windowsHide: true, stdio: "ignore" });
-      if (!result.error && result.status === 0) return cmd;
-    } catch {
-      /* keep looking */
-    }
-  }
-  return null;
-}
-
-const TS_HARNESS = `import * as mod from "./learner.ts";
-const input = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
-const cases = input.cases as { args: unknown[]; expected: unknown }[];
-const fnName = input.exportName as string;
-function same(a: unknown, b: unknown): boolean {
+const TS_HARNESS = `const fs = require("node:fs");
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const cases = input.cases;
+const fnName = input.exportName;
+function same(a, b) {
   if (a === b) return true;
   if (typeof a === "number" && typeof b === "number" && Number.isNaN(a) && Number.isNaN(b)) return true;
   if (typeof a !== typeof b || a === null || b === null) return false;
@@ -402,44 +389,65 @@ function same(a: unknown, b: unknown): boolean {
     return a.every((item, i) => same(item, b[i]));
   }
   if (typeof a === "object") {
-    const ra = a as Record<string, unknown>;
-    const rb = b as Record<string, unknown>;
+    const ra = a;
+    const rb = b;
     const keys = Object.keys(ra);
     if (keys.length !== Object.keys(rb).length) return false;
     return keys.every((key) => same(ra[key], rb[key]));
   }
   return false;
 }
-const fn = (mod as Record<string, unknown>)[fnName];
-const out = [];
-for (const item of cases) {
-  if (typeof fn !== "function") {
-    out.push({ pass: false, actual: "export '" + fnName + "' is missing or not a function", error: "missing export" });
-    continue;
+async function main() {
+  const mod = require("./learner.js");
+  const fn = mod && (mod[fnName] || (mod.default && mod.default[fnName]));
+  const out = [];
+  for (const item of cases) {
+    if (typeof fn !== "function") {
+      out.push({ pass: false, actual: "export '" + fnName + "' is missing or not a function", error: "missing export" });
+      continue;
+    }
+    try {
+      const actual = await fn(...item.args);
+      out.push({ pass: same(actual, item.expected), actual: JSON.stringify(actual) ?? String(actual), error: "" });
+    } catch (error) {
+      out.push({ pass: false, actual: "Runtime error: " + (error instanceof Error ? error.message : String(error)), error: "runtime" });
+    }
   }
-  try {
-    const actual = await (fn as (...args: unknown[]) => unknown)(...item.args);
-    out.push({ pass: same(actual, item.expected), actual: JSON.stringify(actual) ?? String(actual), error: "" });
-  } catch (error) {
-    out.push({ pass: false, actual: "Runtime error: " + (error instanceof Error ? error.message : String(error)), error: "runtime" });
-  }
+  console.log(JSON.stringify(out));
 }
-console.log(JSON.stringify(out));
+main().catch((error) => {
+  console.error(error instanceof Error ? error.stack || error.message : String(error));
+  process.exit(1);
+});
 `;
 
 type CaseRun = { pass: boolean; actual: string; error?: string };
 
-function runTsCasesLocal(bun: string, code: string, spec: TsSpecJson): Promise<{ results: CaseRun[] } | { infra: string } | { error: string }> {
+async function runTsCasesNode(code: string, spec: TsSpecJson): Promise<{ results: CaseRun[] } | { infra: string } | { error: string }> {
+  let tsModule: typeof import("typescript");
+  try {
+    tsModule = await import("typescript");
+  } catch {
+    return { infra: "The TypeScript compiler is not available on this server." };
+  }
   const dir = mkdtempSync(join(tmpdir(), "zora-tsrebuilt-"));
   try {
-    writeFileSync(join(dir, "learner.ts"), code, "utf8");
-    writeFileSync(join(dir, "harness.ts"), TS_HARNESS, "utf8");
+    const compiled = tsModule.transpileModule(code, {
+      compilerOptions: {
+        module: tsModule.ModuleKind.CommonJS,
+        target: tsModule.ScriptTarget.ES2020,
+        esModuleInterop: true,
+        strict: true,
+      },
+    }).outputText;
+    writeFileSync(join(dir, "learner.js"), compiled, "utf8");
+    writeFileSync(join(dir, "harness.js"), TS_HARNESS, "utf8");
     const cases = [...spec.cases, ...spec.hidden];
     return new Promise((resolve) => {
       let stdout = "";
       let stderr = "";
       let settled = false;
-      const child = spawn(bun, [join(dir, "harness.ts")], {
+      const child = spawn(process.execPath, [join(dir, "harness.js")], {
         cwd: dir,
         windowsHide: true,
         env: {
@@ -605,9 +613,7 @@ export async function gradeTsRebuilt(taskId: string, code: string): Promise<Grad
   if (spec.env === "dom") {
     run = await runTsCasesDom(ts, code, spec);
   } else {
-    const bun = findBun();
-    if (!bun) return unavailable("The TypeScript runtime (Bun) is not available on this server. Your draft is kept.");
-    run = await runTsCasesLocal(bun, code, spec);
+    run = await runTsCasesNode(code, spec);
   }
   if ("infra" in run) return unavailable(`${run.infra} Your draft is kept and no failure was counted.`);
   if ("error" in run) {
@@ -660,9 +666,7 @@ export async function runTsRebuiltPreview(taskId: string, code: string): Promise
   let run: { results: CaseRun[] } | { infra: string } | { error: string };
   if (spec.env === "dom") run = await runTsCasesDom(ts, code, first);
   else {
-    const bun = findBun();
-    if (!bun) return { ok: false, stdout: "", stderr: "Bun is not installed.", timedOut: false, ms: Date.now() - started };
-    run = await runTsCasesLocal(bun, code, first);
+    run = await runTsCasesNode(code, first);
   }
   if ("infra" in run) return { ok: false, stdout: "", stderr: run.infra, timedOut: false, ms: Date.now() - started };
   if ("error" in run) return { ok: false, stdout: "", stderr: run.error, timedOut: /No result/.test(run.error), ms: Date.now() - started };
@@ -734,8 +738,12 @@ async function runSqlCase(
 export async function gradeSqlRebuilt(taskId: string, code: string): Promise<GradeResult> {
   const spec = SPECS[taskId] as SqlSpecJson | undefined;
   if (!spec || spec.kind !== "sql") return unavailable("This SQL task has no fixture spec, so nothing was graded.");
-  const pgliteModule = await loadNodeOnlyModule<typeof import("@electric-sql/pglite")>("@electric-sql/pglite");
-  if (!pgliteModule) return unavailable("The PostgreSQL runner (PGlite) is not installed on this server. Check Answer stays off.");
+  let pgliteModule: typeof import("@electric-sql/pglite");
+  try {
+    pgliteModule = await import("@electric-sql/pglite");
+  } catch {
+    return unavailable("The PostgreSQL runner (PGlite) is not installed on this server. Check Answer stays off.");
+  }
   const db = new pgliteModule.PGlite({ dataDir: "memory://" });
   try {
     await db.waitReady;
@@ -790,8 +798,12 @@ export async function runSqlRebuiltPreview(taskId: string, code: string): Promis
   const spec = SPECS[taskId] as SqlSpecJson | undefined;
   if (!spec || spec.kind !== "sql") return null;
   const started = Date.now();
-  const pgliteModule = await loadNodeOnlyModule<typeof import("@electric-sql/pglite")>("@electric-sql/pglite");
-  if (!pgliteModule) return { ok: false, fields: [], rows: [], actual: "", error: "PGlite is not installed.", ms: Date.now() - started };
+  let pgliteModule: typeof import("@electric-sql/pglite");
+  try {
+    pgliteModule = await import("@electric-sql/pglite");
+  } catch {
+    return { ok: false, fields: [], rows: [], actual: "", error: "PGlite is not installed.", ms: Date.now() - started };
+  }
   const db = new pgliteModule.PGlite({ dataDir: "memory://" });
   try {
     await db.waitReady;

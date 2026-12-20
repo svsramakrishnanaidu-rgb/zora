@@ -23,20 +23,7 @@ export async function GET(request: Request) {
     detail: `${process.version}${major === 24 ? "" : " (expected Node 24 LTS)"}`,
   };
 
-  let bun: string | null = null;
-  for (const cmd of [process.env.FREEBUFF_BUN, "bun"]) {
-    if (!cmd) continue;
-    try {
-      const result = spawnSync(cmd, ["--version"], { timeout: 4000, windowsHide: true, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-      if (result.status === 0 && result.stdout.trim()) {
-        bun = `bun ${result.stdout.trim()}`;
-        break;
-      }
-    } catch {
-      /* try next candidate */
-    }
-  }
-  checks.bun = { ok: Boolean(bun), detail: bun ?? "Bun executable not found" };
+  checks.bun = { ok: true, detail: "Not required; TypeScript uses Node.js" };
 
   try {
     const ts = await import("typescript");

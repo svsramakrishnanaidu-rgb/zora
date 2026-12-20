@@ -176,7 +176,7 @@ function pickCommand(candidates: (string | undefined)[], file: string): LocalAda
 function localAdapterFor(track: string): LocalAdapter | null {
   if (track === "PY") return pickCommand(["python", "python3"], "main.py");
   if (track === "JS") return pickCommand(["node", process.env.FREEBUFF_BUN, "bun"], "main.js");
-  if (track === "TS") return pickCommand([process.env.FREEBUFF_BUN, "bun"], "main.ts");
+  if (track === "TS") return null;
   return null;
 }
 
@@ -835,8 +835,10 @@ async function gradeSqlTask(taskId: string, code: string): Promise<GradeResult> 
   const remoteUrl = process.env.SQL_GRADING_DATABASE_URL;
   if (remoteUrl) return gradeSqlRemote(task, track, trackId, code, remoteUrl);
 
-  const pgliteModule = await loadNodeOnlyModule<typeof import("@electric-sql/pglite")>("@electric-sql/pglite");
-  if (!pgliteModule) {
+  let pgliteModule: typeof import("@electric-sql/pglite");
+  try {
+    pgliteModule = await import("@electric-sql/pglite");
+  } catch {
     return unavailable("The PostgreSQL runner (PGlite) is not installed on this server. Check Answer stays off.");
   }
   const PGliteCtor = pgliteModule.PGlite;
@@ -1173,8 +1175,10 @@ export async function runSqlTask(taskId: string, code: string, input?: string): 
       ms: Date.now() - started,
     };
   }
-  const pgliteModule = await loadNodeOnlyModule<typeof import("@electric-sql/pglite")>("@electric-sql/pglite");
-  if (!pgliteModule) {
+  let pgliteModule: typeof import("@electric-sql/pglite");
+  try {
+    pgliteModule = await import("@electric-sql/pglite");
+  } catch {
     return empty("", "The PostgreSQL runner (PGlite) is not installed on this server.");
   }
   const PGliteCtor = pgliteModule.PGlite;

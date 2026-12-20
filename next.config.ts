@@ -32,12 +32,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   serverExternalPackages: ["@electric-sql/pglite"],
+  outputFileTracingIncludes: {
+    "/api/curriculum/*": ["./node_modules/@electric-sql/pglite/dist/**/*"],
+    "/api/health/grading": ["./node_modules/@electric-sql/pglite/dist/**/*"],
+  },
   images: {
     // Smaller files for the same picture on every route that shows art.
     formats: ["image/avif", "image/webp"],
-  },
-  outputFileTracingExcludes: {
-    "*": ["node_modules/@electric-sql/pglite/**", "node_modules/@electric-sql/pglite-*/**"],
   },
   experimental: {
     // Deep imports stop the icon barrel from pulling every icon into the client bundle.
