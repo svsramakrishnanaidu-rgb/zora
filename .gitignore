@@ -38,8 +38,6 @@ verify-labs.out
 # Private grading answers and hidden fixtures
 qa/references/
 qa/references/**
-docs/*-grading*.json
-docs/*reference*.json
 docs/native-grading-qa.json
 docs/phase*-results.json
 

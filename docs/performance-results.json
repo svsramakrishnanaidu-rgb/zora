@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-12-20",
+  "environment": "Windows, Node 24 via scripts/run-with-node24.mjs, Next.js 16.5.1 production build, local PGlite database",
+  "build": "next build --webpack completed successfully",
+  "lighthouse": {
+    "formFactor": "desktop",
+    "routes": {
+      "/": { "performance": 71, "lcpMs": 4400, "cls": 0.002, "tbtMs": 110 },
+      "/dashboard": { "performance": 74, "lcpMs": 3600, "cls": 0.002, "tbtMs": 90 },
+      "/learn": { "performance": 80, "lcpMs": 2600, "cls": 0.001, "tbtMs": 150 },
+      "/practice": { "performance": 75, "lcpMs": 2700, "cls": 0, "tbtMs": 190 },
+      "/rpg": { "performance": 70, "lcpMs": 4400, "cls": 0.08, "tbtMs": 100 },
+      "/world-hunters": { "performance": 68, "lcpMs": 3800, "cls": 0, "tbtMs": 220 },
+      "/mentor": { "performance": 71, "lcpMs": 4600, "cls": 0, "tbtMs": 130 }
+    }
+  },
+  "targets": {
+    "lighthousePerformance": "90+",
+    "lcpSeconds": 2.5,
+    "inpMs": 200,
+    "cls": 0.1,
+    "dashboardApiP95Ms": 500,
+    "errorRatePercent": 1
+  },
+  "achieved": {
+    "lighthousePerformance": false,
+    "lcpUnder2_5s": false,
+    "clsUnder0_1": true,
+    "dashboardApiP95Under500msAt100Concurrency": true
+  },
+  "optimizationsApplied": [
+    "Added fetchPriority=high to the dashboard LCP banner image",
+    "Added a preload link for the default hunter banner",
+    "Optimized the default hunter banner from 156 KB 1600x533 WebP to 68 KB 1200x400 WebP",
+    "Removed duplicate dev-origin and build-output issues from the push scope"
+  ],
+  "notes": "INP was not measured by Lighthouse in this setup. No CPU, RAM, or database connection saturation data was collected beyond the HTTP load test."
+}
