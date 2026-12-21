@@ -340,7 +340,7 @@ type Ctx = {
   /** Account profile appearance: avatar, banner, crop and overlay settings. */
   appearance: ProfileConfig;
   appearanceUserId: string | null;
-  saveAppearance: (config: ProfileConfig) => Promise<{ ok: boolean; localOnly?: boolean; message?: string }>;
+  saveAppearance: (config: ProfileConfig, options?: { signal?: AbortSignal }) => Promise<{ ok: boolean; localOnly?: boolean; message?: string; timedOut?: boolean }>;
   saveReflection: (id: string, text: string) => void;
   countAttempt: (id: string) => number;
   useHint: (id: string) => void;
@@ -823,7 +823,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     }));
   }, [setProgress]);
 
-  const saveAppearance = useCallback<Ctx["saveAppearance"]>(async (config) => {
+  const saveAppearance = useCallback<Ctx["saveAppearance"]>(async (config, options) => {
     const previous = appearanceRef.current;
     const normalized = normalizeProfileConfig(config);
     setAppearance(normalized);
@@ -832,12 +832,23 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     } catch {
       /* storage may be blocked */
     }
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
+    const signal =
+      options?.signal && typeof AbortSignal.any === "function"
+        ? AbortSignal.any([options.signal, controller.signal])
+        : controller.signal;
+    if (options?.signal) {
+      options.signal.addEventListener("abort", () => controller.abort(), { once: true });
+    }
     try {
       const response = await fetch("/api/profile/customization", {
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(normalized),
+        signal,
       });
+      window.clearTimeout(timeoutId);
       const data = (await response.json().catch(() => ({}))) as { config?: unknown; userId?: string; message?: string };
       if (response.ok) {
         if (data.config) setAppearance(normalizeProfileConfig(data.config));
@@ -849,7 +860,26 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       }
       setAppearance(previous);
       return { ok: false, message: data.message ?? "Customization could not be saved. Your previous profile is kept." };
-    } catch {
+    } catch (cause) {
+      window.clearTimeout(timeoutId);
+      if (cause instanceof Error && cause.name === "AbortError") {
+        // Reconcile uncertain result before reporting failure.
+        try {
+          const check = await fetch("/api/profile/customization", { cache: "no-store" });
+          if (check.ok) {
+            const data = (await check.json()) as { config?: unknown; userId?: string };
+            if (data.config && JSON.stringify(normalizeProfileConfig(data.config)) === JSON.stringify(normalized)) {
+              setAppearance(normalizeProfileConfig(data.config));
+              if (data.userId) setAppearanceUserId(data.userId);
+              return { ok: true, timedOut: true };
+            }
+          }
+        } catch {
+          /* fall through */
+        }
+        setAppearance(previous);
+        return { ok: false, message: "Request timed out. Check your connection and retry.", timedOut: true };
+      }
       setAppearance(previous);
       return { ok: false, message: "The server could not be reached. Your previous profile is kept." };
     }

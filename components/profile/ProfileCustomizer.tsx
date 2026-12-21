@@ -158,6 +158,8 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
   const [previewUrls, setPreviewUrls] = useState<Partial<Record<Kind, string>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const savingRef = useRef(false);
   const avatarInput = useRef<HTMLInputElement>(null);
   const bannerInput = useRef<HTMLInputElement>(null);
   const previewUrlsRef = useRef(previewUrls);
@@ -232,37 +234,100 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
     setDraft((current) => (kind === "avatar" ? { ...current, avatarCrop: crop } : { ...current, bannerCrop: crop }));
   };
 
-  const upload = async (kind: Kind, file: File, crop: CropSettings): Promise<string> => {
-    const form = new FormData();
-    form.set("kind", kind);
-    form.set("file", file);
-    form.set("crop", JSON.stringify(crop));
-    const response = await fetch("/api/profile/media", { method: "POST", body: form });
-    const data = (await response.json().catch(() => ({}))) as { ok?: boolean; version?: string; message?: string };
-    if (!response.ok || !data.ok || !data.version) {
-      throw new Error(data.message ?? "The image could not be uploaded.");
-    }
-    return data.version;
-  };
+  const upload = useCallback(
+    (kind: Kind, file: File, crop: CropSettings, onProgress?: (value: number) => void): Promise<string> =>
+      new Promise((resolve, reject) => {
+        const form = new FormData();
+        form.set("kind", kind);
+        form.set("file", file);
+        form.set("crop", JSON.stringify(crop));
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "/api/profile/media");
+        xhr.responseType = "json";
+        xhr.timeout = 30_000;
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable && onProgress) {
+            onProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        };
+        xhr.onload = () => {
+          const data = (xhr.response ?? {}) as { ok?: boolean; version?: string; message?: string };
+          if (xhr.status >= 200 && xhr.status < 300 && data.ok && data.version) {
+            resolve(data.version);
+            return;
+          }
+          if (xhr.status === 401) {
+            reject(new Error("Your session expired. Sign in again to upload."));
+            return;
+          }
+          reject(new Error(data.message ?? "The image could not be uploaded."));
+        };
+        xhr.onerror = () => reject(new Error("The server could not be reached. Your previous profile is kept."));
+        xhr.ontimeout = () => reject(new Error("Upload timed out. Check your connection and retry."));
+        xhr.send(form);
+      }),
+    [],
+  );
 
   const save = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
     setBusy(true);
     setError(null);
+    setUploadProgress(null);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
     try {
       if ((pending.avatar || pending.banner) && (accountSync !== "enabled" || !appearanceUserId)) {
         throw new Error("Sign in to upload a custom picture or banner.");
       }
       const next: ProfileConfig = normalizeProfileConfig(draft);
-      if (pending.avatar) next.avatarVersion = await upload("avatar", pending.avatar, next.avatarCrop);
-      if (pending.banner) next.bannerVersion = await upload("banner", pending.banner, next.bannerCrop);
-      const result = await saveAppearance(next);
-      if (!result.ok) throw new Error(result.message ?? "Customization could not be saved.");
+      const uploads: Promise<void>[] = [];
+      if (pending.avatar) {
+        uploads.push(
+          upload("avatar", pending.avatar, next.avatarCrop, (value) => setUploadProgress(value)).then((version) => {
+            next.avatarVersion = version;
+          }),
+        );
+      }
+      if (pending.banner) {
+        uploads.push(
+          upload("banner", pending.banner, next.bannerCrop, (value) => setUploadProgress(value)).then((version) => {
+            next.bannerVersion = version;
+          }),
+        );
+      }
+      await Promise.all(uploads);
+      setUploadProgress(null);
+      const result = await saveAppearance(next, { signal: controller.signal });
+      if (!result.ok) {
+        if (result.timedOut) {
+          // Reconcile: the request may have completed on the server.
+          try {
+            const response = await fetch("/api/profile/customization", { cache: "no-store", signal: controller.signal });
+            if (response.ok) {
+              const data = (await response.json()) as { config?: unknown };
+              if (data.config && JSON.stringify(normalizeProfileConfig(data.config)) === JSON.stringify(next)) {
+                toast("Profile customization saved.", "ok");
+                onClose();
+                return;
+              }
+            }
+          } catch {
+            /* fall through to error */
+          }
+        }
+        throw new Error(result.message ?? "Customization could not be saved.");
+      }
       toast(result.localOnly ? "Saved on this device. Sign in to sync across devices." : "Profile customization saved.", "ok");
       onClose();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Customization could not be saved.");
     } finally {
+      window.clearTimeout(timeoutId);
       setBusy(false);
+      savingRef.current = false;
+      setUploadProgress(null);
     }
   };
 
@@ -502,7 +567,10 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2d314a] px-5 py-4">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            {uploadProgress !== null ? (
+              <span className="text-xs font-semibold text-[#45E8F2]">Uploading… {uploadProgress}%</span>
+            ) : null}
             <button
               type="button"
               onClick={restoreDefaults}
