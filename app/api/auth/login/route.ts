@@ -45,7 +45,7 @@ export const POST = route(async (request) => {
   }
 
   await createSession(user.id, request);
-  void syncHunterToDirectory(user.id);
+  await syncHunterToDirectory(user.id).catch(() => undefined);
   log("info", "login_ok", { userId: user.id });
   return json(200, {
     user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: Boolean(user.verified) },

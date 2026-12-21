@@ -1020,6 +1020,10 @@ export type TaskRunResult = {
   ms: number;
   runner: string;
   message?: string;
+  executedInput?: string;
+  inputSource?: "custom" | "first-sample";
+  actual?: string;
+  validationError?: string;
 };
 
 /** Runs one task snapshot with standard input. It never awards XP. */
@@ -1033,20 +1037,25 @@ export async function runTaskCode(taskId: string, code: string, stdin?: string):
   const input = stdin !== undefined ? stdin : `${String(firstInput)}\n`;
   const source = track === "TS" ? sanitizeTypeScript(code) : code;
   if (track === "TS" && hasRebuiltSpec(taskId)) {
-    const preview = await runTsRebuiltPreview(taskId, code);
+    const preview = await runTsRebuiltPreview(taskId, code, stdin);
     if (preview) {
-      const compileError = preview.stderr.startsWith("TypeScript compile error") ? preview.stderr : "";
       return {
         ok: preview.ok,
         stdout: preview.stdout,
         stderr: preview.stderr,
-        compileError,
-        runError: preview.ok || compileError ? "" : preview.stderr,
-        exitCode: preview.ok ? 0 : 1,
+        compileError: preview.compileError ?? "",
+        runError: preview.runError ?? "",
+        exitCode: preview.ok ? 0 : preview.validationError ? 400 : 1,
         timedOut: preview.timedOut,
         ms: preview.ms,
         runner: "typescript-rebuilt",
-        message: preview.timedOut ? `No result in ${Math.round(RUN_TIMEOUT_MS / 1000)} s. The program may loop forever.` : undefined,
+        executedInput: preview.executedInput,
+        inputSource: preview.inputSource,
+        actual: preview.actual,
+        validationError: preview.validationError,
+        message:
+          preview.message ??
+          (preview.timedOut ? `No result in ${Math.round(RUN_TIMEOUT_MS / 1000)} s. The program may loop forever.` : undefined),
       };
     }
   }

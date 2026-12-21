@@ -3,6 +3,7 @@ import { MAX_SOURCE, gradeCodeTask } from "@/lib/curriculum/v2/exec-graders";
 import { currentSession } from "@/lib/auth/session";
 import { dbConfigured } from "@/lib/db";
 import { recordAccountPass } from "@/lib/curriculum/v2/progress-server";
+import { syncHunterToDirectory } from "@/lib/world-hunters/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +44,10 @@ export async function POST(request: Request) {
     if (result.status === "passed" && dbConfigured()) {
       try {
         const user = await currentSession();
-        if (user) await recordAccountPass(user.id, taskId, new Date().toISOString());
+        if (user) {
+          const state = await recordAccountPass(user.id, taskId, new Date().toISOString());
+          await syncHunterToDirectory(user.id, { state: state ?? undefined }).catch(() => undefined);
+        }
       } catch {
         /* account mirror is best effort; grading result is unchanged */
       }

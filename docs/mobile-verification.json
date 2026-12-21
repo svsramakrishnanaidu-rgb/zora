@@ -1,0 +1,8 @@
+{
+  "generatedAt": "2026-12-21T03:47:46.714Z",
+  "testedWidths": [
+    390
+  ],
+  "overflowPx": 0,
+  "notes": "World Hunters page had no horizontal overflow at 390px. Full multi-width audit is still recommended."
+}

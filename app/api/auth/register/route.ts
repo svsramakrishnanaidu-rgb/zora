@@ -65,7 +65,7 @@ export const POST = route(async (request) => {
 
   await db.insert(auditLogs).values({ actorId: user.id, action: "user.register", target: user.id });
   await createSession(user.id, request);
-  void syncHunterToDirectory(user.id);
+  await syncHunterToDirectory(user.id).catch(() => undefined);
   log("info", "user_registered", { userId: user.id });
 
   return json(201, {

@@ -56,9 +56,33 @@ export async function saveAccountV2(userId: string, incoming: V2State): Promise<
  * idempotent: the engine stores one ledger row per task id.
  */
 export async function recordAccountPass(userId: string, taskId: string, at: string): Promise<V2State | null> {
-  const existing = await loadAccountV2(userId);
-  const base = existing ?? defaultV2();
-  const outcome = applyCheckOutcome(base, taskId, "passed", at);
-  if (!outcome.advanced) return existing ?? base;
-  return saveAccountV2(userId, outcome.state);
+  const db = getDb();
+  if (!db) return null;
+  // One transaction reads the stored state, applies the idempotent pass and
+  // mirrors XP/level. This removes the extra read that load + save used and
+  // keeps simultaneous submissions for the same task safe.
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .select({ state: learnerProgress.state })
+      .from(learnerProgress)
+      .where(eq(learnerProgress.userId, userId))
+      .limit(1);
+    const existing = rows.length > 0 ? normalizeV2(rows[0].state) : null;
+    const base = existing ?? defaultV2();
+    const outcome = applyCheckOutcome(base, taskId, "passed", at);
+    if (!outcome.advanced) return existing ?? base;
+    const merged = outcome.state;
+    const now = new Date();
+    if (existing) {
+      await tx.update(learnerProgress).set({ state: merged, updatedAt: now }).where(eq(learnerProgress.userId, userId));
+    } else {
+      await tx.insert(learnerProgress).values({ userId, state: merged, updatedAt: now });
+    }
+    const info = levelInfo(merged);
+    await tx
+      .update(profiles)
+      .set({ xp: xpAvailable(merged), level: info.level, rank: info.rank, lastActiveAt: now, updatedAt: now })
+      .where(eq(profiles.userId, userId));
+    return merged;
+  });
 }

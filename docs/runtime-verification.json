@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-20",
+  "summary": {
+    "totalLearnTasks": 1500,
+    "runtimeVerifiedTasks": 400,
+    "runtimeVerifiedTracks": ["HTML", "CSS", "TS", "SQL"],
+    "runtimeVerifiedTaskIds": "HTML-001..100, CSS-001..100, TS-001..100, SQL-001..100",
+    "practiceLabsVerified": 500,
+    "manualReviewVerifiedTasks": 0,
+    "firstTaskLanguageChecks": 15,
+    "blockedTasks": 1100
+  },
+  "sources": {
+    "rebuiltCurriculumQa": {
+      "file": "docs/rebuilt-curriculum-qa.json",
+      "tasks": 400,
+      "passed": 400,
+      "publicCases": 1200,
+      "hiddenCases": 800,
+      "wrongRejected": 400,
+      "failures": 0
+    },
+    "practiceLabs": {
+      "file": "verify-labs output",
+      "labs": 500,
+      "checks": 1500,
+      "passed": 1500,
+      "failed": 0
+    },
+    "typescriptNative": {
+      "file": "verify-ts-native output",
+      "tasks": 100,
+      "checks": 301,
+      "passed": 301,
+      "failed": 0
+    },
+    "languages": {
+      "file": "verify-languages output",
+      "languages": 15,
+      "checks": 49,
+      "passed": 49,
+      "failed": 0
+    },
+    "gradingSample": {
+      "file": "verify-grading output",
+      "checks": 152,
+      "passed": 152,
+      "failed": 0
+    }
+  },
+  "blockedReasons": {
+    "compiledLanguageFullRuntime": "C, C++, Java, PHP, C#, Ruby, Go, Rust, and Kotlin use Paiza.IO or an external Piston-compatible runner. They were not mass-graded locally to avoid third-party overload. verify-languages covers the first task of each language.",
+    "archivedTracks": "PL/SQL and T-SQL tasks are archived and report unavailable.",
+    "manualCapstones": "Manual capstone review workflows were not auto-approved; they require isolated QA accounts and human review."
+  },
+  "notes": "The earlier runtime-grading-comprehensive.ts run used outdated full-reference solutions that do not read standard input, so its 380 mismatches were invalid and were discarded."
+}

@@ -1,7 +1,14 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "./supabase";
 
-type Listener = (event: { type: "presence"; online: string[] } | { type: "directory" }) => void;
+export type PresenceStatus = "online" | "idle";
+export type PresenceMap = Record<string, { status: PresenceStatus }>;
+
+export type HubEvent =
+  | { type: "presence"; statuses: PresenceMap }
+  | { type: "directory"; publicId?: string };
+
+type Listener = (event: HubEvent) => void;
 
 type Connection = {
   id: string;
@@ -9,6 +16,9 @@ type Connection = {
   publicId: string;
   sessionId: string;
   showPresence: boolean;
+  status: PresenceStatus;
+  lastActivity: number;
+  seenAt: number;
   listener: Listener;
 };
 
@@ -19,25 +29,66 @@ type UserPresence = {
   channel: ReturnType<SupabaseClient["channel"]>;
   connectionIds: Set<string>;
   tracking: boolean;
+  trackedStatus: PresenceStatus | null;
 };
 
+const ACTIVE_LIMIT_MS = 5 * 60 * 1000;
+const STALE_LIMIT_MS = 50 * 1000;
+const INSTANCE_ID = crypto.randomUUID().slice(0, 8);
+
 const globalForHub = globalThis as unknown as { __zoraWorldHuntersHub?: WorldHuntersHub };
+
+function channelClient(): SupabaseClient | null {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+function subscribeChannel(channel: ReturnType<SupabaseClient["channel"]>, timeoutMs = 6000): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("realtime_subscribe_timeout"));
+    }, timeoutMs);
+    channel.subscribe((status, error) => {
+      if (settled) return;
+      if (status === "SUBSCRIBED") {
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        settled = true;
+        clearTimeout(timer);
+        reject(error ?? new Error(status));
+      }
+    });
+  });
+}
 
 class WorldHuntersHub {
   private observerClient: SupabaseClient | null = null;
   private observerChannel: ReturnType<SupabaseClient["channel"]> | null = null;
   private started = false;
   private startPromise: Promise<void> | null = null;
+  private pruneTimer: ReturnType<typeof setInterval> | null = null;
   private readonly connections = new Map<string, Connection>();
   private readonly users = new Map<string, UserPresence>();
   private readonly listeners = new Set<Listener>();
-  private online = new Set<string>();
+  private readonly remoteStatuses = new Map<string, PresenceStatus>();
+  private readonly localLastSeen = new Map<string, string>();
+  private statuses: PresenceMap = {};
   private directoryTimer: ReturnType<typeof setTimeout> | null = null;
+  private presenceTimer: ReturnType<typeof setTimeout> | null = null;
 
   async ensureStarted(): Promise<void> {
     if (this.started) return;
     if (this.startPromise) return this.startPromise;
-    this.startPromise = this.start();
+    this.startPromise = this.start().finally(() => {
+      this.startPromise = null;
+    });
     await this.startPromise;
   }
 
@@ -45,66 +96,235 @@ class WorldHuntersHub {
     const admin = getSupabaseAdmin();
     if (!admin) {
       this.started = true;
+      this.startPruner();
       return;
     }
-    this.observerClient = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const channel = this.observerClient.channel("world-hunters:presence", { config: { private: true } });
+    const client = channelClient();
+    if (!client) {
+      this.started = true;
+      this.startPruner();
+      return;
+    }
+    this.observerClient = client;
+    const channel = client.channel("world-hunters:presence", { config: { private: true } });
     channel
       .on("presence", { event: "sync" }, () => {
-        this.recomputeOnline();
+        this.recomputePresence();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "hunter_directory" }, () => {
-        this.scheduleDirectoryUpdate();
+      .on("broadcast", { event: "directory" }, (payload) => {
+        const publicId = (payload as { payload?: { publicId?: string } })?.payload?.publicId;
+        this.emitDirectory(publicId);
       });
-    await new Promise<void>((resolve, reject) => {
-      channel.subscribe((status, error) => {
-        if (status === "SUBSCRIBED") resolve();
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(error ?? new Error(status));
-      });
-    });
-    this.observerChannel = channel;
-    this.started = true;
-  }
-
-  private recomputeOnline(): void {
-    const channel = this.observerChannel;
-    if (!channel) return;
-    const state = channel.presenceState() as Record<string, Array<{ publicId?: string; showPresence?: boolean }>>;
-    const next = new Set<string>();
-    for (const key of Object.keys(state)) {
-      for (const meta of state[key] ?? []) {
-        if (meta.publicId && meta.showPresence !== false) next.add(meta.publicId);
-      }
-    }
-    this.online = next;
-    this.broadcastPresence();
-  }
-
-  private broadcastPresence(): void {
-    const online = [...this.online];
-    for (const listener of this.listeners) {
+    try {
+      await subscribeChannel(channel);
+      this.observerChannel = channel;
+    } catch (error) {
+      console.warn("world-hunters observer subscribe failed", error instanceof Error ? error.message : error);
       try {
-        listener({ type: "presence", online });
+        await channel.unsubscribe();
       } catch {
-        // A dead listener is removed when its connection closes.
+        /* ignore */
+      }
+    }
+    this.started = true;
+    this.startPruner();
+  }
+
+  private startPruner(): void {
+    if (this.pruneTimer) return;
+    this.pruneTimer = setInterval(() => {
+      void this.pruneStaleConnections();
+    }, 10000);
+    // Do not keep a Node process alive only for cleanup.
+    this.pruneTimer.unref?.();
+  }
+
+  private async pruneStaleConnections(): Promise<void> {
+    const cutoff = Date.now() - STALE_LIMIT_MS;
+    for (const connection of [...this.connections.values()]) {
+      if (connection.seenAt < cutoff) {
+        await this.unregisterConnection(connection.id, true);
       }
     }
   }
 
-  private scheduleDirectoryUpdate(): void {
-    if (this.directoryTimer) return;
-    this.directoryTimer = setTimeout(() => {
-      this.directoryTimer = null;
-      for (const listener of this.listeners) {
-        try {
-          listener({ type: "directory" });
-        } catch {
-          // Ignore dead listeners.
+  /** Reads server-side Supabase Realtime Presence records from all instances. */
+  private recomputePresence(): void {
+    const channel = this.observerChannel;
+    if (channel) {
+      const state = channel.presenceState() as Record<
+        string,
+        Array<{ publicId?: string; showPresence?: boolean; status?: string; lastSeenAt?: string }>
+      >;
+      const remote = new Map<string, PresenceStatus>();
+      for (const key of Object.keys(state)) {
+        for (const meta of state[key] ?? []) {
+          if (!meta.publicId || meta.showPresence === false) continue;
+          if (meta.lastSeenAt && !this.localLastSeen.has(meta.publicId)) {
+            // Remote disconnect time is kept for approximate last-seen display.
+            const previous = this.localLastSeen.get(meta.publicId);
+            if (!previous || meta.lastSeenAt > previous) this.localLastSeen.set(meta.publicId, meta.lastSeenAt);
+          }
+          const next: PresenceStatus = meta.status === "idle" ? "idle" : "online";
+          const current = remote.get(meta.publicId);
+          if (current !== "online") remote.set(meta.publicId, current === "idle" && next === "online" ? "online" : next);
         }
       }
-    }, 150);
+      this.remoteStatuses.clear();
+      for (const [key, value] of remote) this.remoteStatuses.set(key, value);
+    }
+    this.applyPresenceSnapshot();
+  }
+
+  private localPresence(): Map<string, PresenceStatus> {
+    const local = new Map<string, PresenceStatus>();
+    const now = Date.now();
+    for (const connection of this.connections.values()) {
+      if (!connection.showPresence) continue;
+      if (connection.seenAt < now - STALE_LIMIT_MS) continue;
+      const effective: PresenceStatus =
+        connection.status === "online" && now - connection.lastActivity > ACTIVE_LIMIT_MS ? "idle" : connection.status;
+      const current = local.get(connection.publicId);
+      local.set(connection.publicId, current === "online" || effective === "online" ? "online" : "idle");
+    }
+    return local;
+  }
+
+  private applyPresenceSnapshot(): void {
+    const combined = new Map<string, PresenceStatus>();
+    for (const [publicId, status] of this.remoteStatuses) combined.set(publicId, status);
+    for (const [publicId, status] of this.localPresence()) {
+      const current = combined.get(publicId);
+      combined.set(publicId, current === "online" || status === "online" ? "online" : "idle");
+    }
+    // Only local connections are authoritative for our own visible state when
+    // they exist; remote presence from other instances is merged above.
+    const next: PresenceMap = {};
+    for (const [publicId, status] of combined) next[publicId] = { status };
+    if (JSON.stringify(next) !== JSON.stringify(this.statuses)) {
+      this.statuses = next;
+      this.schedulePresenceBroadcast();
+    }
+  }
+
+  private schedulePresenceBroadcast(): void {
+    if (this.presenceTimer) return;
+    this.presenceTimer = setTimeout(() => {
+      this.presenceTimer = null;
+      const snapshot = this.getPresenceSnapshot();
+      for (const listener of this.listeners) {
+        try {
+          listener({ type: "presence", statuses: snapshot });
+        } catch {
+          /* dead listeners are removed on close */
+        }
+      }
+    }, 40);
+  }
+
+  private emitDirectory(publicId?: string): void {
+    for (const listener of this.listeners) {
+      try {
+        listener({ type: "directory", publicId });
+      } catch {
+        /* ignore dead listener */
+      }
+    }
+  }
+
+  private scheduleDirectoryUpdate(publicId?: string): void {
+    this.emitDirectory(publicId);
+  }
+
+  async notifyDirectory(publicId?: string): Promise<void> {
+    await this.ensureStarted();
+    this.scheduleDirectoryUpdate(publicId);
+    try {
+      if (this.observerChannel) {
+        await this.observerChannel.send({
+          type: "broadcast",
+          event: "directory",
+          payload: { publicId: publicId ?? null },
+        });
+      }
+    } catch {
+      // Local listeners already received the update.
+    }
+  }
+
+  private async ensureUserChannel(userId: string, publicId: string): Promise<UserPresence | null> {
+    const existing = this.users.get(userId);
+    if (existing) return existing;
+    const client = channelClient();
+    if (!client) return null;
+    const channel = client.channel("world-hunters:presence", {
+      config: { private: true, presence: { key: `${publicId}:${INSTANCE_ID}:${crypto.randomUUID().slice(0, 6)}` } },
+    });
+    try {
+      await subscribeChannel(channel);
+    } catch (error) {
+      console.warn("world-hunters user presence subscribe failed", error instanceof Error ? error.message : error);
+      try {
+        await channel.unsubscribe();
+      } catch {
+        /* ignore */
+      }
+      try {
+        client.removeAllChannels();
+      } catch {
+        /* ignore */
+      }
+      return null;
+    }
+    const record: UserPresence = {
+      userId,
+      publicId,
+      client,
+      channel,
+      connectionIds: new Set(),
+      tracking: false,
+      trackedStatus: null,
+    };
+    this.users.set(userId, record);
+    return record;
+  }
+
+  private async syncUserChannel(user: UserPresence): Promise<void> {
+    const connections = [...this.connections.values()].filter(
+      (item) => item.userId === user.userId && item.showPresence,
+    );
+    if (connections.length === 0) {
+      if (user.tracking) {
+        user.tracking = false;
+        user.trackedStatus = null;
+        try {
+          await user.channel.untrack();
+        } catch {
+          /* socket may already be closed */
+        }
+      }
+      return;
+    }
+    const now = Date.now();
+    const status: PresenceStatus = connections.some(
+      (item) => item.status === "online" && now - item.lastActivity <= ACTIVE_LIMIT_MS,
+    )
+      ? "online"
+      : "idle";
+    if (user.tracking && user.trackedStatus === status) return;
+    user.tracking = true;
+    user.trackedStatus = status;
+    try {
+      await user.channel.track({
+        publicId: user.publicId,
+        userId: user.userId,
+        showPresence: true,
+        status,
+        lastSeenAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.warn("world-hunters presence track failed", error instanceof Error ? error.message : error);
+    }
   }
 
   async registerConnection(
@@ -116,56 +336,43 @@ class WorldHuntersHub {
   ): Promise<{ connectionId: string; cleanup: () => Promise<void> }> {
     await this.ensureStarted();
     const connectionId = crypto.randomUUID();
-    const connection: Connection = { id: connectionId, userId, publicId, sessionId, showPresence, listener };
+    const now = Date.now();
+    const connection: Connection = {
+      id: connectionId,
+      userId,
+      publicId,
+      sessionId,
+      showPresence,
+      status: "online",
+      lastActivity: now,
+      seenAt: now,
+      listener,
+    };
     this.connections.set(connectionId, connection);
     this.listeners.add(listener);
 
-    // Give the new client the current online set immediately.
     try {
-      listener({ type: "presence", online: [...this.online] });
+      listener({ type: "presence", statuses: this.getPresenceSnapshot() });
     } catch {
-      // The client may have disconnected during registration.
+      /* client may have closed */
     }
 
-    let user = this.users.get(userId);
-    if (!user) {
-      const admin = getSupabaseAdmin();
-      if (!admin) {
-        user = { userId, publicId, client: null as unknown as SupabaseClient, channel: null as unknown as ReturnType<SupabaseClient["channel"]>, connectionIds: new Set(), tracking: false };
-        this.users.set(userId, user);
-      } else {
-        const client = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-          auth: { persistSession: false, autoRefreshToken: false },
-        });
-        const channel = client.channel("world-hunters:presence", {
-          config: { private: true, presence: { key: publicId } },
-        });
-        await new Promise<void>((resolve, reject) => {
-          channel.subscribe((status, error) => {
-            if (status === "SUBSCRIBED") resolve();
-            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(error ?? new Error(status));
-          });
-        });
-        user = { userId, publicId, client, channel, connectionIds: new Set(), tracking: false };
-        this.users.set(userId, user);
-      }
+    const user = await this.ensureUserChannel(userId, publicId);
+    if (user) {
+      user.connectionIds.add(connectionId);
+      await this.syncUserChannel(user);
     }
-
-    user.connectionIds.add(connectionId);
-    if (showPresence && !user.tracking && user.channel) {
-      user.tracking = true;
-      await user.channel.track({ publicId, userId, showPresence: true });
-    }
+    this.applyPresenceSnapshot();
 
     return {
       connectionId,
       cleanup: async () => {
-        await this.unregisterConnection(connectionId);
+        await this.unregisterConnection(connectionId, false);
       },
     };
   }
 
-  private async unregisterConnection(connectionId: string): Promise<void> {
+  private async unregisterConnection(connectionId: string, stale: boolean): Promise<void> {
     const connection = this.connections.get(connectionId);
     if (!connection) return;
     this.connections.delete(connectionId);
@@ -175,65 +382,108 @@ class WorldHuntersHub {
     if (user) {
       user.connectionIds.delete(connectionId);
       if (user.connectionIds.size === 0) {
-        if (user.tracking && user.channel) {
+        if (user.tracking) {
           try {
             await user.channel.untrack();
           } catch {
-            // The socket may already be closed.
+            /* ignore */
           }
         }
-        if (user.channel) {
-          try {
-            await user.channel.unsubscribe();
-          } catch {
-            // Ignore cleanup errors.
-          }
+        user.tracking = false;
+        user.trackedStatus = null;
+        try {
+          await user.channel.unsubscribe();
+        } catch {
+          /* ignore */
         }
-        if (user.client) {
-          try {
-            user.client.removeAllChannels();
-          } catch {
-            // Ignore cleanup errors.
-          }
+        try {
+          user.client.removeAllChannels();
+        } catch {
+          /* ignore */
         }
         this.users.delete(connection.userId);
+      } else {
+        await this.syncUserChannel(user);
       }
     }
+
+    const stillLocal = [...this.connections.values()].some(
+      (item) => item.publicId === connection.publicId && item.showPresence,
+    );
+    if (!stillLocal) {
+      const at = new Date().toISOString();
+      this.localLastSeen.set(connection.publicId, at);
+      try {
+        const { recordHunterLastSeen } = await import("./server");
+        await recordHunterLastSeen(connection.userId, at);
+      } catch {
+        /* last-seen persistence is best effort */
+      }
+    }
+    if (stale) {
+      // Fresh connections from the same user may exist on another instance.
+    }
+    this.applyPresenceSnapshot();
   }
 
-  async updateUserPresence(userId: string, showPresence: boolean): Promise<void> {
+  async updateConnectionStatus(connectionId: string, userId: string, status: PresenceStatus): Promise<boolean> {
+    const connection = this.connections.get(connectionId);
+    if (!connection || connection.userId !== userId) return false;
+    const now = Date.now();
+    connection.seenAt = now;
+    if (status === "online") {
+      connection.status = "online";
+      connection.lastActivity = now;
+    } else if (connection.status !== "idle") {
+      connection.status = "idle";
+    }
+    const user = this.users.get(connection.userId);
+    if (user) await this.syncUserChannel(user);
+    this.applyPresenceSnapshot();
+    return true;
+  }
+
+  async heartbeat(connectionId: string, userId: string): Promise<boolean> {
+    const connection = this.connections.get(connectionId);
+    if (!connection || connection.userId !== userId) return false;
+    connection.seenAt = Date.now();
+    return true;
+  }
+
+  async updateUserPresence(userId: string, visible: boolean, showPresence: boolean): Promise<void> {
+    const active = Boolean(visible && showPresence);
     for (const connection of this.connections.values()) {
-      if (connection.userId === userId) connection.showPresence = showPresence;
+      if (connection.userId === userId) connection.showPresence = active;
     }
     const user = this.users.get(userId);
-    if (!user) return;
-    if (showPresence && user.connectionIds.size > 0 && !user.tracking && user.channel) {
-      user.tracking = true;
-      await user.channel.track({ publicId: user.publicId, userId, showPresence: true });
-    } else if (!showPresence && user.tracking && user.channel) {
-      user.tracking = false;
-      try {
-        await user.channel.untrack();
-      } catch {
-        // Ignore cleanup errors.
-      }
-    }
+    if (user) await this.syncUserChannel(user);
+    this.applyPresenceSnapshot();
   }
 
   async disconnectUser(userId: string): Promise<void> {
     for (const connection of [...this.connections.values()]) {
-      if (connection.userId === userId) await this.unregisterConnection(connection.id);
+      if (connection.userId === userId) await this.unregisterConnection(connection.id, false);
     }
   }
 
   async disconnectSession(sessionId: string): Promise<void> {
     for (const connection of [...this.connections.values()]) {
-      if (connection.sessionId === sessionId) await this.unregisterConnection(connection.id);
+      if (connection.sessionId === sessionId) await this.unregisterConnection(connection.id, false);
     }
   }
 
+  getPresenceSnapshot(): PresenceMap {
+    const copy: PresenceMap = {};
+    for (const [key, value] of Object.entries(this.statuses)) copy[key] = { status: value.status };
+    return copy;
+  }
+
   getOnlinePublicIds(): string[] {
-    return [...this.online];
+    return Object.keys(this.statuses);
+  }
+
+  getLastSeen(publicId: string): string | null {
+    return this.localLastSeen.get(publicId) ?? null;
   }
 }
 

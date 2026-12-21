@@ -45,7 +45,7 @@ export const POST = route(async (request) => {
   }
 
   await createSession(userId, request);
-  void syncHunterToDirectory(userId);
+  await syncHunterToDirectory(userId).catch(() => undefined);
   log("info", "supabase_oauth_login", { userId, email });
   return json(200, { ok: true });
 });

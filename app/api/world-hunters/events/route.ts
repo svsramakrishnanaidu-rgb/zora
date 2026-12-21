@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/auth/session";
 import { ensureHunterProfile } from "@/lib/world-hunters/server";
-import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
+import { getWorldHuntersHub, type HubEvent } from "@/lib/world-hunters/hub";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function GET(request: Request) {
   const user = await currentSession();
@@ -14,6 +15,7 @@ export async function GET(request: Request) {
   const showPresence = prefs.visible && prefs.showPresence;
 
   const hub = getWorldHuntersHub();
+  await hub.ensureStarted();
   const encoder = new TextEncoder();
   let closed = false;
   let cleanup: (() => Promise<void>) | null = null;
@@ -23,13 +25,24 @@ export async function GET(request: Request) {
     async start(controller) {
       const send = (payload: unknown) => {
         if (closed) return;
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+        } catch {
+          closed = true;
+        }
       };
-      const registration = await hub.registerConnection(user.id, prefs.publicId, showPresence, user.sessionId, (event) => {
+      const registration = await hub.registerConnection(user.id, prefs.publicId, showPresence, user.sessionId, (event: HubEvent) => {
         send(event);
       });
       cleanup = registration.cleanup;
-      send({ type: "ready", online: hub.getOnlinePublicIds(), connectionId: registration.connectionId });
+      send({
+        type: "ready",
+        statuses: hub.getPresenceSnapshot(),
+        online: hub.getOnlinePublicIds(),
+        connectionId: registration.connectionId,
+        selfPublicId: prefs.publicId,
+        canShowPresence: showPresence,
+      });
 
       heartbeat = setInterval(() => {
         if (closed) return;
@@ -78,6 +91,7 @@ export async function GET(request: Request) {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
     },
   });
 }

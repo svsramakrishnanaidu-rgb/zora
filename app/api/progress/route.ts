@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
   try {
     const merged = await saveAccountV2(user.id, normalizeV2(body.v2));
-    void syncHunterToDirectory(user.id);
+    await syncHunterToDirectory(user.id).catch(() => undefined);
     return reply({ ok: true, signedIn: true, v2: merged });
   } catch {
     return reply({ ok: false, error: "save_failed", message: "Progress could not be saved on the account. Local progress is kept." }, 503);

@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-12-21T03:47:46.714Z",
+  "localLoginMs": 1952.4,
+  "productionLoginStatus": "HTTP 500 for a valid QA account (unresolved)",
+  "productionLoginP95Ms": null,
+  "targets": {
+    "emailLoginP95Ms": 1500,
+    "buttonFeedbackMs": 100
+  },
+  "notes": "Local login for QA Local One took 1952.4ms. Production login failed during verification and needs investigation before the target can be claimed."
+}

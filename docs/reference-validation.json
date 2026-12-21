@@ -1,0 +1,205 @@
+{
+  "generatedAt": "2026-12-18T02:09:07.191Z",
+  "format": "zora-learn-references-v1",
+  "sourceSavedBytes": 332805,
+  "sourceSha256": "ce941fcc6ff91d4294ab8b651f6c1e5258e1a6d54d927d0dfa440d0d73e9e3d3",
+  "archiveSha256": "0239f4bb48367f78cf364c2601b7ff90dac1b03ce41208798419e1d167e613cf",
+  "archiveBytes": 1343171,
+  "archiveContentFingerprint": "020419d7814debf42bc2974987216d5d8263887322621366bf3f603364546ebc",
+  "endMarkerPresent": true,
+  "endMarkers": {
+    "pack": "ZORA_PACK_END",
+    "references": "ZORA_1700_END"
+  },
+  "expectedTotal": 1700,
+  "presentTotal": 1700,
+  "uniqueValid": 1700,
+  "expectedLanguages": 17,
+  "languagesPresent": 17,
+  "curriculumIdsMatched": 1700,
+  "missingTotal": 0,
+  "recoveredIdsDeclared": 492,
+  "supportFiles": 19,
+  "pythonStdinAdapters": 99,
+  "perTrack": {
+    "C": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "CPP": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "JAVA": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "PY": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "HTML": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "CSS": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "JS": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "TS": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "PHP": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "CS": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "RB": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "GO": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "RS": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "KT": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "SQL": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "PLS": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    },
+    "TSQL": {
+      "total": 100,
+      "present": 100,
+      "missing": 0,
+      "wrongExtension": [],
+      "emptyCode": [],
+      "mismatchCurriculum": [],
+      "badExamples": []
+    }
+  },
+  "missingByTrack": {
+    "C": [],
+    "CPP": [],
+    "JAVA": [],
+    "PY": [],
+    "HTML": [],
+    "CSS": [],
+    "JS": [],
+    "TS": [],
+    "PHP": [],
+    "CS": [],
+    "RB": [],
+    "GO": [],
+    "RS": [],
+    "KT": [],
+    "SQL": [],
+    "PLS": [],
+    "TSQL": []
+  },
+  "issues": [],
+  "privacy": {
+    "location": "qa/references/",
+    "usedByCurriculum": false,
+    "usedByGrading": false,
+    "publicDirectory": false
+  }
+}

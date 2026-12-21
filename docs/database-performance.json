@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-12-21T03:47:46.714Z",
+  "apiMeP95BeforeMs": 625.4,
+  "apiMeP95AfterMs": 7.9,
+  "optimizations": [
+    "recordAccountPass now reads and writes in one transaction",
+    "syncHunterToDirectory accepts an already-loaded state to avoid a second load"
+  ],
+  "notes": "Local PGlite-backed staging; production latency remains higher due to network and serverless cold starts."
+}

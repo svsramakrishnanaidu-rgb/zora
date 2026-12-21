@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-21T03:47:46.713Z",
+  "activeTracks": 15,
+  "tasksPerLanguage": 100,
+  "learnTasks": 1500,
+  "practicalLabs": 500,
+  "totalExercises": 2000,
+  "runtimeVerifiedLearnTasks": "400/1500",
+  "verifiedPracticalLabs": "500/500",
+  "runtimeVerifiedTracks": [
+    "HTML",
+    "CSS",
+    "TS",
+    "SQL"
+  ],
+  "blockedCompiledLanguageTasks": 1100,
+  "blocker": "C, C++, Java, PHP, C#, Ruby, Go, Rust and Kotlin require an external execution provider (EXECUTION_API_URL or PAIZA_API_KEY). verify-languages covers the first task of each language; full mass grading was not run.",
+  "notes": "verify-labs verifies all 500 labs through the real server grader. verify-typescript-100 verifies 100 TS tasks, 300 public and 200 hidden cases."
+}
