@@ -197,7 +197,7 @@ async function main() {
     await page.waitForFunction(
       () => location.pathname.endsWith("/learn/TS/2") || document.body.innerText.includes("Task Completed Successfully"),
       null,
-      { timeout: 30000 },
+      { timeout: 90000 },
     );
     const rewardSeen = await page.locator("body").innerText();
     const timerStopped = (await page.locator('[data-testid="attempt-timer"]').count()) === 0;

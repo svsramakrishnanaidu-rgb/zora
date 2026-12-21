@@ -1,0 +1,196 @@
+{
+  "generatedAt": "2026-12-21T03:54:08.893Z",
+  "baseUrl": "https://zora-snowy.vercel.app",
+  "runtime": "node v27.0.0-alpha.0.3.0",
+  "authenticatedProbe": {
+    "status": 200,
+    "ms": 0,
+    "authenticated": true,
+    "source": "QA_COOKIE"
+  },
+  "html": {
+    "learn": {
+      "firstMs": 100,
+      "lastStatus": 200,
+      "samples": 6,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 103.8,
+      "p50Ms": 99.7,
+      "p95Ms": 123.2,
+      "p99Ms": 123.2,
+      "minMs": 93.4,
+      "maxMs": 123.2
+    }
+  },
+  "api": {
+    "me": {
+      "firstMs": 693.7,
+      "lastStatus": 200,
+      "samples": 13,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 595.8,
+      "p50Ms": 570.1,
+      "p95Ms": 693.7,
+      "p99Ms": 693.7,
+      "minMs": 558.9,
+      "maxMs": 693.7
+    },
+    "worldHunters": {
+      "firstMs": 6108.8,
+      "lastStatus": 200,
+      "samples": 6,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 1890.6,
+      "p50Ms": 1050.8,
+      "p95Ms": 6108.8,
+      "p99Ms": 6108.8,
+      "minMs": 1025.3,
+      "maxMs": 6108.8
+    },
+    "worldHuntersPreferences": {
+      "firstMs": 988.5,
+      "lastStatus": 200,
+      "samples": 6,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 998.8,
+      "p50Ms": 976.6,
+      "p95Ms": 1094.5,
+      "p99Ms": 1094.5,
+      "minMs": 963.5,
+      "maxMs": 1094.5
+    }
+  },
+  "runCode": {
+    "TS-001": {
+      "firstMs": 569.9,
+      "lastStatus": 200,
+      "samples": 4,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 404.8,
+      "p50Ms": 318.7,
+      "p95Ms": 569.9,
+      "p99Ms": 569.9,
+      "minMs": 308.1,
+      "maxMs": 569.9,
+      "coldishFirstMs": 569.9,
+      "coldishStatus": 200
+    },
+    "SQL-001": {
+      "firstMs": 6082.3,
+      "lastStatus": 200,
+      "samples": 2,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 3200.2,
+      "p50Ms": 318.2,
+      "p95Ms": 6082.3,
+      "p99Ms": 6082.3,
+      "minMs": 318.2,
+      "maxMs": 6082.3,
+      "coldishFirstMs": 6082.3,
+      "coldishStatus": 200
+    },
+    "HTML-001": {
+      "firstMs": 390,
+      "lastStatus": 200,
+      "samples": 2,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 355.3,
+      "p50Ms": 320.6,
+      "p95Ms": 390,
+      "p99Ms": 390,
+      "minMs": 320.6,
+      "maxMs": 390,
+      "coldishFirstMs": 390,
+      "coldishStatus": 200
+    },
+    "CSS-001": {
+      "firstMs": 297.9,
+      "lastStatus": 200,
+      "samples": 2,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 319.5,
+      "p50Ms": 297.9,
+      "p95Ms": 341.2,
+      "p99Ms": 341.2,
+      "minMs": 297.9,
+      "maxMs": 341.2,
+      "coldishFirstMs": 297.9,
+      "coldishStatus": 200
+    }
+  },
+  "checkAnswer": {
+    "TS-001": {
+      "firstMs": 370.4,
+      "lastStatus": 200,
+      "samples": 3,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 350.7,
+      "p50Ms": 345.4,
+      "p95Ms": 370.4,
+      "p99Ms": 370.4,
+      "minMs": 336.4,
+      "maxMs": 370.4
+    },
+    "TS-076": {
+      "firstMs": 414.2,
+      "lastStatus": 200,
+      "samples": 3,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 396.1,
+      "p50Ms": 414.2,
+      "p95Ms": 426.9,
+      "p99Ms": 426.9,
+      "minMs": 347.3,
+      "maxMs": 426.9
+    },
+    "SQL-001": {
+      "firstMs": 347.9,
+      "lastStatus": 200,
+      "samples": 3,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 362.1,
+      "p50Ms": 347.9,
+      "p95Ms": 407.2,
+      "p99Ms": 407.2,
+      "minMs": 331.2,
+      "maxMs": 407.2
+    },
+    "HTML-001": {
+      "firstMs": 3966.7,
+      "lastStatus": 200,
+      "samples": 3,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 1677,
+      "p50Ms": 600.1,
+      "p95Ms": 3966.7,
+      "p99Ms": 3966.7,
+      "minMs": 464.2,
+      "maxMs": 3966.7
+    },
+    "CSS-001": {
+      "firstMs": 443.6,
+      "lastStatus": 200,
+      "samples": 3,
+      "errors": 0,
+      "errorMessages": [],
+      "avgMs": 467.8,
+      "p50Ms": 463,
+      "p95Ms": 496.8,
+      "p99Ms": 496.8,
+      "minMs": 443.6,
+      "maxMs": 496.8
+    }
+  }
+}

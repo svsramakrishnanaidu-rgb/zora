@@ -1,207 +1,63 @@
 {
-  "generatedAt": "2026-12-15T01:12:37.515Z",
-  "baseUrl": "http://127.0.0.1:3000",
+  "generatedAt": "2026-12-21T03:58:44.129Z",
+  "baseUrl": "https://zora-snowy.vercel.app",
   "formFactor": "desktop",
-  "runs": 2,
+  "runs": 1,
   "output": {
-    "/": {
+    "C:/Users/svsra/AppData/Local/Programs/@codebufffreebuff-desktop/resources/git/": {
       "runs": [
         {
-          "performance": 65,
-          "accessibility": 98,
-          "bestPractices": 100,
-          "seo": 100,
-          "lcp": 3819,
+          "performance": 0,
+          "accessibility": 0,
+          "bestPractices": 0,
+          "seo": 0,
+          "lcp": 0,
           "cls": 0,
-          "tbt": 335,
-          "fcp": 793,
-          "si": 995,
-          "ttfb": 31
-        },
+          "tbt": 0,
+          "fcp": 0,
+          "si": 0,
+          "ttfb": 0
+        }
+      ],
+      "median": {
+        "performance": 0,
+        "accessibility": 0,
+        "bestPractices": 0,
+        "seo": 0,
+        "lcp": 0,
+        "cls": 0,
+        "tbt": 0,
+        "fcp": 0,
+        "si": 0,
+        "ttfb": 0
+      }
+    },
+    "/learn": {
+      "runs": [
         {
           "performance": 82,
-          "accessibility": 98,
+          "accessibility": 97,
           "bestPractices": 100,
           "seo": 100,
-          "lcp": 784,
-          "cls": 0,
-          "tbt": 383,
-          "fcp": 784,
-          "si": 907,
-          "ttfb": 8
+          "lcp": 2003,
+          "cls": 0.001,
+          "tbt": 117,
+          "fcp": 1178,
+          "si": 2336,
+          "ttfb": 63
         }
       ],
       "median": {
         "performance": 82,
-        "accessibility": 98,
-        "bestPractices": 100,
-        "seo": 100,
-        "lcp": 3819,
-        "cls": 0,
-        "tbt": 383,
-        "fcp": 793,
-        "si": 995,
-        "ttfb": 31
-      }
-    },
-    "/dashboard": {
-      "runs": [
-        {
-          "performance": 49,
-          "accessibility": 100,
-          "bestPractices": 100,
-          "seo": 100,
-          "lcp": 3293,
-          "cls": 0.009,
-          "tbt": 788,
-          "fcp": 944,
-          "si": 2131,
-          "ttfb": 25
-        },
-        {
-          "performance": 50,
-          "accessibility": 100,
-          "bestPractices": 100,
-          "seo": 100,
-          "lcp": 3457,
-          "cls": 0.009,
-          "tbt": 677,
-          "fcp": 942,
-          "si": 2149,
-          "ttfb": 9
-        }
-      ],
-      "median": {
-        "performance": 50,
-        "accessibility": 100,
-        "bestPractices": 100,
-        "seo": 100,
-        "lcp": 3457,
-        "cls": 0.009,
-        "tbt": 788,
-        "fcp": 944,
-        "si": 2149,
-        "ttfb": 25
-      }
-    },
-    "/mentor": {
-      "runs": [
-        {
-          "performance": 50,
-          "accessibility": 100,
-          "bestPractices": 100,
-          "seo": 100,
-          "lcp": 4099,
-          "cls": 0.129,
-          "tbt": 492,
-          "fcp": 927,
-          "si": 1735,
-          "ttfb": 7
-        },
-        {
-          "performance": 45,
-          "accessibility": 100,
-          "bestPractices": 100,
-          "seo": 100,
-          "lcp": 4287,
-          "cls": 0.129,
-          "tbt": 598,
-          "fcp": 939,
-          "si": 2059,
-          "ttfb": 7
-        }
-      ],
-      "median": {
-        "performance": 50,
-        "accessibility": 100,
-        "bestPractices": 100,
-        "seo": 100,
-        "lcp": 4287,
-        "cls": 0.129,
-        "tbt": 598,
-        "fcp": 939,
-        "si": 2059,
-        "ttfb": 7
-      }
-    },
-    "/quests": {
-      "runs": [
-        {
-          "performance": 50,
-          "accessibility": 100,
-          "bestPractices": 100,
-          "seo": 100,
-          "lcp": 4052,
-          "cls": 0.009,
-          "tbt": 580,
-          "fcp": 929,
-          "si": 2165,
-          "ttfb": 9
-        },
-        {
-          "performance": 47,
-          "accessibility": 100,
-          "bestPractices": 100,
-          "seo": 100,
-          "lcp": 3909,
-          "cls": 0.009,
-          "tbt": 932,
-          "fcp": 944,
-          "si": 1902,
-          "ttfb": 6
-        }
-      ],
-      "median": {
-        "performance": 50,
-        "accessibility": 100,
-        "bestPractices": 100,
-        "seo": 100,
-        "lcp": 4052,
-        "cls": 0.009,
-        "tbt": 932,
-        "fcp": 944,
-        "si": 2165,
-        "ttfb": 9
-      }
-    },
-    "/studio": {
-      "runs": [
-        {
-          "performance": 40,
-          "accessibility": 97,
-          "bestPractices": 100,
-          "seo": 100,
-          "lcp": 5269,
-          "cls": 0.009,
-          "tbt": 1512,
-          "fcp": 951,
-          "si": 2488,
-          "ttfb": 24
-        },
-        {
-          "performance": 42,
-          "accessibility": 97,
-          "bestPractices": 100,
-          "seo": 100,
-          "lcp": 5019,
-          "cls": 0.009,
-          "tbt": 1207,
-          "fcp": 928,
-          "si": 2263,
-          "ttfb": 6
-        }
-      ],
-      "median": {
-        "performance": 42,
         "accessibility": 97,
         "bestPractices": 100,
         "seo": 100,
-        "lcp": 5269,
-        "cls": 0.009,
-        "tbt": 1512,
-        "fcp": 951,
-        "si": 2488,
-        "ttfb": 24
+        "lcp": 2003,
+        "cls": 0.001,
+        "tbt": 117,
+        "fcp": 1178,
+        "si": 2336,
+        "ttfb": 63
       }
     }
   }
