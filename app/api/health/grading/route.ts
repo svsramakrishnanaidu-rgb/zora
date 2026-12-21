@@ -69,10 +69,12 @@ export async function GET(request: Request) {
       detail: `${kind === "sparticuz" ? "bundled serverless chromium" : "playwright chromium"} launched${deep ? (launched ? ", page ok" : ", page failed") : ""}`,
     };
     if (!deep) await closeGradingBrowser();
-  } catch {
+  } catch (error) {
+    const raw = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    const reason = raw.replace(/\s+/g, " ").trim().slice(0, 400);
     checks.playwright = {
       ok: false,
-      detail: `${chromiumRuntimeKind() === "sparticuz" ? "bundled serverless chromium" : "playwright chromium"} launch failed`,
+      detail: `${chromiumRuntimeKind() === "sparticuz" ? "bundled serverless chromium" : "playwright chromium"} launch failed: ${reason}`,
     };
   }
 
