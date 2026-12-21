@@ -52,8 +52,8 @@
     "typescript": "^5.7.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite-socket": "^0.3.3",
     "@opennextjs/cloudflare": "1.20.12",
+    "@electric-sql/pglite-socket": "^0.3.3",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
@@ -63,5 +63,9 @@
     "lighthouse": "^13.8.0",
     "tailwindcss": "^4.1.0",
     "wrangler": "4.148.0"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "workerd@1.20261006.1": true
   }
 }
