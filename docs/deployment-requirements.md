@@ -1,33 +1,45 @@
-# Deployment Requirements
+# Grading and deployment requirements
 
-## Dependencies
-- Install production dependencies after the update: `@electric-sql/pglite`, `playwright`, and `typescript` are now production dependencies.
-- Install the Chromium binary in the deployment image: `npx playwright install chromium`.
-- Set `EXECUTION_API_URL` (and optional `EXECUTION_API_KEY`) for a self-hosted Piston-compatible service, or keep Paiza.IO as the fallback.
-- Set `SQL_GRADING_DATABASE_URL` to an isolated PostgreSQL database/role for SQL grading on hosts where PGlite cannot run.
-- Set `DATABASE_URL` for account progress sync (optional; browser-local progress remains the fallback).
-- Native language-feature tasks (JS/PHP/CS/RB/GO 041-060) run in isolated local processes. Install Node 24 + Bun, Playwright Chromium, PHP 8.4 with `pdo_sqlite`/`sqlite3`, Ruby 3.3, Go 1.23 and .NET SDK 8. They are present in `.tools/` for local runs (`ZORA_PHP_BIN`, `ZORA_RUBY_BIN`, `ZORA_GO_BIN`, `ZORA_DOTNET_BIN` can override the paths).
+ZORA can serve the Learn interface even when a language runner is unavailable. Check the runtimes you intend to offer before opening a deployment to learners.
 
 ## Build
-- Build command: `npm run build` (uses `next build --webpack`).
-- OpenNext output directory: `freebuff-sites-build`.
-- Typecheck before deploy: `npm run typecheck`.
 
-## Runtime
-- Use Node.js 24 LTS. Node 27 alpha breaks Next.js 16 server rendering with `e.hasOwnProperty is not a function` on every route.
-- The version is pinned in `.nvmrc`, `.node-version` and `package.json` (`engines.node`).
-- `node scripts/run-with-node24.mjs <script>` runs a command with the pinned Node 24 (`npm run start:node24` starts the app).
-- Node.js runtime for `/api/curriculum/check` and `/api/execute` (already set to `nodejs`).
-- Health check: `GET /api/health/grading` (add `?deep=1` to launch Chromium).
-- Grading concurrency is bounded by `GRADING_CONCURRENCY` (default 4).
-- Chromium executable path must resolve after deploy and restart.
-- Isolated browser context per submission; network is blocked; JavaScript is disabled for HTML/CSS grading.
-- Query timeouts: 5 seconds for programs, 6 seconds for SQL.
-- Resource limits: output capped at 64,000 characters; source capped at 40,000 characters.
+Use **Node.js 24** with the versions in [the project manifest](../package.json) and [.nvmrc](../.nvmrc). The build uses webpack. The OpenNext output directory is `freebuff-sites-build`.
 
-## Verification after deploy
-- Run `GET /api/health/grading?deep=1` and confirm `ok: true`.
-- Run `POST /api/curriculum/check` for one HTML, CSS, TS and SQL task and confirm the result comes from the real grader.
-- Run the automated scripts: `verify-all-tasks`, `verify-grading`, `verify-languages`, `verify-ts-native`, `verify-progress`, `verify-labs`, `qa-rebuilt-curriculum`, `qa-native`.
-- Current audit: 1609 gradable tasks. The 100 language-feature tasks (JS/PHP/CS/RB/GO 041-060) now have runtime harnesses and server-side hidden cases; `bun scripts/qa-native.ts` verifies all 100 references pass and wrong submissions fail.
-- Archived: PL/SQL (PLS) and T-SQL (TSQL) tracks (200 tasks) were removed from the active curriculum and archived in `lib/curriculum/v2/data/archive/removed-tracks.json`. Their old completions, XP and badges stay in learner history but do not block active progression. The active curriculum is 15 languages x 100 = 1,500 Learn tasks + 500 labs = 2,000 exercises. The 13 evidence-review capstones use the admin review workflow and are not code-graded.
+```bash
+npm ci
+npm run typecheck
+npm run build
+npm run start:node24
+```
+
+See the [deployment guide](deployment.md) for environment variables, account storage and migrations.
+
+## Choose the runtimes
+
+| Feature | What the host needs |
+| --- | --- |
+| HTML and CSS | Install Chromium with `npx playwright install chromium` on local hosts. The [browser launcher](../lib/curriculum/v2/rebuilt/browser.ts) selects bundled Chromium on Vercel. |
+| TypeScript | Ship TypeScript, QuickJS and the WebAssembly runtime files listed in [next.config.ts](../next.config.ts). |
+| SQL | Ship PGlite. Where the SQL runner supports a remote database, use a separate PostgreSQL database and role through `SQL_GRADING_DATABASE_URL`. Keep account storage separate. |
+| Compiled programs | Set `EXECUTION_API_URL` for a Piston-compatible service and provide `EXECUTION_API_KEY` if required. The [adapter](../lib/curriculum/v2/exec-graders.ts) can use local tools or Paiza.IO on supported tracks. Check where a submission will run before enabling it. |
+| Account sync | Set `DATABASE_URL` using the [database guide](deployment.md#3-database). |
+
+For native language features in tasks 041–060 of JS, PHP, C#, Ruby and Go, check the matching harness in [native graders](../lib/curriculum/v2/native). The development toolchain includes Node 24, Bun, Playwright Chromium, PHP 8.4 with `pdo_sqlite` and `sqlite3`, Ruby 3.3, Go 1.23 and .NET SDK 8. The local `.tools/` directory is ignored by Git. Set `ZORA_PHP_BIN`, `ZORA_RUBY_BIN`, `ZORA_GO_BIN` or `ZORA_DOTNET_BIN` to override local paths.
+
+## Runtime checks
+
+1. Run the [local checks](../README.md#verification). Some additional suites require private fixtures, installed language runtimes or a running server.
+2. Check `GET /api/health/grading` on the deployed host. The [extended check](../app/api/health/grading/route.ts) at `GET /api/health/grading?deep=1` exercises a browser page and a database query. Inspect the individual results if the response is 503.
+3. Test each supported runner in a test environment with a correct submission and a deliberately incorrect one. For `POST /api/curriculum/check`, distinguish `unavailable` from `failed`. Only a verified pass should receive credit.
+4. Confirm that repeating a passing task leaves XP unchanged. Check account persistence separately after a reload.
+
+The [submission endpoint](../app/api/curriculum/check/route.ts) caps source at 40,000 characters. The [execution module](../lib/curriculum/v2/exec-graders.ts) defines a five-second program timeout and a six-second SQL timeout. It also truncates local program output at 64,000 characters per stream. Check individual runner limits when diagnosing slow cases.
+
+Keep `/api/curriculum/check` and `/api/execute` on the Node.js runtime. The [rebuilt grader](../lib/curriculum/v2/rebuilt/grader.ts) defaults to four concurrent jobs through `GRADING_CONCURRENCY`. Its HTML and CSS browser contexts disable JavaScript and block service workers.
+
+## Interpret the reports
+
+The [December 21, 2026 production run](production-verification.json) checked 400 tasks across HTML, CSS, TypeScript and SQL without a learner session. It did not test learner account sync or every active track.
+
+The [current curriculum](../lib/curriculum/v2/engine.ts) has 1,500 Learn tasks and 500 labs. PL/SQL and T-SQL are [archived](../lib/curriculum/v2/data/archive/removed-tracks.json). Their prior completions, XP and badges stay in learner history.

@@ -1,38 +1,44 @@
 # Deployment
 
-This document describes how to run zora in production. It was written from the code in this repository. It has not been executed against a real host.
+This guide covers a Node deployment of ZORA. For a local setup, start with the [README](../README.md#run-locally). For language runners and Chromium, see [grading requirements](deployment-requirements.md).
 
 ## 1. Requirements
 
-- Node.js 20 or newer, or Bun 1.1 or newer.
+- Node.js 24 and npm for the web app. Use Bun 1.3 or later for the database and verification scripts. The [project](../package.json) pins the Node major version to 24.
 - A PostgreSQL 14+ database with a connection URL. The app uses `postgres-js` and Drizzle.
-- Optional: an AI provider key (Groq, Gemini, Z.AI, NVIDIA, OpenRouter, Cloudflare, xAI), ElevenLabs for voice, Tavily for research.
-- Optional: a Piston-compatible code execution service if you enable compiled languages.
+- Optional integrations include an AI provider key (Groq, Gemini, Z.AI, NVIDIA, OpenRouter, Cloudflare, xAI), ElevenLabs for voice, Tavily for research.
+- For compiled language tracks, plan for a compatible code execution service or a supported runner.
 
 ## 2. Environment
 
-Copy `.env.example` to `.env.local` for local work, and set the same names on the host. Never commit the file.
+For local work, copy `.env.example` to `.env.local`. Set production values on the host. Keep local secrets out of Git.
 
 | Name | Needed | Meaning |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | `postgres://user:pass@host/db`. Use `?sslmode=require` on managed hosts. |
+| `AUTH_SECRET` | yes | A unique random secret for this environment. Keep it server-side. |
+| `APP_URL` | yes | Application origin, including the scheme. |
 | `NEXT_PUBLIC_SITE_URL` | yes | Public origin, used for canonical URLs, sitemap and Open Graph. |
 | `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ZAI_API_KEY`, `NVIDIA_API_KEY`, `CLOUDFLARE_API_TOKEN`, `XAI_API_KEY` | optional | Server-side AI providers. |
 | `ELEVENLABS_API_KEY`, `TAVILY_API_KEY` | optional | Voice and research. |
 | `OLLAMA_BASE_URL` | optional | Local model server. |
-| `ZEO_DAILY_TOKEN_BUDGET`, `ZEO_DAILY_COST_USD` | optional | ZEO spend limits. Defaults: 250000 tokens, 2 USD per day. |
+| `ZEO_DAILY_TOKEN_BUDGET`, `ZEO_DAILY_COST_USD` | optional | ZEO spend limits. Check the configured token and cost budgets before launch. |
 | `AI_PROVIDER_ORDER` | optional | Comma-separated route order. |
 | `EXECUTION_API_URL` | optional | Code execution service for compiled languages. |
 
 ## 3. Database
 
+Install the locked dependencies with `npm ci` in the repository root before running any scripts.
+
+**PostgreSQL.** Point `DATABASE_URL` at the intended PostgreSQL database. Check the target and take a backup before migrating an existing environment. The [migration command](../scripts/db-migrate.ts) connects over PostgreSQL and uses the [Drizzle journal](../migrations/meta/_journal.json).
+
 ```bash
-bun run db:migrate          # applies ./migrations to DATABASE_URL
+bun run db:migrate
 ```
 
-For a local PGlite database (development only), run `bun scripts/dev-db.ts` and `bun scripts/db-apply-mp.ts`.
+**Local PGlite.** For a fresh local instance, `bun run dev:db` applies the SQL files if the users table is absent, then listens on `127.0.0.1:5432`. Configure the web app with the matching socket URL from the [local setup](../README.md#run-locally). Skip `db:migrate` on this path. The bootstrap does not upgrade an existing schema. A `pglite:` directory URL is a separate [in-process mode](../lib/db/index.ts) and cannot be passed to the PostgreSQL migration script.
 
-Make one user an admin on a fresh install. There is no self-service promotion:
+If an administrator is needed on a fresh install, an operator can assign the role to an existing account.
 
 ```bash
 bun scripts/set-role.ts you@example.com admin
@@ -41,16 +47,14 @@ bun scripts/set-role.ts you@example.com admin
 ## 4. Build and run
 
 ```bash
-bun install
-bun run typecheck
-bun run build
-bun run start        # next start, port 3000
+npm run typecheck
+npm run build
+npm run start:node24
 ```
 
-`bun install` runs `scripts/patch-next-server.mjs` from the `postinstall`
+`npm ci` runs `scripts/patch-next-server.mjs` from the `postinstall`
 script. It patches `node_modules/next/dist/server/next-server.js` so
-`getMiddlewareConfig()` returns `undefined`. The Cloudflare Workers build needs
-this: Next.js 16.5 otherwise loads `functions-config-manifest.json` with a
+`getMiddlewareConfig()` returns `undefined`. This supports Cloudflare Workers builds where Next.js 16.5 would otherwise load `functions-config-manifest.json` with a
 dynamic `require` that fails on the Worker and makes every server route return
 500. The script is safe to run many times and prints "signature not found" if a
 future Next.js release changes the method.
@@ -59,14 +63,14 @@ Use one Node process per instance. Rate limits and ZEO health live in memory, so
 
 ## 5. HTTPS and headers
 
-Run behind a TLS-terminating proxy. `next.config.ts` already sets:
+Run behind a TLS-terminating proxy. Review the headers configured in `next.config.ts` and the middleware.
 
 - Content-Security-Policy (scripts, styles, images, frames, workers)
 - X-Content-Type-Options, Referrer-Policy, X-Frame-Options
 - Permissions-Policy, Cross-Origin-Opener-Policy
 - Strict-Transport-Security (enable only after HTTPS works)
-- API replies: `Cache-Control: no-store`, `X-Frame-Options: DENY`
-- Admin replies: `no-store`, `X-Robots-Tag: noindex`
+- API replies use `Cache-Control: no-store` and `X-Frame-Options: DENY`.
+- Check admin responses for `no-store` and `X-Robots-Tag: noindex`.
 
 ## 6. PWA
 
@@ -74,14 +78,15 @@ Run behind a TLS-terminating proxy. `next.config.ts` already sets:
 
 ## 7. Health checks
 
+- `GET /api/health/grading` checks the grading dependencies. Add `?deep=1` for the extended check. A healthy response alone cannot establish coverage for each track.
 - `GET /api/ai/status` — providers, ZEO health, budget.
 - `GET /api/admin?section=health` — database and table list (admin only).
 - `GET /api/admin` — counts and recent audit rows (admin only).
 - `GET /api/mp/rooms` — lobby read.
 
-## 8. What is not automated
+## 8. Deployment scope
 
-- No CI/CD pipeline is included.
+- The repository has no GitHub Actions workflow. Check deployment status on the commit in GitHub.
 - No scheduled database backup is included.
 - No error tracking service is connected. Logs go to stdout.
-- No real Git integration, deployment or production host is connected.
+- The [production grading report](production-verification.json) records one run against [ZORA on Vercel](https://zora-snowy.vercel.app). Match the recorded commit and tracks to the release you are evaluating.
