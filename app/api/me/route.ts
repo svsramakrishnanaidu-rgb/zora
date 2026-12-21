@@ -37,7 +37,7 @@ export const PATCH = route(async (request) => {
     await db.insert(profiles).values({ userId: user.id, displayName });
   }
 
-  void syncHunterToDirectory(user.id);
+  await syncHunterToDirectory(user.id).catch(() => undefined);
   const profile = await profileOf(user.id);
   return json(200, { ok: true, user: { ...user, name: displayName }, profile });
 });

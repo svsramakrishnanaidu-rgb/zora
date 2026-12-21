@@ -141,13 +141,24 @@ export function getTrackTask(trackId: string, n: number) {
       language: track.language,
       path: track.path,
       focus: track.focus,
-      setup: track.setup,
+      setup: track.id === "TS" ? tsFunctionSetup(track.setup) : track.setup,
       units: track.units,
     },
     unit,
     total: track.tasks.length,
     first: firstN === 1,
     task,
+  };
+}
+
+/** TypeScript tasks export functions, so the shared track note explains function calls. */
+function tsFunctionSetup(setup: TrackSetup): TrackSetup {
+  return {
+    ...setup,
+    run: "Write the exported function shown in the task. Run Code calls it with the input you enter, such as formatTicket(Dev). Check Answer compiles strict TypeScript and runs every public and hidden test.",
+    sample: "export function add(n: number): number {\n  return n + 2;\n}\n\n// Run Code input: add(6)\n// Returned output: 8",
+    explanation:
+      "Type annotations describe each argument and the return value. Run Code returns the real value from your exported function. It never awards XP and never shows hidden tests.",
   };
 }
 

@@ -14,6 +14,7 @@ import type { GradeResult, GradeRow } from "../grading";
 import rebuiltSpecs from "./specs.json";
 import { withIsolatedPage } from "./browser";
 import { runInSandbox } from "./ts-sandbox";
+import { formatCallInput, formatReturnedValue, parseTsCustomInput } from "./ts-input";
 
 declare global {
   interface Window {
@@ -61,7 +62,7 @@ export type WebSpecJson = {
   checks: WebCheckSpec[];
 };
 
-export type TsCaseJson = { args: unknown[]; expected: unknown };
+export type TsCaseJson = { args: unknown[]; expected?: unknown; preview?: boolean };
 
 export type TsSpecJson = {
   kind: "ts";
@@ -402,47 +403,102 @@ async function runTsCasesDom(ts: TypeScriptModule, code: string, spec: TsSpecJso
     return await withIsolatedPage(
       { viewport: { width: 900, height: 700 }, serviceWorkers: "block" },
       async (page) => {
-    const js = ts.transpileModule(code, {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-    }).outputText;
-    const wrapped = `(function(){var exports={};var module={exports:exports};${js};window.__learner=exports;})();`;
-    const cases = [...spec.cases, ...spec.hidden];
-    const results: CaseRun[] = [];
-    for (const item of cases) {
-      const html = `<!doctype html><html><body>${spec.fixture ?? ""}</body></html>`;
-      await page.setContent(html, { waitUntil: "load" });
-      await page.addScriptTag({ content: wrapped });
-      let timer: ReturnType<typeof setTimeout> | null = null;
-      const evaluation = page.evaluate(
-        async ({ fnName, args, expected }) => {
-          const mod = (window as unknown as { __learner?: Record<string, unknown> }).__learner;
-          const fn = mod?.[fnName];
-          if (typeof fn !== "function") return { pass: false, actual: `export '${fnName}' is missing or not a function` };
+        const js = ts.transpileModule(code, {
+          compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+        }).outputText;
+        const wrapped = `(function(){var exports={};var module={exports:exports};${js};window.__learner=exports;})();`;
+        const cases = [...spec.cases, ...spec.hidden];
+        const results: CaseRun[] = [];
+        // Capture the native serializer once, before learner code runs. Expected
+        // values never enter this page; the host compares the result.
+        await page.setContent("<!doctype html><html><body></body></html>", { waitUntil: "load" });
+        await page.evaluate(() => {
+          const nativeStringify = JSON.stringify.bind(JSON);
+          Object.defineProperty(window, "__zoraStringify", {
+            value: nativeStringify,
+            writable: false,
+            configurable: false,
+          });
+        });
+        for (const item of cases) {
+          const html = `<!doctype html><html><body>${spec.fixture ?? ""}</body></html>`;
+          await page.setContent(html, { waitUntil: "load" });
+          await page.addScriptTag({ content: wrapped });
+          let timer: ReturnType<typeof setTimeout> | null = null;
+          const evaluation = page.evaluate(
+            async ({ fnName, args }) => {
+              const mod = (window as unknown as { __learner?: Record<string, unknown> }).__learner;
+              const fn = mod?.[fnName];
+              if (typeof fn !== "function") {
+                return { status: "missing", error: `export '${fnName}' is missing or not a function` };
+              }
+              try {
+                const actual = await (fn as (...a: unknown[]) => unknown)(...args);
+                const stringify = (window as unknown as { __zoraStringify: (value: unknown) => string | undefined }).__zoraStringify;
+                let json: string | null = null;
+                let fallback: string | null = null;
+                try {
+                  const text = stringify(actual);
+                  if (text === undefined) fallback = String(actual);
+                  else json = text;
+                } catch {
+                  fallback = String(actual);
+                }
+                return { status: "ok", json, fallback };
+              } catch (error) {
+                let message = "Runtime error";
+                try {
+                  message = error instanceof Error ? error.message : String(error);
+                } catch {
+                  /* ignore */
+                }
+                return { status: "error", error: message };
+              }
+            },
+            { fnName: spec.exportName, args: item.args },
+          );
+          let raw: { status?: string; json?: string | null; fallback?: string | null; error?: string };
           try {
-            const actual = await (fn as (...a: unknown[]) => unknown)(...args);
-            const a = JSON.stringify(actual) ?? String(actual);
-            const e = JSON.stringify(expected) ?? String(expected);
-            return { pass: a === e, actual: a };
-          } catch (error) {
-            return { pass: false, actual: `Runtime error: ${error instanceof Error ? error.message : String(error)}` };
+            raw = (await Promise.race([
+              evaluation,
+              new Promise<never>((_, reject) => {
+                timer = setTimeout(() => reject(new Error("__case_timeout__")), DOM_CASE_TIMEOUT_MS);
+              }),
+            ])) as typeof raw;
+          } finally {
+            if (timer) clearTimeout(timer);
           }
-        },
-        { fnName: spec.exportName, args: item.args, expected: (item.expected ?? null) as unknown },
-      );
-      let outcome: CaseRun;
-      try {
-        outcome = (await Promise.race([
-          evaluation,
-          new Promise<never>((_, reject) => {
-            timer = setTimeout(() => reject(new Error("__case_timeout__")), DOM_CASE_TIMEOUT_MS);
-          }),
-        ])) as CaseRun;
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
-      results.push(outcome);
-    }
-    return { results };
+          if (raw.status === "missing") {
+            results.push({ pass: false, actual: String(raw.error ?? `export '${spec.exportName}' is missing or not a function`), error: "missing" });
+            continue;
+          }
+          if (raw.status === "error") {
+            results.push({ pass: false, actual: `Runtime error: ${String(raw.error ?? "Runtime error")}`, error: "runtime" });
+            continue;
+          }
+          if (raw.status !== "ok") {
+            return { error: "The browser check returned an unexpected result." };
+          }
+          let value: unknown;
+          let actual: string;
+          if (typeof raw.json === "string") {
+            try {
+              value = JSON.parse(raw.json) as unknown;
+              actual = raw.json;
+            } catch {
+              value = raw.json;
+              actual = raw.json;
+            }
+          } else {
+            value = raw.fallback ?? "undefined";
+            actual = raw.fallback ?? "undefined";
+          }
+          if (Buffer.byteLength(actual, "utf8") > 64 * 1024) {
+            return { error: "The output is larger than 64 KB." };
+          }
+          results.push({ pass: item.preview ? true : deepEqual(value, item.expected), actual });
+        }
+        return { results };
       },
     );
   } catch (error) {
@@ -466,7 +522,6 @@ export async function gradeTsRebuilt(taskId: string, code: string): Promise<Grad
   } catch {
     return unavailable("The TypeScript compiler is not available on this server. Your draft is kept.");
   }
-  const all = [...spec.cases, ...spec.hidden];
   const publicRows = (message: string): GradeRow[] =>
     spec.cases.map((item, i) => ({
       label: `Test ${i + 1} · ${spec.exportName}(${item.args.map((arg) => formatValue(arg)).join(", ")})`,
@@ -542,37 +597,145 @@ export async function gradeTsRebuilt(taskId: string, code: string): Promise<Grad
   };
 }
 
-/** Runs the first public case only. Used by Run Code, never awards XP. */
-export async function runTsRebuiltPreview(taskId: string, code: string): Promise<{ ok: boolean; stdout: string; stderr: string; timedOut: boolean; ms: number } | null> {
+export type TsPreviewResult = {
+  ok: boolean;
+  stdout: string;
+  stderr: string;
+  timedOut: boolean;
+  ms: number;
+  executedInput: string;
+  inputSource: "custom" | "first-sample";
+  actual?: string;
+  compileError?: string;
+  runError?: string;
+  validationError?: string;
+  message?: string;
+};
+
+/**
+ * Run Code for TypeScript. Uses the custom input when one is supplied and the
+ * first public sample only when input is empty. It never compares against an
+ * expected value, never exposes hidden tests and never awards XP.
+ */
+export async function runTsRebuiltPreview(taskId: string, code: string, stdin?: string): Promise<TsPreviewResult | null> {
   const spec = SPECS[taskId] as TsSpecJson | undefined;
   if (!spec || spec.kind !== "ts") return null;
   const started = Date.now();
+  const custom = typeof stdin === "string" && stdin.trim().length > 0;
+  let args: unknown[];
+  let executedInput: string;
+  const inputSource: "custom" | "first-sample" = custom ? "custom" : "first-sample";
+  if (custom) {
+    const parsed = parseTsCustomInput(taskId, stdin ?? "");
+    if (!parsed.ok) {
+      return {
+        ok: false,
+        stdout: "",
+        stderr: "",
+        timedOut: false,
+        ms: Date.now() - started,
+        executedInput: (stdin ?? "").trim(),
+        inputSource,
+        validationError: parsed.error,
+        message: `Invalid input: ${parsed.error}`,
+      };
+    }
+    args = parsed.args;
+    executedInput = parsed.executedInput;
+  } else {
+    const sample = spec.cases[0];
+    args = sample?.args ?? [];
+    executedInput = formatCallInput(spec.exportName, args);
+  }
   let ts: TypeScriptModule;
   try {
     ts = (await import("typescript")) as TypeScriptModule;
   } catch {
-    return { ok: false, stdout: "", stderr: "The TypeScript compiler is not available.", timedOut: false, ms: Date.now() - started };
+    return {
+      ok: false,
+      stdout: "",
+      stderr: "The TypeScript compiler is not available.",
+      timedOut: false,
+      ms: Date.now() - started,
+      executedInput,
+      inputSource,
+      message: "The TypeScript compiler is not available.",
+    };
   }
   const diagnostics = tsDiagnostics(ts, code, "learner.ts");
   if (diagnostics.length > 0) {
-    return { ok: false, stdout: "", stderr: `TypeScript compile error: ${diagnostics[0]}`, timedOut: false, ms: Date.now() - started };
+    const compileError = `TypeScript compile error: ${diagnostics[0]}`;
+    return {
+      ok: false,
+      stdout: "",
+      stderr: compileError,
+      timedOut: false,
+      ms: Date.now() - started,
+      executedInput,
+      inputSource,
+      compileError,
+      message: "Your TypeScript does not compile yet. Read the compiler error and fix it.",
+    };
   }
-  const first: TsSpecJson = { ...spec, cases: spec.cases.slice(0, 1), hidden: [] };
+  const previewSpec: TsSpecJson = {
+    ...spec,
+    cases: [{ args, expected: undefined, preview: true }],
+    hidden: [],
+    mustFail: [],
+    mustPass: [],
+  };
   let run: { results: CaseRun[] } | { infra: string } | { error: string };
-  if (spec.env === "dom") run = await runTsCasesDom(ts, code, first);
-  else {
-    run = await runTsCasesNode(code, first);
+  if (spec.env === "dom") run = await runTsCasesDom(ts, code, previewSpec);
+  else run = await runTsCasesNode(code, previewSpec);
+  if ("infra" in run) {
+    return {
+      ok: false,
+      stdout: "",
+      stderr: run.infra,
+      timedOut: false,
+      ms: Date.now() - started,
+      executedInput,
+      inputSource,
+      message: run.infra,
+    };
   }
-  if ("infra" in run) return { ok: false, stdout: "", stderr: run.infra, timedOut: false, ms: Date.now() - started };
-  if ("error" in run) return { ok: false, stdout: "", stderr: run.error, timedOut: /No result/.test(run.error), ms: Date.now() - started };
-  const item = spec.cases[0];
+  if ("error" in run) {
+    return {
+      ok: false,
+      stdout: "",
+      stderr: run.error,
+      timedOut: /No result/.test(run.error),
+      ms: Date.now() - started,
+      executedInput,
+      inputSource,
+      runError: run.error,
+      message: run.error,
+    };
+  }
   const result = run.results[0];
+  if (result.error === "missing" || result.error === "runtime" || result.actual.startsWith("Runtime error:")) {
+    return {
+      ok: false,
+      stdout: "",
+      stderr: result.actual,
+      timedOut: false,
+      ms: Date.now() - started,
+      executedInput,
+      inputSource,
+      runError: result.actual,
+      message: result.actual,
+    };
+  }
+  const display = formatReturnedValue(result.actual);
   return {
-    ok: result.pass,
-    stdout: `${spec.exportName}(${item.args.map((arg) => formatValue(arg)).join(", ")}) -> ${result.actual}\nExpected: ${formatValue(item.expected)}`,
-    stderr: result.pass ? "" : result.actual,
+    ok: true,
+    stdout: display,
+    stderr: "",
     timedOut: false,
     ms: Date.now() - started,
+    executedInput,
+    inputSource,
+    actual: display,
   };
 }
 

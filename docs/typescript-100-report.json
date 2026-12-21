@@ -1,0 +1,135 @@
+{
+  "totalTasks": 100,
+  "referencesPresent": 100,
+  "correctPassed": 100,
+  "incorrectRejected": 100,
+  "customTasksVerified": 100,
+  "customChecksPassed": 300,
+  "customChecksTotal": 300,
+  "publicCases": 300,
+  "hiddenCases": 200,
+  "infrastructureFailures": 0,
+  "domTasks": [
+    {
+      "taskId": "TS-081",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    },
+    {
+      "taskId": "TS-082",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    },
+    {
+      "taskId": "TS-083",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    },
+    {
+      "taskId": "TS-084",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    },
+    {
+      "taskId": "TS-085",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    },
+    {
+      "taskId": "TS-086",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    },
+    {
+      "taskId": "TS-087",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    },
+    {
+      "taskId": "TS-088",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    },
+    {
+      "taskId": "TS-089",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    },
+    {
+      "taskId": "TS-090",
+      "status": "passed",
+      "rows": 5,
+      "chromium": true
+    }
+  ],
+  "failures": [],
+  "acceptance": [
+    {
+      "task": "TS-001",
+      "input": "formatTicket(Dev)",
+      "expected": "Ticket - Dev",
+      "pass": true,
+      "actual": "Ticket - Dev",
+      "executedInput": "formatTicket(Dev)",
+      "inputSource": "custom"
+    },
+    {
+      "task": "TS-002",
+      "input": "areaRectangle(5.5, 2)",
+      "expected": "11",
+      "pass": true,
+      "actual": "11",
+      "executedInput": "areaRectangle(5.5, 2)",
+      "inputSource": "custom"
+    },
+    {
+      "task": "TS-002",
+      "input": "areaRectangle(8, 7)",
+      "expected": "56",
+      "pass": true,
+      "actual": "56",
+      "executedInput": "areaRectangle(8, 7)",
+      "inputSource": "custom"
+    },
+    {
+      "task": "TS-002",
+      "input": "areaRectangle(0, 9)",
+      "expected": "0",
+      "pass": true,
+      "actual": "0",
+      "executedInput": "areaRectangle(0, 9)",
+      "inputSource": "custom"
+    }
+  ],
+  "validationChecks": {
+    "invalidArgumentRejected": true,
+    "missingArgumentRejected": true,
+    "firstSampleWhenEmpty": true
+  },
+  "diagnostics": {
+    "compilerRejected": true,
+    "runtimeReported": true
+  },
+  "xp": {
+    "duplicatePrevented": true,
+    "firstAward": 10
+  },
+  "summary": {
+    "correct": "100/100",
+    "incorrect": "100/100",
+    "custom": "100/100",
+    "public": 300,
+    "hidden": 200,
+    "infrastructureFailures": 0,
+    "dom": "10/10"
+  }
+}

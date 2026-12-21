@@ -1,0 +1,401 @@
+{
+  "generatedAt": "2026-12-21T03:47:46.707Z",
+  "productionBefore": {
+    "generatedAt": "2026-12-21T03:30:00.262Z",
+    "baseUrl": "https://zora-snowy.vercel.app",
+    "runtime": "node v27.0.0-alpha.0.3.0",
+    "authenticatedProbe": {
+      "status": 200,
+      "ms": 0,
+      "authenticated": true,
+      "source": "QA_COOKIE"
+    },
+    "html": {
+      "learn": {
+        "firstMs": 522,
+        "lastStatus": 200,
+        "samples": 4,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 208.1,
+        "p50Ms": 97.4,
+        "p95Ms": 522,
+        "p99Ms": 522,
+        "minMs": 93.2,
+        "maxMs": 522
+      }
+    },
+    "api": {
+      "me": {
+        "firstMs": 575.3,
+        "lastStatus": 200,
+        "samples": 8,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 567.9,
+        "p50Ms": 550.5,
+        "p95Ms": 625.4,
+        "p99Ms": 625.4,
+        "minMs": 542.2,
+        "maxMs": 625.4
+      },
+      "worldHunters": {
+        "firstMs": 981.4,
+        "lastStatus": 200,
+        "samples": 4,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 916.1,
+        "p50Ms": 872.4,
+        "p95Ms": 981.4,
+        "p99Ms": 981.4,
+        "minMs": 850.3,
+        "maxMs": 981.4
+      },
+      "worldHuntersPreferences": {
+        "firstMs": 548.8,
+        "lastStatus": 200,
+        "samples": 4,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 548.2,
+        "p50Ms": 542.5,
+        "p95Ms": 570,
+        "p99Ms": 570,
+        "minMs": 531.4,
+        "maxMs": 570
+      }
+    },
+    "runCode": {
+      "TS-001": {
+        "firstMs": 3708.2,
+        "lastStatus": 200,
+        "samples": 2,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 2009.9,
+        "p50Ms": 311.6,
+        "p95Ms": 3708.2,
+        "p99Ms": 3708.2,
+        "minMs": 311.6,
+        "maxMs": 3708.2,
+        "coldishFirstMs": 3708.2,
+        "coldishStatus": 200
+      },
+      "SQL-001": {
+        "firstMs": 6055.6,
+        "lastStatus": 200,
+        "samples": 1,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 6055.6,
+        "p50Ms": 6055.6,
+        "p95Ms": 6055.6,
+        "p99Ms": 6055.6,
+        "minMs": 6055.6,
+        "maxMs": 6055.6,
+        "coldishFirstMs": 6055.6,
+        "coldishStatus": 200
+      },
+      "HTML-001": {
+        "firstMs": 291.7,
+        "lastStatus": 200,
+        "samples": 1,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 291.7,
+        "p50Ms": 291.7,
+        "p95Ms": 291.7,
+        "p99Ms": 291.7,
+        "minMs": 291.7,
+        "maxMs": 291.7,
+        "coldishFirstMs": 291.7,
+        "coldishStatus": 200
+      },
+      "CSS-001": {
+        "firstMs": 268.3,
+        "lastStatus": 200,
+        "samples": 1,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 268.3,
+        "p50Ms": 268.3,
+        "p95Ms": 268.3,
+        "p99Ms": 268.3,
+        "minMs": 268.3,
+        "maxMs": 268.3,
+        "coldishFirstMs": 268.3,
+        "coldishStatus": 200
+      }
+    },
+    "checkAnswer": {
+      "TS-001": {
+        "firstMs": 559.7,
+        "lastStatus": 200,
+        "samples": 2,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 465.2,
+        "p50Ms": 370.7,
+        "p95Ms": 559.7,
+        "p99Ms": 559.7,
+        "minMs": 370.7,
+        "maxMs": 559.7
+      },
+      "TS-076": {
+        "firstMs": 408.5,
+        "lastStatus": 200,
+        "samples": 2,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 447,
+        "p50Ms": 408.5,
+        "p95Ms": 485.5,
+        "p99Ms": 485.5,
+        "minMs": 408.5,
+        "maxMs": 485.5
+      },
+      "SQL-001": {
+        "firstMs": 336.2,
+        "lastStatus": 200,
+        "samples": 2,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 331.1,
+        "p50Ms": 326,
+        "p95Ms": 336.2,
+        "p99Ms": 336.2,
+        "minMs": 326,
+        "maxMs": 336.2
+      },
+      "HTML-001": {
+        "firstMs": 4312.4,
+        "lastStatus": 200,
+        "samples": 2,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 2440,
+        "p50Ms": 567.6,
+        "p95Ms": 4312.4,
+        "p99Ms": 4312.4,
+        "minMs": 567.6,
+        "maxMs": 4312.4
+      },
+      "CSS-001": {
+        "firstMs": 450.8,
+        "lastStatus": 200,
+        "samples": 2,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 451.7,
+        "p50Ms": 450.8,
+        "p95Ms": 452.6,
+        "p99Ms": 452.6,
+        "minMs": 450.8,
+        "maxMs": 452.6
+      }
+    }
+  },
+  "localAfter": {
+    "generatedAt": "2026-12-21T03:19:30.956Z",
+    "baseUrl": "http://127.0.0.1:3003",
+    "runtime": "node v27.0.0-alpha.0.3.0",
+    "authenticatedProbe": {
+      "status": 200,
+      "ms": 1952.4,
+      "authenticated": true
+    },
+    "html": {
+      "learn": {
+        "firstMs": 9,
+        "lastStatus": 200,
+        "samples": 12,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 6.8,
+        "p50Ms": 6.8,
+        "p95Ms": 9,
+        "p99Ms": 9,
+        "minMs": 5.3,
+        "maxMs": 9
+      }
+    },
+    "api": {
+      "me": {
+        "firstMs": 8.5,
+        "lastStatus": 200,
+        "samples": 25,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 5.9,
+        "p50Ms": 5.5,
+        "p95Ms": 7.9,
+        "p99Ms": 8.5,
+        "minMs": 4.5,
+        "maxMs": 8.5
+      },
+      "worldHunters": {
+        "firstMs": 16.9,
+        "lastStatus": 200,
+        "samples": 12,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 12.3,
+        "p50Ms": 11.8,
+        "p95Ms": 16.9,
+        "p99Ms": 16.9,
+        "minMs": 10.6,
+        "maxMs": 16.9
+      },
+      "worldHuntersPreferences": {
+        "firstMs": 6,
+        "lastStatus": 200,
+        "samples": 12,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 6.8,
+        "p50Ms": 6.2,
+        "p95Ms": 10.1,
+        "p99Ms": 10.1,
+        "minMs": 5.2,
+        "maxMs": 10.1
+      }
+    },
+    "runCode": {
+      "TS-001": {
+        "firstMs": 79,
+        "lastStatus": 200,
+        "samples": 10,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 49.5,
+        "p50Ms": 47.1,
+        "p95Ms": 79,
+        "p99Ms": 79,
+        "minMs": 40.1,
+        "maxMs": 79,
+        "coldishFirstMs": 52.6,
+        "coldishStatus": 200
+      },
+      "SQL-001": {
+        "firstMs": 1420.1,
+        "lastStatus": 200,
+        "samples": 5,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 293.3,
+        "p50Ms": 11.9,
+        "p95Ms": 1420.1,
+        "p99Ms": 1420.1,
+        "minMs": 10.4,
+        "maxMs": 1420.1,
+        "coldishFirstMs": 10,
+        "coldishStatus": 200
+      },
+      "HTML-001": {
+        "firstMs": 2.5,
+        "lastStatus": 200,
+        "samples": 5,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 2.4,
+        "p50Ms": 2.4,
+        "p95Ms": 2.5,
+        "p99Ms": 2.5,
+        "minMs": 2.2,
+        "maxMs": 2.5,
+        "coldishFirstMs": 2.3,
+        "coldishStatus": 200
+      },
+      "CSS-001": {
+        "firstMs": 3.8,
+        "lastStatus": 200,
+        "samples": 5,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 2.6,
+        "p50Ms": 2.2,
+        "p95Ms": 3.8,
+        "p99Ms": 3.8,
+        "minMs": 2.1,
+        "maxMs": 3.8,
+        "coldishFirstMs": 2.2,
+        "coldishStatus": 200
+      }
+    },
+    "checkAnswer": {
+      "TS-001": {
+        "firstMs": 118.1,
+        "lastStatus": 200,
+        "samples": 6,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 126.9,
+        "p50Ms": 121.5,
+        "p95Ms": 150.9,
+        "p99Ms": 150.9,
+        "minMs": 118.1,
+        "maxMs": 150.9
+      },
+      "TS-076": {
+        "firstMs": 83.1,
+        "lastStatus": 200,
+        "samples": 6,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 84.6,
+        "p50Ms": 81.3,
+        "p95Ms": 94.2,
+        "p99Ms": 94.2,
+        "minMs": 79.3,
+        "maxMs": 94.2
+      },
+      "SQL-001": {
+        "firstMs": 28.1,
+        "lastStatus": 200,
+        "samples": 6,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 28.4,
+        "p50Ms": 26.5,
+        "p95Ms": 37.3,
+        "p99Ms": 37.3,
+        "minMs": 25.1,
+        "maxMs": 37.3
+      },
+      "HTML-001": {
+        "firstMs": 163.4,
+        "lastStatus": 200,
+        "samples": 6,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 167.1,
+        "p50Ms": 163.4,
+        "p95Ms": 196.7,
+        "p99Ms": 196.7,
+        "minMs": 152.3,
+        "maxMs": 196.7
+      },
+      "CSS-001": {
+        "firstMs": 165,
+        "lastStatus": 200,
+        "samples": 6,
+        "errors": 0,
+        "errorMessages": [],
+        "avgMs": 174.9,
+        "p50Ms": 173,
+        "p95Ms": 190.2,
+        "p99Ms": 190.2,
+        "minMs": 155.7,
+        "maxMs": 190.2
+      }
+    }
+  },
+  "notes": {
+    "beforeSource": "Live production https://zora-snowy.vercel.app before this change set.",
+    "afterSource": "Local isolated staging server running the production Next.js build after this change set.",
+    "loginNote": "Production login for a valid QA account returned HTTP 500 during verification; this is an unresolved blocker and is not reported as fixed.",
+    "apiMeP95BeforeMs": 625.4,
+    "apiMeP95AfterMs": 7.9
+  }
+}

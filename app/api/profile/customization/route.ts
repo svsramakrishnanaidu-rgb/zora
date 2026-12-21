@@ -4,6 +4,7 @@ import { dbConfigured } from "@/lib/db";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { DEFAULT_PROFILE_CONFIG, normalizeProfileConfig } from "@/lib/profile-config";
 import { getProfileConfigForUser, saveProfileConfigForUser } from "@/lib/profile/server";
+import { syncHunterToDirectory } from "@/lib/world-hunters/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export async function PUT(request: Request) {
   }
   try {
     const config = await saveProfileConfigForUser(user.id, normalizeProfileConfig(body));
+    await syncHunterToDirectory(user.id).catch(() => undefined);
     return reply({ ok: true, signedIn: true, userId: user.id, config });
   } catch {
     return reply({ ok: false, message: "Customization could not be saved. Your previous profile is kept." }, 503);

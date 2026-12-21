@@ -69,5 +69,8 @@ export async function POST(request: Request) {
   }
 
   const result = await runTaskCode(taskId, code, stdin);
+  if (result.validationError) {
+    return reply({ ...result, kind: "program" }, 400);
+  }
   return reply({ ...result, kind: "program" });
 }

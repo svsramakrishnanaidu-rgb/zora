@@ -1,0 +1,2373 @@
+{
+  "TS-001": {
+    "exportName": "formatTicket",
+    "params": [
+      {
+        "name": "name",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-002": {
+    "exportName": "areaRectangle",
+    "params": [
+      {
+        "name": "width",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "height",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-003": {
+    "exportName": "remainingDays",
+    "params": [
+      {
+        "name": "total",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "used",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-004": {
+    "exportName": "toMinutes",
+    "params": [
+      {
+        "name": "hours",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "minutes",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-005": {
+    "exportName": "isEven",
+    "params": [
+      {
+        "name": "n",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-006": {
+    "exportName": "maxOfTwo",
+    "params": [
+      {
+        "name": "a",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "b",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-007": {
+    "exportName": "celsiusToFahrenheit",
+    "params": [
+      {
+        "name": "celsius",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-008": {
+    "exportName": "fullName",
+    "params": [
+      {
+        "name": "first",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      },
+      {
+        "name": "last",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-009": {
+    "exportName": "roundCurrency",
+    "params": [
+      {
+        "name": "amount",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-010": {
+    "exportName": "parseQuantity",
+    "params": [
+      {
+        "name": "text",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-011": {
+    "exportName": "gradeLabel",
+    "params": [
+      {
+        "name": "score",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-012": {
+    "exportName": "clamp",
+    "params": [
+      {
+        "name": "value",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "min",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "max",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-013": {
+    "exportName": "sumTo",
+    "params": [
+      {
+        "name": "n",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-014": {
+    "exportName": "factorial",
+    "params": [
+      {
+        "name": "n",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-015": {
+    "exportName": "countVowels",
+    "params": [
+      {
+        "name": "text",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-016": {
+    "exportName": "fizzOrNumber",
+    "params": [
+      {
+        "name": "n",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-017": {
+    "exportName": "isPrime",
+    "params": [
+      {
+        "name": "n",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-018": {
+    "exportName": "repeatText",
+    "params": [
+      {
+        "name": "text",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      },
+      {
+        "name": "times",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-019": {
+    "exportName": "sumEven",
+    "params": [
+      {
+        "name": "numbers",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "number"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-020": {
+    "exportName": "countDown",
+    "params": [
+      {
+        "name": "n",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-021": {
+    "exportName": "hasTicket",
+    "params": [
+      {
+        "name": "ids",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "number"
+          }
+        }
+      },
+      {
+        "name": "id",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-022": {
+    "exportName": "firstWord",
+    "params": [
+      {
+        "name": "words",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-023": {
+    "exportName": "filterPositive",
+    "params": [
+      {
+        "name": "numbers",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "number"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-024": {
+    "exportName": "mapLengths",
+    "params": [
+      {
+        "name": "words",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-025": {
+    "exportName": "uniqueValues",
+    "params": [
+      {
+        "name": "values",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "number"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-026": {
+    "exportName": "toTicket",
+    "params": [
+      {
+        "name": "id",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "title",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-027": {
+    "exportName": "ticketTitle",
+    "params": [
+      {
+        "name": "ticket",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "id",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            },
+            {
+              "name": "title",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-028": {
+    "exportName": "pairCoordinates",
+    "params": [
+      {
+        "name": "x",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "y",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-029": {
+    "exportName": "updateStock",
+    "params": [
+      {
+        "name": "stock",
+        "optional": false,
+        "type": {
+          "kind": "record",
+          "value": {
+            "kind": "number"
+          }
+        }
+      },
+      {
+        "name": "item",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      },
+      {
+        "name": "delta",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-030": {
+    "exportName": "mergeTags",
+    "params": [
+      {
+        "name": "tags",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        }
+      },
+      {
+        "name": "extra",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-031": {
+    "exportName": "userLabel",
+    "params": [
+      {
+        "name": "user",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "id",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            },
+            {
+              "name": "name",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-032": {
+    "exportName": "ticketNote",
+    "params": [
+      {
+        "name": "ticket",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "id",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            },
+            {
+              "name": "note",
+              "optional": true,
+              "type": {
+                "kind": "string"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-033": {
+    "exportName": "moveX",
+    "params": [
+      {
+        "name": "point",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "x",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            },
+            {
+              "name": "y",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      },
+      {
+        "name": "dx",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-034": {
+    "exportName": "statusLabel",
+    "params": [
+      {
+        "name": "status",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "literal",
+              "value": "open"
+            },
+            {
+              "kind": "literal",
+              "value": "closed"
+            },
+            {
+              "kind": "literal",
+              "value": "archived"
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-035": {
+    "exportName": "canEdit",
+    "params": [
+      {
+        "name": "role",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "literal",
+              "value": "admin"
+            },
+            {
+              "kind": "literal",
+              "value": "member"
+            },
+            {
+              "kind": "literal",
+              "value": "guest"
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-036": {
+    "exportName": "advance",
+    "params": [
+      {
+        "name": "counter",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "count",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            },
+            {
+              "name": "step",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-037": {
+    "exportName": "retryLimit",
+    "params": [
+      {
+        "name": "config",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "debug",
+              "optional": true,
+              "type": {
+                "kind": "union",
+                "options": [
+                  {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  {
+                    "kind": "literal",
+                    "value": true
+                  }
+                ]
+              }
+            },
+            {
+              "name": "retries",
+              "optional": true,
+              "type": {
+                "kind": "number"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-038": {
+    "exportName": "totalValue",
+    "params": [
+      {
+        "name": "products",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "object",
+            "props": [
+              {
+                "name": "name",
+                "optional": false,
+                "type": {
+                  "kind": "string"
+                }
+              },
+              {
+                "name": "price",
+                "optional": false,
+                "type": {
+                  "kind": "number"
+                }
+              }
+            ],
+            "allowsExtra": false
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-039": {
+    "exportName": "swapPair",
+    "params": [
+      {
+        "name": "pair",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "left",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "right",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-040": {
+    "exportName": "bookHasTag",
+    "params": [
+      {
+        "name": "book",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "id",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            },
+            {
+              "name": "title",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "tags",
+              "optional": true,
+              "type": {
+                "kind": "array",
+                "item": {
+                  "kind": "string"
+                }
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      },
+      {
+        "name": "tag",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-041": {
+    "exportName": "ticketLabel",
+    "params": [
+      {
+        "name": "id",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "title",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-042": {
+    "exportName": "counterAfter",
+    "params": [
+      {
+        "name": "steps",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-043": {
+    "exportName": "productTotal",
+    "params": [
+      {
+        "name": "name",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      },
+      {
+        "name": "price",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "qty",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-044": {
+    "exportName": "dogSpeak",
+    "params": [
+      {
+        "name": "name",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-045": {
+    "exportName": "accountBalance",
+    "params": [
+      {
+        "name": "initial",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "changes",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "number"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-046": {
+    "exportName": "squareTwice",
+    "params": [
+      {
+        "name": "n",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-047": {
+    "exportName": "sessionId",
+    "params": [
+      {
+        "name": "id",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": true
+  },
+  "TS-048": {
+    "exportName": "fahrenheitFrom",
+    "params": [
+      {
+        "name": "celsius",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-049": {
+    "exportName": "buildTag",
+    "params": [
+      {
+        "name": "parts",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-050": {
+    "exportName": "timerSummary",
+    "params": [
+      {
+        "name": "minutes",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "label",
+        "optional": true,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-051": {
+    "exportName": "identity",
+    "params": [
+      {
+        "name": "value",
+        "optional": false,
+        "type": {
+          "kind": "any"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-052": {
+    "exportName": "firstOr",
+    "params": [
+      {
+        "name": "items",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "any"
+          }
+        }
+      },
+      {
+        "name": "fallback",
+        "optional": false,
+        "type": {
+          "kind": "any"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-053": {
+    "exportName": "wrapValue",
+    "params": [
+      {
+        "name": "value",
+        "optional": false,
+        "type": {
+          "kind": "any"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-054": {
+    "exportName": "pluck",
+    "params": [
+      {
+        "name": "item",
+        "optional": false,
+        "type": {
+          "kind": "any"
+        }
+      },
+      {
+        "name": "key",
+        "optional": false,
+        "type": {
+          "kind": "any"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-055": {
+    "exportName": "findById",
+    "params": [
+      {
+        "name": "items",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "any"
+          }
+        }
+      },
+      {
+        "name": "id",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-056": {
+    "exportName": "toStrings",
+    "params": [
+      {
+        "name": "items",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "any"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-057": {
+    "exportName": "mergeRecords",
+    "params": [
+      {
+        "name": "a",
+        "optional": false,
+        "type": {
+          "kind": "any"
+        }
+      },
+      {
+        "name": "b",
+        "optional": false,
+        "type": {
+          "kind": "any"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-058": {
+    "exportName": "boxLengths",
+    "params": [
+      {
+        "name": "words",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-059": {
+    "exportName": "maxScoreItem",
+    "params": [
+      {
+        "name": "items",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "object",
+            "props": [
+              {
+                "name": "item",
+                "optional": false,
+                "type": {
+                  "kind": "any"
+                }
+              },
+              {
+                "name": "score",
+                "optional": false,
+                "type": {
+                  "kind": "number"
+                }
+              }
+            ],
+            "allowsExtra": false
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-060": {
+    "exportName": "swapGenericPair",
+    "params": [
+      {
+        "name": "pair",
+        "optional": false,
+        "type": {
+          "kind": "tuple",
+          "items": [
+            {
+              "kind": "any"
+            },
+            {
+              "kind": "any"
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-061": {
+    "exportName": "formatPrimitive",
+    "params": [
+      {
+        "name": "value",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "string"
+            },
+            {
+              "kind": "number"
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-062": {
+    "exportName": "parseId",
+    "params": [
+      {
+        "name": "value",
+        "optional": false,
+        "type": {
+          "kind": "any"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-063": {
+    "exportName": "formatResult",
+    "params": [
+      {
+        "name": "result",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "object",
+              "props": [
+                {
+                  "name": "ok",
+                  "optional": false,
+                  "type": {
+                    "kind": "literal",
+                    "value": true
+                  }
+                },
+                {
+                  "name": "value",
+                  "optional": false,
+                  "type": {
+                    "kind": "string"
+                  }
+                }
+              ],
+              "allowsExtra": false
+            },
+            {
+              "kind": "object",
+              "props": [
+                {
+                  "name": "ok",
+                  "optional": false,
+                  "type": {
+                    "kind": "literal",
+                    "value": false
+                  }
+                },
+                {
+                  "name": "error",
+                  "optional": false,
+                  "type": {
+                    "kind": "string"
+                  }
+                }
+              ],
+              "allowsExtra": false
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-064": {
+    "exportName": "nextCount",
+    "params": [
+      {
+        "name": "action",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "literal",
+              "value": "add"
+            },
+            {
+              "kind": "literal",
+              "value": "remove"
+            },
+            {
+              "kind": "literal",
+              "value": "reset"
+            }
+          ]
+        }
+      },
+      {
+        "name": "count",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-065": {
+    "exportName": "safeDivide",
+    "params": [
+      {
+        "name": "a",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "b",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-066": {
+    "exportName": "normalizeTags",
+    "params": [
+      {
+        "name": "input",
+        "optional": false,
+        "type": {
+          "kind": "any"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-067": {
+    "exportName": "resultText",
+    "params": [
+      {
+        "name": "result",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "object",
+              "props": [
+                {
+                  "name": "kind",
+                  "optional": false,
+                  "type": {
+                    "kind": "literal",
+                    "value": "ok"
+                  }
+                },
+                {
+                  "name": "value",
+                  "optional": false,
+                  "type": {
+                    "kind": "number"
+                  }
+                }
+              ],
+              "allowsExtra": false
+            },
+            {
+              "kind": "object",
+              "props": [
+                {
+                  "name": "kind",
+                  "optional": false,
+                  "type": {
+                    "kind": "literal",
+                    "value": "err"
+                  }
+                },
+                {
+                  "name": "message",
+                  "optional": false,
+                  "type": {
+                    "kind": "string"
+                  }
+                }
+              ],
+              "allowsExtra": false
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-068": {
+    "exportName": "firstNonEmpty",
+    "params": [
+      {
+        "name": "values",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "union",
+            "options": [
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "string"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-069": {
+    "exportName": "describeConfig",
+    "params": [
+      {
+        "name": "config",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "theme",
+              "optional": true,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "fontSize",
+              "optional": true,
+              "type": {
+                "kind": "number"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-070": {
+    "exportName": "apiSummary",
+    "params": [
+      {
+        "name": "result",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "object",
+              "props": [
+                {
+                  "name": "status",
+                  "optional": false,
+                  "type": {
+                    "kind": "literal",
+                    "value": "success"
+                  }
+                },
+                {
+                  "name": "data",
+                  "optional": false,
+                  "type": {
+                    "kind": "array",
+                    "item": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              ],
+              "allowsExtra": false
+            },
+            {
+              "kind": "object",
+              "props": [
+                {
+                  "name": "status",
+                  "optional": false,
+                  "type": {
+                    "kind": "literal",
+                    "value": "error"
+                  }
+                },
+                {
+                  "name": "code",
+                  "optional": false,
+                  "type": {
+                    "kind": "number"
+                  }
+                }
+              ],
+              "allowsExtra": false
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-071": {
+    "exportName": "delayedDouble",
+    "params": [
+      {
+        "name": "n",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-072": {
+    "exportName": "fetchGreeting",
+    "params": [
+      {
+        "name": "name",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-073": {
+    "exportName": "loadUser",
+    "params": [
+      {
+        "name": "id",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-074": {
+    "exportName": "loadNames",
+    "params": [
+      {
+        "name": "ids",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "number"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-075": {
+    "exportName": "safeLoad",
+    "params": [
+      {
+        "name": "id",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-076": {
+    "exportName": "loadMany",
+    "params": [
+      {
+        "name": "keys",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-077": {
+    "exportName": "sumAsync",
+    "params": [
+      {
+        "name": "values",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "number"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-078": {
+    "exportName": "waitForFlag",
+    "params": [
+      {
+        "name": "flag",
+        "optional": false,
+        "type": {
+          "kind": "boolean"
+        }
+      },
+      {
+        "name": "fallback",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-079": {
+    "exportName": "pageItems",
+    "params": [
+      {
+        "name": "all",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        }
+      },
+      {
+        "name": "page",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "size",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-080": {
+    "exportName": "summarizeOrders",
+    "params": [
+      {
+        "name": "orders",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "object",
+            "props": [
+              {
+                "name": "id",
+                "optional": false,
+                "type": {
+                  "kind": "number"
+                }
+              },
+              {
+                "name": "total",
+                "optional": false,
+                "type": {
+                  "kind": "number"
+                }
+              }
+            ],
+            "allowsExtra": false
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-081": {
+    "exportName": "markActive",
+    "params": [
+      {
+        "name": "index",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-082": {
+    "exportName": "setHeading",
+    "params": [
+      {
+        "name": "text",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-083": {
+    "exportName": "addListItem",
+    "params": [
+      {
+        "name": "text",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-084": {
+    "exportName": "toggleClass",
+    "params": [
+      {
+        "name": "selector",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      },
+      {
+        "name": "className",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-085": {
+    "exportName": "checkEmail",
+    "params": [
+      {
+        "name": "value",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": true
+  },
+  "TS-086": {
+    "exportName": "renderList",
+    "params": [
+      {
+        "name": "items",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "string"
+          }
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-087": {
+    "exportName": "increment",
+    "params": [
+      {
+        "name": "times",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-088": {
+    "exportName": "applyTheme",
+    "params": [
+      {
+        "name": "theme",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-089": {
+    "exportName": "saveNotes",
+    "params": [
+      {
+        "name": "value",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": true
+  },
+  "TS-090": {
+    "exportName": "dispatchCount",
+    "params": [
+      {
+        "name": "action",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "literal",
+              "value": "reset"
+            },
+            {
+              "kind": "literal",
+              "value": "inc"
+            },
+            {
+              "kind": "literal",
+              "value": "dec"
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-091": {
+    "exportName": "cartTotals",
+    "params": [
+      {
+        "name": "items",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "object",
+            "props": [
+              {
+                "name": "price",
+                "optional": false,
+                "type": {
+                  "kind": "number"
+                }
+              },
+              {
+                "name": "qty",
+                "optional": false,
+                "type": {
+                  "kind": "number"
+                }
+              }
+            ],
+            "allowsExtra": false
+          }
+        }
+      },
+      {
+        "name": "taxRate",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-092": {
+    "exportName": "stockStatus",
+    "params": [
+      {
+        "name": "stock",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "reorderAt",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-093": {
+    "exportName": "validateBooking",
+    "params": [
+      {
+        "name": "booking",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "name",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "nights",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            },
+            {
+              "name": "guests",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-094": {
+    "exportName": "discountTotal",
+    "params": [
+      {
+        "name": "total",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "code",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-095": {
+    "exportName": "filterTickets",
+    "params": [
+      {
+        "name": "tickets",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "object",
+            "props": [
+              {
+                "name": "id",
+                "optional": false,
+                "type": {
+                  "kind": "number"
+                }
+              },
+              {
+                "name": "title",
+                "optional": false,
+                "type": {
+                  "kind": "string"
+                }
+              },
+              {
+                "name": "open",
+                "optional": false,
+                "type": {
+                  "kind": "boolean"
+                }
+              }
+            ],
+            "allowsExtra": false
+          }
+        }
+      },
+      {
+        "name": "query",
+        "optional": false,
+        "type": {
+          "kind": "string"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-096": {
+    "exportName": "paginateItems",
+    "params": [
+      {
+        "name": "items",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "any"
+          }
+        }
+      },
+      {
+        "name": "page",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "size",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-097": {
+    "exportName": "mergeSettings",
+    "params": [
+      {
+        "name": "defaults",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "theme",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "fontSize",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            },
+            {
+              "name": "notify",
+              "optional": false,
+              "type": {
+                "kind": "boolean"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      },
+      {
+        "name": "overrides",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "theme",
+              "optional": true,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "fontSize",
+              "optional": true,
+              "type": {
+                "kind": "number"
+              }
+            },
+            {
+              "name": "notify",
+              "optional": true,
+              "type": {
+                "kind": "union",
+                "options": [
+                  {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  {
+                    "kind": "literal",
+                    "value": true
+                  }
+                ]
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-098": {
+    "exportName": "allowRequests",
+    "params": [
+      {
+        "name": "timestamps",
+        "optional": false,
+        "type": {
+          "kind": "array",
+          "item": {
+            "kind": "number"
+          }
+        }
+      },
+      {
+        "name": "limit",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      },
+      {
+        "name": "windowMs",
+        "optional": false,
+        "type": {
+          "kind": "number"
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-099": {
+    "exportName": "transitionOrder",
+    "params": [
+      {
+        "name": "status",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "literal",
+              "value": "new"
+            },
+            {
+              "kind": "literal",
+              "value": "paid"
+            },
+            {
+              "kind": "literal",
+              "value": "shipped"
+            },
+            {
+              "kind": "literal",
+              "value": "cancelled"
+            }
+          ]
+        }
+      },
+      {
+        "name": "event",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "literal",
+              "value": "pay"
+            },
+            {
+              "kind": "literal",
+              "value": "ship"
+            },
+            {
+              "kind": "literal",
+              "value": "cancel"
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  },
+  "TS-100": {
+    "exportName": "ticketAppReducer",
+    "params": [
+      {
+        "name": "state",
+        "optional": false,
+        "type": {
+          "kind": "object",
+          "props": [
+            {
+              "name": "tickets",
+              "optional": false,
+              "type": {
+                "kind": "array",
+                "item": {
+                  "kind": "object",
+                  "props": [
+                    {
+                      "name": "id",
+                      "optional": false,
+                      "type": {
+                        "kind": "number"
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "optional": false,
+                      "type": {
+                        "kind": "string"
+                      }
+                    },
+                    {
+                      "name": "done",
+                      "optional": false,
+                      "type": {
+                        "kind": "boolean"
+                      }
+                    }
+                  ],
+                  "allowsExtra": false
+                }
+              }
+            },
+            {
+              "name": "nextId",
+              "optional": false,
+              "type": {
+                "kind": "number"
+              }
+            }
+          ],
+          "allowsExtra": false
+        }
+      },
+      {
+        "name": "action",
+        "optional": false,
+        "type": {
+          "kind": "union",
+          "options": [
+            {
+              "kind": "object",
+              "props": [
+                {
+                  "name": "type",
+                  "optional": false,
+                  "type": {
+                    "kind": "literal",
+                    "value": "add"
+                  }
+                },
+                {
+                  "name": "title",
+                  "optional": false,
+                  "type": {
+                    "kind": "string"
+                  }
+                }
+              ],
+              "allowsExtra": false
+            },
+            {
+              "kind": "object",
+              "props": [
+                {
+                  "name": "type",
+                  "optional": false,
+                  "type": {
+                    "kind": "literal",
+                    "value": "toggle"
+                  }
+                },
+                {
+                  "name": "id",
+                  "optional": false,
+                  "type": {
+                    "kind": "number"
+                  }
+                }
+              ],
+              "allowsExtra": false
+            },
+            {
+              "kind": "object",
+              "props": [
+                {
+                  "name": "type",
+                  "optional": false,
+                  "type": {
+                    "kind": "literal",
+                    "value": "clear"
+                  }
+                }
+              ],
+              "allowsExtra": false
+            }
+          ]
+        }
+      }
+    ],
+    "zeroArgsAsEmptyString": false
+  }
+}

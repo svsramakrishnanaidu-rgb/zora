@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T00:47:31.038Z",
+  "generatedAt": "2026-12-21T03:35:23.907Z",
   "node": "v26.3.0",
   "browserRuntime": "playwright",
   "architecture": {
@@ -38,12 +38,12 @@
     {
       "name": "typescript_sandbox_timeout",
       "ok": true,
-      "detail": "status=failed, elapsedMs=5107, detail=interrupted"
+      "detail": "status=failed, elapsedMs=5108.6, detail=No result in 5 s. Check for an infinite loop."
     },
     {
       "name": "typescript_sandbox_memory_limit",
       "ok": true,
-      "detail": "status=failed, elapsedMs=137.8, detail=Runtime error: out of memory"
+      "detail": "status=failed, elapsedMs=117.6, detail=Runtime error: out of memory"
     },
     {
       "name": "typescript_sandbox_output_limit",

@@ -38,6 +38,7 @@ import {
   nextStep,
   suggestedMinutes,
   xpAvailable,
+  type Attempt,
   type XpEntry,
 } from "@/lib/curriculum/v2/engine";
 import { editorLanguageFor, starterFor } from "@/lib/curriculum/v2/starters";
@@ -122,6 +123,10 @@ type RunOutput = {
   sqlFields?: string[];
   sqlRows?: Record<string, unknown>[];
   kind?: string;
+  executedInput?: string;
+  inputSource?: "custom" | "first-sample";
+  actual?: string;
+  validationError?: string;
 };
 
 type CheckRow = { label: string; pass: boolean; expected?: string; actual?: string };
@@ -235,7 +240,6 @@ export function TaskWorkspace({
   const completed = Boolean(v2.completions[taskId]);
   const attempt = v2.attempts[taskId];
   const attemptRunning = Boolean(attempt && !attempt.frozen && attempt.lastTickAt !== null && !review && !completed && !locked);
-  const [now, setNow] = useState<number>(() => Date.now());
   const [code, setCode] = useState("");
   const [stdinInput, setStdinInput] = useState("");
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
@@ -318,8 +322,15 @@ export function TaskWorkspace({
   const advanceTimer = useRef<number | null>(null);
   const activeTaskRef = useRef(taskId);
   const checkSeq = useRef(0);
+  const runSeq = useRef(0);
+  const checkingRef = useRef(false);
+  const runningRef = useRef(false);
+  const runControllerRef = useRef<AbortController | null>(null);
+  const pausedByRunRef = useRef(false);
   activeTaskRef.current = taskId;
   const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const tabIdRef = useRef<string>(crypto.randomUUID());
+  const infraPausedRef = useRef(false);
   const saveTimer = useRef<number | null>(null);
   const latestCode = useRef(code);
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -361,7 +372,9 @@ export function TaskWorkspace({
   useEffect(() => {
     const initialCode = isTrack && "starterCode" in task && typeof task.starterCode === "string" ? task.starterCode : starterFor(taskId);
     setCode(v2.drafts[taskId] ?? initialCode);
-    setStdinInput(firstSampleInput);
+    // TypeScript Run Code starts empty: the server uses the first sample only
+    // when no custom input exists, or when the learner presses Use first sample.
+    setStdinInput(runKey === "TS" ? "" : firstSampleInput);
     setSaveStatus("idle");
     setRunOutput(null);
     setPreviewHtml(null);
@@ -375,6 +388,12 @@ export function TaskWorkspace({
     setFullscreen(false);
     setChecking(false);
     setRunning(false);
+    checkingRef.current = false;
+    runningRef.current = false;
+    pausedByRunRef.current = false;
+    runControllerRef.current?.abort();
+    runControllerRef.current = null;
+    runSeq.current += 1;
     checkSeq.current += 1;
     if (advanceTimer.current) {
       window.clearTimeout(advanceTimer.current);
@@ -384,6 +403,9 @@ export function TaskWorkspace({
     return () => {
       window.clearTimeout(focusTimer);
       if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
+      runControllerRef.current?.abort();
+      runControllerRef.current = null;
+      pausedByRunRef.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [taskId]);
@@ -424,12 +446,33 @@ export function TaskWorkspace({
     v2SetLastTask(taskId, isTrack ? track : null);
   }, [ready, locked, taskId, isTrack, track, v2SetLastTask]);
 
-  /* Timer clock: counts visually only while the attempt is running. */
+  /*
+   * Automatic attempt lifecycle:
+   *  - A new eligible task starts its timer without a manual Start click.
+   *  - A paused attempt resumes when the task is visible and not being graded.
+   *  - A short localStorage claim stops duplicate starts when two tabs open
+   *    the same task at the same moment.
+   *  - Locked, review and completed tasks never start a timer.
+   */
   useEffect(() => {
-    if (!attemptRunning) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [attemptRunning]);
+    if (!ready || locked || review || completed || attempt?.frozen) return;
+    if (checking || running || infraPausedRef.current) return;
+    if (document.visibilityState === "hidden") return;
+    if (!attempt) {
+      const claimKey = `zora.attempt.auto:${taskId}`;
+      try {
+        const raw = window.localStorage.getItem(claimKey);
+        const [owner, at] = raw ? raw.split(":") : ["", "0"];
+        if (owner && owner !== tabIdRef.current && Date.now() - Number(at) < 2000) return;
+        window.localStorage.setItem(claimKey, `${tabIdRef.current}:${Date.now()}`);
+      } catch {
+        /* If storage is blocked, the timer still starts for this tab. */
+      }
+      v2StartAttempt(taskId, minutes);
+    } else if (attempt.lastTickAt === null) {
+      v2ResumeAttempt(taskId);
+    }
+  }, [ready, taskId, locked, review, completed, attempt, checking, running, minutes, v2StartAttempt, v2ResumeAttempt]);
 
   /* Overtime settles once every 20 seconds while the clock runs. */
   useEffect(() => {
@@ -510,32 +553,15 @@ export function TaskWorkspace({
     ];
   }, [task]);
 
-  const activeMs = attempt ? attemptActiveMs(attempt, now) : 0;
-  const remainingMs = attempt ? attemptRemainingMs(attempt, now) : minutes * 60_000;
   const budgetMs = minutes * 60_000;
-  const overtimeMinutes = attempt ? Math.max(0, Math.min(MAX_ATTEMPT_MINUTES, Math.floor(activeMs / 60_000)) - attempt.minutes) : 0;
-  const warnings =
-    attempt && !attempt.frozen
-      ? remainingMs <= 60_000
-        ? "One minute left in the suggested budget."
-        : remainingMs <= 5 * 60_000
-          ? "Five minutes left in the suggested budget."
-          : null
-      : null;
+  const overtimeMinutes = attempt ? Math.max(0, Math.min(MAX_ATTEMPT_MINUTES, Math.floor(attempt.activeMs / 60_000)) - attempt.minutes) : 0;
 
   const next = nextStep(v2, isTrack ? track : null);
 
-  const start = () => {
-    if (locked || review) return;
-    setRetryNotice(null);
-    v2StartAttempt(taskId, minutes);
-    setNow(Date.now());
-  };
-
   const retryFresh = () => {
     setRetryNotice(null);
+    infraPausedRef.current = false;
     v2StartAttempt(taskId, minutes);
-    setNow(Date.now());
   };
 
   const restartAttempt = () => {
@@ -544,8 +570,8 @@ export function TaskWorkspace({
     // ledger prefix reset, so no minute can be charged twice.
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
     v2SaveDraft(taskId, latestCode.current || code);
+    infraPausedRef.current = false;
     v2StartAttempt(taskId, minutes);
-    setNow(Date.now());
     setRetryNotice(null);
     setCheckResult(null);
     setTab("output");
@@ -561,12 +587,22 @@ export function TaskWorkspace({
   };
 
   const runCode = async () => {
-    if (running) return;
+    if (runningRef.current || checkingRef.current) return;
+    runningRef.current = true;
     setRunning(true);
     setRunOutput(null);
     setPreviewHtml(null);
     setTab("output");
-    if (attemptRunning) v2PauseAttempt(taskId);
+    const seq = ++runSeq.current;
+    const requestTask = taskId;
+    const wasRunning = attemptRunning;
+    if (attemptRunning) {
+      pausedByRunRef.current = true;
+      v2PauseAttempt(taskId);
+    }
+    runControllerRef.current?.abort();
+    const controller = new AbortController();
+    runControllerRef.current = controller;
     try {
       if (runKey === "HTML" || runKey === "CSS") {
         setPreviewHtml(buildPreview(code));
@@ -577,6 +613,7 @@ export function TaskWorkspace({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ taskId, code, stdin: stdinInput }),
+        signal: controller.signal,
       });
       const data = (await response.json()) as {
         ok?: boolean;
@@ -594,7 +631,12 @@ export function TaskWorkspace({
         fields?: string[];
         rows?: Record<string, unknown>[];
         actual?: string;
+        executedInput?: string;
+        inputSource?: "custom" | "first-sample";
+        validationError?: string;
       };
+      // A slow reply from another request or task must never replace newer output.
+      if (seq !== runSeq.current || activeTaskRef.current !== requestTask) return;
       if (!response.ok && !data.message) {
         setRunOutput({ lines: [], error: data.error ?? "Run failed.", ms: data.ms ?? 0 });
         return;
@@ -611,7 +653,8 @@ export function TaskWorkspace({
         });
         return;
       }
-      const lines = [data.stdout ?? ""].filter((line) => line.length > 0);
+      const hasTypeScriptResult = data.executedInput !== undefined || data.actual !== undefined;
+      const lines = hasTypeScriptResult ? [] : [data.stdout ?? ""].filter((line) => line.length > 0);
       const error = data.message ?? (data.timedOut ? "The program timed out." : null);
       setRunOutput({
         lines,
@@ -621,22 +664,49 @@ export function TaskWorkspace({
         runError: data.runError ?? "",
         runner: data.runner,
         kind: data.kind,
+        executedInput: data.executedInput,
+        inputSource: data.inputSource,
+        actual: data.actual,
+        validationError: data.validationError,
       });
     } catch (error) {
-      setRunOutput({ lines: [], error: error instanceof Error ? error.message : "Run failed.", ms: 0 });
+      if (controller.signal.aborted || seq !== runSeq.current) return;
+      if (seq === runSeq.current) setRunOutput({ lines: [], error: error instanceof Error ? error.message : "Run failed.", ms: 0 });
     } finally {
-      setRunning(false);
-      if (attemptRunning) v2ResumeAttempt(taskId);
+      if (seq === runSeq.current) {
+        runningRef.current = false;
+        setRunning(false);
+        if (runControllerRef.current === controller) runControllerRef.current = null;
+        if (pausedByRunRef.current) {
+          pausedByRunRef.current = false;
+          if (wasRunning) v2ResumeAttempt(requestTask);
+        }
+      }
+    }
+  };
+
+  const cancelRun = () => {
+    if (!runningRef.current) return;
+    runSeq.current += 1;
+    runControllerRef.current?.abort();
+    runControllerRef.current = null;
+    runningRef.current = false;
+    setRunning(false);
+    setRunOutput({ lines: [], error: "Run cancelled.", ms: 0 });
+    if (pausedByRunRef.current) {
+      pausedByRunRef.current = false;
+      if (!completed && !locked && !attempt?.frozen) v2ResumeAttempt(taskId);
     }
   };
 
   const checkAnswer = async () => {
-    if (checking || locked || review || completed) return;
+    if (checkingRef.current || runningRef.current || locked || review || completed) return;
     if (!code.trim()) {
       setCheckResult({ status: "unavailable", message: "Write some code before you check. Blank input is not a failed check.", results: [] });
       setTab("tests");
       return;
     }
+    checkingRef.current = true;
     const seq = ++checkSeq.current;
     const requestTask = taskId;
     const snapshot = code;
@@ -653,10 +723,15 @@ export function TaskWorkspace({
       // reward, timer or navigation.
       if (seq !== checkSeq.current || activeTaskRef.current !== requestTask) return;
       resultStatus = result.status;
+      if (result.status === "unavailable") infraPausedRef.current = true;
+      else infraPausedRef.current = false;
       setCheckResult(result);
       setTab(result.status === "passed" ? "output" : "tests");
       const outcome = v2ApplyCheckOutcome(requestTask, result.status);
       if (result.status === "passed") {
+        // Stop the timer immediately when the task is complete. The next task
+        // starts its own timer after the automatic advance.
+        v2PauseAttempt(requestTask);
         const award = outcome.award;
         const mastery = award?.newBadges.find((badge) => badge.startsWith("mastery:"))?.split(":")[1] ?? null;
         setReward({ awarded: award?.awarded ?? 0, leveledUp: award?.leveledUp ?? false, mastery });
@@ -687,10 +762,13 @@ export function TaskWorkspace({
         else if (failure?.warnNext) toast(`Next failed check is number ${failure.count + 1} and costs 5 XP.`, "warn");
       }
     } finally {
-      if (seq === checkSeq.current) setChecking(false);
-      // Pause the clock during an infrastructure failure. Only a real graded
-      // result resumes the timer.
-      if (resultStatus !== "unavailable" && wasRunning && seq === checkSeq.current) v2ResumeAttempt(requestTask);
+      if (seq === checkSeq.current) {
+        checkingRef.current = false;
+        setChecking(false);
+        // A failed check resumes the timer. A pass keeps it stopped and an
+        // infrastructure failure stays paused until the learner retries.
+        if (resultStatus === "failed" && wasRunning) v2ResumeAttempt(requestTask);
+      }
     }
   };
 
@@ -848,9 +926,13 @@ export function TaskWorkspace({
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge tone={difficulty.tone}>{difficulty.label}</Badge>
-          <Badge tone={attempt?.frozen ? "gold" : "neutral"}>
-            <Clock size={12} aria-hidden="true" /> {attempt?.frozen ? `Frozen · ${fmtMs(MAX_ATTEMPT_MINUTES * 60_000)}` : fmtMs(remainingMs)}
-          </Badge>
+          {locked || review ? (
+            <Badge tone={locked ? "neutral" : "mint"}>
+              <LockSimple size={12} aria-hidden="true" /> {locked ? "Locked" : "Review"}
+            </Badge>
+          ) : (
+            <AttemptTimerBadge attempt={attempt} minutes={minutes} running={attemptRunning} />
+          )}
           <Badge tone="gold">+{isTrack ? 10 : 15} XP</Badge>
           <button
             type="button"
@@ -869,15 +951,13 @@ export function TaskWorkspace({
           <span className="rounded-lg border border-line bg-abyss px-2 py-1 text-xs text-dim">
             {progressCount}/{progressTotal}
           </span>
-          {!attempt ? (
-            <Button size="sm" onClick={start} disabled={review || completed}>
-              Start task
-            </Button>
-          ) : (
+          {attempt ? (
             <Button size="sm" variant="secondary" onClick={restartAttempt} disabled={review || completed} title="Reset the attempt timer and keep your code">
               <ArrowClockwise size={13} aria-hidden="true" /> Restart Attempt
             </Button>
-          )}
+          ) : !review && !completed && !locked ? (
+            <span className="text-xs text-dim">Timer starts automatically</span>
+          ) : null}
           {retryNotice ? <span className="text-xs text-gold">{retryNotice}</span> : null}
         </div>
       </div>
@@ -888,7 +968,7 @@ export function TaskWorkspace({
         </Panel>
       ) : null}
 
-      {warnings ? <p className="text-xs text-gold">{warnings}</p> : null}
+      {!locked && !review ? <AttemptWarning attempt={attempt} minutes={minutes} running={attemptRunning} /> : null}
 
       {/* Reward panel */}
       {reward ? (
@@ -923,7 +1003,7 @@ export function TaskWorkspace({
               </Button>
             </div>
           </div>
-          {advanceHref ? <p className="mt-2 text-xs text-dim">The next task opens automatically in 2 seconds.</p> : null}
+          {advanceHref ? <p className="mt-2 text-xs text-dim">The next task opens automatically and its timer starts.</p> : null}
         </Panel>
       ) : null}
 
@@ -1018,7 +1098,9 @@ export function TaskWorkspace({
                   ? "Run Code updates the live browser preview. Check Answer runs real browser checks against this task's fixture."
                   : runKey === "SQL"
                     ? "Run Code runs your SQL on Dataset A. Check Answer runs all public and hidden datasets."
-                    : "Reads one input line from standard input and prints the expected output."}
+                    : runKey === "TS"
+                      ? "Export the requested TypeScript function. Run Code calls it with your custom input. Check Answer compiles strict types and runs all public and hidden tests."
+                      : "Reads one input line from standard input and prints the expected output."}
               </p>
             ) : null}
           </Panel>
@@ -1170,6 +1252,11 @@ export function TaskWorkspace({
                 <Button size="sm" variant="secondary" onClick={runCode} disabled={running || checking}>
                   <Play size={13} weight="fill" aria-hidden="true" /> {running ? "Running…" : "Run Code"}
                 </Button>
+                {running ? (
+                  <Button size="sm" variant="ghost" onClick={cancelRun} aria-label="Cancel Run Code">
+                    Cancel
+                  </Button>
+                ) : null}
                 <Button size="sm" onClick={checkAnswer} disabled={checking || running || review || completed}>
                   <CheckCircle size={13} weight="fill" aria-hidden="true" /> {checking ? "Checking…" : "Check Answer"}
                 </Button>
@@ -1216,7 +1303,7 @@ export function TaskWorkspace({
             <div className="border-t border-line-soft p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="stdin-input" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">
-                  Standard input {runKey === "SQL" ? "(Dataset A, B or C)" : "(custom input)"}
+                  {runKey === "TS" ? "Custom input (function call)" : `Standard input ${runKey === "SQL" ? "(Dataset A, B or C)" : "(custom input)"}`}
                 </label>
                 <button
                   type="button"
@@ -1232,11 +1319,13 @@ export function TaskWorkspace({
                 onChange={(event) => setStdinInput(event.target.value)}
                 rows={2}
                 spellCheck={false}
-                placeholder={firstSampleInput || "Type input for your program"}
+                placeholder={firstSampleInput || (runKey === "TS" ? "formatTicket(Dev)" : "Type input for your program")}
                 className="mt-1 w-full resize-y rounded-lg border border-line bg-abyss px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-cyan"
               />
               <p className="mt-1 text-[11px] text-dim">
-                Run uses this input. It starts with the first sample input. Run is unlimited and costs no XP. Check Answer grades the current snapshot.
+                {runKey === "TS"
+                  ? "Run calls your exported function with this input, such as formatTicket(Dev) or areaRectangle(5.5, 2). Leave it empty to use the first sample. Run is unlimited and costs no XP."
+                  : "Run uses this input. It starts with the first sample input. Run is unlimited and costs no XP. Check Answer grades the current snapshot."}
               </p>
             </div>
           </Panel>
@@ -1288,8 +1377,22 @@ export function TaskWorkspace({
                         <span>Run output{runOutput.ms ? ` · ${runOutput.ms} ms` : ""}</span>
                         {runOutput.runner ? <span className="rounded border border-line px-1.5 py-0.5 font-mono">{runOutput.runner}</span> : null}
                       </div>
+                      {runOutput.executedInput ? (
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-dim">
+                            Executed input{runOutput.inputSource ? ` · ${runOutput.inputSource === "custom" ? "custom" : "first sample"}` : ""}
+                          </p>
+                          <pre className="mt-1 overflow-auto rounded-lg border border-line-soft bg-abyss p-2 font-mono text-xs text-ink">{runOutput.executedInput}</pre>
+                        </div>
+                      ) : null}
+                      {runOutput.actual !== undefined ? (
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-mint">Returned output</p>
+                          <pre className="mt-1 overflow-auto rounded-lg border border-[#1f4d33] bg-[#0c1f16] p-2 font-mono text-xs text-[#b8f5cf]">{runOutput.actual}</pre>
+                        </div>
+                      ) : null}
                       {runOutput.error ? (
-                        <p className="rounded-lg border border-[#6a2530] bg-[#2a0d12] p-2 text-sm text-[#ffb3b3]">{runOutput.error}</p>
+                        <p role="alert" className="rounded-lg border border-[#6a2530] bg-[#2a0d12] p-2 text-sm text-[#ffb3b3]">{runOutput.error}</p>
                       ) : null}
                       {runOutput.compileError ? (
                         <div>
@@ -1305,7 +1408,7 @@ export function TaskWorkspace({
                       ) : null}
                       {runOutput.lines.length > 0 ? (
                         <pre className="max-h-72 overflow-auto rounded-lg border border-line-soft bg-abyss p-2 font-mono text-xs text-ink">{runOutput.lines.join("\n")}</pre>
-                      ) : !runOutput.error && !runOutput.compileError && !runOutput.runError ? (
+                      ) : !runOutput.error && !runOutput.compileError && !runOutput.runError && runOutput.actual === undefined ? (
                         <p className="text-sm text-dim">The program ended with no output.</p>
                       ) : null}
                       {runOutput.kind === "sql" && runOutput.sqlFields && runOutput.sqlFields.length > 0 ? (
@@ -1451,4 +1554,81 @@ export function TaskWorkspace({
       </div>
     </div>
   );
+}
+
+function useAttemptNow(running: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) {
+      setNow(Date.now());
+      return;
+    }
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(id);
+  }, [running]);
+  return now;
+}
+
+function AttemptTimerBadge({
+  attempt,
+  minutes,
+  running,
+}: {
+  attempt: Attempt | undefined;
+  minutes: number;
+  running: boolean;
+}) {
+  const now = useAttemptNow(running);
+  const remainingMs = attempt ? attemptRemainingMs(attempt, now) : minutes * 60_000;
+  return (
+    <span data-testid="attempt-timer" data-frozen={attempt?.frozen ? "true" : "false"} data-running={running ? "true" : "false"}>
+      <Badge tone={attempt?.frozen ? "gold" : "neutral"}>
+        <Clock size={12} aria-hidden="true" /> {attempt?.frozen ? `Frozen · ${fmtMs(MAX_ATTEMPT_MINUTES * 60_000)}` : fmtMs(remainingMs)}
+      </Badge>
+    </span>
+  );
+}
+
+function AttemptWarning({
+  attempt,
+  minutes,
+  running,
+}: {
+  attempt: Attempt | undefined;
+  minutes: number;
+  running: boolean;
+}) {
+  const now = useAttemptNow(running);
+  const remainingMs = attempt ? attemptRemainingMs(attempt, now) : minutes * 60_000;
+  const warning =
+    attempt && !attempt.frozen
+      ? remainingMs <= 60_000
+        ? "One minute left in the suggested budget."
+        : remainingMs <= 5 * 60_000
+          ? "Five minutes left in the suggested budget."
+          : null
+      : null;
+  const warnedFor = useRef<string>("");
+  const warned = useRef({ five: false, one: false });
+  useEffect(() => {
+    if (!running || !attempt) return;
+    const key = String(attempt.startedAt);
+    if (warnedFor.current !== key) {
+      warnedFor.current = key;
+      warned.current = { five: false, one: false };
+    }
+    if (remainingMs <= 60_000 && !warned.current.one) {
+      warned.current = { five: true, one: true };
+      toast("One minute left in the suggested budget.", "warn");
+    } else if (remainingMs <= 5 * 60_000 && !warned.current.five) {
+      warned.current.five = true;
+      toast("Five minutes left in the suggested budget.", "warn");
+    }
+  }, [remainingMs, running, attempt]);
+  return warning ? (
+    <p role="status" data-testid="attempt-warning" className="text-xs text-gold">
+      {warning}
+    </p>
+  ) : null;
 }

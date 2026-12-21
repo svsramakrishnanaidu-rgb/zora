@@ -23,6 +23,7 @@ import { rankFor } from "@/lib/worlds";
 import { QUESTS } from "@/lib/quests";
 import { rpgLevel, xpForLevel } from "@/lib/rpg";
 import { DEFAULT_PROFILE_CONFIG, normalizeProfileConfig, type ProfileConfig } from "@/lib/profile-config";
+import { WorldHuntersPresenceProvider } from "./world-hunters/PresenceProvider";
 import {
   applyCheckOutcome,
   awardCompletion,
@@ -978,7 +979,11 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     [progress, ready, setPath, setLearningMode, markLevelDone, unmarkLevelDone, completeLevel, recordMistake, resolveMistake, gradeReviewFor, setPlan, addFocus, addNote, deleteNote, addFlashcard, reviewFlashcard, deleteFlashcard, setPrefs, patchRpg, setAvatar, clearLearningHistory, completeOnboarding, setSettings, setName, setConsent, saveDraft, v2SetGoal, v2SetActiveTrack, v2SetLastTask, v2SaveDraft, v2Award, v2UseHint, v2RecordFailure, v2ApplyCheckOutcome, v2StartAttempt, v2PauseAttempt, v2ResumeAttempt, v2SettleAttempt, v2RecordDungeonAttempt, appearance, appearanceUserId, saveAppearance, saveReflection, countAttempt, useHint, award, reset, addTime, accountSync],
   );
 
-  return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
+  return (
+    <ProgressContext.Provider value={value}>
+      <WorldHuntersPresenceProvider enabled={accountSync === "enabled"}>{children}</WorldHuntersPresenceProvider>
+    </ProgressContext.Provider>
+  );
 }
 
 function evaluateAchievements(p: Progress): string[] {
