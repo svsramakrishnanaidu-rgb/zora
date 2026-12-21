@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-21T00:47:31.038Z",
+  "node": "v26.3.0",
+  "browserRuntime": "playwright",
+  "architecture": {
+    "typescript": "QuickJS WebAssembly runtime (no process, fs, network or host bindings)",
+    "typescriptLimits": {
+      "executionTimeoutMs": 5000,
+      "memoryLimitBytes": 67108864,
+      "stackLimitBytes": 524288,
+      "outputLimitBytes": 65536
+    },
+    "sql": "PGlite in-memory PostgreSQL WASM; fresh schema per dataset and per submission",
+    "sqlLimits": {
+      "statementTimeoutMs": 4000,
+      "queryTimeoutMs": 6000
+    },
+    "htmlCss": "Headless Chromium in a fresh context; page JavaScript disabled; all network requests aborted",
+    "tsDom": "Headless Chromium in a fresh context; all network requests aborted; per-case timeout 3000 ms; no cookies",
+    "hiddenTests": "Private specs and reference solutions are not accessible from the learner runtime"
+  },
+  "checks": [
+    {
+      "name": "typescript_sandbox_no_node_globals",
+      "ok": true,
+      "detail": "{\"process\":\"undefined\",\"require\":\"undefined\",\"moduleRequire\":\"undefined\",\"fetch\":\"undefined\",\"Deno\":\"undefined\",\"Buffer\":\"undefined\",\"child_process\":\"undefined\",\"navigator\":\"undefined\"}"
+    },
+    {
+      "name": "typescript_sandbox_env_secret_hidden",
+      "ok": true,
+      "detail": "status=failed, secretLeaked=false"
+    },
+    {
+      "name": "typescript_sandbox_no_filesystem_import",
+      "ok": true,
+      "detail": "status=failed, detail='require' is not defined"
+    },
+    {
+      "name": "typescript_sandbox_timeout",
+      "ok": true,
+      "detail": "status=failed, elapsedMs=5107, detail=interrupted"
+    },
+    {
+      "name": "typescript_sandbox_memory_limit",
+      "ok": true,
+      "detail": "status=failed, elapsedMs=137.8, detail=Runtime error: out of memory"
+    },
+    {
+      "name": "typescript_sandbox_output_limit",
+      "ok": true,
+      "detail": "status=failed, detail=The output is larger than 64 KB."
+    },
+    {
+      "name": "concurrent_submissions_isolated",
+      "ok": true,
+      "detail": "passed,failed,passed,passed,passed"
+    },
+    {
+      "name": "sql_fresh_schema_per_submission",
+      "ok": true,
+      "detail": "destructive=failed, nextReference=passed, repeat=passed"
+    },
+    {
+      "name": "sql_does_not_use_application_database",
+      "ok": true,
+      "detail": "PGlite path used regardless of DATABASE_URL: status=passed"
+    },
+    {
+      "name": "html_css_browser_blocks_network_and_scripts",
+      "ok": true,
+      "detail": "localServerHits=0, title=\"\", cookies=0"
+    },
+    {
+      "name": "dom_browser_network_blocked_no_cookies",
+      "ok": true,
+      "detail": "fetchBlocked=true, localServerHits=0, cookies=0"
+    }
+  ],
+  "passed": 11,
+  "failed": 0,
+  "ok": true
+}

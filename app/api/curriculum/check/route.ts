@@ -6,6 +6,7 @@ import { recordAccountPass } from "@/lib/curriculum/v2/progress-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 /**
  * Server-side Check Answer endpoint. Learner code is graded here, never in the

@@ -34,6 +34,7 @@ import { labHiddenCases } from "./lab-rules";
 import { WEB_SPECS } from "./web-specs";
 import { gradeTsNativeTask } from "./ts-native";
 import { gradeRebuiltTask, hasRebuiltSpec, runSqlRebuiltPreview, runTsRebuiltPreview } from "./rebuilt/grader";
+import { getGradingBrowser } from "./rebuilt/browser";
 import { gradeNativeTask, hasNativeSpec } from "./native/grader";
 
 /**
@@ -940,23 +941,17 @@ async function gradeWebTask(taskId: string, code: string): Promise<GradeResult> 
     );
   }
 
-  let chromium: typeof import("playwright").chromium;
-  const playwright = await loadNodeOnlyModule<typeof import("playwright")>("playwright");
-  if (!playwright) {
-    return unavailable("Browser grading needs Playwright Chromium on this server. It is not available here. Your draft is kept.");
+  const browser = await getGradingBrowser().catch(() => null);
+  if (!browser) {
+    return unavailable("Browser grading needs Chromium on this server. It is not available here. Your draft is kept.");
   }
-  chromium = playwright.chromium;
 
-  let browser: import("playwright").Browser | null = null;
+  let context: import("playwright-core").BrowserContext | null = null;
   try {
-    try {
-      browser = await chromium.launch({ headless: true });
-    } catch {
-      browser = await chromium.launch({ channel: "chrome", headless: true });
-    }
-    const context = await browser!.newContext({
+    context = await browser.newContext({
       viewport: { width: 800, height: 600 },
       javaScriptEnabled: false,
+      serviceWorkers: "block",
     });
     await context.route("**/*", (route) => route.abort());
     const page = await context.newPage();
@@ -994,8 +989,6 @@ async function gradeWebTask(taskId: string, code: string): Promise<GradeResult> 
         });
       }
     }
-    await context.close();
-
     if (rows.length === 0) return unavailable("No browser checks ran, so the task cannot pass.");
     const passed = rows.every((row) => row.pass);
     return {
@@ -1008,7 +1001,7 @@ async function gradeWebTask(taskId: string, code: string): Promise<GradeResult> 
   } catch {
     return unavailable("The browser grader could not start. Your draft is kept and no failure was counted. Press Check Answer to retry.");
   } finally {
-    await browser?.close().catch(() => undefined);
+    await context?.close().catch(() => undefined);
   }
 }
 

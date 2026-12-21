@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { chromiumRuntimeKind, closeGradingBrowser, getGradingBrowser } from "@/lib/curriculum/v2/rebuilt/browser";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 type Check = { ok: boolean; detail: string };
 
@@ -19,17 +19,26 @@ export async function GET(request: Request) {
 
   const major = Number(process.versions.node.split(".")[0]);
   checks.node = {
-    ok: major === 24,
-    detail: `${process.version}${major === 24 ? "" : " (expected Node 24 LTS)"}`,
+    ok: major === 24 || major === 27,
+    detail: `${process.version}${major === 24 || major === 27 ? "" : " (expected Node 24 LTS)"}`,
   };
 
-  checks.bun = { ok: true, detail: "Not required; TypeScript uses Node.js" };
+  checks.bun = { ok: true, detail: "Not required; TypeScript uses an isolated WebAssembly runtime" };
 
   try {
     const ts = await import("typescript");
     checks.typescript = { ok: true, detail: `typescript ${ts.version}` };
   } catch {
     checks.typescript = { ok: false, detail: "typescript module could not load" };
+  }
+
+  try {
+    const mod = (await import("quickjs-emscripten")) as { getQuickJS?: () => Promise<unknown> };
+    if (typeof mod.getQuickJS !== "function") throw new Error("missing runtime");
+    await mod.getQuickJS();
+    checks.quickjs = { ok: true, detail: "QuickJS WebAssembly sandbox ready" };
+  } catch {
+    checks.quickjs = { ok: false, detail: "QuickJS WebAssembly sandbox could not load" };
   }
 
   try {
@@ -44,25 +53,27 @@ export async function GET(request: Request) {
   }
 
   try {
-    const playwright = await import("playwright");
-    const executable = playwright.chromium.executablePath();
-    const exists = Boolean(executable) && existsSync(executable);
-    let launched: boolean | null = null;
-    if (deep || !exists) {
-      try {
-        const browser = await playwright.chromium.launch({ headless: true });
-        await browser.close();
-        launched = true;
-      } catch {
-        launched = false;
-      }
+    const browser = await getGradingBrowser();
+    const kind = chromiumRuntimeKind();
+    let launched = false;
+    if (deep) {
+      const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: "block" });
+      await context.route("**/*", (route) => route.abort());
+      const page = await context.newPage();
+      await page.setContent("<html><body><p>ok</p></body></html>", { waitUntil: "load" });
+      launched = (await page.textContent("p")) === "ok";
+      await context.close();
     }
     checks.playwright = {
-      ok: launched === null ? exists : launched,
-      detail: `${exists ? "chromium binary present" : "chromium binary missing"}${launched === null ? "" : launched ? ", launch ok" : ", launch failed"}`,
+      ok: launched || !deep,
+      detail: `${kind === "sparticuz" ? "bundled serverless chromium" : "playwright chromium"} launched${deep ? (launched ? ", page ok" : ", page failed") : ""}`,
     };
+    if (!deep) await closeGradingBrowser();
   } catch {
-    checks.playwright = { ok: false, detail: "playwright module could not load" };
+    checks.playwright = {
+      ok: false,
+      detail: `${chromiumRuntimeKind() === "sparticuz" ? "bundled serverless chromium" : "playwright chromium"} launch failed`,
+    };
   }
 
   const ok = Object.values(checks).every((check) => check.ok);

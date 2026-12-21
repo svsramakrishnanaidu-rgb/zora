@@ -10,12 +10,10 @@
  * PGlite with independent datasets. Infrastructure failures return
  * "unavailable" and never count as a learner failure.
  */
-import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import type { GradeResult, GradeRow } from "../grading";
 import rebuiltSpecs from "./specs.json";
+import { withIsolatedPage } from "./browser";
+import { runInSandbox } from "./ts-sandbox";
 
 declare global {
   interface Window {
@@ -117,15 +115,6 @@ async function withGradeSlot<T>(work: () => Promise<T>): Promise<T> {
   } finally {
     activeGrades -= 1;
     gradeQueue.shift()?.();
-  }
-}
-
-async function loadNodeOnlyModule<T>(name: string): Promise<T | null> {
-  try {
-    const dynamicImport = new Function("specifier", "return import(specifier);") as (specifier: string) => Promise<T>;
-    return await dynamicImport(name);
-  } catch {
-    return null;
   }
 }
 
@@ -274,20 +263,10 @@ const WEB_CHECKS: Record<string, WebSpecJson> = Object.fromEntries(
 export async function gradeWebRebuilt(taskId: string, code: string): Promise<GradeResult> {
   const spec = WEB_CHECKS[taskId];
   if (!spec) return unavailable("This task has no browser spec, so nothing was graded.");
-  const playwright = await loadNodeOnlyModule<typeof import("playwright")>("playwright");
-  if (!playwright) {
-    return unavailable("Browser grading needs Playwright Chromium on this server. It is not available here. Your draft is kept.");
-  }
-  let browser: import("playwright").Browser | null = null;
   try {
-    try {
-      browser = await playwright.chromium.launch({ headless: true });
-    } catch {
-      browser = await playwright.chromium.launch({ channel: "chrome", headless: true });
-    }
-    const context = await browser.newContext({ viewport: { width: 800, height: 600 }, javaScriptEnabled: false });
-    await context.route("**/*", (route) => route.abort());
-    const page = await context.newPage();
+    return await withIsolatedPage(
+      { viewport: { width: 800, height: 600 }, javaScriptEnabled: false, serviceWorkers: "block" },
+      async (page) => {
     const rows: GradeRow[] = [];
     let hiddenIndex = 0;
     let publicIndex = 0;
@@ -321,7 +300,6 @@ export async function gradeWebRebuilt(taskId: string, code: string): Promise<Gra
         });
       }
     }
-    await context.close();
     if (rows.length === 0) return unavailable("No browser checks ran, so the task cannot pass.");
     const passed = rows.every((row) => row.pass);
     return {
@@ -331,10 +309,10 @@ export async function gradeWebRebuilt(taskId: string, code: string): Promise<Gra
         ? "Task Completed Successfully. All browser checks passed."
         : "Some browser checks failed. Read the first failure, fix one thing and try again.",
     };
+      },
+    );
   } catch {
     return unavailable("The browser grader could not start. Your draft is kept and no failure was counted. Press Check Answer to retry.");
-  } finally {
-    await browser?.close().catch(() => undefined);
   }
 }
 
@@ -356,6 +334,9 @@ const TS_COMPILER_OPTIONS = {
   noImplicitReturns: true,
 };
 
+/** Parsed lib .d.ts files are reused across programs to cut per-grade compile time. */
+const tsLibCache = new Map<string, import("typescript").SourceFile>();
+
 function tsDiagnostics(ts: TypeScriptModule, source: string, filePath: string): string[] {
   const options = { ...TS_COMPILER_OPTIONS } as import("typescript").CompilerOptions;
   const host = ts.createCompilerHost(options);
@@ -364,7 +345,12 @@ function tsDiagnostics(ts: TypeScriptModule, source: string, filePath: string): 
   const originalReadFile = host.readFile.bind(host);
   host.getSourceFile = (fileName, languageVersion, onError, shouldCreateNewSourceFile) => {
     if (fileName === filePath) return ts.createSourceFile(filePath, source, languageVersion, true, ts.ScriptKind.TS);
-    return originalGetSourceFile(fileName, languageVersion, onError, shouldCreateNewSourceFile);
+    const cacheKey = `${fileName}:${languageVersion}`;
+    const cached = tsLibCache.get(cacheKey);
+    if (cached) return cached;
+    const loaded = originalGetSourceFile(fileName, languageVersion, onError, shouldCreateNewSourceFile);
+    if (loaded) tsLibCache.set(cacheKey, loaded);
+    return loaded;
   };
   host.fileExists = (fileName) => fileName === filePath || originalFileExists(fileName);
   host.readFile = (fileName) => (fileName === filePath ? source : originalReadFile(fileName));
@@ -376,52 +362,10 @@ function tsDiagnostics(ts: TypeScriptModule, source: string, filePath: string): 
     .map((diagnostic) => `${ts.flattenDiagnosticMessageText(diagnostic.messageText, " ")} (TS${diagnostic.code})`);
 }
 
-const TS_HARNESS = `const fs = require("node:fs");
-const input = JSON.parse(fs.readFileSync(0, "utf8"));
-const cases = input.cases;
-const fnName = input.exportName;
-function same(a, b) {
-  if (a === b) return true;
-  if (typeof a === "number" && typeof b === "number" && Number.isNaN(a) && Number.isNaN(b)) return true;
-  if (typeof a !== typeof b || a === null || b === null) return false;
-  if (Array.isArray(a) || Array.isArray(b)) {
-    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-    return a.every((item, i) => same(item, b[i]));
-  }
-  if (typeof a === "object") {
-    const ra = a;
-    const rb = b;
-    const keys = Object.keys(ra);
-    if (keys.length !== Object.keys(rb).length) return false;
-    return keys.every((key) => same(ra[key], rb[key]));
-  }
-  return false;
-}
-async function main() {
-  const mod = require("./learner.js");
-  const fn = mod && (mod[fnName] || (mod.default && mod.default[fnName]));
-  const out = [];
-  for (const item of cases) {
-    if (typeof fn !== "function") {
-      out.push({ pass: false, actual: "export '" + fnName + "' is missing or not a function", error: "missing export" });
-      continue;
-    }
-    try {
-      const actual = await fn(...item.args);
-      out.push({ pass: same(actual, item.expected), actual: JSON.stringify(actual) ?? String(actual), error: "" });
-    } catch (error) {
-      out.push({ pass: false, actual: "Runtime error: " + (error instanceof Error ? error.message : String(error)), error: "runtime" });
-    }
-  }
-  console.log(JSON.stringify(out));
-}
-main().catch((error) => {
-  console.error(error instanceof Error ? error.stack || error.message : String(error));
-  process.exit(1);
-});
-`;
-
 type CaseRun = { pass: boolean; actual: string; error?: string };
+
+const SANDBOX_TIMEOUT_MS = 5000;
+const DOM_CASE_TIMEOUT_MS = 3000;
 
 async function runTsCasesNode(code: string, spec: TsSpecJson): Promise<{ results: CaseRun[] } | { infra: string } | { error: string }> {
   let tsModule: typeof import("typescript");
@@ -430,101 +374,34 @@ async function runTsCasesNode(code: string, spec: TsSpecJson): Promise<{ results
   } catch {
     return { infra: "The TypeScript compiler is not available on this server." };
   }
-  const dir = mkdtempSync(join(tmpdir(), "zora-tsrebuilt-"));
+  let compiled = "";
   try {
-    const compiled = tsModule.transpileModule(code, {
+    compiled = tsModule.transpileModule(code, {
       compilerOptions: {
         module: tsModule.ModuleKind.CommonJS,
         target: tsModule.ScriptTarget.ES2020,
         esModuleInterop: true,
-        strict: true,
       },
     }).outputText;
-    writeFileSync(join(dir, "learner.js"), compiled, "utf8");
-    writeFileSync(join(dir, "harness.js"), TS_HARNESS, "utf8");
-    const cases = [...spec.cases, ...spec.hidden];
-    return new Promise((resolve) => {
-      let stdout = "";
-      let stderr = "";
-      let settled = false;
-      const child = spawn(process.execPath, [join(dir, "harness.js")], {
-        cwd: dir,
-        windowsHide: true,
-        env: {
-          PATH: process.env.PATH ?? "",
-          SystemRoot: process.env.SystemRoot ?? "",
-          TEMP: dir,
-          TMP: dir,
-          HOME: dir,
-          NODE_ENV: "production",
-        },
-        stdio: ["pipe", "pipe", "pipe"],
-      });
-      const finish = (value: { results: CaseRun[] } | { infra: string } | { error: string }) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        try {
-          rmSync(dir, { recursive: true, force: true });
-        } catch {
-          /* temp cleanup is best effort */
-        }
-        resolve(value);
-      };
-      const timer = setTimeout(() => {
-        try {
-          child.kill("SIGKILL");
-        } catch {
-          /* already gone */
-        }
-        finish({ error: `No result in ${Math.round(TIMEOUT_MS / 1000)} s. Check for an infinite loop.` });
-      }, TIMEOUT_MS);
-      child.on("error", () => finish({ infra: "The TypeScript runtime could not start." }));
-      child.stdout?.on("data", (chunk: Buffer) => {
-        if (stdout.length < 200000) stdout += chunk.toString("utf8");
-      });
-      child.stderr?.on("data", (chunk: Buffer) => {
-        if (stderr.length < 20000) stderr += chunk.toString("utf8");
-      });
-      child.on("close", (exitCode) => {
-        if (settled) return;
-        if (exitCode !== 0) {
-          finish({ error: firstLine(stderr) || `The program exited with code ${exitCode ?? "?"}.` });
-          return;
-        }
-        const line = stdout.trim().split(/\r?\n/).pop() ?? "";
-        try {
-          const parsed = JSON.parse(line) as CaseRun[];
-          if (!Array.isArray(parsed) || parsed.length !== cases.length) {
-            finish({ error: "The test harness returned an unexpected result." });
-            return;
-          }
-          finish({ results: parsed });
-        } catch {
-          finish({ error: firstLine(stdout || stderr) || "The test harness returned no result." });
-        }
-      });
-      child.stdin?.on("error", () => undefined);
-      child.stdin?.end(JSON.stringify({ exportName: spec.exportName, cases }));
-    });
   } catch {
-    return Promise.resolve({ infra: "The TypeScript runtime could not start." });
+    return { error: "TypeScript could not compile the program." };
   }
+  const cases = [...spec.cases, ...spec.hidden];
+  const outcome = await runInSandbox(compiled, spec.exportName, cases, SANDBOX_TIMEOUT_MS);
+  if (!outcome.ok) {
+    if (outcome.kind === "runtime" && /not available on this server/i.test(outcome.error)) {
+      return { infra: "The isolated JavaScript runtime is not available on this server." };
+    }
+    return { error: outcome.error };
+  }
+  return { results: outcome.results };
 }
 
 async function runTsCasesDom(ts: TypeScriptModule, code: string, spec: TsSpecJson): Promise<{ results: CaseRun[] } | { infra: string } | { error: string }> {
-  const playwright = await loadNodeOnlyModule<typeof import("playwright")>("playwright");
-  if (!playwright) return { infra: "Browser grading needs Playwright Chromium on this server." };
-  let browser: import("playwright").Browser | null = null;
   try {
-    try {
-      browser = await playwright.chromium.launch({ headless: true });
-    } catch {
-      browser = await playwright.chromium.launch({ channel: "chrome", headless: true });
-    }
-    const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
-    await context.route("**/*", (route) => route.abort());
-    const page = await context.newPage();
+    return await withIsolatedPage(
+      { viewport: { width: 900, height: 700 }, serviceWorkers: "block" },
+      async (page) => {
     const js = ts.transpileModule(code, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
     }).outputText;
@@ -535,7 +412,8 @@ async function runTsCasesDom(ts: TypeScriptModule, code: string, spec: TsSpecJso
       const html = `<!doctype html><html><body>${spec.fixture ?? ""}</body></html>`;
       await page.setContent(html, { waitUntil: "load" });
       await page.addScriptTag({ content: wrapped });
-      const outcome = await page.evaluate(
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const evaluation = page.evaluate(
         async ({ fnName, args, expected }) => {
           const mod = (window as unknown as { __learner?: Record<string, unknown> }).__learner;
           const fn = mod?.[fnName];
@@ -551,14 +429,31 @@ async function runTsCasesDom(ts: TypeScriptModule, code: string, spec: TsSpecJso
         },
         { fnName: spec.exportName, args: item.args, expected: (item.expected ?? null) as unknown },
       );
-      results.push(outcome as CaseRun);
+      let outcome: CaseRun;
+      try {
+        outcome = (await Promise.race([
+          evaluation,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error("__case_timeout__")), DOM_CASE_TIMEOUT_MS);
+          }),
+        ])) as CaseRun;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      results.push(outcome);
     }
-    await context.close();
     return { results };
-  } catch {
+      },
+    );
+  } catch (error) {
+    if (error instanceof Error && error.message === "__case_timeout__") {
+      return { error: `No result in ${Math.round(DOM_CASE_TIMEOUT_MS / 1000)} s. Check for an infinite loop.` };
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    if (/chromium|executable|spawn|launch|disconnected|target closed|browser has been closed/i.test(message)) {
+      return { infra: "Browser grading needs Chromium on this server." };
+    }
     return { error: "The browser could not run the page checks." };
-  } finally {
-    await browser?.close().catch(() => undefined);
   }
 }
 
@@ -697,6 +592,81 @@ function formatSqlRows(fields: string[], rows: Record<string, unknown>[]): strin
   return `[${rows.map((row) => fields.map((field) => sqlCell(row[field])).join("/")).join(", ")}]`;
 }
 
+/**
+ * Wipes every learner-created schema, setting and transaction so the next
+ * submission starts from a clean in-memory database. The database is checked
+ * out exclusively, so two submissions never see each other's state.
+ */
+async function resetSqlDatabase(db: import("@electric-sql/pglite").PGlite): Promise<void> {
+  try {
+    await db.exec("ROLLBACK;");
+  } catch {
+    /* no open transaction */
+  }
+  await db.exec("RESET ALL;");
+  const schemas = await db.query<{ schema_name: string }>(
+    "SELECT schema_name FROM information_schema.schemata WHERE schema_name NOT IN ('pg_catalog','information_schema','pg_toast')",
+  );
+  for (const row of schemas.rows) {
+    const name = String(row.schema_name);
+    if (name.startsWith("pg_")) continue;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) continue;
+    await db.exec(`DROP SCHEMA IF EXISTS "${name}" CASCADE;`);
+  }
+  await db.exec("CREATE SCHEMA IF NOT EXISTS public; RESET ALL; SET statement_timeout = 4000; SET search_path TO public;");
+}
+
+type SqlDbHolder = {
+  ready: Promise<import("@electric-sql/pglite").PGlite> | null;
+  chain: Promise<void>;
+};
+
+const SQL_DB_KEY = Symbol.for("zora.pglite.grader.v2");
+
+function sqlDbHolder(): SqlDbHolder {
+  const holder = globalThis as unknown as Record<symbol, SqlDbHolder | undefined>;
+  if (!holder[SQL_DB_KEY]) holder[SQL_DB_KEY] = { ready: null, chain: Promise.resolve() };
+  return holder[SQL_DB_KEY] as SqlDbHolder;
+}
+
+/** Runs work on an exclusively checked-out, reset PGlite instance. */
+async function withSqlDatabase<T>(work: (db: import("@electric-sql/pglite").PGlite) => Promise<T>): Promise<T> {
+  let pgliteModule: typeof import("@electric-sql/pglite");
+  try {
+    pgliteModule = await import("@electric-sql/pglite");
+  } catch {
+    throw new Error("pglite-not-installed");
+  }
+  const holder = sqlDbHolder();
+  let release!: () => void;
+  const previous = holder.chain;
+  holder.chain = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await previous;
+  try {
+    if (!holder.ready) {
+      holder.ready = (async () => {
+        const db = new pgliteModule.PGlite({ dataDir: "memory://" });
+        await db.waitReady;
+        return db;
+      })().catch((error) => {
+        holder.ready = null;
+        throw error;
+      });
+    }
+    const db = await holder.ready;
+    await resetSqlDatabase(db);
+    try {
+      return await work(db);
+    } finally {
+      await resetSqlDatabase(db).catch(() => undefined);
+    }
+  } finally {
+    release();
+  }
+}
+
 async function runSqlCase(
   db: import("@electric-sql/pglite").PGlite,
   spec: SqlSpecJson,
@@ -706,7 +676,7 @@ async function runSqlCase(
   const seed = spec.seeds[seedKey];
   if (!seed) return { ok: false, error: `Unknown dataset ${seedKey}.` };
   try {
-    await db.exec("DROP SCHEMA IF EXISTS public CASCADE;\nCREATE SCHEMA public;\nSET statement_timeout = 4000;");
+    await resetSqlDatabase(db);
     const setup = [...spec.schema, ...seed].filter((item) => item.trim().length > 0).join("\n");
     if (setup) await db.exec(setup);
   } catch (error) {
@@ -738,15 +708,8 @@ async function runSqlCase(
 export async function gradeSqlRebuilt(taskId: string, code: string): Promise<GradeResult> {
   const spec = SPECS[taskId] as SqlSpecJson | undefined;
   if (!spec || spec.kind !== "sql") return unavailable("This SQL task has no fixture spec, so nothing was graded.");
-  let pgliteModule: typeof import("@electric-sql/pglite");
   try {
-    pgliteModule = await import("@electric-sql/pglite");
-  } catch {
-    return unavailable("The PostgreSQL runner (PGlite) is not installed on this server. Check Answer stays off.");
-  }
-  const db = new pgliteModule.PGlite({ dataDir: "memory://" });
-  try {
-    await db.waitReady;
+    return await withSqlDatabase(async (db) => {
     const rows: GradeRow[] = [];
     const all = [...spec.cases.map((c) => ({ ...c, hidden: false })), ...spec.hidden.map((c) => ({ ...c, hidden: true }))];
     let hiddenIndex = 0;
@@ -779,10 +742,12 @@ export async function gradeSqlRebuilt(taskId: string, code: string): Promise<Gra
         ? "Task Completed Successfully. All test cases passed."
         : "Some test cases failed. Read the first failure, fix one thing and try again.",
     };
-  } catch {
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "pglite-not-installed") {
+      return unavailable("The PostgreSQL runner (PGlite) is not installed on this server. Check Answer stays off.");
+    }
     return unavailable("The SQL runner could not start. Your draft is kept and no failure was counted. Press Check Answer to retry.");
-  } finally {
-    await db.close().catch(() => undefined);
   }
 }
 
@@ -798,22 +763,22 @@ export async function runSqlRebuiltPreview(taskId: string, code: string): Promis
   const spec = SPECS[taskId] as SqlSpecJson | undefined;
   if (!spec || spec.kind !== "sql") return null;
   const started = Date.now();
-  let pgliteModule: typeof import("@electric-sql/pglite");
   try {
-    pgliteModule = await import("@electric-sql/pglite");
-  } catch {
-    return { ok: false, fields: [], rows: [], actual: "", error: "PGlite is not installed.", ms: Date.now() - started };
-  }
-  const db = new pgliteModule.PGlite({ dataDir: "memory://" });
-  try {
-    await db.waitReady;
-    const outcome = await runSqlCase(db, spec, "A", code);
-    if (!outcome.ok) return { ok: false, fields: [], rows: [], actual: "", error: outcome.error, ms: Date.now() - started };
-    return { ok: true, fields: outcome.fields, rows: outcome.rows, actual: formatSqlRows(outcome.fields, outcome.rows), error: "", ms: Date.now() - started };
-  } catch {
-    return { ok: false, fields: [], rows: [], actual: "", error: "The SQL runner could not start.", ms: Date.now() - started };
-  } finally {
-    await db.close().catch(() => undefined);
+    return await withSqlDatabase(async (db) => {
+      const outcome = await runSqlCase(db, spec, "A", code);
+      if (!outcome.ok) return { ok: false, fields: [], rows: [], actual: "", error: outcome.error, ms: Date.now() - started };
+      return { ok: true, fields: outcome.fields, rows: outcome.rows, actual: formatSqlRows(outcome.fields, outcome.rows), error: "", ms: Date.now() - started };
+    });
+  } catch (error) {
+    const notInstalled = error instanceof Error && error.message === "pglite-not-installed";
+    return {
+      ok: false,
+      fields: [],
+      rows: [],
+      actual: "",
+      error: notInstalled ? "PGlite is not installed." : "The SQL runner could not start.",
+      ms: Date.now() - started,
+    };
   }
 }
 
