@@ -5,6 +5,7 @@ import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { ACCEPTED_IMAGE_TYPES, MAX_DECODED_PIXELS, MAX_IMAGE_BYTES, type CropSettings } from "@/lib/profile-config";
 import { dbConfigured } from "@/lib/db";
 import { saveProfileMediaForUser } from "@/lib/profile/server";
+import { after } from "next/server";
 import { syncHunterToDirectory } from "@/lib/world-hunters/server";
 
 export const runtime = "nodejs";
@@ -99,7 +100,13 @@ export async function POST(request: Request) {
       .webp({ quality: 84, effort: 4 })
       .toBuffer();
     await saveProfileMediaForUser(user.id, kind, "image/webp", output.toString("base64"));
-    await syncHunterToDirectory(user.id).catch(() => undefined);
+    after(async () => {
+      try {
+        await syncHunterToDirectory(user.id);
+      } catch {
+        /* background sync is best effort */
+      }
+    });
     const version = Date.now().toString(36);
     return reply({ ok: true, kind, version, url: `/api/profile/media/${user.id}/${kind}?v=${version}` });
   } catch {
