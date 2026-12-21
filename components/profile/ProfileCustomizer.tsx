@@ -15,6 +15,7 @@ import {
 } from "@/lib/profile-config";
 
 type Kind = "avatar" | "banner";
+type CompletedUpload = { file: File; userId: string; crop: string; version: string };
 
 function sourceFor(kind: Kind, draft: ProfileConfig, previewUrl: string | null, userId: string | null): string {
   if (kind === "avatar") {
@@ -151,7 +152,12 @@ function Slider({
 
 export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { appearance, appearanceUserId, saveAppearance, accountSync } = useProgress();
-  const [draft, setDraft] = useState<ProfileConfig>(appearance);
+  const [draft, resetDraft] = useState<ProfileConfig>(appearance);
+  const edited = useRef(false);
+  const setDraft = useCallback((action: React.SetStateAction<ProfileConfig>) => {
+    edited.current = true;
+    resetDraft(action);
+  }, []);
   const [tab, setTab] = useState<Kind>("avatar");
   const [preview, setPreview] = useState<"desktop" | "mobile">("desktop");
   const [pending, setPending] = useState<Partial<Record<Kind, File>>>({});
@@ -160,6 +166,7 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
   const [error, setError] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const savingRef = useRef(false);
+  const completedUploads = useRef<Partial<Record<Kind, CompletedUpload>>>({});
   const avatarInput = useRef<HTMLInputElement>(null);
   const bannerInput = useRef<HTMLInputElement>(null);
   const previewUrlsRef = useRef(previewUrls);
@@ -167,25 +174,21 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
 
   useEffect(() => {
     if (!open) {
-      // Revoke any object URLs created for previews when the dialog closes.
+      edited.current = false;
+      completedUploads.current = {};
+      setTab("avatar");
+      setError(null);
+      setPending({});
       setPreviewUrls((current) => {
         Object.values(current).forEach((url) => {
           if (url) URL.revokeObjectURL(url);
         });
         return {};
       });
-      return;
+    } else if (!edited.current) {
+      // A late account load may initialize the form, but never replace user edits.
+      resetDraft(normalizeProfileConfig(appearance));
     }
-    setPreviewUrls((current) => {
-      Object.values(current).forEach((url) => {
-        if (url) URL.revokeObjectURL(url);
-      });
-      return {};
-    });
-    setDraft(normalizeProfileConfig(appearance));
-    setPending({});
-    setError(null);
-    setTab("avatar");
   }, [open, appearance]);
 
   useEffect(() => {
@@ -228,7 +231,7 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
         ? { ...current, avatarSource: "custom" }
         : { ...current, bannerSource: "custom" },
     );
-  }, []);
+  }, [setDraft]);
 
   const updateCrop = (kind: Kind, crop: CropSettings) => {
     setDraft((current) => (kind === "avatar" ? { ...current, avatarCrop: crop } : { ...current, bannerCrop: crop }));
@@ -275,59 +278,49 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
     setBusy(true);
     setError(null);
     setUploadProgress(null);
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
     try {
-      if ((pending.avatar || pending.banner) && (accountSync !== "enabled" || !appearanceUserId)) {
-        throw new Error("Sign in to upload a custom picture or banner.");
-      }
       const next: ProfileConfig = normalizeProfileConfig(draft);
-      const uploads: Promise<void>[] = [];
-      if (pending.avatar) {
-        uploads.push(
-          upload("avatar", pending.avatar, next.avatarCrop, (value) => setUploadProgress(value)).then((version) => {
-            next.avatarVersion = version;
-          }),
-        );
-      }
-      if (pending.banner) {
-        uploads.push(
-          upload("banner", pending.banner, next.bannerCrop, (value) => setUploadProgress(value)).then((version) => {
-            next.bannerVersion = version;
-          }),
-        );
-      }
-      await Promise.all(uploads);
-      setUploadProgress(null);
-      const result = await saveAppearance(next, { signal: controller.signal });
-      if (!result.ok) {
-        if (result.timedOut) {
-          // Reconcile: the request may have completed on the server.
-          try {
-            const reconcileController = new AbortController();
-            const reconcileTimeout = window.setTimeout(() => reconcileController.abort(), 5_000);
-            const response = await fetch("/api/profile/customization", { cache: "no-store", signal: reconcileController.signal });
-            window.clearTimeout(reconcileTimeout);
-            if (response.ok) {
-              const data = (await response.json()) as { config?: unknown };
-              if (data.config && JSON.stringify(normalizeProfileConfig(data.config)) === JSON.stringify(next)) {
-                toast("Profile customization saved.", "ok");
-                onClose();
-                return;
-              }
-            }
-          } catch {
-            /* fall through to error */
-          }
+      if (pending.avatar || pending.banner) {
+        if (accountSync !== "enabled" || !appearanceUserId) {
+          throw new Error("Sign in to upload a custom picture or banner.");
         }
-        throw new Error(result.message ?? "Customization could not be saved.");
+        const sizes = { avatar: pending.avatar?.size ?? 0, banner: pending.banner?.size ?? 0 };
+        const total = sizes.avatar + sizes.banner;
+        const progress = { avatar: 0, banner: 0 };
+        setUploadProgress(0);
+        const uploads = (["avatar", "banner"] as const).map(async (kind) => {
+          const file = pending[kind];
+          if (!file) return;
+          const crop = kind === "avatar" ? next.avatarCrop : next.bannerCrop;
+          const report = (percent: number) => {
+            progress[kind] = sizes[kind] * percent;
+            if (total) setUploadProgress(Math.floor((progress.avatar + progress.banner) / total));
+          };
+          // A retry after a failed settings request can reuse a completed upload.
+          const key = JSON.stringify(crop);
+          let saved = completedUploads.current[kind];
+          if (saved?.file !== file || saved.userId !== appearanceUserId || saved.crop !== key) {
+            const version = await upload(kind, file, crop, report);
+            saved = { file, userId: appearanceUserId, crop: key, version };
+            completedUploads.current[kind] = saved;
+          }
+          report(100);
+          if (kind === "avatar") next.avatarVersion = saved.version;
+          else next.bannerVersion = saved.version;
+        });
+        // Finish both requests before allowing a retry, even if one fails early.
+        const results = await Promise.allSettled(uploads);
+        const failure = results.find((result) => result.status === "rejected");
+        if (failure) throw failure.reason;
+        setUploadProgress(null);
       }
+      const result = await saveAppearance(next);
+      if (!result.ok) throw new Error(result.message ?? "Customization could not be saved.");
       toast(result.localOnly ? "Saved on this device. Sign in to sync across devices." : "Profile customization saved.", "ok");
       onClose();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Customization could not be saved.");
     } finally {
-      window.clearTimeout(timeoutId);
       setBusy(false);
       savingRef.current = false;
       setUploadProgress(null);
@@ -335,6 +328,7 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
   };
 
   const restoreDefaults = () => {
+    completedUploads.current = {};
     setPreviewUrls((current) => {
       Object.values(current).forEach((url) => {
         if (url) URL.revokeObjectURL(url);
@@ -384,7 +378,7 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
           </button>
         </div>
 
-        <div className="flex gap-2 border-b border-[#2d314a] px-5 py-3" role="tablist" aria-label="Customization type">
+        <div inert={busy} className="flex gap-2 border-b border-[#2d314a] px-5 py-3" role="tablist" aria-label="Customization type">
           {memoTabs.map((item) => {
             const Icon = item.icon;
             return (
@@ -404,7 +398,7 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
           })}
         </div>
 
-        <div className="hunter-scroll min-h-0 flex-1 overflow-y-auto px-5 py-5">
+        <div inert={busy} className="hunter-scroll min-h-0 flex-1 overflow-y-auto px-5 py-5">
           {tab === "avatar" ? (
             <div className="grid gap-5 md:grid-cols-[220px_1fr]">
               <div>
@@ -561,18 +555,20 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
               </p>
             </div>
           )}
-
-          {error ? (
-            <p role="alert" className="mt-4 rounded-xl border border-[#FF647C]/50 bg-[#FF647C]/10 px-3 py-2 text-sm text-[#FFB3BF]">
-              {error}
-            </p>
-          ) : null}
         </div>
+
+        {error ? (
+          <p role="alert" className="mx-5 mb-2 rounded-xl border border-[#FF647C]/50 bg-[#FF647C]/10 px-3 py-2 text-sm text-[#FFB3BF]">
+            {error}
+          </p>
+        ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#2d314a] px-5 py-4">
           <div className="flex flex-wrap items-center gap-3">
             {uploadProgress !== null ? (
-              <span className="text-xs font-semibold text-[#45E8F2]">Uploading… {uploadProgress}%</span>
+              <span role="status" className="text-xs font-semibold text-[#45E8F2]">
+                {uploadProgress === 100 ? "Processing images…" : `Uploading… ${uploadProgress}%`}
+              </span>
             ) : null}
             <button
               type="button"

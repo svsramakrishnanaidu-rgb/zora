@@ -23,6 +23,7 @@ import { rankFor } from "@/lib/worlds";
 import { QUESTS } from "@/lib/quests";
 import { rpgLevel, xpForLevel } from "@/lib/rpg";
 import { DEFAULT_PROFILE_CONFIG, normalizeProfileConfig, type ProfileConfig } from "@/lib/profile-config";
+import { saveProfileAppearance } from "@/lib/profile/save";
 import { WorldHuntersPresenceProvider } from "./world-hunters/PresenceProvider";
 import {
   applyCheckOutcome,
@@ -359,8 +360,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const [accountSync, setAccountSync] = useState<"idle" | "enabled" | "disabled">("idle");
   const [appearance, setAppearance] = useState<ProfileConfig>(DEFAULT_PROFILE_CONFIG);
   const [appearanceUserId, setAppearanceUserId] = useState<string | null>(null);
-  const appearanceRef = useRef(appearance);
-  appearanceRef.current = appearance;
+  const appearanceRevision = useRef(0);
   const hunterRef = useRef<{ level: number; rank: string } | null>(null);
   const [hunterSettled, setHunterSettled] = useState(false);
   const timeRef = useRef(0);
@@ -466,10 +466,11 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     let alive = true;
+    const revision = appearanceRevision.current;
     fetch("/api/profile/customization", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { signedIn?: boolean; userId?: string | null; config?: unknown } | null) => {
-        if (!alive || !data) return;
+        if (!alive || !data || revision !== appearanceRevision.current) return;
         if (data.signedIn) {
           setAppearance(normalizeProfileConfig(data.config));
           setAppearanceUserId(data.userId ?? null);
@@ -824,69 +825,19 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, [setProgress]);
 
   const saveAppearance = useCallback<Ctx["saveAppearance"]>(async (config, options) => {
-    const previous = appearanceRef.current;
-    const normalized = normalizeProfileConfig(config);
-    setAppearance(normalized);
-    try {
-      window.localStorage.setItem("zora.appearance", JSON.stringify(normalized));
-    } catch {
-      /* storage may be blocked */
+    const result = await saveProfileAppearance(config, {
+      userId: appearanceUserId,
+      guest: accountSync === "disabled",
+      signal: options?.signal,
+    });
+    if (result.ok) {
+      // An older account load must not replace a newly confirmed save.
+      appearanceRevision.current++;
+      setAppearance(result.config);
+      setAppearanceUserId(result.userId);
     }
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
-    const signal =
-      options?.signal && typeof AbortSignal.any === "function"
-        ? AbortSignal.any([options.signal, controller.signal])
-        : controller.signal;
-    if (options?.signal) {
-      options.signal.addEventListener("abort", () => controller.abort(), { once: true });
-    }
-    try {
-      const response = await fetch("/api/profile/customization", {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(normalized),
-        signal,
-      });
-      window.clearTimeout(timeoutId);
-      const data = (await response.json().catch(() => ({}))) as { config?: unknown; userId?: string; message?: string };
-      if (response.ok) {
-        if (data.config) setAppearance(normalizeProfileConfig(data.config));
-        if (data.userId) setAppearanceUserId(data.userId);
-        return { ok: true };
-      }
-      if (response.status === 401) {
-        return { ok: true, localOnly: true, message: "Saved on this device. Sign in to sync across devices." };
-      }
-      setAppearance(previous);
-      return { ok: false, message: data.message ?? "Customization could not be saved. Your previous profile is kept." };
-    } catch (cause) {
-      window.clearTimeout(timeoutId);
-      if (cause instanceof Error && cause.name === "AbortError") {
-        // Reconcile uncertain result before reporting failure.
-        try {
-          const reconcileController = new AbortController();
-          const reconcileTimeout = window.setTimeout(() => reconcileController.abort(), 5_000);
-          const check = await fetch("/api/profile/customization", { cache: "no-store", signal: reconcileController.signal });
-          window.clearTimeout(reconcileTimeout);
-          if (check.ok) {
-            const data = (await check.json()) as { config?: unknown; userId?: string };
-            if (data.config && JSON.stringify(normalizeProfileConfig(data.config)) === JSON.stringify(normalized)) {
-              setAppearance(normalizeProfileConfig(data.config));
-              if (data.userId) setAppearanceUserId(data.userId);
-              return { ok: true, timedOut: true };
-            }
-          }
-        } catch {
-          /* fall through */
-        }
-        setAppearance(previous);
-        return { ok: false, message: "Request timed out. Check your connection and retry.", timedOut: true };
-      }
-      setAppearance(previous);
-      return { ok: false, message: "The server could not be reached. Your previous profile is kept." };
-    }
-  }, []);
+    return result;
+  }, [accountSync, appearanceUserId]);
 
   const saveReflection = useCallback((id: string, text: string) => {
     setProgress((p) => ({ ...p, reflections: { ...p.reflections, [id]: text.slice(0, 600) } }));

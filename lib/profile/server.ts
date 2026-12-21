@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { profileCustomizations, profileMedia } from "@/lib/db/schema";
 import { DEFAULT_PROFILE_CONFIG, normalizeProfileConfig, type ProfileConfig } from "@/lib/profile-config";
@@ -18,20 +18,14 @@ export async function saveProfileConfigForUser(userId: string, config: ProfileCo
   const db = getDb();
   if (!db) throw new Error("db_not_configured");
   const normalized = normalizeProfileConfig(config);
-  const existing = await db
-    .select({ config: profileCustomizations.config })
-    .from(profileCustomizations)
-    .where(eq(profileCustomizations.userId, userId))
-    .limit(1);
-  if (existing[0] && JSON.stringify(normalizeProfileConfig(existing[0].config)) === JSON.stringify(normalized)) {
-    return normalized;
-  }
   await db
     .insert(profileCustomizations)
     .values({ userId, config: normalized })
     .onConflictDoUpdate({
       target: profileCustomizations.userId,
       set: { config: normalized, updatedAt: new Date() },
+      // Compare JSONB inside the upsert so unchanged settings need no preflight read.
+      setWhere: sql`${profileCustomizations.config} IS DISTINCT FROM excluded.config`,
     });
   return normalized;
 }
