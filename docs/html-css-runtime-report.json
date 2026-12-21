@@ -1,0 +1,136 @@
+{
+  "generatedAt": "2026-12-21T01:25:00.000Z",
+  "problem": "Playwright and Chromium were unavailable on Vercel, so HTML and CSS grading returned unavailable.",
+  "rootCause": [
+    "Vercel serverless functions do not include the Playwright browser cache, so playwright.chromium.launch failed with a missing Chromium binary.",
+    "The first serverless bundle attempt omitted @sparticuz/chromium's transitive dependency modern-tar, which is needed to extract the browser in /tmp.",
+    "The serverless bundle also omitted @sparticuz/chromium/package.json, so Node could not resolve the package exports map at runtime.",
+    "The TypeScript compiler standard libraries (lib.es2022.d.ts, lib.dom.d.ts) were not traced into the production check function, so production TypeScript grading reported missing String/Array/Partial types."
+  ],
+  "runtime": {
+    "local": {
+      "driver": "playwright 1.66.0",
+      "browser": "Playwright Chromium 160.0.8195.19",
+      "launch": "chromium.launch({ headless: true }), fallback channel chrome"
+    },
+    "vercelServerless": {
+      "driver": "playwright-core 1.66.0",
+      "browser": "@sparticuz/chromium 158.0.1 bundled Chromium (Amazon Linux 2023 build)",
+      "launch": "playwright-core chromium.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, '--disable-dev-shm-usage', '--hide-scrollbars'], headless: true, timeout: 45000 })",
+      "detection": "process.env.VERCEL or VERCEL_ENV or AWS_LAMBDA_FUNCTION_NAME or AWS_EXECUTION_ENV or NETLIFY",
+      "nodeRuntime": "Node.js 24.24.0 on Vercel; route maxDuration = 60 seconds on check, run and health routes"
+    }
+  },
+  "versions": {
+    "playwright": "1.66.0",
+    "playwright-core": "1.66.0",
+    "sparticuzChromium": "158.0.1",
+    "modernTar": "0.8.7",
+    "typescript": "5.9.3",
+    "pglite": "0.6.3",
+    "quickjsEmscripten": "0.32.0"
+  },
+  "deploymentTracing": {
+    "config": "next.config.ts serverExternalPackages + outputFileTracingIncludes for /api/curriculum/check, /api/curriculum/run, /api/curriculum/* and /api/health/grading",
+    "included": [
+      "./node_modules/@sparticuz/chromium/package.json",
+      "./node_modules/@sparticuz/chromium/bin/**/*",
+      "./node_modules/@sparticuz/chromium/build/**/*",
+      "./node_modules/modern-tar/**/*",
+      "./node_modules/playwright-core/**/*",
+      "./node_modules/typescript/lib/**/*",
+      "./node_modules/@electric-sql/pglite/dist/**/*",
+      "./node_modules/quickjs-emscripten/**/*",
+      "./node_modules/quickjs-emscripten-core/**/*",
+      "./node_modules/@jitl/**/*"
+    ],
+    "localTracedBundleSizeMB": {
+      "checkRoute": 190.2,
+      "healthRoute": 174.9,
+      "vercelLimitMB": 250
+    },
+    "assetsConfirmedInTrace": {
+      "chromiumBr": true,
+      "al2023TarBr": true,
+      "modernTar": true,
+      "typescriptLibEs2022": true,
+      "pgliteWasm": true,
+      "quickjsWasm": true
+    }
+  },
+  "isolation": {
+    "htmlCssContext": "Fresh browser context per submission; javaScriptEnabled=false; serviceWorkers='block'; all network requests aborted with context.route('**/*', route => route.abort()); closed in finally",
+    "domContext": "Fresh browser context per submission; scripts enabled only for DOM tasks; serviceWorkers='block'; all network requests aborted; per-case timeout 3000 ms; no cookies",
+    "browserLifecycle": "One cached browser per server instance to avoid cold starts; idle close after 20 seconds; automatic relaunch and one retry on browser disconnect/crash",
+    "resourceCleanup": "Every context closed after its submission; cached browser closed on idle and by health check"
+  },
+  "acceptance": {
+    "html_reference_passes": "100/100",
+    "css_reference_passes": "100/100",
+    "html_incorrect_rejections": "200/200",
+    "css_incorrect_rejections": "200/200",
+    "html_incorrect_rejections_required": "100/100",
+    "css_incorrect_rejections_required": "100/100",
+    "chromium_unavailable_errors_local": 0,
+    "chromium_unavailable_errors_production": 0
+  },
+  "localResults": {
+    "source": "docs/grading-accuracy-report.json",
+    "html": {
+      "tasks": 100,
+      "correctPassed": 100,
+      "incorrectProbes": 200,
+      "incorrectRejected": 200,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "latencyMs": { "avg": 249.1, "p50": 234.7, "p95": 372.7, "max": 533.9 }
+    },
+    "css": {
+      "tasks": 100,
+      "correctPassed": 100,
+      "incorrectProbes": 200,
+      "incorrectRejected": 200,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "latencyMs": { "avg": 236.3, "p50": 205.2, "p95": 527.3, "max": 822 }
+    }
+  },
+  "productionResults": {
+    "source": "docs/production-verification-report.json",
+    "verifiedCommit": "b8834c2a3359bfc2bc6d6888f3532cf9a09ea255",
+    "url": "https://zora-snowy.vercel.app",
+    "health": {
+      "httpStatus": 200,
+      "playwrightCheck": "bundled serverless chromium launched, page ok",
+      "node": "v24.24.0"
+    },
+    "html": {
+      "tasks": 100,
+      "correctPassed": 100,
+      "incorrectProbes": 100,
+      "incorrectRejected": 100,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "latencyMs": { "avg": 703.2, "p50": 684.1, "p95": 1005.4, "max": 1364.9 }
+    },
+    "css": {
+      "tasks": 100,
+      "correctPassed": 100,
+      "incorrectProbes": 100,
+      "incorrectRejected": 100,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "latencyMs": { "avg": 1019.9, "p50": 853, "p95": 1356.4, "max": 5977 }
+    }
+  },
+  "preservedGradingLogic": "Existing DOM-based checks for title, text, texts, count, attributes, existence, computed styles, viewport and reduced-motion media are unchanged.",
+  "files": [
+    "lib/curriculum/v2/rebuilt/browser.ts",
+    "lib/curriculum/v2/rebuilt/grader.ts",
+    "lib/curriculum/v2/exec-graders.ts",
+    "next.config.ts",
+    "app/api/health/grading/route.ts",
+    "app/api/curriculum/check/route.ts",
+    "app/api/curriculum/run/route.ts"
+  ]
+}

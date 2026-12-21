@@ -66,6 +66,8 @@ type TaskOutcome = {
   track: string;
   correctPassed: boolean;
   incorrectRejected: boolean;
+  probesTotal: number;
+  probesRejected: number;
   ms: number;
   errors: string[];
 };
@@ -94,6 +96,8 @@ async function main() {
       const errors: string[] = [];
       let correctPassed = false;
       let incorrectRejected = true;
+      let probesTotal = 0;
+      let probesRejected = 0;
       let ms = 0;
       try {
         const good = await post("/api/curriculum/check", { taskId: id, code: ref.code });
@@ -103,8 +107,11 @@ async function main() {
         const probes: { name: string; code: string }[] = [{ name: "starter", code: ref.starter }];
         if (track === "TS") probes.push({ name: "syntax-error", code: "export function ( {\n" });
         for (const probe of probes) {
+          probesTotal += 1;
           const bad = await post("/api/curriculum/check", { taskId: id, code: probe.code });
-          if (bad.status !== 200 || bad.body.status !== "failed") {
+          if (bad.status === 200 && bad.body.status === "failed") {
+            probesRejected += 1;
+          } else {
             incorrectRejected = false;
             errors.push(`${probe.name}: HTTP ${bad.status} ${bad.body.status} ${bad.body.message ?? ""}`.slice(0, 240));
           }
@@ -114,7 +121,7 @@ async function main() {
         incorrectRejected = false;
         errors.push(String(error).slice(0, 240));
       }
-      outcomes.push({ id, track, correctPassed, incorrectRejected, ms, errors });
+      outcomes.push({ id, track, correctPassed, incorrectRejected, probesTotal, probesRejected, ms, errors });
       if (outcomes.length % 20 === 0) console.log(`production progress ${outcomes.length}/${ids.length}`);
       if (errors.length > 0) console.log(`FAIL ${id}: ${errors.join(" ; ")}`);
     }
@@ -133,17 +140,17 @@ async function main() {
   for (const track of trackNames) {
     const list = outcomes.filter((o) => o.track === track);
     const correct = list.filter((o) => o.correctPassed).length;
-    const incorrectProbes = track === "TS" ? list.length * 2 : list.length;
-    const rejected = list.filter((o) => o.incorrectRejected).length;
+    const incorrectProbes = list.reduce((n, o) => n + o.probesTotal, 0);
+    const rejectedProbes = list.reduce((n, o) => n + o.probesRejected, 0);
     const latencies = list.map((o) => o.ms).sort((a, b) => a - b);
     tracks[track] = {
       tasks: list.length,
       correctPassed: correct,
       correctTotal: list.length,
       incorrectProbes,
-      allProbesRejected: rejected,
-      tasksWithAllProbesRejected: rejected,
-      falsePositives: list.length - rejected,
+      incorrectRejected: rejectedProbes,
+      tasksWithAllProbesRejected: list.filter((o) => o.incorrectRejected).length,
+      falsePositives: incorrectProbes - rejectedProbes,
       falseNegatives: list.length - correct,
       latencyMs: {
         avg: Number((latencies.reduce((a, b) => a + b, 0) / Math.max(1, latencies.length)).toFixed(1)),
@@ -155,14 +162,13 @@ async function main() {
   }
 
   const correctPassed = outcomes.filter((o) => o.correctPassed).length;
-  const tasksRejected = outcomes.filter((o) => o.incorrectRejected).length;
-  const incorrectTotal = 400 + 100; // starter for each task + TS syntax probe
-  const incorrectRejected = tasksRejected + outcomes.filter((o) => o.track === "TS" && o.incorrectRejected).length;
+  const incorrectTotal = outcomes.reduce((n, o) => n + o.probesTotal, 0);
+  const incorrectRejected = outcomes.reduce((n, o) => n + o.probesRejected, 0);
   const failures = outcomes.flatMap((o) => o.errors.map((detail) => ({ id: o.id, detail })));
   const report = {
     generatedAt: new Date().toISOString(),
     productionUrl: BASE,
-    verifiedCommit: "812b265dac5d3b0713631bb4aedc47342bb8daf8",
+    verifiedCommit: "b8834c2a3359bfc2bc6d6888f3532cf9a09ea255",
     health: { httpStatus: healthStatus, body: health },
     runCode: runSamples,
     totals: {
