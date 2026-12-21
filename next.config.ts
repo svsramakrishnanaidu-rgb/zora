@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/curriculum/*": [
       "./node_modules/@electric-sql/pglite/dist/**/*",
+      "./node_modules/@sparticuz/chromium/package.json",
       "./node_modules/@sparticuz/chromium/bin/**/*",
       "./node_modules/@sparticuz/chromium/build/**/*",
       "./node_modules/playwright-core/**/*",
@@ -51,6 +52,7 @@ const nextConfig: NextConfig = {
     ],
     "/api/health/grading": [
       "./node_modules/@electric-sql/pglite/dist/**/*",
+      "./node_modules/@sparticuz/chromium/package.json",
       "./node_modules/@sparticuz/chromium/bin/**/*",
       "./node_modules/@sparticuz/chromium/build/**/*",
       "./node_modules/playwright-core/**/*",
@@ -61,6 +63,7 @@ const nextConfig: NextConfig = {
     ],
     "/api/curriculum/check": [
       "./node_modules/@electric-sql/pglite/dist/**/*",
+      "./node_modules/@sparticuz/chromium/package.json",
       "./node_modules/@sparticuz/chromium/bin/**/*",
       "./node_modules/@sparticuz/chromium/build/**/*",
       "./node_modules/playwright-core/**/*",
@@ -71,6 +74,7 @@ const nextConfig: NextConfig = {
     ],
     "/api/curriculum/run": [
       "./node_modules/@electric-sql/pglite/dist/**/*",
+      "./node_modules/@sparticuz/chromium/package.json",
       "./node_modules/@sparticuz/chromium/bin/**/*",
       "./node_modules/@sparticuz/chromium/build/**/*",
       "./node_modules/playwright-core/**/*",
