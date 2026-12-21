@@ -49,6 +49,7 @@ const nextConfig: NextConfig = {
       "./node_modules/quickjs-emscripten-core/**/*",
       "./node_modules/@jitl/**/*",
       "./node_modules/modern-tar/**/*",
+      "./node_modules/typescript/lib/**/*",
     ],
     "/api/health/grading": [
       "./node_modules/@electric-sql/pglite/dist/**/*",
@@ -60,6 +61,7 @@ const nextConfig: NextConfig = {
       "./node_modules/quickjs-emscripten-core/**/*",
       "./node_modules/@jitl/**/*",
       "./node_modules/modern-tar/**/*",
+      "./node_modules/typescript/lib/**/*",
     ],
     "/api/curriculum/check": [
       "./node_modules/@electric-sql/pglite/dist/**/*",
@@ -71,6 +73,7 @@ const nextConfig: NextConfig = {
       "./node_modules/quickjs-emscripten-core/**/*",
       "./node_modules/@jitl/**/*",
       "./node_modules/modern-tar/**/*",
+      "./node_modules/typescript/lib/**/*",
     ],
     "/api/curriculum/run": [
       "./node_modules/@electric-sql/pglite/dist/**/*",
@@ -82,6 +85,7 @@ const nextConfig: NextConfig = {
       "./node_modules/quickjs-emscripten-core/**/*",
       "./node_modules/@jitl/**/*",
       "./node_modules/modern-tar/**/*",
+      "./node_modules/typescript/lib/**/*",
     ],
   },
   images: {
