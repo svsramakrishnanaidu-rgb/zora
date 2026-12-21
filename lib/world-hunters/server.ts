@@ -319,14 +319,13 @@ export async function syncHunterToDirectory(userId: string, options: { notify?: 
   const client = getSupabaseAdmin();
   if (!client) return;
 
-  const [userRows, profileRows, prefs] = await Promise.all([
-    handle.select().from(users).where(eq(users.id, userId)).limit(1),
-    handle.select().from(profiles).where(eq(profiles.userId, userId)).limit(1),
-    ensureHunterProfile(userId),
-  ]);
+  const userRows = await handle.select().from(users).where(eq(users.id, userId)).limit(1);
   const user = userRows[0];
   if (!user) return;
+
+  const profileRows = await handle.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
   const profile = profileRows[0] ?? null;
+  const prefs = await ensureHunterProfile(userId);
 
   if (user.deletedAt) {
     await removeHunterFromDirectory(userId);

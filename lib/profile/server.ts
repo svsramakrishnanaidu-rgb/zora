@@ -18,15 +18,6 @@ export async function saveProfileConfigForUser(userId: string, config: ProfileCo
   const db = getDb();
   if (!db) throw new Error("db_not_configured");
   const normalized = normalizeProfileConfig(config);
-  // Skip the write when nothing changed to keep preset saves fast.
-  const existing = await db
-    .select({ config: profileCustomizations.config })
-    .from(profileCustomizations)
-    .where(eq(profileCustomizations.userId, userId))
-    .limit(1);
-  if (existing[0] && JSON.stringify(normalizeProfileConfig(existing[0].config)) === JSON.stringify(normalized)) {
-    return normalized;
-  }
   await db
     .insert(profileCustomizations)
     .values({ userId, config: normalized })
