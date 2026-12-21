@@ -16,12 +16,20 @@ import {
 
 type Kind = "avatar" | "banner";
 
-function sourceFor(kind: Kind, draft: ProfileConfig, previewUrl: string | null): string {
+function sourceFor(kind: Kind, draft: ProfileConfig, previewUrl: string | null, userId: string | null): string {
   if (kind === "avatar") {
-    if (draft.avatarSource === "custom") return previewUrl ?? ZORA_ASSETS.hunterAvatar.webp;
+    if (draft.avatarSource === "custom") {
+      if (previewUrl) return previewUrl;
+      if (userId) return `/api/profile/media/${userId}/avatar?v=${draft.avatarVersion ?? "1"}`;
+      return ZORA_ASSETS.hunterAvatar.webp;
+    }
     return draft.avatarSource === "mascot" ? ZORA_ASSETS.professorZora.webp : ZORA_ASSETS.hunterAvatar.webp;
   }
-  if (draft.bannerSource === "custom") return previewUrl ?? ZORA_ASSETS.hunterBanner.webp;
+  if (draft.bannerSource === "custom") {
+    if (previewUrl) return previewUrl;
+    if (userId) return `/api/profile/media/${userId}/banner?v=${draft.bannerVersion ?? "1"}`;
+    return ZORA_ASSETS.hunterBanner.webp;
+  }
   return draft.bannerSource === "twilight" ? ZORA_ASSETS.twilightBanner.webp : ZORA_ASSETS.hunterBanner.webp;
 }
 
@@ -152,12 +160,28 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
   const [error, setError] = useState<string | null>(null);
   const avatarInput = useRef<HTMLInputElement>(null);
   const bannerInput = useRef<HTMLInputElement>(null);
+  const previewUrlsRef = useRef(previewUrls);
+  previewUrlsRef.current = previewUrls;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      // Revoke any object URLs created for previews when the dialog closes.
+      setPreviewUrls((current) => {
+        Object.values(current).forEach((url) => {
+          if (url) URL.revokeObjectURL(url);
+        });
+        return {};
+      });
+      return;
+    }
+    setPreviewUrls((current) => {
+      Object.values(current).forEach((url) => {
+        if (url) URL.revokeObjectURL(url);
+      });
+      return {};
+    });
     setDraft(normalizeProfileConfig(appearance));
     setPending({});
-    setPreviewUrls({});
     setError(null);
     setTab("avatar");
   }, [open, appearance]);
@@ -173,11 +197,11 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
 
   useEffect(
     () => () => {
-      Object.values(previewUrls).forEach((url) => {
+      Object.values(previewUrlsRef.current).forEach((url) => {
         if (url) URL.revokeObjectURL(url);
       });
     },
-    [previewUrls],
+    [],
   );
 
   const pickFile = useCallback((kind: Kind, file: File | undefined) => {
@@ -243,14 +267,19 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
   };
 
   const restoreDefaults = () => {
+    setPreviewUrls((current) => {
+      Object.values(current).forEach((url) => {
+        if (url) URL.revokeObjectURL(url);
+      });
+      return {};
+    });
     setDraft(normalizeProfileConfig(DEFAULT_PROFILE_CONFIG));
     setPending({});
-    setPreviewUrls({});
     setError(null);
   };
 
-  const avatarSrc = sourceFor("avatar", draft, previewUrls.avatar ?? null);
-  const bannerSrc = sourceFor("banner", draft, previewUrls.banner ?? null);
+  const avatarSrc = sourceFor("avatar", draft, previewUrls.avatar ?? null, appearanceUserId);
+  const bannerSrc = sourceFor("banner", draft, previewUrls.banner ?? null, appearanceUserId);
   const avatarActiveCrop = draft.avatarCrop;
   const bannerActiveCrop = draft.bannerCrop;
   const memoTabs = useMemo(
@@ -328,7 +357,7 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
                     <button
                       type="button"
                       onClick={() => {
-                        setDraft((c) => ({ ...c, avatarSource: "default" }));
+                        setDraft((c) => ({ ...c, avatarSource: "default", avatarVersion: undefined }));
                         setPending((c) => ({ ...c, avatar: undefined }));
                       }}
                       className={`rounded-xl border p-2 text-left text-xs font-semibold transition-colors ${
@@ -341,7 +370,7 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
                     <button
                       type="button"
                       onClick={() => {
-                        setDraft((c) => ({ ...c, avatarSource: "mascot" }));
+                        setDraft((c) => ({ ...c, avatarSource: "mascot", avatarVersion: undefined }));
                         setPending((c) => ({ ...c, avatar: undefined }));
                       }}
                       className={`rounded-xl border p-2 text-left text-xs font-semibold transition-colors ${
@@ -412,7 +441,7 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
                     key={item.id}
                     type="button"
                     onClick={() => {
-                      setDraft((c) => ({ ...c, bannerSource: item.id }));
+                      setDraft((c) => ({ ...c, bannerSource: item.id, bannerVersion: undefined }));
                       setPending((c) => ({ ...c, banner: undefined }));
                     }}
                     className={`overflow-hidden rounded-xl border text-left transition-colors ${
