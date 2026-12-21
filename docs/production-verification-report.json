@@ -1,0 +1,261 @@
+{
+  "generatedAt": "2026-12-21T01:21:09.451Z",
+  "productionUrl": "https://zora-snowy.vercel.app",
+  "verifiedCommit": "b8834c2a3359bfc2bc6d6888f3532cf9a09ea255",
+  "health": {
+    "httpStatus": 200,
+    "body": {
+      "ok": true,
+      "node": "v24.24.0",
+      "deep": true,
+      "checks": {
+        "node": {
+          "ok": true,
+          "detail": "v24.24.0"
+        },
+        "bun": {
+          "ok": true,
+          "detail": "Not required; TypeScript uses an isolated WebAssembly runtime"
+        },
+        "typescript": {
+          "ok": true,
+          "detail": "typescript 5.9.3"
+        },
+        "quickjs": {
+          "ok": true,
+          "detail": "QuickJS WebAssembly sandbox ready"
+        },
+        "pglite": {
+          "ok": true,
+          "detail": "PostgreSQL WASM ready"
+        },
+        "playwright": {
+          "ok": true,
+          "detail": "bundled serverless chromium launched, page ok"
+        }
+      }
+    }
+  },
+  "runCode": {
+    "HTML-001": {
+      "status": 200,
+      "ok": true,
+      "kind": "preview",
+      "runner": "browser-preview"
+    },
+    "CSS-001": {
+      "status": 200,
+      "ok": true,
+      "kind": "preview",
+      "runner": "browser-preview"
+    },
+    "TS-001": {
+      "status": 200,
+      "ok": true,
+      "kind": "program",
+      "runner": "typescript-rebuilt"
+    },
+    "TS-081": {
+      "status": 200,
+      "ok": true,
+      "kind": "program",
+      "runner": "typescript-rebuilt"
+    },
+    "SQL-001": {
+      "status": 200,
+      "ok": true,
+      "kind": "sql",
+      "runner": "pglite"
+    }
+  },
+  "totals": {
+    "tasks": 400,
+    "correctPassed": 400,
+    "correctTotal": 400,
+    "incorrectRejected": 500,
+    "incorrectTotal": 500,
+    "totalSubmissions": 900,
+    "falsePositives": 0,
+    "falseNegatives": 0
+  },
+  "tracks": {
+    "HTML": {
+      "tasks": 100,
+      "correctPassed": 100,
+      "correctTotal": 100,
+      "incorrectProbes": 100,
+      "incorrectRejected": 100,
+      "tasksWithAllProbesRejected": 100,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "latencyMs": {
+        "avg": 703.2,
+        "p50": 684.1,
+        "p95": 1005.4,
+        "max": 1364.9
+      }
+    },
+    "CSS": {
+      "tasks": 100,
+      "correctPassed": 100,
+      "correctTotal": 100,
+      "incorrectProbes": 100,
+      "incorrectRejected": 100,
+      "tasksWithAllProbesRejected": 100,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "latencyMs": {
+        "avg": 1019.9,
+        "p50": 853,
+        "p95": 1356.4,
+        "max": 5977
+      }
+    },
+    "TS": {
+      "tasks": 100,
+      "correctPassed": 100,
+      "correctTotal": 100,
+      "incorrectProbes": 200,
+      "incorrectRejected": 200,
+      "tasksWithAllProbesRejected": 100,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "latencyMs": {
+        "avg": 444.3,
+        "p50": 333.9,
+        "p95": 1242.2,
+        "max": 1895.4
+      }
+    },
+    "SQL": {
+      "tasks": 100,
+      "correctPassed": 100,
+      "correctTotal": 100,
+      "incorrectProbes": 100,
+      "incorrectRejected": 100,
+      "tasksWithAllProbesRejected": 100,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "latencyMs": {
+        "avg": 562.9,
+        "p50": 334.2,
+        "p95": 453.5,
+        "max": 6049.7
+      }
+    }
+  },
+  "failures": [],
+  "notes": {
+    "noSession": "Requests had no session cookie, so no XP, levels or account history were changed.",
+    "references": "Private references came from qa/references (gitignored, never shipped).",
+    "previewDeployment": "Preview deployment built successfully. Anonymous runtime checks were blocked by Vercel Authentication; production runtime checks passed."
+  },
+  "localVerification": {
+    "typecheckPassed": true,
+    "productionBuildPassed": true,
+    "gradingAccuracyReport": "docs/grading-accuracy-report.json",
+    "totals": {
+      "tasks": 400,
+      "correctPassed": 400,
+      "correctTotal": 400,
+      "incorrectRejected": 900,
+      "incorrectTotal": 900,
+      "incorrectSubmissions": 900,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "publicCasesPassed": 1200,
+      "publicCasesTotal": 1200,
+      "hiddenCasesPassed": 800,
+      "hiddenCasesTotal": 800,
+      "previewsChecked": 200,
+      "previewsPassed": 200,
+      "totalSubmissionsGraded": 1300
+    }
+  },
+  "executionIsolation": {
+    "report": "docs/execution-isolation-report.json",
+    "passed": 11,
+    "failed": 0,
+    "ok": true,
+    "checks": [
+      {
+        "name": "typescript_sandbox_no_node_globals",
+        "ok": true
+      },
+      {
+        "name": "typescript_sandbox_env_secret_hidden",
+        "ok": true
+      },
+      {
+        "name": "typescript_sandbox_no_filesystem_import",
+        "ok": true
+      },
+      {
+        "name": "typescript_sandbox_timeout",
+        "ok": true
+      },
+      {
+        "name": "typescript_sandbox_memory_limit",
+        "ok": true
+      },
+      {
+        "name": "typescript_sandbox_output_limit",
+        "ok": true
+      },
+      {
+        "name": "concurrent_submissions_isolated",
+        "ok": true
+      },
+      {
+        "name": "sql_fresh_schema_per_submission",
+        "ok": true
+      },
+      {
+        "name": "sql_does_not_use_application_database",
+        "ok": true
+      },
+      {
+        "name": "html_css_browser_blocks_network_and_scripts",
+        "ok": true
+      },
+      {
+        "name": "dom_browser_network_blocked_no_cookies",
+        "ok": true
+      }
+    ]
+  },
+  "htmlCssRuntimeReport": "docs/html-css-runtime-report.json",
+  "productionDeployment": {
+    "status": "success",
+    "url": "https://zora-snowy.vercel.app",
+    "verifiedCommit": "b8834c2a3359bfc2bc6d6888f3532cf9a09ea255",
+    "commitUrl": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/b8834c2a3359bfc2bc6d6888f3532cf9a09ea255"
+  },
+  "previewDeployment": {
+    "buildStatus": "success",
+    "url": "https://zora-git-fix-grading-runtime-acc-c93ff0-svsramakrishnanaidu-rgb.vercel.app",
+    "runtimeVerification": "blocked by Vercel Authentication for anonymous requests; runtime verified on production instead"
+  },
+  "productionBuildPassed": true,
+  "productionRuntimeVerified": true,
+  "remainingBlockers": [],
+  "filesModified": [
+    "app/api/curriculum/check/route.ts",
+    "app/api/curriculum/run/route.ts",
+    "app/api/health/grading/route.ts",
+    "lib/curriculum/v2/exec-graders.ts",
+    "lib/curriculum/v2/rebuilt/grader.ts",
+    "lib/curriculum/v2/rebuilt/browser.ts",
+    "lib/curriculum/v2/rebuilt/ts-sandbox.ts",
+    "next.config.ts",
+    "package.json",
+    "package-lock.json",
+    "scripts/verify-grading-400.ts",
+    "scripts/verify-execution-isolation.ts",
+    "scripts/verify-production.ts",
+    "docs/grading-accuracy-report.json",
+    "docs/execution-isolation-report.json",
+    "docs/production-verification-report.json",
+    "docs/html-css-runtime-report.json"
+  ]
+}
