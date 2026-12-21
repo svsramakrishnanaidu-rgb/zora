@@ -4,6 +4,7 @@ import { getLab, getTrackTask } from "@/lib/curriculum/v2/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const MAX_STDIN = 4000;
 
