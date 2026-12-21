@@ -865,7 +865,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       if (cause instanceof Error && cause.name === "AbortError") {
         // Reconcile uncertain result before reporting failure.
         try {
-          const check = await fetch("/api/profile/customization", { cache: "no-store" });
+          const reconcileController = new AbortController();
+          const reconcileTimeout = window.setTimeout(() => reconcileController.abort(), 5_000);
+          const check = await fetch("/api/profile/customization", { cache: "no-store", signal: reconcileController.signal });
+          window.clearTimeout(reconcileTimeout);
           if (check.ok) {
             const data = (await check.json()) as { config?: unknown; userId?: string };
             if (data.config && JSON.stringify(normalizeProfileConfig(data.config)) === JSON.stringify(normalized)) {

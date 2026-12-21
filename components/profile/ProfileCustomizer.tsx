@@ -304,7 +304,10 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
         if (result.timedOut) {
           // Reconcile: the request may have completed on the server.
           try {
-            const response = await fetch("/api/profile/customization", { cache: "no-store", signal: controller.signal });
+            const reconcileController = new AbortController();
+            const reconcileTimeout = window.setTimeout(() => reconcileController.abort(), 5_000);
+            const response = await fetch("/api/profile/customization", { cache: "no-store", signal: reconcileController.signal });
+            window.clearTimeout(reconcileTimeout);
             if (response.ok) {
               const data = (await response.json()) as { config?: unknown };
               if (data.config && JSON.stringify(normalizeProfileConfig(data.config)) === JSON.stringify(next)) {
