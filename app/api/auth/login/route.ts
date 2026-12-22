@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { eq, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { users } from "@/lib/db/schema";
@@ -45,7 +46,14 @@ export const POST = route(async (request) => {
   }
 
   await createSession(user.id, request);
-  await syncHunterToDirectory(user.id).catch(() => undefined);
+  // Mirror sync runs after the response so sign-in is not held by Supabase.
+  after(async () => {
+    try {
+      await syncHunterToDirectory(user.id);
+    } catch {
+      // The directory mirror is best effort.
+    }
+  });
   log("info", "login_ok", { userId: user.id });
   return json(200, {
     user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: Boolean(user.verified) },

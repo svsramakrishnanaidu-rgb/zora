@@ -350,21 +350,25 @@ export async function syncHunterToDirectory(userId: string, options: { notify?: 
   const wh = parseWhSettings(profile?.settings);
   const mergedWh: WorldHuntersSettings = { ...wh, ...settingsFromPrefs(prefs) };
 
-  const { error } = await client.from("hunter_directory").upsert(
-    {
-      public_id: prefs.publicId,
-      app_user_id: userId,
-      display_name: displayName,
-      level,
-      rank,
-      visible: prefs.visible,
-      show_presence: prefs.showPresence,
-      disabled: false,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "app_user_id" },
-  );
-  if (error) console.warn("world-hunters sync failed", error.message);
+  // A slow mirror must never hold an app request open.
+  const upsertResult = await Promise.race([
+    client.from("hunter_directory").upsert(
+      {
+        public_id: prefs.publicId,
+        app_user_id: userId,
+        display_name: displayName,
+        level,
+        rank,
+        visible: prefs.visible,
+        show_presence: prefs.showPresence,
+        disabled: false,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "app_user_id" },
+    ),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+  ]);
+  if (upsertResult && upsertResult.error) console.warn("world-hunters sync failed", upsertResult.error.message);
 
   if (options.notify !== false) {
     try {

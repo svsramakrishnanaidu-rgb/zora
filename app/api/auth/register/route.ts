@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { auditLogs, profiles, authTokens, users } from "@/lib/db/schema";
 import { createSession } from "@/lib/auth/session";
+import { after } from "next/server";
 import { syncHunterToDirectory } from "@/lib/world-hunters/server";
 import { checkPassword, hashPassword } from "@/lib/auth/password";
 import { emailIsValid, hashToken, minutesFromNow, newToken, normalizeEmail } from "@/lib/auth/tokens";
@@ -65,7 +66,13 @@ export const POST = route(async (request) => {
 
   await db.insert(auditLogs).values({ actorId: user.id, action: "user.register", target: user.id });
   await createSession(user.id, request);
-  await syncHunterToDirectory(user.id).catch(() => undefined);
+  after(async () => {
+    try {
+      await syncHunterToDirectory(user.id);
+    } catch {
+      // The directory mirror is best effort.
+    }
+  });
   log("info", "user_registered", { userId: user.id });
 
   return json(201, {

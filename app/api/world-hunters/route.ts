@@ -1,11 +1,10 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/auth/session";
 import { ALL_TRACKS } from "@/lib/curriculum/v2/engine";
 import {
   ensureHunterProfile,
   getWorldHunterCard,
   listWorldHunters,
-  syncAllEligibleHunters,
   type WorldHuntersQuery,
 } from "@/lib/world-hunters/server";
 import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
@@ -39,14 +38,8 @@ export async function GET(request: Request) {
     hub.ensureStarted().catch(() => undefined),
     new Promise<void>((resolve) => setTimeout(resolve, 250)),
   ]);
-  // The optional Supabase mirror sync never blocks the directory response.
-  after(async () => {
-    try {
-      await syncAllEligibleHunters();
-    } catch {
-      // Existing app data still renders even when the mirror is unavailable.
-    }
-  });
+  // Directory reads never trigger the bulk Supabase mirror sync. Active hunters
+  // sync their own row on login, profile changes and verified progress.
 
   // One-card lookup lets viewers insert a hunter who came online outside the loaded page.
   const hunterKey = searchParams.get("hunter");
