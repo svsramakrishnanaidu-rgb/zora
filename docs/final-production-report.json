@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "generatedAt": "2026-12-22T16:41:12.577Z",
   "project": "ZORA",
   "version": "3.0",
   "total_features_discovered": 62,
@@ -123,7 +123,7 @@
     "/api/me": 100,
     "/api/world-hunters": 25
   },
-  "github_commit_url": null,
+  "github_commit_url": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/c744c77005ed0c513bdba6157fdd8047c380af3c",
   "supabase_sync_status": "No Prompt 2 migration or production data write. Local profile persistence verified; production Supabase mirror not exercised by local QA.",
   "vercel_deployment_url": "https://zora-snowy.vercel.app",
   "remaining_blockers": [
@@ -135,7 +135,22 @@
     "Load test verified up to 100 concurrent requests for /api/me and 25 for /api/world-hunters locally; stages 250-1000 were not tested.",
     "Live AI provider latency, first token and answer quality were not measured.",
     "Production RLS/DDL checks were not available.",
-    "Final local timing run missed some warm/cold targets; see docs/performance-before-after.json measurementNotes."
+    "Final local timing run missed some warm/cold targets; see docs/performance-before-after.json measurementNotes.",
+    "Vercel production deployment was not confirmed: production still served old JS assets after merge, and no Vercel token/CLI was available to trigger or inspect deployments."
   ],
-  "overall_status": "PARTIAL"
+  "overall_status": "PARTIAL",
+  "vercel_deployment": {
+    "status": "not_confirmed",
+    "observedUrl": "https://zora-snowy.vercel.app",
+    "productionServesNewCode": false,
+    "evidence": "Production smoke endpoints return 200/307, but production still served old layout chunk layout-5548182b04876d0b.js without the new client code after about 4 minutes of polling. No Vercel CLI token was available."
+  },
+  "postMergeVerification": {
+    "mergeCommit": "c744c77005ed0c513bdba6157fdd8047c380af3c",
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "worldHuntersUi": "17/17 passed on merged build",
+    "worldHuntersPaging": "passed",
+    "runtimeVerification": "19/19 passed on merged build"
+  }
 }
