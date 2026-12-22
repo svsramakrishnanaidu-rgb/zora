@@ -187,6 +187,10 @@ type SpecMap = Record<string, unknown>;
 type RefMap = Record<string, { code: string; starter: string }>;
 
 async function main() {
+  const missing = ["html", "css", "ts", "sql"].filter((name) => !fs.existsSync(path.join(rebuiltDir, name)));
+  if (missing.length) {
+    throw new Error(`Restore the private authoring folders under qa/authoring/rebuilt before rebuilding: ${missing.join(", ")}.`);
+  }
   const htmlTasks = await loadChunks<HtmlTaskAuth>("html");
   const cssTasks = await loadChunks<CssTaskAuth>("css");
   const tsTasks = await loadChunks<TsTaskAuth>("ts");

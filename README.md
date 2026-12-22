@@ -75,6 +75,9 @@ See `docs/deployment.md` and `docs/deployment-requirements.md` for hosting, envi
 
 Reference solutions, extracted reference workspaces, and some grading fixtures are intentionally excluded from this repository. Keep those files in protected storage and provide them to the deployment or CI environment through your own secret-management process.
 
+- The standard app build uses the checked-in curriculum. To regenerate the 400-task set, restore the private `html`, `css`, `ts` and `sql` folders under `qa/authoring/rebuilt/` from protected storage before running `bun scripts/build-rebuilt-curriculum.ts`.
+- For browser checks, set `QA_EMAIL` and `QA_PASSWORD` in the shell for a disposable test account.
+
 ## License
 
 Private project. All rights reserved.

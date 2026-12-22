@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { qaEmail, qaPassword } from "./qa-login.mjs";
 import fs from "node:fs";
 
 const BASE = "http://127.0.0.1:3102";
@@ -18,8 +19,8 @@ page.on("console", (msg) => {
 page.on("pageerror", (err) => errors.push(`${page.url()} :: ${err.message}`));
 
 await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
-await page.locator('input[type="email"], input[name="email"]').first().fill("qa-learner-1797686192@example.com");
-await page.locator('input[type="password"]').first().fill("ZoraPass2026!");
+await page.locator('input[type="email"], input[name="email"]').first().fill(qaEmail);
+await page.locator('input[type="password"]').first().fill(qaPassword);
 await page.locator('button[type="submit"]').first().click();
 await page.waitForTimeout(1800);
 await page.goto(`${BASE}/dashboard`, { waitUntil: "networkidle" });
@@ -133,8 +134,8 @@ await page.locator('button[aria-label="Open account menu"]').click();
 await page.getByRole("button", { name: "Log out" }).click();
 await page.waitForTimeout(1800);
 check("logout returns to login page", new URL(page.url()).pathname === "/login", page.url());
-await page.locator('input[type="email"], input[name="email"]').first().fill("qa-learner-1797686192@example.com");
-await page.locator('input[type="password"]').first().fill("ZoraPass2026!");
+await page.locator('input[type="email"], input[name="email"]').first().fill(qaEmail);
+await page.locator('input[type="password"]').first().fill(qaPassword);
 await page.locator('button[type="submit"]').first().click();
 await page.waitForTimeout(2200);
 const completionsAfter = await page.evaluate(async () => {

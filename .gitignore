@@ -7,6 +7,8 @@ node_modules/
 .open-next/
 out/
 freebuff-sites-build/
+.wrangler/
+.vercel/
 cache/
 next-env.d.ts
 
@@ -21,12 +23,22 @@ next-env.d.ts
 .env.*
 !.env.example
 !.env.production.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.pfx
+playwright/.auth/
 
 # Local databases
 .localdb/
 *.db
 *.sqlite
 *.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db-*
 
 # Logs and temporary files
 *.log
@@ -35,10 +47,24 @@ temp/
 /preview-*.png
 verify-all.out
 verify-labs.out
+/test-grade.ts
+/test-results/
+/playwright-report/
+
+# Raw local runs may contain request data, screenshots and machine paths
+/docs/lighthouse-*.json
+/docs/load-test-results*.json
+/docs/perf-snapshot-local-*.json
+/docs/*-local.json
 
 # Private grading answers and hidden fixtures
 qa/references/
-qa/references/**
+qa/archive-extracted/
+qa/backup/
+qa/authoring/rebuilt/html/
+qa/authoring/rebuilt/css/
+qa/authoring/rebuilt/ts/
+qa/authoring/rebuilt/sql/
 docs/native-grading-qa.json
 docs/phase*-results.json
 
@@ -51,4 +77,3 @@ Thumbs.db
 
 # Deployment artifacts
 .freebuff/
-freebuff-sites-build/

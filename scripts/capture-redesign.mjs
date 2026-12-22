@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { qaEmail, qaPassword } from "./qa-login.mjs";
 import fs from "node:fs";
 
 const out = "docs/redesign-screens";
@@ -15,8 +16,8 @@ page.on("pageerror", (err) => consoleErrors.push(err.message));
 await page.goto("http://127.0.0.1:3102/login", { waitUntil: "networkidle" });
 const email = page.locator('input[type="email"], input[name="email"]').first();
 if (await email.count()) {
-  await email.fill("qa-learner-1797686192@example.com");
-  await page.locator('input[type="password"]').first().fill("ZoraPass2026!");
+  await email.fill(qaEmail);
+  await page.locator('input[type="password"]').first().fill(qaPassword);
   await page.locator('button[type="submit"]').first().click();
   await page.waitForTimeout(2500);
 }
