@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-22T15:51:42.424Z",
-  "baseUrl": "http://127.0.0.1:3003",
+  "generatedAt": "2026-12-22T16:29:47.944Z",
+  "baseUrl": "http://127.0.0.1:3004",
   "timings": {
-    "loginFeedbackMs": 81,
-    "loginToAccountMs": 498,
-    "presetSaveMs": 215
+    "loginFeedbackMs": 57,
+    "loginToAccountMs": 240,
+    "presetSaveMs": 167
   },
   "apiRequests": [
     "GET /api/progress",

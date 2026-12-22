@@ -41,6 +41,17 @@ export function tooMany(message = "Too many requests. Try again later.") {
   return new ApiError(429, "rate_limited", message);
 }
 
+const DB_TIMEOUT_CODES = new Set(["QUERY_TIMEOUT", "QUEUE_TIMEOUT", "CONNECT_TIMEOUT"]);
+
+// Drizzle wraps the driver error. Never include query parameters in timeout logs.
+function databaseTimeout(error: unknown): string | undefined {
+  let cause = error;
+  for (let i = 0; i < 5 && cause instanceof Error; i++) {
+    if ("code" in cause && typeof cause.code === "string" && DB_TIMEOUT_CODES.has(cause.code)) return cause.code;
+    cause = cause.cause;
+  }
+}
+
 /**
  * Wraps a route handler. Every thrown ApiError becomes a clean JSON reply.
  * Unknown errors are logged and returned as a generic 500, with no stack.
@@ -66,7 +77,16 @@ export function route<C = unknown>(handler: (request: Request, context: C) => Pr
         });
         return json(error.status, { error: error.code, message: error.message, details: error.details });
       }
-      logError(error, { path: new URL(request.url).pathname, method: request.method });
+      const timeout = databaseTimeout(error);
+      if (timeout) {
+        log("warn", "db_timeout", { path: new URL(request.url).pathname, code: timeout, ms: Date.now() - started });
+        return json(503, { error: "database_timeout", message: "Database response delayed. Please try again." });
+      }
+      if (error instanceof Error && "query" in error && "params" in error) {
+        log("error", "db_query_failed", { path: new URL(request.url).pathname, ms: Date.now() - started });
+      } else {
+        logError(error, { path: new URL(request.url).pathname, method: request.method });
+      }
       return json(500, { error: "internal_error", message: "Something went wrong on our side." });
     }
   };

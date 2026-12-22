@@ -78,13 +78,11 @@ export function WorldHuntersPresenceProvider({ enabled, children }: { enabled: b
         cache: "no-store",
         keepalive: true,
       });
-      if (response.status === 404) {
-        setConnectionId(null);
-        connectionIdRef.current = null;
-        return;
-      }
+      // A delayed heartbeat must not overwrite a newer SSE session. On Vercel
+      // another instance may respond with 404 even though the stream is healthy.
+      if (!response.ok || payload.connectionId !== connectionIdRef.current) return;
       const data = (await response.json().catch(() => null)) as { statuses?: LivePresenceMap } | null;
-      if (data?.statuses) applyStatuses(data.statuses);
+      if (data?.statuses && payload.connectionId === connectionIdRef.current) applyStatuses(data.statuses);
     } catch {
       /* Network hiccup: the next heartbeat or SSE reconnect retries. */
     }
@@ -131,6 +129,7 @@ export function WorldHuntersPresenceProvider({ enabled, children }: { enabled: b
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
     const open = () => {
+      reconnectTimer = null;
       if (disposed || sourceRef.current) return;
       let source: EventSource;
       try {

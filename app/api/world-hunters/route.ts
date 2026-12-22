@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
-import { currentSession } from "@/lib/auth/session";
+import { json, route } from "@/lib/http";
+import { currentHunterSession } from "@/lib/auth/session";
 import { ALL_TRACKS } from "@/lib/curriculum/v2/engine";
 import {
   ensureHunterProfile,
-  getWorldHunterCard,
+  getWorldHunterCards,
   listWorldHunters,
   type WorldHuntersQuery,
 } from "@/lib/world-hunters/server";
@@ -26,30 +26,18 @@ function trackOrAll(value: string | null): string {
   return (ALL_TRACKS as readonly string[]).includes(value) ? value : "all";
 }
 
-export async function GET(request: Request) {
-  const user = await currentSession();
-  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+export const GET = route(async (request) => {
+  const user = await currentHunterSession();
+  if (!user) return json(401, { error: "unauthorized" });
 
   const { searchParams } = new URL(request.url);
-  const prefs = await ensureHunterProfile(user.id);
+  const prefs = user.hunter ?? await ensureHunterProfile(user.id);
   const hub = getWorldHuntersHub();
-  // Bounded wait: a warm observer answers at once, a cold one must not block the list.
-  await Promise.race([
-    hub.ensureStarted().catch(() => undefined),
-    new Promise<void>((resolve) => setTimeout(resolve, 250)),
-  ]);
-  // Directory reads never trigger the bulk Supabase mirror sync. Active hunters
-  // sync their own row on login, profile changes and verified progress.
-
-  // One-card lookup lets viewers insert a hunter who came online outside the loaded page.
-  const hunterKey = searchParams.get("hunter");
-  if (hunterKey) {
-    try {
-      const card = await getWorldHunterCard(hunterKey, hub.getPresenceSnapshot(), prefs.publicId);
-      return NextResponse.json({ rows: card ? [card] : [] }, { headers: { "cache-control": "no-store" } });
-    } catch {
-      return NextResponse.json({ rows: [] }, { headers: { "cache-control": "no-store" } });
-    }
+  void hub.ensureStarted().catch(() => undefined);
+  const keys = searchParams.getAll("hunter");
+  if (keys.length) {
+    const rows = await getWorldHunterCards(keys, hub.getPresenceSnapshot(), prefs.publicId);
+    return json(200, { rows });
   }
 
   const statusParam = searchParams.get("status") ?? "all";
@@ -69,13 +57,6 @@ export async function GET(request: Request) {
     selfPublicId: prefs.publicId,
   };
 
-  try {
-    const result = await listWorldHunters(params);
-    return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
-  } catch {
-    return NextResponse.json(
-      { error: "directory_unavailable", message: "World Hunters could not load. Try again." },
-      { status: 503, headers: { "cache-control": "no-store" } },
-    );
-  }
-}
+  const result = await listWorldHunters(params);
+  return json(200, result);
+});
