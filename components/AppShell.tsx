@@ -1,19 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, Check, X } from "@phosphor-icons/react";
 import { useProgress } from "./ProgressProvider";
 import { Badge, Button, Modal, Toggle } from "./ui";
-import { CommandPalette } from "./CommandPalette";
-import { ZeoChat, ZeoLauncher } from "./zeo/ZeoChat";
+import { ZeoLauncher } from "./zeo/ZeoLauncher";
 import { CookieBanner } from "./CookieBanner";
 import { Toaster, toast } from "./Toaster";
 import { AppSidebar } from "./AppSidebar";
 import { TopNavigation } from "./TopNavigation";
-import { ProfileCustomizer } from "./profile/ProfileCustomizer";
 import { LevelUpOverlay } from "./LevelUpOverlay";
+
+const ZeoChat = dynamic(() => import("./zeo/ZeoChat").then((mod) => mod.ZeoChat), { ssr: false, loading: () => null });
+const CommandPalette = dynamic(() => import("./CommandPalette").then((mod) => mod.CommandPalette), { ssr: false, loading: () => null });
+const ProfileCustomizer = dynamic(() => import("./profile/ProfileCustomizer").then((mod) => mod.ProfileCustomizer), {
+  ssr: false,
+  loading: () => null,
+});
 import { hydratePrefs } from "@/lib/prefs/performance";
 import { t, LANGS } from "@/lib/i18n";
 import { LEVEL_SIZE, levelInfo, xpAvailable } from "@/lib/curriculum/v2/engine";
@@ -31,8 +37,11 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
   const pathname = usePathname();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [zeoOpen, setZeoOpen] = useState(false);
+  const [zeoMounted, setZeoMounted] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteMounted, setPaletteMounted] = useState(false);
   const [customizerOpen, setCustomizerOpen] = useState(false);
+  const [customizerMounted, setCustomizerMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -71,6 +80,17 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  // Heavy overlays load on first use, never in the first page payload.
+  useEffect(() => {
+    if (zeoOpen) setZeoMounted(true);
+  }, [zeoOpen]);
+  useEffect(() => {
+    if (paletteOpen) setPaletteMounted(true);
+  }, [paletteOpen]);
+  useEffect(() => {
+    if (customizerOpen) setCustomizerMounted(true);
+  }, [customizerOpen]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -184,7 +204,7 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
       </div>
 
       {pathname.startsWith("/mentor") ? null : <ZeoLauncher onOpen={() => setZeoOpen(true)} />}
-      <ZeoChat open={zeoOpen} onClose={() => setZeoOpen(false)} />
+      {zeoMounted ? <ZeoChat open={zeoOpen} onClose={() => setZeoOpen(false)} /> : null}
 
       {showTop ? (
         <button
@@ -197,10 +217,12 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
         </button>
       ) : null}
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onOpenSettings={() => setSettingsOpen(true)} />
+      {paletteMounted ? (
+        <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onOpenSettings={() => setSettingsOpen(true)} />
+      ) : null}
       <CookieBanner />
       <Toaster />
-      <ProfileCustomizer open={customizerOpen} onClose={() => setCustomizerOpen(false)} />
+      {customizerMounted ? <ProfileCustomizer open={customizerOpen} onClose={() => setCustomizerOpen(false)} /> : null}
       <LevelUpOverlay />
 
       <Modal open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t("nav_settings", lang)} width="max-w-2xl">

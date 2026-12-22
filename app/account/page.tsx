@@ -47,6 +47,7 @@ export default function AccountPage() {
     } catch {
       /* storage may be disabled */
     }
+    window.dispatchEvent(new Event("zora:account-changed"));
     router.push("/login");
   };
 

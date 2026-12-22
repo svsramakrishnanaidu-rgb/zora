@@ -33,6 +33,7 @@ export default function RegisterPage() {
         setError(data.message ?? "Could not create the account.");
         return;
       }
+      window.dispatchEvent(new Event("zora:account-changed"));
       if (data.verifyUrl) setSendWait(data.verifyUrl);
       else router.push("/account");
     } catch {

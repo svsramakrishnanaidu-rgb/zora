@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { MAX_SOURCE, gradeCodeTask } from "@/lib/curriculum/v2/exec-graders";
 import { currentSession } from "@/lib/auth/session";
 import { dbConfigured } from "@/lib/db";
@@ -46,7 +46,14 @@ export async function POST(request: Request) {
         const user = await currentSession();
         if (user) {
           const state = await recordAccountPass(user.id, taskId, new Date().toISOString());
-          await syncHunterToDirectory(user.id, { state: state ?? undefined }).catch(() => undefined);
+          // The directory mirror is not needed to grade or reward the task.
+          after(async () => {
+            try {
+              await syncHunterToDirectory(user.id, { state: state ?? undefined });
+            } catch {
+              // Best-effort mirror.
+            }
+          });
         }
       } catch {
         /* account mirror is best effort; grading result is unchanged */

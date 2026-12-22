@@ -4,7 +4,7 @@ import { PencilSimple } from "@phosphor-icons/react";
 import { useProgress } from "@/components/ProgressProvider";
 import { ProfileBanner } from "@/components/profile/ProfileBanner";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
-import { openProfileCustomizer } from "@/components/profile/ProfileCustomizer";
+import { openProfileCustomizer } from "@/components/profile/openCustomizer";
 import { HunterRankBadge } from "@/components/hunter/HunterRankBadge";
 import { levelInfo } from "@/lib/curriculum/v2/engine";
 import { rankDefinitionForLevel } from "@/lib/curriculum/v2/ranks";

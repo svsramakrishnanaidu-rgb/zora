@@ -51,8 +51,10 @@ function Callback() {
     if (!existing) inFlightExchanges.set(code, exchange);
     void exchange.then((result) => {
       if (!active) return;
-      if (result.ok) router.replace(next);
-      else setError(result.message);
+      if (result.ok) {
+        window.dispatchEvent(new Event("zora:account-changed"));
+        router.replace(next);
+      } else setError(result.message);
     });
 
     return () => {

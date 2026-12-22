@@ -363,6 +363,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const appearanceRevision = useRef(0);
   const hunterRef = useRef<{ level: number; rank: string } | null>(null);
   const [hunterSettled, setHunterSettled] = useState(false);
+  const [accountTick, setAccountTick] = useState(0);
   const timeRef = useRef(0);
   const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSynced = useRef("");
@@ -401,30 +402,57 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, [setProgress]);
 
-  /* Account sync: pull the server copy once, then push merged changes. */
+  /* Sign-in, sign-up and sign-out update the shell without a full page reload. */
+  useEffect(() => {
+    const onAccountChanged = () => setAccountTick((value) => value + 1);
+    window.addEventListener("zora:account-changed", onAccountChanged);
+    return () => window.removeEventListener("zora:account-changed", onAccountChanged);
+  }, []);
+
+  /* Account sync: one bootstrap request loads progress and saved appearance. */
   useEffect(() => {
     if (!ready) return;
     let alive = true;
+    const revision = appearanceRevision.current;
+    const applyLocalAppearance = () => {
+      setAppearanceUserId(null);
+      try {
+        const raw = window.localStorage.getItem("zora.appearance");
+        if (raw) setAppearance(normalizeProfileConfig(JSON.parse(raw)));
+      } catch {
+        /* keep default appearance */
+      }
+    };
     fetch("/api/progress", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { signedIn?: boolean; v2?: unknown } | null) => {
-        if (!alive) return;
-        if (data?.signedIn) {
-          if (data.v2) {
-            setProgress((p) => ({ ...p, v2: mergeV2(normalizeV2(p.v2), normalizeV2(data.v2)) }));
+      .then(
+        (data: { signedIn?: boolean; userId?: string | null; v2?: unknown; appearance?: unknown } | null) => {
+          if (!alive) return;
+          if (data?.signedIn) {
+            if (data.v2) {
+              setProgress((p) => ({ ...p, v2: mergeV2(normalizeV2(p.v2), normalizeV2(data.v2)) }));
+            }
+            if (data.appearance !== undefined && revision === appearanceRevision.current) {
+              setAppearance(normalizeProfileConfig(data.appearance));
+            }
+            setAppearanceUserId(data.userId ?? null);
+            setAccountSync("enabled");
+          } else {
+            setAccountSync("disabled");
+            applyLocalAppearance();
           }
-          setAccountSync("enabled");
-        } else {
-          setAccountSync("disabled");
-        }
-      })
+        },
+      )
       .catch(() => {
-        if (alive) setAccountSync("disabled");
+        if (alive) {
+          setAccountSync("disabled");
+          applyLocalAppearance();
+        }
       });
     return () => {
       alive = false;
     };
-  }, [ready, setProgress]);
+  }, [ready, accountTick, setProgress]);
 
   useEffect(() => {
     if (!ready || accountSync !== "enabled") return;
@@ -442,6 +470,13 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         const data = (await response.json()) as { signedIn?: boolean; v2?: unknown };
         if (data.signedIn === false) {
           setAccountSync("disabled");
+          setAppearanceUserId(null);
+          try {
+            const raw = window.localStorage.getItem("zora.appearance");
+            if (raw) setAppearance(normalizeProfileConfig(JSON.parse(raw)));
+          } catch {
+            /* keep current appearance */
+          }
           return;
         }
         if (!data.v2) return;
@@ -461,36 +496,6 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       if (syncTimer.current) clearTimeout(syncTimer.current);
     };
   }, [ready, accountSync, progress.v2, setProgress]);
-
-  /* Profile appearance: load from the account, with a local fallback for guests. */
-  useEffect(() => {
-    if (!ready) return;
-    let alive = true;
-    const revision = appearanceRevision.current;
-    fetch("/api/profile/customization", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { signedIn?: boolean; userId?: string | null; config?: unknown } | null) => {
-        if (!alive || !data || revision !== appearanceRevision.current) return;
-        if (data.signedIn) {
-          setAppearance(normalizeProfileConfig(data.config));
-          setAppearanceUserId(data.userId ?? null);
-        } else {
-          setAppearanceUserId(null);
-          try {
-            const raw = window.localStorage.getItem("zora.appearance");
-            if (raw) setAppearance(normalizeProfileConfig(JSON.parse(raw)));
-          } catch {
-            /* keep default appearance */
-          }
-        }
-      })
-      .catch(() => {
-        /* offline: default or local appearance stays */
-      });
-    return () => {
-      alive = false;
-    };
-  }, [ready, accountSync]);
 
   /* Let the initial account/local merge settle before watching for real level changes. */
   useEffect(() => {

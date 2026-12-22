@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { currentSession } from "@/lib/auth/session";
 import { dbConfigured } from "@/lib/db";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { loadAccountV2, saveAccountV2 } from "@/lib/curriculum/v2/progress-server";
 import { normalizeV2 } from "@/lib/curriculum/v2/engine";
+import { getProfileConfigForUser } from "@/lib/profile/server";
 import { syncHunterToDirectory } from "@/lib/world-hunters/server";
 
 export const runtime = "nodejs";
@@ -19,10 +20,11 @@ function reply(body: unknown, status = 200) {
 export async function GET() {
   const user = await currentSession();
   if (!user) {
-    return reply({ configured: dbConfigured(), signedIn: false, v2: null });
+    return reply({ configured: dbConfigured(), signedIn: false, userId: null, v2: null, appearance: null });
   }
-  const state = await loadAccountV2(user.id);
-  return reply({ configured: true, signedIn: true, v2: state });
+  // One request bootstraps progress and appearance for the whole client shell.
+  const [state, appearance] = await Promise.all([loadAccountV2(user.id), getProfileConfigForUser(user.id)]);
+  return reply({ configured: true, signedIn: true, userId: user.id, v2: state, appearance });
 }
 
 /** Merges the client snapshot into the account state and returns the merged copy. */
@@ -49,7 +51,13 @@ export async function POST(request: Request) {
 
   try {
     const merged = await saveAccountV2(user.id, normalizeV2(body.v2));
-    await syncHunterToDirectory(user.id).catch(() => undefined);
+    after(async () => {
+      try {
+        await syncHunterToDirectory(user.id);
+      } catch {
+        // The directory mirror is best effort.
+      }
+    });
     return reply({ ok: true, signedIn: true, v2: merged });
   } catch {
     return reply({ ok: false, error: "save_failed", message: "Progress could not be saved on the account. Local progress is kept." }, 503);

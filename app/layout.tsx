@@ -50,7 +50,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* The two fonts that paint the first screen load before the CSS asks for them. */}
         <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/space-grotesk-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/assets/zora/Banners/hunter-banner.webp" as="image" fetchPriority="high" />
       </head>
       <body className="min-h-dvh antialiased">
         <ProgressProvider>{children}</ProgressProvider>

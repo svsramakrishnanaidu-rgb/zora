@@ -38,14 +38,14 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-20 z-[55] rounded-2xl border border-line bg-panel p-3 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.95)] sm:right-4 sm:bottom-4 sm:left-auto sm:max-w-sm lg:bottom-4">
+    <div className="fixed inset-x-3 bottom-20 z-[55] rounded-2xl border border-line bg-panel p-3 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.95)] sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-sm">
       <div className="flex items-start gap-2">
         <Cookie size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
         <div className="min-w-0">
           <p className="title-4">Cookies and storage</p>
           <p className="caption-2 mt-1 text-muted">
-            This site keeps your progress and settings in this browser. No tracking scripts load today. Your choice is saved
-            on this device. <Link href="/help" className="text-cyan underline underline-offset-2">Read the limits</Link>.
+            Progress and settings stay in this browser. No tracking scripts load today. Your choice is saved on this
+            device. <Link href="/help" className="text-cyan underline underline-offset-2">Read the limits</Link>.
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button size="sm" onClick={() => decide("all")}>

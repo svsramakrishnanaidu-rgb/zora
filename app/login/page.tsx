@@ -64,6 +64,7 @@ function LoginForm() {
         setError(data.message ?? "Could not sign in.");
         return;
       }
+      window.dispatchEvent(new Event("zora:account-changed"));
       router.push(safeNext(params.get("next")));
     } catch {
       setError("The network did not answer. Try again.");

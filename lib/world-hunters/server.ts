@@ -326,8 +326,9 @@ function settingsFromPrefs(prefs: HunterPrefs): WorldHuntersSettings {
 export async function syncHunterToDirectory(userId: string, options: { notify?: boolean; state?: V2State } = {}): Promise<void> {
   const handle = getDb();
   if (!handle) return;
+  // The local directory is authoritative. The Supabase mirror is optional, so
+  // a self-hosted or local deployment still gets hunter profiles and presence.
   const client = getSupabaseAdmin();
-  if (!client) return;
 
   const userRows = await handle.select().from(users).where(eq(users.id, userId)).limit(1);
   const user = userRows[0];
@@ -351,24 +352,26 @@ export async function syncHunterToDirectory(userId: string, options: { notify?: 
   const mergedWh: WorldHuntersSettings = { ...wh, ...settingsFromPrefs(prefs) };
 
   // A slow mirror must never hold an app request open.
-  const upsertResult = await Promise.race([
-    client.from("hunter_directory").upsert(
-      {
-        public_id: prefs.publicId,
-        app_user_id: userId,
-        display_name: displayName,
-        level,
-        rank,
-        visible: prefs.visible,
-        show_presence: prefs.showPresence,
-        disabled: false,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "app_user_id" },
-    ),
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
-  ]);
-  if (upsertResult && upsertResult.error) console.warn("world-hunters sync failed", upsertResult.error.message);
+  if (client) {
+    const upsertResult = await Promise.race([
+      client.from("hunter_directory").upsert(
+        {
+          public_id: prefs.publicId,
+          app_user_id: userId,
+          display_name: displayName,
+          level,
+          rank,
+          visible: prefs.visible,
+          show_presence: prefs.showPresence,
+          disabled: false,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "app_user_id" },
+      ),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+    ]);
+    if (upsertResult && upsertResult.error) console.warn("world-hunters sync failed", upsertResult.error.message);
+  }
 
   if (options.notify !== false) {
     try {

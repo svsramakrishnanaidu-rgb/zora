@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bell, CaretDown, GearSix, List, MagnifyingGlass, SignOut, UserCircle } from "@phosphor-icons/react";
 import { useProgress } from "@/components/ProgressProvider";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
-import { openProfileCustomizer } from "@/components/profile/ProfileCustomizer";
+import { openProfileCustomizer } from "@/components/profile/openCustomizer";
 import { pageTitleFor } from "@/components/AppSidebar";
 import { ZORA_ASSETS } from "@/lib/assets";
 import { levelInfo } from "@/lib/curriculum/v2/engine";
@@ -25,7 +25,7 @@ export function TopNavigation({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { progress, ready } = useProgress();
+  const { progress, ready, accountSync } = useProgress();
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -93,20 +93,26 @@ export function TopNavigation({
     setBellOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    let alive = true;
+  // Load account notifications on sign-in and when the bell opens, not on every
+  // client-side navigation. This removes one API request and DB query per route.
+  const loadNotifications = useCallback(() => {
+    if (accountSync !== "enabled") {
+      setNotifications([]);
+      return;
+    }
     fetch("/api/notifications", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { signedIn?: boolean; items?: NotificationItem[] } | null) => {
-        if (alive && data?.items) setNotifications(data.items);
+        if (data?.items) setNotifications(data.items);
       })
       .catch(() => {
         /* notifications are optional */
       });
-    return () => {
-      alive = false;
-    };
-  }, [pathname]);
+  }, [accountSync]);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
 
   useEffect(() => {
     const onDoc = (event: MouseEvent) => {
@@ -130,6 +136,7 @@ export function TopNavigation({
       /* storage may be disabled */
     }
     setMenuOpen(false);
+    window.dispatchEvent(new Event("zora:account-changed"));
     router.push("/login");
     router.refresh();
   }, [router]);
@@ -140,6 +147,7 @@ export function TopNavigation({
     const opening = !bellOpen;
     setBellOpen(opening);
     setMenuOpen(false);
+    if (opening) loadNotifications();
     if (opening && notifications.length === 0 && !liveSeen) {
       setLiveSeen(true);
       try {
