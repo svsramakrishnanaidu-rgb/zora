@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { currentSession } from "@/lib/auth/session";
+import { currentHunterSession } from "@/lib/auth/session";
 import { ensureHunterProfile } from "@/lib/world-hunters/server";
 import { getWorldHuntersHub, type HubEvent } from "@/lib/world-hunters/hub";
 
@@ -8,19 +8,14 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function GET(request: Request) {
-  const user = await currentSession();
+  const user = await currentHunterSession();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  const prefs = await ensureHunterProfile(user.id);
+  const prefs = user.hunter ?? await ensureHunterProfile(user.id);
   const showPresence = prefs.visible && prefs.showPresence;
 
   const hub = getWorldHuntersHub();
-  // Give the shared observer a short head start for a fuller presence snapshot,
-  // but never hold the live stream on a slow Realtime handshake.
-  await Promise.race([
-    hub.ensureStarted().catch(() => undefined),
-    new Promise<void>((resolve) => setTimeout(resolve, 350)),
-  ]);
+  // registerConnection starts Realtime in the background and immediately sends local presence.
   const encoder = new TextEncoder();
   let closed = false;
   let cleanup: (() => Promise<void>) | null = null;

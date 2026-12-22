@@ -8,6 +8,36 @@ type Cached = { client?: ReturnType<typeof postgres>; pglite?: { close: () => Pr
 
 const globalForDb = globalThis as unknown as { __zoraDb?: Cached };
 
+/** Keep the shared transaction pooler from pipelining requests on a single socket.
+ * Deadlines are in seconds and are enforced by the driver, including queued work.
+ */
+export function databasePoolConfig(url: string) {
+  const base = {
+    max: Number(process.env.DATABASE_POOL_MAX ?? 5),
+    idle_timeout: 20,
+    connect_timeout: 10,
+    prepare: false,
+  };
+  const endpoint = URL.parse(url);
+  if (!endpoint?.hostname.endsWith(".pooler.supabase.com") || endpoint.port !== "6543") {
+    return { connectionString: url, options: base };
+  }
+  // These Prisma flags otherwise become unsupported Postgres startup parameters.
+  endpoint.searchParams.delete("pgbouncer");
+  endpoint.searchParams.delete("connection_limit");
+  return {
+    connectionString: endpoint.href,
+    options: {
+      ...base,
+      max_pipeline: 1,
+      connect_timeout: 4,
+      queue_timeout: 3,
+      query_timeout: 5,
+      cancel_timeout: 1,
+    },
+  };
+}
+
 /** True when the server has a database URL. Pages must handle false. */
 export function dbConfigured() {
   return Boolean(process.env.DATABASE_URL);
@@ -43,12 +73,8 @@ export function getDb(): Database | null {
     }
   }
 
-  const client = postgres(url, {
-    max: Number(process.env.DATABASE_POOL_MAX ?? 5),
-    idle_timeout: 20,
-    connect_timeout: 10,
-    prepare: false,
-  });
+  const { connectionString, options } = databasePoolConfig(url);
+  const client = postgres(connectionString, options);
   const db = drizzle(client, { schema });
   globalForDb.__zoraDb = { client, db };
   return db;

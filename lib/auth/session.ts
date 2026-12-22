@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { profiles, sessions, users } from "@/lib/db/schema";
+import { hunterProfiles, profiles, sessions, users } from "@/lib/db/schema";
 import { ApiError } from "@/lib/http";
 import { daysFromNow, hashToken, newToken } from "./tokens";
 
@@ -43,13 +43,47 @@ export async function createSession(userId: string, request: Request) {
   return token;
 }
 
-/** Reads the cookie, then checks the stored hash, expiry and user state. */
+/** Both session readers enforce the same revocation, expiry and deletion checks. */
+async function sessionCondition() {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  return and(
+    eq(sessions.tokenHash, hashToken(token)),
+    isNull(sessions.revokedAt),
+    gt(sessions.expiresAt, new Date()),
+    isNull(users.deletedAt),
+  );
+}
+
+/** Avoid a separate preferences round trip on every directory read and SSE reconnect. */
+export async function currentHunterSession() {
+  const db = getDb();
+  if (!db) return null;
+  const condition = await sessionCondition();
+  if (!condition) return null;
+  const [row] = await db
+    .select({
+      id: users.id,
+      sessionId: sessions.id,
+      hunter: {
+        publicId: hunterProfiles.publicId,
+        visible: hunterProfiles.visible,
+        showPresence: hunterProfiles.showPresence,
+      },
+    })
+    .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.userId))
+    .leftJoin(hunterProfiles, eq(hunterProfiles.userId, users.id))
+    .where(condition)
+    .limit(1);
+  return row ?? null;
+}
+
 export async function currentSession(): Promise<SessionUser | null> {
   const db = getDb();
   if (!db) return null;
-  const store = await cookies();
-  const token = store.get(SESSION_COOKIE)?.value;
-  if (!token) return null;
+  const condition = await sessionCondition();
+  if (!condition) return null;
 
   const rows = await db
     .select({
@@ -62,14 +96,7 @@ export async function currentSession(): Promise<SessionUser | null> {
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
-    .where(
-      and(
-        eq(sessions.tokenHash, hashToken(token)),
-        isNull(sessions.revokedAt),
-        gt(sessions.expiresAt, new Date()),
-        isNull(users.deletedAt),
-      ),
-    )
+    .where(condition)
     .limit(1);
 
   const row = rows[0];

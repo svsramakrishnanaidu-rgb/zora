@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   hunterProfiles,
@@ -18,7 +18,9 @@ import {
   normalizeV2,
   rankForLevel,
   rankTitleForLevel,
-  trackWins,
+  taskNumber,
+  taskTrack,
+  TASKS_PER_TRACK,
   type V2State,
 } from "@/lib/curriculum/v2/engine";
 import { normalizeProfileConfig } from "@/lib/profile-config";
@@ -492,8 +494,15 @@ function computeStreak(state: V2State, fallback: number): number {
 
 function buildStack(state: V2State, activeTrack: string | null, featured: string[]): HunterStackItem[] {
   const items: HunterStackItem[] = [];
+  const wins = new Map<string, number>();
+  for (const [id, value] of Object.entries(state.completions)) {
+    const n = taskNumber(id);
+    if (!value || n < 1 || n > TASKS_PER_TRACK) continue;
+    const track = taskTrack(id);
+    wins.set(track, (wins.get(track) ?? 0) + 1);
+  }
   for (const track of ALL_TRACKS) {
-    const completed = trackWins(state, track);
+    const completed = wins.get(track) ?? 0;
     const active = activeTrack === track;
     if (completed <= 0 && !active && !featured.includes(track)) continue;
     items.push({
@@ -541,32 +550,117 @@ type LoadedProfileRow = {
   deletedAt: Date | null;
 };
 
-async function loadRows(): Promise<LoadedProfileRow[]> {
-  const handle = db();
-  const rows = await handle
-    .select({
-      userId: users.id,
-      email: users.email,
-      accountName: users.name,
-      displayName: profiles.displayName,
-      profileStreak: profiles.streakCount,
-      profileLastActiveAt: profiles.lastActiveAt,
-      settings: profiles.settings,
-      publicId: hunterProfiles.publicId,
-      visible: hunterProfiles.visible,
-      showPresence: hunterProfiles.showPresence,
-      state: learnerProgress.state,
-      config: profileCustomizations.config,
-      configUpdatedAt: profileCustomizations.updatedAt,
-      deletedAt: users.deletedAt,
-    })
-    .from(users)
+// Only transfer fields used by a card. Never fetch code drafts or avatar bytes.
+const cardFields = {
+  userId: users.id,
+  email: users.email,
+  accountName: users.name,
+  displayName: profiles.displayName,
+  profileStreak: profiles.streakCount,
+  profileLastActiveAt: profiles.lastActiveAt,
+  settings: sql<unknown>`jsonb_build_object('worldHunters', ${profiles.settings}->'worldHunters')`,
+  publicId: hunterProfiles.publicId,
+  visible: hunterProfiles.visible,
+  showPresence: hunterProfiles.showPresence,
+  state: sql<unknown>`jsonb_build_object(
+    'version', ${learnerProgress.state}->'version',
+    'activeTrack', ${learnerProgress.state}->'activeTrack',
+    'completions', ${learnerProgress.state}->'completions',
+    'badges', ${learnerProgress.state}->'badges',
+    'ledger', ${learnerProgress.state}->'ledger'
+  )`,
+  config: profileCustomizations.config,
+  configUpdatedAt: profileCustomizations.updatedAt,
+  deletedAt: users.deletedAt,
+  avatarId: profileMedia.userId,
+};
+
+// Keep this in sync with isEligibleAccount so counts and page boundaries exclude
+// private, deleted and guest accounts. The card builder checks again before output.
+const nameForDirectory = sql`regexp_replace(coalesce(nullif(${profiles.displayName}, ''), ${users.name}), '^[[:space:]]+|[[:space:]]+$', '', 'g')`;
+const eligible = and(
+  eq(hunterProfiles.visible, true),
+  isNull(users.deletedAt),
+  sql`${hunterProfiles.publicId} <> ''`,
+  sql`${users.email} !~* '^[[:space:]]*(guest|fake)'`,
+  sql`lower(${nameForDirectory}) not in ('guest', 'guest user', 'fake user')`,
+);
+
+function cardQuery() {
+  return db().select(cardFields)
+    .from(hunterProfiles)
+    .innerJoin(users, eq(users.id, hunterProfiles.userId))
     .leftJoin(profiles, eq(profiles.userId, users.id))
-    .leftJoin(hunterProfiles, eq(hunterProfiles.userId, users.id))
     .leftJoin(learnerProgress, eq(learnerProgress.userId, users.id))
     .leftJoin(profileCustomizations, eq(profileCustomizations.userId, users.id))
-    .where(isNull(users.deletedAt));
-  return rows as LoadedProfileRow[];
+    .leftJoin(profileMedia, and(eq(profileMedia.userId, users.id), eq(profileMedia.kind, "avatar")));
+}
+
+/** Rank narrow identities before joining progress and media. Level is mirrored
+ * in the same transaction as progress. Only the selected page becomes cards.
+ */
+async function loadOnlinePage(params: WorldHuntersQuery) {
+  const handle = db();
+  const snapshot = JSON.stringify(params.statuses);
+  const live = sql`live.value->>'status'`;
+  const status = sql`coalesce(${live}, 'offline')`;
+  const match = params.status === "all" ? sql`true` : sql`${status} = ${params.status}`;
+  const ranked = handle.select({
+    id: hunterProfiles.userId,
+    total: sql<number>`count(*) over ()::int`.as("hunter_total"),
+    online: sql<number>`(count(*) filter (where ${live} = 'online') over ())::int`.as("hunter_online"),
+    idle: sql<number>`(count(*) filter (where ${live} = 'idle') over ())::int`.as("hunter_idle"),
+    matches: sql<number>`(count(*) filter (where ${match}) over ())::int`.as("hunter_matches"),
+    position: sql<number>`row_number() over (order by
+      ${match} desc,
+      case ${live} when 'online' then 0 when 'idle' then 1 else 2 end,
+      greatest(1, ${profiles.level}) desc,
+      lower(left(coalesce(nullif(${nameForDirectory}, ''), 'Hunter'), 40)) collate "C",
+      ${hunterProfiles.publicId})`.as("hunter_position"),
+  })
+    .from(hunterProfiles)
+    .innerJoin(users, eq(users.id, hunterProfiles.userId))
+    .leftJoin(profiles, eq(profiles.userId, users.id))
+    .leftJoin(sql`jsonb_each(${snapshot}::text::jsonb) as live(key, value)`,
+      sql`${hunterProfiles.showPresence} and live.key = ${hunterProfiles.publicId}`)
+    .where(eligible)
+    .as("ranked");
+
+  // Clamp out-of-range requests to the last page. When a filter has no hits,
+  // retain the aggregate counts via a single row without a matching profile.
+  const requested = Math.min(1_000_000_000, Math.max(1, Math.trunc(params.page) || 1));
+  const start = sql`least(${(requested - 1) * PAGE_SIZE}::bigint,
+    greatest(0, ${ranked.matches} - 1) / ${PAGE_SIZE}::int * ${PAGE_SIZE}::int)`;
+  const page = handle.select().from(ranked)
+    .where(sql`${ranked.position} > ${start} and
+      ${ranked.position} <= greatest(1, least(${ranked.matches}, ${start} + ${PAGE_SIZE}))`)
+    .as("hunter_page");
+  const rows = await handle.select({
+    ...cardFields,
+    total: page.total,
+    online: page.online,
+    idle: page.idle,
+    matches: page.matches,
+  })
+    .from(page)
+    .leftJoin(hunterProfiles, and(eq(hunterProfiles.userId, page.id), sql`${page.matches} > 0`))
+    .leftJoin(users, eq(users.id, hunterProfiles.userId))
+    .leftJoin(profiles, eq(profiles.userId, users.id))
+    .leftJoin(learnerProgress, eq(learnerProgress.userId, users.id))
+    .leftJoin(profileCustomizations, eq(profileCustomizations.userId, users.id))
+    .leftJoin(profileMedia, and(eq(profileMedia.userId, users.id), eq(profileMedia.kind, "avatar")))
+    .orderBy(page.position);
+  const { total = 0, online = 0, idle = 0, matches = 0 } = rows[0] ?? {};
+  const cards: WorldHunterCard[] = [];
+  for (const row of rows) {
+    if (!row.userId || row.email === null || row.accountName === null || !row.publicId) continue;
+    const card = buildVisibleHunterCard({ ...row, userId: row.userId, email: row.email, accountName: row.accountName }, params.statuses, {
+      selfPublicId: params.selfPublicId,
+      hasAvatarMedia: Boolean(row.avatarId),
+    });
+    if (card) cards.push(card);
+  }
+  return directoryResult(params, cards, matches, { total, online, idle, offline: total - online - idle });
 }
 
 export function buildVisibleHunterCard(
@@ -597,7 +691,7 @@ export function buildVisibleHunterCard(
   const presence = showPresence ? statuses[row.publicId]?.status : undefined;
   const status: PresenceStatus | "offline" = presence ?? "offline";
   const presenceHidden = !showPresence;
-  const activeTrack = state.activeTrack && (ALL_TRACKS as readonly string[]).includes(state.activeTrack) ? state.activeTrack : null;
+  const activeTrack = wh.showTechnology && state.activeTrack && (ALL_TRACKS as readonly string[]).includes(state.activeTrack) ? state.activeTrack : null;
   const featuredTech = wh.featuredTech.length > 0 ? wh.featuredTech : [];
   const stack = wh.showTechnology ? buildStack(state, activeTrack, featuredTech) : [];
   const effectiveFeatured = (featuredTech.length > 0 ? featuredTech : stack.slice(0, 4).map((item) => item.track)).filter((track) =>
@@ -679,23 +773,20 @@ function sortKeyFor(card: WorldHunterCard, sort: WorldHuntersQuery["sort"]): str
 }
 
 export async function listWorldHunters(params: WorldHuntersQuery): Promise<WorldHuntersResult> {
-  const hub = getWorldHuntersHub();
-  const statuses = params.statuses && Object.keys(params.statuses).length >= 0 ? params.statuses : hub.getPresenceSnapshot();
-  const [rawRows, mediaRows] = await Promise.all([
-    loadRows(),
-    db()
-      .select({ userId: profileMedia.userId, updatedAt: profileMedia.updatedAt })
-      .from(profileMedia)
-      .where(eq(profileMedia.kind, "avatar")),
-  ]);
-  const avatarMedia = new Map(mediaRows.map((row) => [row.userId, row.updatedAt]));
-
+  const { statuses } = params;
+  if (params.sort === "online" && !params.search.trim() && (!params.rank || params.rank === "all")
+    && params.levelMin === null && params.levelMax === null
+    && (!params.language || params.language === "all") && (!params.stack || params.stack === "all")) {
+    return loadOnlinePage(params);
+  }
+  // Badge, stack and streak filters depend on the authoritative card logic.
+  const rawRows = await cardQuery().where(eligible);
   const allCards: WorldHunterCard[] = [];
   for (const row of rawRows) {
     const card = buildVisibleHunterCard(row, statuses, {
       selfPublicId: params.selfPublicId,
       lastSeen: null,
-      hasAvatarMedia: avatarMedia.has(row.userId),
+      hasAvatarMedia: Boolean(row.avatarId),
     });
     if (card) allCards.push(card);
   }
@@ -744,6 +835,12 @@ export async function listWorldHunters(params: WorldHuntersQuery): Promise<World
   const page = Math.min(Math.max(1, Math.floor(Number.isFinite(params.page) ? params.page : 1)), totalPages);
   const start = (page - 1) * PAGE_SIZE;
   const pageRows = filtered.slice(start, start + PAGE_SIZE);
+  return directoryResult(params, pageRows, filtered.length, stats);
+}
+
+function directoryResult(params: WorldHuntersQuery, pageRows: WorldHunterCard[], filteredTotal: number, stats: WorldHuntersStats): WorldHuntersResult {
+  const totalPages = Math.max(1, Math.ceil(filteredTotal / PAGE_SIZE));
+  const page = Math.min(Math.max(1, Math.floor(Number.isFinite(params.page) ? params.page : 1)), totalPages);
   return {
     rows: pageRows,
     users: pageRows,
@@ -751,9 +848,9 @@ export async function listWorldHunters(params: WorldHuntersQuery): Promise<World
     page,
     pageSize: PAGE_SIZE,
     totalPages,
-    filteredTotal: filtered.length,
+    filteredTotal,
     stats,
-    statuses,
+    statuses: params.statuses,
     selfPublicId: params.selfPublicId,
     serverTime: new Date().toISOString(),
   };
@@ -765,40 +862,24 @@ export async function getWorldHunterCard(
   statuses: PresenceMap,
   selfPublicId: string | null,
 ): Promise<WorldHunterCard | null> {
-  if (!/^h_[a-z0-9]{16}$/.test(publicId)) return null;
-  const handle = db();
-  const rows = await handle
-    .select({
-      userId: users.id,
-      email: users.email,
-      accountName: users.name,
-      displayName: profiles.displayName,
-      profileStreak: profiles.streakCount,
-      profileLastActiveAt: profiles.lastActiveAt,
-      settings: profiles.settings,
-      publicId: hunterProfiles.publicId,
-      visible: hunterProfiles.visible,
-      showPresence: hunterProfiles.showPresence,
-      state: learnerProgress.state,
-      config: profileCustomizations.config,
-      configUpdatedAt: profileCustomizations.updatedAt,
-      deletedAt: users.deletedAt,
-    })
-    .from(hunterProfiles)
-    .innerJoin(users, eq(users.id, hunterProfiles.userId))
-    .leftJoin(profiles, eq(profiles.userId, users.id))
-    .leftJoin(learnerProgress, eq(learnerProgress.userId, users.id))
-    .leftJoin(profileCustomizations, eq(profileCustomizations.userId, users.id))
-    .where(and(eq(hunterProfiles.publicId, publicId), isNull(users.deletedAt)))
-    .limit(1);
-  const row = rows[0] as LoadedProfileRow | undefined;
-  if (!row) return null;
-  const media = await handle
-    .select({ userId: profileMedia.userId })
-    .from(profileMedia)
-    .where(and(eq(profileMedia.userId, row.userId), eq(profileMedia.kind, "avatar")))
-    .limit(1);
-  return buildVisibleHunterCard(row, statuses, { selfPublicId, lastSeen: null, hasAvatarMedia: media.length > 0 });
+  return (await getWorldHunterCards([publicId], statuses, selfPublicId))[0] ?? null;
+}
+
+/** One bounded lookup on join/reconnect instead of one request per hunter. */
+export async function getWorldHunterCards(
+  publicIds: string[],
+  statuses: PresenceMap,
+  selfPublicId: string | null,
+): Promise<WorldHunterCard[]> {
+  const ids = [...new Set(publicIds.filter(key => /^h_[a-z0-9]{16}$/.test(key)))].slice(0, PAGE_SIZE);
+  if (!ids.length) return [];
+  const rows = await cardQuery().where(and(eligible, inArray(hunterProfiles.publicId, ids)));
+  const cards: WorldHunterCard[] = [];
+  for (const row of rows) {
+    const card = buildVisibleHunterCard(row, statuses, { selfPublicId, hasAvatarMedia: Boolean(row.avatarId) });
+    if (card) cards.push(card);
+  }
+  return cards;
 }
 
 /** Loads the public directory row for one public key, for the avatar proxy. */

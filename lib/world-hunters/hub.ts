@@ -80,6 +80,7 @@ class WorldHuntersHub {
   private pruneTimer: ReturnType<typeof setInterval> | null = null;
   private readonly connections = new Map<string, Connection>();
   private readonly users = new Map<string, UserPresence>();
+  private readonly userJoins = new Map<string, Promise<UserPresence | null>>();
   private readonly listeners = new Set<Listener>();
   private readonly remoteStatuses = new Map<string, PresenceStatus>();
   private readonly localLastSeen = new Map<string, string>();
@@ -126,6 +127,7 @@ class WorldHuntersHub {
     try {
       await subscribeChannel(channel);
       this.observerChannel = channel;
+      this.recomputePresence();
     } catch (error) {
       console.warn("world-hunters observer subscribe failed", error instanceof Error ? error.message : error);
       try {
@@ -290,6 +292,15 @@ class WorldHuntersHub {
   private async ensureUserChannel(userId: string, publicId: string): Promise<UserPresence | null> {
     const existing = this.users.get(userId);
     if (existing) return existing;
+    // Two tabs can arrive while the first channel is still subscribing.
+    const pending = this.userJoins.get(userId);
+    if (pending) return pending;
+    const join = this.joinUserChannel(userId, publicId).finally(() => this.userJoins.delete(userId));
+    this.userJoins.set(userId, join);
+    return join;
+  }
+
+  private async joinUserChannel(userId: string, publicId: string): Promise<UserPresence | null> {
     const client = channelClient();
     if (!client) return null;
     const channel = client.channel("world-hunters:presence", {
@@ -319,7 +330,7 @@ class WorldHuntersHub {
       connectionIds: new Set(),
       tracking: false,
       trackedStatus: null,
-      idleSince: null,
+      idleSince: Date.now(),
       queue: Promise.resolve(),
     };
     this.users.set(userId, record);
@@ -361,17 +372,18 @@ class WorldHuntersHub {
         ? "online"
         : "idle";
       if (user.tracking && user.trackedStatus === status) return;
-      user.tracking = true;
-      user.trackedStatus = status;
       try {
-        await user.channel.track({
+        const outcome = await user.channel.track({
           publicId: user.publicId,
-          userId: user.userId,
           showPresence: true,
           status,
           lastSeenAt: new Date().toISOString(),
           instanceId: INSTANCE_ID,
         });
+        if (outcome === "ok") {
+          user.tracking = true;
+          user.trackedStatus = status;
+        }
       } catch (error) {
         console.warn("world-hunters presence track failed", error instanceof Error ? error.message : error);
       }
@@ -412,7 +424,8 @@ class WorldHuntersHub {
     this.applyPresenceSnapshot();
     void (async () => {
       try {
-        await this.ensureStarted();
+        // The observer and publisher are independent Supabase connections.
+        void this.ensureStarted().catch(() => undefined);
         const user = await this.ensureUserChannel(userId, publicId);
         if (!user || !this.connections.has(connectionId)) return;
         user.connectionIds.add(connectionId);
@@ -503,6 +516,10 @@ class WorldHuntersHub {
     const connection = this.connections.get(connectionId);
     if (!connection || connection.userId !== userId) return false;
     connection.seenAt = Date.now();
+    const user = this.users.get(userId);
+    if (user && connection.showPresence && !user.tracking) {
+      void this.syncUserChannel(user).catch(() => undefined);
+    }
     return true;
   }
 

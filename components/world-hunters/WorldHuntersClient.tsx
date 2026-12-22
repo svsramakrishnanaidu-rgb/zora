@@ -18,7 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import { AppShell } from "@/components/AppShell";
 import { LanguageIcon } from "@/components/LanguageIcon";
-import { useWorldHuntersPresence, type LivePresenceMap } from "@/components/world-hunters/PresenceProvider";
+import { useWorldHuntersPresence } from "@/components/world-hunters/PresenceProvider";
 import { ALL_TRACKS, TRACK_LABELS } from "@/lib/curriculum/v2/engine";
 import { RANKS, rankDefinitionForLevel } from "@/lib/curriculum/v2/ranks";
 import { ZORA_ASSETS } from "@/lib/assets";
@@ -176,7 +176,7 @@ function pageNumbers(current: number, total: number): (number | "ellipsis")[] {
 }
 
 export default function WorldHuntersPage({ initial = null }: { initial?: DirectoryResponse | null }) {
-  const { connected, statuses, lastSeen, localStatus, directoryVersion, refreshDirectory } = useWorldHuntersPresence();
+  const { connected, statuses, selfPublicId, lastSeen, localStatus, directoryVersion, refreshDirectory } = useWorldHuntersPresence();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState<"all" | HunterStatus>("all");
@@ -202,16 +202,17 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
   const skipFirstFetchRef = useRef(Boolean(initial));
+  const hasFreshPage = useRef(Boolean(initial));
 
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [prefsSaving, setPrefsSaving] = useState(false);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previousStatusesRef = useRef<LivePresenceMap>({});
-  const pendingCardsRef = useRef<Set<string>>(new Set());
+  const [liveCards, setLiveCards] = useState<Hunter[]>([]);
 
-  const isDefaultView =
-    !debouncedSearch && status === "all" && rank === "all" && !levelMin && !levelMax && language === "all" && stack === "all" && sort === "online" && page === 1;
+  const isFirstOnlinePage =
+    !debouncedSearch && rank === "all" && !levelMin && !levelMax && language === "all" && stack === "all" && sort === "online" && page === 1;
+  const isDefaultView = isFirstOnlinePage && status === "all";
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -257,16 +258,22 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
 
   // Repeat visits show the last permitted directory at once, then refresh in the background.
   useEffect(() => {
-    if (initial) return;
+    if (initial?.rows && initial.selfPublicId) {
+      writeDirectoryCache({ ...initial, rows: initial.rows });
+    }
+  }, [initial]);
+
+  useEffect(() => {
+    if (hasFreshPage.current || !selfPublicId || !isDefaultView) return;
     const cached = readDirectoryCache();
-    if (!cached) return;
+    if (!cached || cached.selfPublicId !== selfPublicId) return;
     setHunters(cached.rows.map((item) => ({ ...item, isSelf: item.isSelf || item.hunterKey === cached.selfPublicId })));
     setStats(cached.stats ?? { total: 0, online: 0, idle: 0, offline: 0 });
     setFilteredTotal(Number(cached.filteredTotal ?? cached.rows.length));
     setTotalPages(Math.max(1, Number(cached.totalPages ?? 1)));
     setPageSize(Number(cached.pageSize ?? 20));
     setLoading(false);
-  }, []);
+  }, [initial, selfPublicId, isDefaultView]);
 
   useEffect(() => {
     // The server already sent the first page in the HTML; fetch again on changes only.
@@ -301,6 +308,7 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
         const nextFiltered = Number(data.filteredTotal ?? incoming.length);
         const nextTotalPages = Math.max(1, Number(data.totalPages ?? 1));
         const nextPageSize = Number(data.pageSize ?? 20);
+        hasFreshPage.current = true;
         setHunters(nextHunters);
         setStats(nextStats);
         setFilteredTotal(nextFiltered);
@@ -331,41 +339,41 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
     };
   }, [queryString, directoryVersion, reloadTick, page, isDefaultView]);
 
-  // A hunter who comes online outside the loaded page is fetched alone and inserted.
-  useEffect(() => {
-    const previous = previousStatusesRef.current;
-    previousStatusesRef.current = statuses;
-    if (!connected || !isDefaultView) return;
-    const missing = Object.keys(statuses).filter(
-      (key) => statuses[key].status === "online" && !previous[key] && !pendingCardsRef.current.has(key),
-    );
-    if (missing.length === 0) return;
-    const controller = new AbortController();
-    for (const key of missing.slice(0, 3)) {
-      pendingCardsRef.current.add(key);
-      void (async () => {
-        try {
-          const response = await fetch(`/api/world-hunters?hunter=${encodeURIComponent(key)}`, {
-            cache: "no-store",
-            signal: controller.signal,
-          });
-          if (!response.ok) return;
-          const data = (await response.json()) as { rows?: Hunter[] };
-          const card = data.rows?.[0];
-          if (!card) return;
-          setHunters((current) => {
-            if (current.some((item) => item.hunterKey === card.hunterKey)) return current;
-            return [...current, card].slice(0, pageSize);
-          });
-        } catch {
-          /* the next presence snapshot reconciles */
-        } finally {
-          pendingCardsRef.current.delete(key);
-        }
-      })();
+  // The first page may be full. Keep its original rows so a temporary online
+  // promotion can be reversed without losing the displaced offline hunter.
+  const missingQuery = useMemo(() => {
+    if (!connected || !isFirstOnlinePage || status === "offline") return "";
+    const shown = new Set(hunters.map(item => item.hunterKey));
+    const params = new URLSearchParams();
+    let count = 0;
+    for (const key of Object.keys(statuses)) {
+      if (shown.has(key) || (status !== "all" && statuses[key].status !== status)) continue;
+      params.append("hunter", key);
+      if (++count === pageSize) break;
     }
+    return params.toString();
+  }, [connected, isFirstOnlinePage, status, hunters, statuses, pageSize]);
+
+  useEffect(() => {
+    if (!missingQuery) {
+      setLiveCards([]);
+      return;
+    }
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const response = await fetch(`/api/world-hunters?${missingQuery}`, {
+          cache: "no-store", signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as DirectoryResponse;
+        if (!controller.signal.aborted) setLiveCards(data.rows ?? []);
+      } catch {
+        /* Reconnects and directory changes reconcile missed updates. */
+      }
+    })();
     return () => controller.abort();
-  }, [statuses, connected, isDefaultView, pageSize]);
+  }, [missingQuery, directoryVersion, reloadTick]);
 
   async function updatePrefs(patch: Partial<Prefs>) {
     if (!prefs) return;
@@ -429,7 +437,15 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
       // While reconnecting, keep the last live status instead of marking everyone offline.
       return connected ? "offline" : hunter.status;
     };
-    let list = hunters.map((hunter) => ({ hunter, status: resolve(hunter) }));
+    const pageHunters = new Map(hunters.map(item => [item.hunterKey, item]));
+    if (isFirstOnlinePage && connected) {
+      for (const card of liveCards) {
+        if (!card.presenceHidden && statuses[card.hunterKey] && !pageHunters.has(card.hunterKey)) {
+          pageHunters.set(card.hunterKey, card);
+        }
+      }
+    }
+    let list = Array.from(pageHunters.values(), hunter => ({ hunter, status: resolve(hunter) }));
     if (status !== "all") list = list.filter((item) => item.status === status);
     if (sort === "online") {
       const weight: Record<HunterStatus, number> = { online: 0, idle: 1, offline: 2 };
@@ -439,8 +455,8 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
         return a.hunter.displayName.localeCompare(b.hunter.displayName) || a.hunter.hunterKey.localeCompare(b.hunter.hunterKey);
       });
     }
-    return list;
-  }, [hunters, status, sort, connected, statuses]);
+    return list.slice(0, pageSize);
+  }, [hunters, liveCards, isFirstOnlinePage, status, sort, connected, statuses, pageSize]);
 
   return (
     <AppShell wide>
@@ -810,7 +826,7 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
               <div key={index} className="h-[330px] animate-pulse rounded-2xl border border-[#24283D] bg-[#151827]" />
             ))}
           </div>
-        ) : !loading && hunters.length === 0 ? (
+        ) : !loading && hunters.length === 0 && displayedHunters.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#343852] bg-[#151827] px-6 py-14 text-center">
             {error ? (
               <>
@@ -871,7 +887,7 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
             <ul className={`grid gap-4 md:grid-cols-2 xl:grid-cols-3 ${loading ? "opacity-60" : ""}`} aria-label="Hunter directory">
               {displayedHunters.map((item) => (
                 <li key={item.hunter.hunterKey} className="min-w-0">
-                  <HunterCard hunter={item.hunter} status={item.status} liveLastSeen={lastSeen[item.hunter.hunterKey] ?? null} />
+                  <HunterCard hunter={item.hunter} connected={connected} status={item.status} liveLastSeen={lastSeen[item.hunter.hunterKey] ?? null} />
                 </li>
               ))}
             </ul>
@@ -936,18 +952,20 @@ function PrefToggle({
 
 const HunterCard = memo(function HunterCard({
   hunter,
+  connected,
   status,
   liveLastSeen,
 }: {
   hunter: Hunter;
+  connected: boolean;
   status: HunterStatus;
   liveLastSeen: string | null;
 }) {
   const rankDef = rankDefinitionForLevel(hunter.level);
-  const meta = STATUS_META[status];
-  const statusLabel = hunter.presenceHidden ? "Status private" : meta.label;
+  const meta = STATUS_META[connected ? status : "offline"];
+  const statusLabel = hunter.presenceHidden ? "Status private" : connected ? meta.label : "Connecting…";
   const lastSeenText =
-    status === "offline" && hunter.showLastSeen
+    connected && !hunter.presenceHidden && status === "offline" && hunter.showLastSeen
       ? formatLastSeen(liveLastSeen ?? hunter.lastSeenAt)
       : null;
   const featuredSet = new Set(hunter.featuredTech);

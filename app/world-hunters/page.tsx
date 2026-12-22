@@ -1,4 +1,4 @@
-import { currentSession } from "@/lib/auth/session";
+import { currentHunterSession } from "@/lib/auth/session";
 import { ensureHunterProfile, listWorldHunters } from "@/lib/world-hunters/server";
 import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
 import WorldHuntersPage, { type DirectoryResponse } from "@/components/world-hunters/WorldHuntersClient";
@@ -12,14 +12,11 @@ export const dynamic = "force-dynamic";
 export default async function WorldHuntersRoute() {
   let initial: DirectoryResponse | null = null;
   try {
-    const user = await currentSession();
+    const user = await currentHunterSession();
     if (user) {
-      const prefs = await ensureHunterProfile(user.id);
+      const prefs = user.hunter ?? await ensureHunterProfile(user.id);
       const hub = getWorldHuntersHub();
-      await Promise.race([
-        hub.ensureStarted().catch(() => undefined),
-        new Promise<void>((resolve) => setTimeout(resolve, 250)),
-      ]);
+      void hub.ensureStarted().catch(() => undefined);
       const result = await listWorldHunters({
         search: "",
         status: "all",
@@ -33,7 +30,8 @@ export default async function WorldHuntersRoute() {
         statuses: hub.getPresenceSnapshot(),
         selfPublicId: prefs.publicId,
       });
-      initial = result as DirectoryResponse;
+      const { rows, page, pageSize, totalPages, filteredTotal, stats, selfPublicId } = result;
+      initial = { rows, page, pageSize, totalPages, filteredTotal, stats, selfPublicId };
     }
   } catch {
     // The client component retries and shows a clear error if the directory is unavailable.

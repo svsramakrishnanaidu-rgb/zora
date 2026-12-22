@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { eq, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { verifyPassword } from "@/lib/auth/password";
@@ -31,17 +31,21 @@ export const POST = route(async (request) => {
   const emailLimit = rateLimit(`login-email:${email}`, 8, 15 * 60 * 1000);
   if (!ipLimit.ok || !emailLimit.ok) throw tooMany("Too many attempts. Wait a few minutes.");
 
+  const started = Date.now();
   const rows = await db
     .select({ id: users.id, email: users.email, name: users.name, role: users.role, hash: users.passwordHash, verified: users.emailVerifiedAt })
     .from(users)
-    .where(eq(users.email, email))
+    .where(and(eq(users.email, email), isNull(users.deletedAt)))
     .limit(1);
+  const lookupMs = Date.now() - started;
   const user = rows[0];
 
   // Same message and similar work for unknown email and wrong password.
   const ok = user ? await verifyPassword(password, user.hash) : await verifyPassword(password, "scrypt$00$00");
+  const verifiedAt = Date.now();
+  const verifyMs = verifiedAt - started - lookupMs;
   if (!user || !ok) {
-    log("warn", "login_failed", { email });
+    log("warn", "login_failed", { lookupMs, verifyMs });
     throw unauthorized("Email or password is not correct.");
   }
 
@@ -54,7 +58,7 @@ export const POST = route(async (request) => {
       // The directory mirror is best effort.
     }
   });
-  log("info", "login_ok", { userId: user.id });
+  log("info", "login_ok", { lookupMs, verifyMs, sessionMs: Date.now() - verifiedAt });
   return json(200, {
     user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: Boolean(user.verified) },
   });
