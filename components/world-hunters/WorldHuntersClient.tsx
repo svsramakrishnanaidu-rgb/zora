@@ -219,7 +219,11 @@ export default function WorldHuntersPage({
 
   const isFirstOnlinePage =
     !debouncedSearch && rank === "all" && !levelMin && !levelMax && language === "all" && stack === "all" && sort === "online" && page === 1;
-  const isDefaultView = isFirstOnlinePage && status === "all";
+  // If all eligible hunters fit on one page, the live stream is authoritative.
+  // Keep that page across status changes, including when another instance serves the API.
+  const localStatusFilter = isFirstOnlinePage && stats.total > 0 && stats.total <= pageSize;
+  const requestStatus = localStatusFilter ? "all" : status;
+  const isDefaultView = isFirstOnlinePage && requestStatus === "all";
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -256,7 +260,7 @@ export default function WorldHuntersPage({
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
     if (debouncedSearch) params.set("search", debouncedSearch);
-    if (status !== "all") params.set("status", status);
+    if (requestStatus !== "all") params.set("status", requestStatus);
     if (rank !== "all") params.set("rank", rank);
     if (levelMin) params.set("levelMin", levelMin);
     if (levelMax) params.set("levelMax", levelMax);
@@ -265,7 +269,7 @@ export default function WorldHuntersPage({
     if (sort) params.set("sort", sort);
     params.set("page", String(page));
     return params.toString();
-  }, [debouncedSearch, status, rank, levelMin, levelMax, language, stack, sort, page]);
+  }, [debouncedSearch, requestStatus, rank, levelMin, levelMax, language, stack, sort, page]);
 
   // Repeat visits show the last permitted directory at once, then refresh in the background.
   useEffect(() => {
@@ -468,6 +472,9 @@ export default function WorldHuntersPage({
     }
     return list.slice(0, pageSize);
   }, [hunters, liveCards, isFirstOnlinePage, status, sort, connected, statuses, pageSize]);
+
+  const resultCount = localStatusFilter ? displayedHunters.length : filteredTotal;
+  const pageOffset = (page - 1) * pageSize;
 
   return (
     <AppShell wide>
@@ -798,9 +805,9 @@ export default function WorldHuntersPage({
             </div>
             <div className="flex items-center justify-between gap-2 md:col-span-2 xl:col-span-2">
               <p className="text-xs text-[#8B90AA]">
-                {filteredTotal === 0
+                {displayedHunters.length === 0 || resultCount === 0
                   ? "No matching Hunters"
-                  : `Showing ${(page - 1) * pageSize + 1}–${Math.min((page - 1) * pageSize + hunters.length, filteredTotal)} of ${filteredTotal}`}
+                  : `Showing ${pageOffset + 1}–${Math.min(pageOffset + displayedHunters.length, resultCount)} of ${resultCount}`}
               </p>
               {hasFilters ? (
                 <button
