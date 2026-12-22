@@ -42,6 +42,11 @@ export default function AccountPage() {
 
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
+    try {
+      window.sessionStorage.removeItem("zora:world-hunters:cache:v1");
+    } catch {
+      /* storage may be disabled */
+    }
     router.push("/login");
   };
 

@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { currentSession } from "@/lib/auth/session";
 import { ALL_TRACKS } from "@/lib/curriculum/v2/engine";
 import {
   ensureHunterProfile,
+  getWorldHunterCard,
   listWorldHunters,
   syncAllEligibleHunters,
   type WorldHuntersQuery,
@@ -33,11 +34,29 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const prefs = await ensureHunterProfile(user.id);
   const hub = getWorldHuntersHub();
-  await hub.ensureStarted();
-  try {
-    await syncAllEligibleHunters();
-  } catch {
-    // Existing app data still renders even when the optional Supabase mirror is unavailable.
+  // Bounded wait: a warm observer answers at once, a cold one must not block the list.
+  await Promise.race([
+    hub.ensureStarted().catch(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, 250)),
+  ]);
+  // The optional Supabase mirror sync never blocks the directory response.
+  after(async () => {
+    try {
+      await syncAllEligibleHunters();
+    } catch {
+      // Existing app data still renders even when the mirror is unavailable.
+    }
+  });
+
+  // One-card lookup lets viewers insert a hunter who came online outside the loaded page.
+  const hunterKey = searchParams.get("hunter");
+  if (hunterKey) {
+    try {
+      const card = await getWorldHunterCard(hunterKey, hub.getPresenceSnapshot(), prefs.publicId);
+      return NextResponse.json({ rows: card ? [card] : [] }, { headers: { "cache-control": "no-store" } });
+    } catch {
+      return NextResponse.json({ rows: [] }, { headers: { "cache-control": "no-store" } });
+    }
   }
 
   const statusParam = searchParams.get("status") ?? "all";

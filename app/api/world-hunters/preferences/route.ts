@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/auth/session";
 import { ensureHunterProfile, getEarnedBadges, updateHunterPrefs } from "@/lib/world-hunters/server";
-import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -52,7 +51,6 @@ export async function PUT(request: Request) {
   try {
     const prefs = await updateHunterPrefs(user.id, patch);
     const earnedBadges = await getEarnedBadges(user.id);
-    await getWorldHuntersHub().ensureStarted();
     return NextResponse.json({ ...prefs, earnedBadges }, { headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "update_failed", message: "Preferences could not be saved. Try again." }, { status: 503 });

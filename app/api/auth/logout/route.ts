@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { currentSession, destroyCurrentSession } from "@/lib/auth/session";
 import { json, route } from "@/lib/http";
 import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
@@ -13,6 +14,16 @@ export const POST = route(async () => {
     } catch {
       // Presence cleanup is best-effort.
     }
+    // Notify other serverless instances after the response is sent.
+    after(async () => {
+      try {
+        const hub = getWorldHuntersHub();
+        await hub.ensureStarted();
+        await hub.broadcastSessionLogout(user.sessionId);
+      } catch {
+        // Presence cleanup is best-effort.
+      }
+    });
   }
   await destroyCurrentSession();
   return json(200, { ok: true });

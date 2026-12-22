@@ -161,34 +161,44 @@ function mergeSettings(raw: unknown, wh: WorldHuntersSettings): Record<string, u
   return { ...value, worldHunters: wh };
 }
 
-async function loadPrefs(userId: string, publicId: string): Promise<HunterPrefs> {
+async function selectPrefs(userId: string): Promise<HunterPrefs | null> {
   const handle = db();
-  const profileRows = await handle.select({ settings: profiles.settings }).from(profiles).where(eq(profiles.userId, userId)).limit(1);
-  const wh = parseWhSettings(profileRows[0]?.settings);
-  const hpRows = await handle.select().from(hunterProfiles).where(eq(hunterProfiles.userId, userId)).limit(1);
-  const hp = hpRows[0];
+  const rows = await handle
+    .select({
+      publicId: hunterProfiles.publicId,
+      visible: hunterProfiles.visible,
+      showPresence: hunterProfiles.showPresence,
+      settings: profiles.settings,
+    })
+    .from(hunterProfiles)
+    .leftJoin(profiles, eq(profiles.userId, hunterProfiles.userId))
+    .where(eq(hunterProfiles.userId, userId))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
   return {
     userId,
-    publicId,
-    visible: hp ? hp.visible : true,
-    showPresence: hp ? hp.showPresence : true,
-    ...wh,
+    publicId: row.publicId,
+    visible: row.visible ?? true,
+    showPresence: row.showPresence ?? true,
+    ...parseWhSettings(row.settings),
   };
 }
 
 export async function ensureHunterProfile(userId: string): Promise<HunterPrefs> {
+  // One query resolves the hunter key, visibility and privacy settings.
+  const existing = await selectPrefs(userId);
+  if (existing) return existing;
   const handle = db();
-  const rows = await handle.select().from(hunterProfiles).where(eq(hunterProfiles.userId, userId)).limit(1);
-  if (rows[0]) return loadPrefs(userId, rows[0].publicId);
   const publicId = `h_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
   try {
     await handle.insert(hunterProfiles).values({ userId, publicId });
   } catch {
     // A concurrent request may have created the row; the select below resolves it.
   }
-  const finalRows = await handle.select().from(hunterProfiles).where(eq(hunterProfiles.userId, userId)).limit(1);
-  if (!finalRows[0]) throw new Error("hunter_profile_create_failed");
-  return loadPrefs(userId, finalRows[0].publicId);
+  const created = await selectPrefs(userId);
+  if (!created) throw new Error("hunter_profile_create_failed");
+  return created;
 }
 
 export async function getHunterPrefs(userId: string): Promise<HunterPrefs> {
@@ -555,11 +565,11 @@ async function loadRows(): Promise<LoadedProfileRow[]> {
   return rows as LoadedProfileRow[];
 }
 
-export async function buildVisibleHunterCard(
+export function buildVisibleHunterCard(
   row: LoadedProfileRow,
   statuses: PresenceMap,
   options: { selfPublicId?: string | null; lastSeen?: string | null; hasAvatarMedia?: boolean } = {},
-): Promise<WorldHunterCard | null> {
+): WorldHunterCard | null {
   if (
     !isEligibleAccount({
       email: row.email,
@@ -667,16 +677,18 @@ function sortKeyFor(card: WorldHunterCard, sort: WorldHuntersQuery["sort"]): str
 export async function listWorldHunters(params: WorldHuntersQuery): Promise<WorldHuntersResult> {
   const hub = getWorldHuntersHub();
   const statuses = params.statuses && Object.keys(params.statuses).length >= 0 ? params.statuses : hub.getPresenceSnapshot();
-  const rawRows = await loadRows();
-  const mediaRows = await db()
-    .select({ userId: profileMedia.userId, updatedAt: profileMedia.updatedAt })
-    .from(profileMedia)
-    .where(eq(profileMedia.kind, "avatar"));
+  const [rawRows, mediaRows] = await Promise.all([
+    loadRows(),
+    db()
+      .select({ userId: profileMedia.userId, updatedAt: profileMedia.updatedAt })
+      .from(profileMedia)
+      .where(eq(profileMedia.kind, "avatar")),
+  ]);
   const avatarMedia = new Map(mediaRows.map((row) => [row.userId, row.updatedAt]));
 
   const allCards: WorldHunterCard[] = [];
   for (const row of rawRows) {
-    const card = await buildVisibleHunterCard(row, statuses, {
+    const card = buildVisibleHunterCard(row, statuses, {
       selfPublicId: params.selfPublicId,
       lastSeen: null,
       hasAvatarMedia: avatarMedia.has(row.userId),
@@ -741,6 +753,48 @@ export async function listWorldHunters(params: WorldHuntersQuery): Promise<World
     selfPublicId: params.selfPublicId,
     serverTime: new Date().toISOString(),
   };
+}
+
+/** Loads one public hunter card by public key, for live presence inserts. */
+export async function getWorldHunterCard(
+  publicId: string,
+  statuses: PresenceMap,
+  selfPublicId: string | null,
+): Promise<WorldHunterCard | null> {
+  if (!/^h_[a-z0-9]{16}$/.test(publicId)) return null;
+  const handle = db();
+  const rows = await handle
+    .select({
+      userId: users.id,
+      email: users.email,
+      accountName: users.name,
+      displayName: profiles.displayName,
+      profileStreak: profiles.streakCount,
+      profileLastActiveAt: profiles.lastActiveAt,
+      settings: profiles.settings,
+      publicId: hunterProfiles.publicId,
+      visible: hunterProfiles.visible,
+      showPresence: hunterProfiles.showPresence,
+      state: learnerProgress.state,
+      config: profileCustomizations.config,
+      configUpdatedAt: profileCustomizations.updatedAt,
+      deletedAt: users.deletedAt,
+    })
+    .from(hunterProfiles)
+    .innerJoin(users, eq(users.id, hunterProfiles.userId))
+    .leftJoin(profiles, eq(profiles.userId, users.id))
+    .leftJoin(learnerProgress, eq(learnerProgress.userId, users.id))
+    .leftJoin(profileCustomizations, eq(profileCustomizations.userId, users.id))
+    .where(and(eq(hunterProfiles.publicId, publicId), isNull(users.deletedAt)))
+    .limit(1);
+  const row = rows[0] as LoadedProfileRow | undefined;
+  if (!row) return null;
+  const media = await handle
+    .select({ userId: profileMedia.userId })
+    .from(profileMedia)
+    .where(and(eq(profileMedia.userId, row.userId), eq(profileMedia.kind, "avatar")))
+    .limit(1);
+  return buildVisibleHunterCard(row, statuses, { selfPublicId, lastSeen: null, hasAvatarMedia: media.length > 0 });
 }
 
 /** Loads the public directory row for one public key, for the avatar proxy. */

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "bad_connection" }, { status: 400 });
   }
   const hub = getWorldHuntersHub();
-  await hub.ensureStarted();
+  void hub.ensureStarted().catch(() => undefined);
   const status: PresenceStatus | null = body.status === "online" ? "online" : body.status === "idle" ? "idle" : null;
   let ok: boolean;
   if (status) ok = await hub.updateConnectionStatus(connectionId, user.id, status);

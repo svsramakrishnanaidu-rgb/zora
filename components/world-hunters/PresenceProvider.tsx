@@ -28,7 +28,8 @@ const PresenceContext = createContext<PresenceContextValue>({
 });
 
 const IDLE_AFTER_MS = 5 * 60 * 1000;
-const HEARTBEAT_MS = 20 * 1000;
+// Keeps presence fresh while staying under the 30s stale cutoff.
+const HEARTBEAT_MS = 12 * 1000;
 
 export function WorldHuntersPresenceProvider({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
   const [connected, setConnected] = useState(false);

@@ -15,7 +15,12 @@ export async function GET(request: Request) {
   const showPresence = prefs.visible && prefs.showPresence;
 
   const hub = getWorldHuntersHub();
-  await hub.ensureStarted();
+  // Give the shared observer a short head start for a fuller presence snapshot,
+  // but never hold the live stream on a slow Realtime handshake.
+  await Promise.race([
+    hub.ensureStarted().catch(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, 350)),
+  ]);
   const encoder = new TextEncoder();
   let closed = false;
   let cleanup: (() => Promise<void>) | null = null;

@@ -124,6 +124,11 @@ export function TopNavigation({
     } catch {
       /* local session can still be cleared by the login page */
     }
+    try {
+      window.sessionStorage.removeItem("zora:world-hunters:cache:v1");
+    } catch {
+      /* storage may be disabled */
+    }
     setMenuOpen(false);
     router.push("/login");
     router.refresh();
