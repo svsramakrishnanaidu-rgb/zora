@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { qaEmail, qaPassword } from "./qa-login.mjs";
 
 const BASE = "http://127.0.0.1:3102";
 const browser = await chromium.launch();
@@ -15,8 +16,8 @@ page.on("requestfailed", (req) => {
 });
 
 await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
-await page.locator('input[type="email"], input[name="email"]').first().fill("qa-learner-1797686192@example.com");
-await page.locator('input[type="password"]').first().fill("ZoraPass2026!");
+await page.locator('input[type="email"], input[name="email"]').first().fill(qaEmail);
+await page.locator('input[type="password"]').first().fill(qaPassword);
 await page.locator('button[type="submit"]').first().click();
 await page.waitForTimeout(1800);
 

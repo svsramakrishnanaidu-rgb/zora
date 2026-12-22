@@ -1,4 +1,5 @@
-const cookie = "zora_session=Bc7f7I-S-0ZXW_LELEFq-2FPcC4IkHVv27qsHgxOOaY";
+const cookie = process.env.QA_COOKIE;
+if (!cookie) throw new Error("Set QA_COOKIE to a disposable local test session before running this script.");
 const url = "http://127.0.0.1:3001/api/me";
 const levels = [10, 100, 500, 1000];
 const requestsPerLevel = 500;
@@ -20,7 +21,7 @@ async function runLevel(concurrency) {
       if (i >= requestsPerLevel) break;
       const t0 = performance.now();
       try {
-        const response = await fetch(url, { headers: { Cookie: cookie } });
+        const response = await fetch(url, { headers: { Cookie: cookie }, redirect: "error" });
         const elapsed = performance.now() - t0;
         latencies.push(elapsed);
         if (!response.ok) errors += 1;

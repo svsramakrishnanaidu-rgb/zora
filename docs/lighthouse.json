@@ -4,34 +4,6 @@
   "formFactor": "desktop",
   "runs": 1,
   "output": {
-    "C:/Users/svsra/AppData/Local/Programs/@codebufffreebuff-desktop/resources/git/": {
-      "runs": [
-        {
-          "performance": 0,
-          "accessibility": 0,
-          "bestPractices": 0,
-          "seo": 0,
-          "lcp": 0,
-          "cls": 0,
-          "tbt": 0,
-          "fcp": 0,
-          "si": 0,
-          "ttfb": 0
-        }
-      ],
-      "median": {
-        "performance": 0,
-        "accessibility": 0,
-        "bestPractices": 0,
-        "seo": 0,
-        "lcp": 0,
-        "cls": 0,
-        "tbt": 0,
-        "fcp": 0,
-        "si": 0,
-        "ttfb": 0
-      }
-    },
     "/learn": {
       "runs": [
         {
