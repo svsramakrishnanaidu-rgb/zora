@@ -1,7 +1,7 @@
 import { currentHunterSession } from "@/lib/auth/session";
-import { ensureHunterProfile, listWorldHunters } from "@/lib/world-hunters/server";
+import { ensureHunterProfile, getEarnedBadges, listWorldHunters } from "@/lib/world-hunters/server";
 import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
-import WorldHuntersPage, { type DirectoryResponse } from "@/components/world-hunters/WorldHuntersClient";
+import WorldHuntersPage, { type DirectoryResponse, type Prefs } from "@/components/world-hunters/WorldHuntersClient";
 
 export const dynamic = "force-dynamic";
 
@@ -11,30 +11,62 @@ export const dynamic = "force-dynamic";
  */
 export default async function WorldHuntersRoute() {
   let initial: DirectoryResponse | null = null;
+  let initialPrefs: Prefs | null = null;
   try {
     const user = await currentHunterSession();
     if (user) {
-      const prefs = user.hunter ?? await ensureHunterProfile(user.id);
+      const prefs = await ensureHunterProfile(user.id);
       const hub = getWorldHuntersHub();
       void hub.ensureStarted().catch(() => undefined);
-      const result = await listWorldHunters({
-        search: "",
-        status: "all",
-        rank: "all",
-        levelMin: null,
-        levelMax: null,
-        language: "all",
-        stack: "all",
-        sort: "online",
-        page: 1,
-        statuses: hub.getPresenceSnapshot(),
-        selfPublicId: prefs.publicId,
-      });
-      const { rows, page, pageSize, totalPages, filteredTotal, stats, selfPublicId } = result;
-      initial = { rows, page, pageSize, totalPages, filteredTotal, stats, selfPublicId };
+      const [pageResult, earnedBadges] = await Promise.all([
+        listWorldHunters({
+          search: "",
+          status: "all",
+          rank: "all",
+          levelMin: null,
+          levelMax: null,
+          language: "all",
+          stack: "all",
+          sort: "online",
+          page: 1,
+          statuses: hub.getPresenceSnapshot(),
+          selfPublicId: prefs.publicId,
+        }),
+        getEarnedBadges(user.id),
+      ]);
+      // Render the privacy card in the first HTML response so it never pushes
+      // the directory down after hydration, and save one client request.
+      initialPrefs = { ...prefs, earnedBadges };
+      const { rows, page, pageSize, totalPages, filteredTotal, stats, selfPublicId } = pageResult;
+      const sourceRows = rows ?? pageResult.users ?? [];
+      const selfId = selfPublicId ?? prefs.publicId;
+      let selfBecameOnline = false;
+      const nextRows = selfId
+        ? sourceRows.map((row) => {
+            if (row.hunterKey === selfId && !row.presenceHidden && row.status === "offline") {
+              selfBecameOnline = true;
+              return { ...row, status: "online" as const };
+            }
+            return row;
+          })
+        : sourceRows;
+      // This tab opens one live presence connection at once, so render the
+      // signed-in hunter as online in the first page. The order then does
+      // not jump when presence connects, which removes the main layout shift.
+      initial = {
+        rows: nextRows,
+        page,
+        pageSize,
+        totalPages,
+        filteredTotal,
+        stats: selfBecameOnline
+          ? { ...stats, online: stats.online + 1, offline: Math.max(0, stats.offline - 1) }
+          : stats,
+        selfPublicId,
+      };
     }
   } catch {
     // The client component retries and shows a clear error if the directory is unavailable.
   }
-  return <WorldHuntersPage initial={initial} />;
+  return <WorldHuntersPage initial={initial} initialPrefs={initialPrefs} />;
 }

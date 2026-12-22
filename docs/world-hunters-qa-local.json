@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-12-22T16:28:31.826Z",
+  "baseUrl": "http://127.0.0.1:3004",
+  "checks": {
+    "self_online_card": "QA Local One shows Online",
+    "registered_hunter_visible_offline": "QA Local Two OFFLINE Level 1 · E · Beginner Hunter E 0 achievements EQUIPPED BADGES No equipped badges yet. TECHNOLOGY STACK 0 mastered · 0 learning No public language progress yet",
+    "live_presence_online": "QA Local Two card became Online for QA Local One",
+    "api_presence_status": "status=online",
+    "privacy_hide_presence": "card shows Status private",
+    "privacy_restore_presence": "card restored to Online",
+    "privacy_hide_card": "card removed from directory",
+    "privacy_restore_card": "card returned to directory",
+    "progress_submission_passed": "HTTP 200",
+    "live_progress_card_update": "Learn count became 1 on QA Local Two card",
+    "search_filter": "search narrowed to QA Local Two",
+    "sort_control": "Online first, Highest level, Most achievements, Longest streak, Most languages mastered, Alphabetical",
+    "status_filter": "1 online cards",
+    "pagination_api_clamped_page": "page=1, rows=2, total=2",
+    "mobile_no_horizontal_overflow": "overflow=0px",
+    "tab_close_marks_offline": "QA Local Two card became Offline after tab close",
+    "no_browser_errors": "none"
+  },
+  "failures": [],
+  "passed": true
+}

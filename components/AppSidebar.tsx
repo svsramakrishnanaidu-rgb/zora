@@ -121,6 +121,7 @@ function NavRow({ item, active, collapsed, onNavigate }: { item: NavItem; active
   return (
     <Link
       href={item.href}
+      prefetch={false}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       title={collapsed ? item.label : undefined}
@@ -164,7 +165,7 @@ function SidebarBody({
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#101321]">
       <div className={`flex h-[74px] shrink-0 items-center gap-2 border-b border-[#24283D] px-4 ${collapsed ? "justify-center px-2" : ""}`}>
-        <Link href="/dashboard" onClick={onNavigate} className="flex min-w-0 items-center gap-2" aria-label="ZORA dashboard">
+        <Link href="/dashboard" prefetch={false} onClick={onNavigate} className="flex min-w-0 items-center gap-2" aria-label="ZORA dashboard">
           {collapsed ? (
             <img src={ZORA_ASSETS.mark.webp} alt="ZORA" className="h-10 w-10 object-contain" width={40} height={40} />
           ) : (
@@ -250,6 +251,7 @@ function SidebarBody({
 
         <Link
           href="/profile"
+          prefetch={false}
           onClick={onNavigate}
           className={`mt-1 flex items-center gap-3 rounded-xl border border-transparent p-2 transition-colors hover:border-[#454961] hover:bg-[#22263C] ${collapsed ? "justify-center" : ""}`}
           title={collapsed ? `${progress.name} · Rank ${info.rank}` : undefined}

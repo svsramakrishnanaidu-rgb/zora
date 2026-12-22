@@ -1060,3 +1060,10 @@ html[data-perf-low-data="on"] img[data-decorative="true"] {
 @media (prefers-reduced-motion: reduce) {
   .zora-success-pop, .zora-xp-float { animation: none; }
 }
+
+/* Keep the Ask Zora button clear of the cookie notice on small screens. */
+@media (max-width: 639px) {
+  html[data-cookie="open"] .zeo-launcher {
+    bottom: 16rem !important;
+  }
+}

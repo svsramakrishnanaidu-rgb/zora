@@ -9,7 +9,7 @@ import { Badge, Button, Meter, Panel } from "@/components/ui";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { ProfileBanner } from "@/components/profile/ProfileBanner";
 import { HunterRankBadge } from "@/components/hunter/HunterRankBadge";
-import { openProfileCustomizer } from "@/components/profile/ProfileCustomizer";
+import { openProfileCustomizer } from "@/components/profile/openCustomizer";
 import {
   ALL_TRACKS,
   LEVEL_SIZE,

@@ -7,6 +7,11 @@ import { AppShell } from "@/components/AppShell";
 import { Badge, Button, Panel } from "@/components/ui";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
+function safeNext(value: string | null): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/account";
+  return value;
+}
+
 export default function LoginPage() {
   return (
     <Suspense fallback={null}>
@@ -33,7 +38,7 @@ function LoginForm() {
     }
     setOauthBusy(provider);
     setError(null);
-    const next = params.get("next") || "/account";
+    const next = safeNext(params.get("next"));
     const { error: oauthError } = await client.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
@@ -59,7 +64,8 @@ function LoginForm() {
         setError(data.message ?? "Could not sign in.");
         return;
       }
-      router.push(params.get("next") || "/account");
+      window.dispatchEvent(new Event("zora:account-changed"));
+      router.push(safeNext(params.get("next")));
     } catch {
       setError("The network did not answer. Try again.");
     } finally {

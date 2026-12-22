@@ -66,7 +66,7 @@ type Hunter = {
 
 type Stats = { total: number; online: number; idle: number; offline: number };
 
-type Prefs = {
+export type Prefs = {
   userId: string;
   publicId: string;
   visible: boolean;
@@ -175,7 +175,13 @@ function pageNumbers(current: number, total: number): (number | "ellipsis")[] {
   return out;
 }
 
-export default function WorldHuntersPage({ initial = null }: { initial?: DirectoryResponse | null }) {
+export default function WorldHuntersPage({
+  initial = null,
+  initialPrefs = null,
+}: {
+  initial?: DirectoryResponse | null;
+  initialPrefs?: Prefs | null;
+}) {
   const { connected, statuses, selfPublicId, lastSeen, localStatus, directoryVersion, refreshDirectory } = useWorldHuntersPresence();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -204,8 +210,9 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
   const skipFirstFetchRef = useRef(Boolean(initial));
   const hasFreshPage = useRef(Boolean(initial));
 
-  const [prefs, setPrefs] = useState<Prefs | null>(null);
+  const [prefs, setPrefs] = useState<Prefs | null>(initialPrefs);
   const [prefsSaving, setPrefsSaving] = useState(false);
+  const skipFirstPrefsFetchRef = useRef(Boolean(initialPrefs));
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [liveCards, setLiveCards] = useState<Hunter[]>([]);
@@ -226,6 +233,10 @@ export default function WorldHuntersPage({ initial = null }: { initial?: Directo
   }, [search]);
 
   useEffect(() => {
+    if (skipFirstPrefsFetchRef.current) {
+      skipFirstPrefsFetchRef.current = false;
+      return;
+    }
     let cancelled = false;
     void (async () => {
       try {

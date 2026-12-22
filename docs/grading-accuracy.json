@@ -8318,5 +8318,17 @@
       "latencyMs": 93.3,
       "errors": []
     }
-  ]
+  ],
+  "v3Verification": {
+    "verifiedAt": "2026-12-22T15:30:00.000Z",
+    "branch": "upgrade/zora-v3-logic-accuracy",
+    "runs": {
+      "verify-grading": "152 checks passed, 0 failed",
+      "verify-all-tasks": "21429 assertions, 1500/1500 task audits, 1489 gradable, 500 labs checked, 0 failed",
+      "verify-ts-native": "301 checks passed, 0 failed",
+      "verify-sql-remote": "8 checks passed, 0 failed"
+    },
+    "sqlRemoteChange": "Rebuilt SQL grader now supports SQL_GRADING_DATABASE_URL via temporary schema in a transaction with guaranteed rollback; verify-sql-remote updated to current products SQL tasks.",
+    "remainingBlocked": "1100 compiled-language tasks need EXECUTION_API_URL or PAIZA_API_KEY."
+  }
 }

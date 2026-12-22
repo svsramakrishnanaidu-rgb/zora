@@ -17,7 +17,7 @@ export function LanguageCard({
   return (
     <Link
       href={`/learn/${track}`}
-      className="hunter-card group flex min-w-[160px] items-center gap-3 px-4 py-4 hover:-translate-y-0.5"
+      className="hunter-card group flex min-w-0 w-full items-center gap-2.5 px-3 py-4 hover:-translate-y-0.5 sm:gap-3 sm:px-4"
       aria-label={`${TRACK_LABELS[track] ?? track}: ${wins} of ${TASKS_PER_TRACK} tasks complete, ${percent}%`}
     >
       <LanguageIcon track={track} size={42} />

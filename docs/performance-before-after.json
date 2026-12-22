@@ -1,597 +1,299 @@
 {
-  "generatedAt": "2026-12-21T03:47:46.707Z",
-  "productionBefore": {
-    "generatedAt": "2026-12-21T03:30:00.262Z",
-    "baseUrl": "https://zora-snowy.vercel.app",
-    "runtime": "node v27.0.0-alpha.0.3.0",
-    "authenticatedProbe": {
-      "status": 200,
-      "ms": 0,
-      "authenticated": true,
-      "source": "QA_COOKIE"
-    },
-    "html": {
-      "learn": {
-        "firstMs": 522,
-        "lastStatus": 200,
-        "samples": 4,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 208.1,
-        "p50Ms": 97.4,
-        "p95Ms": 522,
-        "p99Ms": 522,
-        "minMs": 93.2,
-        "maxMs": 522
+  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "project": "ZORA",
+  "version": "3.0",
+  "branch": "upgrade/zora-v3-logic-accuracy",
+  "environment": "Local production build (next start) on the user's Windows host, Chromium headless via Playwright, local PGlite QA database, Supabase mirror disabled for QA. Production has different hardware and network, so these numbers are local evidence only.",
+  "measurementTool": "scripts/measure-performance.mjs",
+  "pages": {
+    "dashboard": {
+      "before": {
+        "coldVisibleMs": 1411.6,
+        "warmVisibleMs": 190.9,
+        "coldJsKB": 541,
+        "coldTotalKB": 1008,
+        "coldRequests": 79,
+        "lcpMs": 1396,
+        "cls": 0.071
+      },
+      "after": {
+        "coldVisibleMs": 1782.9,
+        "warmVisibleMs": 486,
+        "coldJsKB": 269,
+        "coldTotalKB": 703,
+        "coldRequests": 49,
+        "lcpMs": 1672,
+        "cls": 0.001
+      },
+      "change": {
+        "coldJsKB": -272,
+        "coldJsPercent": -50.3,
+        "coldTotalKB": -305,
+        "coldRequests": -30,
+        "cls": -0.06999999999999999
+      },
+      "targets": {
+        "coldVisibleUnder1500ForDashboard": false,
+        "warmNavigationUnder500": true,
+        "lcpUnder2500": true,
+        "clsUnder0_1": true
       }
     },
-    "api": {
-      "me": {
-        "firstMs": 575.3,
-        "lastStatus": 200,
-        "samples": 8,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 567.9,
-        "p50Ms": 550.5,
-        "p95Ms": 625.4,
-        "p99Ms": 625.4,
-        "minMs": 542.2,
-        "maxMs": 625.4
+    "learnTask": {
+      "before": {
+        "coldVisibleMs": 332,
+        "warmVisibleMs": 273.3,
+        "coldJsKB": 1789,
+        "coldTotalKB": 2352,
+        "coldRequests": 80,
+        "lcpMs": 96,
+        "cls": 0.007
       },
-      "worldHunters": {
-        "firstMs": 981.4,
-        "lastStatus": 200,
-        "samples": 4,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 916.1,
-        "p50Ms": 872.4,
-        "p95Ms": 981.4,
-        "p99Ms": 981.4,
-        "minMs": 850.3,
-        "maxMs": 981.4
+      "after": {
+        "coldVisibleMs": 828,
+        "warmVisibleMs": 637.2,
+        "coldJsKB": 1387,
+        "coldTotalKB": 1847,
+        "coldRequests": 47,
+        "lcpMs": 232,
+        "cls": 0.007
       },
-      "worldHuntersPreferences": {
-        "firstMs": 548.8,
-        "lastStatus": 200,
-        "samples": 4,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 548.2,
-        "p50Ms": 542.5,
-        "p95Ms": 570,
-        "p99Ms": 570,
-        "minMs": 531.4,
-        "maxMs": 570
+      "change": {
+        "coldJsKB": -402,
+        "coldJsPercent": -22.5,
+        "coldTotalKB": -505,
+        "coldRequests": -33,
+        "cls": 0
+      },
+      "targets": {
+        "coldVisibleUnder1500ForDashboard": null,
+        "warmNavigationUnder500": false,
+        "lcpUnder2500": true,
+        "clsUnder0_1": true
       }
     },
-    "runCode": {
-      "TS-001": {
-        "firstMs": 3708.2,
-        "lastStatus": 200,
-        "samples": 2,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 2009.9,
-        "p50Ms": 311.6,
-        "p95Ms": 3708.2,
-        "p99Ms": 3708.2,
-        "minMs": 311.6,
-        "maxMs": 3708.2,
-        "coldishFirstMs": 3708.2,
-        "coldishStatus": 200
+    "worldHunters": {
+      "before": {
+        "coldVisibleMs": 190.3,
+        "warmVisibleMs": 195.3,
+        "coldJsKB": 1253,
+        "coldTotalKB": 1714,
+        "coldRequests": 68,
+        "lcpMs": 152,
+        "cls": 0.164
       },
-      "SQL-001": {
-        "firstMs": 6055.6,
-        "lastStatus": 200,
-        "samples": 1,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 6055.6,
-        "p50Ms": 6055.6,
-        "p95Ms": 6055.6,
-        "p99Ms": 6055.6,
-        "minMs": 6055.6,
-        "maxMs": 6055.6,
-        "coldishFirstMs": 6055.6,
-        "coldishStatus": 200
+      "after": {
+        "coldVisibleMs": 662.2,
+        "warmVisibleMs": 742.3,
+        "coldJsKB": 838,
+        "coldTotalKB": 1194,
+        "coldRequests": 30,
+        "lcpMs": 472,
+        "cls": 0
       },
-      "HTML-001": {
-        "firstMs": 291.7,
-        "lastStatus": 200,
-        "samples": 1,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 291.7,
-        "p50Ms": 291.7,
-        "p95Ms": 291.7,
-        "p99Ms": 291.7,
-        "minMs": 291.7,
-        "maxMs": 291.7,
-        "coldishFirstMs": 291.7,
-        "coldishStatus": 200
+      "change": {
+        "coldJsKB": -415,
+        "coldJsPercent": -33.1,
+        "coldTotalKB": -520,
+        "coldRequests": -38,
+        "cls": -0.164
       },
-      "CSS-001": {
-        "firstMs": 268.3,
-        "lastStatus": 200,
-        "samples": 1,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 268.3,
-        "p50Ms": 268.3,
-        "p95Ms": 268.3,
-        "p99Ms": 268.3,
-        "minMs": 268.3,
-        "maxMs": 268.3,
-        "coldishFirstMs": 268.3,
-        "coldishStatus": 200
+      "targets": {
+        "coldVisibleUnder1500ForDashboard": null,
+        "warmNavigationUnder500": false,
+        "lcpUnder2500": true,
+        "clsUnder0_1": true
       }
     },
-    "checkAnswer": {
-      "TS-001": {
-        "firstMs": 559.7,
-        "lastStatus": 200,
-        "samples": 2,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 465.2,
-        "p50Ms": 370.7,
-        "p95Ms": 559.7,
-        "p99Ms": 559.7,
-        "minMs": 370.7,
-        "maxMs": 559.7
+    "practice": {
+      "before": {
+        "coldVisibleMs": 154.8,
+        "warmVisibleMs": 160.2,
+        "coldJsKB": 1209,
+        "coldTotalKB": 1738,
+        "coldRequests": 86,
+        "lcpMs": 100,
+        "cls": 0.047
       },
-      "TS-076": {
-        "firstMs": 408.5,
-        "lastStatus": 200,
-        "samples": 2,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 447,
-        "p50Ms": 408.5,
-        "p95Ms": 485.5,
-        "p99Ms": 485.5,
-        "minMs": 408.5,
-        "maxMs": 485.5
+      "after": {
+        "coldVisibleMs": 454.9,
+        "warmVisibleMs": 397.1,
+        "coldJsKB": 809,
+        "coldTotalKB": 1232,
+        "coldRequests": 48,
+        "lcpMs": 252,
+        "cls": 0.047
       },
-      "SQL-001": {
-        "firstMs": 336.2,
-        "lastStatus": 200,
-        "samples": 2,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 331.1,
-        "p50Ms": 326,
-        "p95Ms": 336.2,
-        "p99Ms": 336.2,
-        "minMs": 326,
-        "maxMs": 336.2
+      "change": {
+        "coldJsKB": -400,
+        "coldJsPercent": -33.1,
+        "coldTotalKB": -506,
+        "coldRequests": -38,
+        "cls": 0
       },
-      "HTML-001": {
-        "firstMs": 4312.4,
-        "lastStatus": 200,
-        "samples": 2,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 2440,
-        "p50Ms": 567.6,
-        "p95Ms": 4312.4,
-        "p99Ms": 4312.4,
-        "minMs": 567.6,
-        "maxMs": 4312.4
-      },
-      "CSS-001": {
-        "firstMs": 450.8,
-        "lastStatus": 200,
-        "samples": 2,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 451.7,
-        "p50Ms": 450.8,
-        "p95Ms": 452.6,
-        "p99Ms": 452.6,
-        "minMs": 450.8,
-        "maxMs": 452.6
-      }
-    }
-  },
-  "localAfter": {
-    "generatedAt": "2026-12-21T03:19:30.956Z",
-    "baseUrl": "http://127.0.0.1:3003",
-    "runtime": "node v27.0.0-alpha.0.3.0",
-    "authenticatedProbe": {
-      "status": 200,
-      "ms": 1952.4,
-      "authenticated": true
-    },
-    "html": {
-      "learn": {
-        "firstMs": 9,
-        "lastStatus": 200,
-        "samples": 12,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 6.8,
-        "p50Ms": 6.8,
-        "p95Ms": 9,
-        "p99Ms": 9,
-        "minMs": 5.3,
-        "maxMs": 9
+      "targets": {
+        "coldVisibleUnder1500ForDashboard": null,
+        "warmNavigationUnder500": true,
+        "lcpUnder2500": true,
+        "clsUnder0_1": true
       }
     },
-    "api": {
-      "me": {
-        "firstMs": 8.5,
-        "lastStatus": 200,
-        "samples": 25,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 5.9,
-        "p50Ms": 5.5,
-        "p95Ms": 7.9,
-        "p99Ms": 8.5,
-        "minMs": 4.5,
-        "maxMs": 8.5
+    "rpg": {
+      "before": {
+        "coldVisibleMs": 194.1,
+        "warmVisibleMs": 176.4,
+        "coldJsKB": 1209,
+        "coldTotalKB": 1783,
+        "coldRequests": 74,
+        "lcpMs": 180,
+        "cls": 0.055
       },
-      "worldHunters": {
-        "firstMs": 16.9,
-        "lastStatus": 200,
-        "samples": 12,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 12.3,
-        "p50Ms": 11.8,
-        "p95Ms": 16.9,
-        "p99Ms": 16.9,
-        "minMs": 10.6,
-        "maxMs": 16.9
+      "after": {
+        "coldVisibleMs": 419.1,
+        "warmVisibleMs": 467.7,
+        "coldJsKB": 813,
+        "coldTotalKB": 1346,
+        "coldRequests": 37,
+        "lcpMs": 424,
+        "cls": 0.055
       },
-      "worldHuntersPreferences": {
-        "firstMs": 6,
-        "lastStatus": 200,
-        "samples": 12,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 6.8,
-        "p50Ms": 6.2,
-        "p95Ms": 10.1,
-        "p99Ms": 10.1,
-        "minMs": 5.2,
-        "maxMs": 10.1
+      "change": {
+        "coldJsKB": -396,
+        "coldJsPercent": -32.8,
+        "coldTotalKB": -437,
+        "coldRequests": -37,
+        "cls": 0
+      },
+      "targets": {
+        "coldVisibleUnder1500ForDashboard": null,
+        "warmNavigationUnder500": true,
+        "lcpUnder2500": true,
+        "clsUnder0_1": true
       }
     },
-    "runCode": {
-      "TS-001": {
-        "firstMs": 79,
-        "lastStatus": 200,
-        "samples": 10,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 49.5,
-        "p50Ms": 47.1,
-        "p95Ms": 79,
-        "p99Ms": 79,
-        "minMs": 40.1,
-        "maxMs": 79,
-        "coldishFirstMs": 52.6,
-        "coldishStatus": 200
+    "playground": {
+      "before": {
+        "coldVisibleMs": 160.8,
+        "warmVisibleMs": 183.7,
+        "coldJsKB": 1822,
+        "coldTotalKB": 2318,
+        "coldRequests": 77,
+        "lcpMs": 96,
+        "cls": 0.003
       },
-      "SQL-001": {
-        "firstMs": 1420.1,
-        "lastStatus": 200,
-        "samples": 5,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 293.3,
-        "p50Ms": 11.9,
-        "p95Ms": 1420.1,
-        "p99Ms": 1420.1,
-        "minMs": 10.4,
-        "maxMs": 1420.1,
-        "coldishFirstMs": 10,
-        "coldishStatus": 200
+      "after": {
+        "coldVisibleMs": 418.5,
+        "warmVisibleMs": 377.6,
+        "coldJsKB": 1479,
+        "coldTotalKB": 1938,
+        "coldRequests": 45,
+        "lcpMs": 232,
+        "cls": 0.003
       },
-      "HTML-001": {
-        "firstMs": 2.5,
-        "lastStatus": 200,
-        "samples": 5,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 2.4,
-        "p50Ms": 2.4,
-        "p95Ms": 2.5,
-        "p99Ms": 2.5,
-        "minMs": 2.2,
-        "maxMs": 2.5,
-        "coldishFirstMs": 2.3,
-        "coldishStatus": 200
+      "change": {
+        "coldJsKB": -343,
+        "coldJsPercent": -18.8,
+        "coldTotalKB": -380,
+        "coldRequests": -32,
+        "cls": 0
       },
-      "CSS-001": {
-        "firstMs": 3.8,
-        "lastStatus": 200,
-        "samples": 5,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 2.6,
-        "p50Ms": 2.2,
-        "p95Ms": 3.8,
-        "p99Ms": 3.8,
-        "minMs": 2.1,
-        "maxMs": 3.8,
-        "coldishFirstMs": 2.2,
-        "coldishStatus": 200
-      }
-    },
-    "checkAnswer": {
-      "TS-001": {
-        "firstMs": 118.1,
-        "lastStatus": 200,
-        "samples": 6,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 126.9,
-        "p50Ms": 121.5,
-        "p95Ms": 150.9,
-        "p99Ms": 150.9,
-        "minMs": 118.1,
-        "maxMs": 150.9
-      },
-      "TS-076": {
-        "firstMs": 83.1,
-        "lastStatus": 200,
-        "samples": 6,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 84.6,
-        "p50Ms": 81.3,
-        "p95Ms": 94.2,
-        "p99Ms": 94.2,
-        "minMs": 79.3,
-        "maxMs": 94.2
-      },
-      "SQL-001": {
-        "firstMs": 28.1,
-        "lastStatus": 200,
-        "samples": 6,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 28.4,
-        "p50Ms": 26.5,
-        "p95Ms": 37.3,
-        "p99Ms": 37.3,
-        "minMs": 25.1,
-        "maxMs": 37.3
-      },
-      "HTML-001": {
-        "firstMs": 163.4,
-        "lastStatus": 200,
-        "samples": 6,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 167.1,
-        "p50Ms": 163.4,
-        "p95Ms": 196.7,
-        "p99Ms": 196.7,
-        "minMs": 152.3,
-        "maxMs": 196.7
-      },
-      "CSS-001": {
-        "firstMs": 165,
-        "lastStatus": 200,
-        "samples": 6,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 174.9,
-        "p50Ms": 173,
-        "p95Ms": 190.2,
-        "p99Ms": 190.2,
-        "minMs": 155.7,
-        "maxMs": 190.2
+      "targets": {
+        "coldVisibleUnder1500ForDashboard": null,
+        "warmNavigationUnder500": true,
+        "lcpUnder2500": true,
+        "clsUnder0_1": true
       }
     }
   },
-  "notes": {
-    "beforeSource": "Live production https://zora-snowy.vercel.app before this change set.",
-    "afterSource": "Local isolated staging server running the production Next.js build after this change set.",
-    "loginNote": "Production login for a valid QA account returned HTTP 500 during verification; this is an unresolved blocker and is not reported as fixed.",
-    "apiMeP95BeforeMs": 625.4,
-    "apiMeP95AfterMs": 693.7
-  },
-  "productionAfter": {
-    "generatedAt": "2026-12-21T03:54:08.893Z",
-    "baseUrl": "https://zora-snowy.vercel.app",
-    "runtime": "node v27.0.0-alpha.0.3.0",
-    "authenticatedProbe": {
-      "status": 200,
-      "ms": 0,
-      "authenticated": true,
-      "source": "QA_COOKIE"
+  "api": {
+    "beforeP95Ms": {
+      "authSession": 6.2,
+      "me": 7,
+      "progress": 5.1,
+      "customization": 6.7,
+      "worldHunters": 9.2,
+      "leaderboard": 4.4,
+      "searchIndex": 16,
+      "curriculumTask": 2.8,
+      "rpgState": 7
     },
-    "html": {
-      "learn": {
-        "firstMs": 100,
-        "lastStatus": 200,
-        "samples": 6,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 103.8,
-        "p50Ms": 99.7,
-        "p95Ms": 123.2,
-        "p99Ms": 123.2,
-        "minMs": 93.4,
-        "maxMs": 123.2
-      }
-    },
-    "api": {
-      "me": {
-        "firstMs": 693.7,
-        "lastStatus": 200,
-        "samples": 13,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 595.8,
-        "p50Ms": 570.1,
-        "p95Ms": 693.7,
-        "p99Ms": 693.7,
-        "minMs": 558.9,
-        "maxMs": 693.7
-      },
-      "worldHunters": {
-        "firstMs": 6108.8,
-        "lastStatus": 200,
-        "samples": 6,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 1890.6,
-        "p50Ms": 1050.8,
-        "p95Ms": 6108.8,
-        "p99Ms": 6108.8,
-        "minMs": 1025.3,
-        "maxMs": 6108.8
-      },
-      "worldHuntersPreferences": {
-        "firstMs": 988.5,
-        "lastStatus": 200,
-        "samples": 6,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 998.8,
-        "p50Ms": 976.6,
-        "p95Ms": 1094.5,
-        "p99Ms": 1094.5,
-        "minMs": 963.5,
-        "maxMs": 1094.5
-      }
-    },
-    "runCode": {
-      "TS-001": {
-        "firstMs": 569.9,
-        "lastStatus": 200,
-        "samples": 4,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 404.8,
-        "p50Ms": 318.7,
-        "p95Ms": 569.9,
-        "p99Ms": 569.9,
-        "minMs": 308.1,
-        "maxMs": 569.9,
-        "coldishFirstMs": 569.9,
-        "coldishStatus": 200
-      },
-      "SQL-001": {
-        "firstMs": 6082.3,
-        "lastStatus": 200,
-        "samples": 2,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 3200.2,
-        "p50Ms": 318.2,
-        "p95Ms": 6082.3,
-        "p99Ms": 6082.3,
-        "minMs": 318.2,
-        "maxMs": 6082.3,
-        "coldishFirstMs": 6082.3,
-        "coldishStatus": 200
-      },
-      "HTML-001": {
-        "firstMs": 390,
-        "lastStatus": 200,
-        "samples": 2,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 355.3,
-        "p50Ms": 320.6,
-        "p95Ms": 390,
-        "p99Ms": 390,
-        "minMs": 320.6,
-        "maxMs": 390,
-        "coldishFirstMs": 390,
-        "coldishStatus": 200
-      },
-      "CSS-001": {
-        "firstMs": 297.9,
-        "lastStatus": 200,
-        "samples": 2,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 319.5,
-        "p50Ms": 297.9,
-        "p95Ms": 341.2,
-        "p99Ms": 341.2,
-        "minMs": 297.9,
-        "maxMs": 341.2,
-        "coldishFirstMs": 297.9,
-        "coldishStatus": 200
-      }
-    },
-    "checkAnswer": {
-      "TS-001": {
-        "firstMs": 370.4,
-        "lastStatus": 200,
-        "samples": 3,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 350.7,
-        "p50Ms": 345.4,
-        "p95Ms": 370.4,
-        "p99Ms": 370.4,
-        "minMs": 336.4,
-        "maxMs": 370.4
-      },
-      "TS-076": {
-        "firstMs": 414.2,
-        "lastStatus": 200,
-        "samples": 3,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 396.1,
-        "p50Ms": 414.2,
-        "p95Ms": 426.9,
-        "p99Ms": 426.9,
-        "minMs": 347.3,
-        "maxMs": 426.9
-      },
-      "SQL-001": {
-        "firstMs": 347.9,
-        "lastStatus": 200,
-        "samples": 3,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 362.1,
-        "p50Ms": 347.9,
-        "p95Ms": 407.2,
-        "p99Ms": 407.2,
-        "minMs": 331.2,
-        "maxMs": 407.2
-      },
-      "HTML-001": {
-        "firstMs": 3966.7,
-        "lastStatus": 200,
-        "samples": 3,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 1677,
-        "p50Ms": 600.1,
-        "p95Ms": 3966.7,
-        "p99Ms": 3966.7,
-        "minMs": 464.2,
-        "maxMs": 3966.7
-      },
-      "CSS-001": {
-        "firstMs": 443.6,
-        "lastStatus": 200,
-        "samples": 3,
-        "errors": 0,
-        "errorMessages": [],
-        "avgMs": 467.8,
-        "p50Ms": 463,
-        "p95Ms": 496.8,
-        "p99Ms": 496.8,
-        "minMs": 443.6,
-        "maxMs": 496.8
-      }
+    "afterP95Ms": {
+      "authSession": 7.8,
+      "me": 11,
+      "progress": 10.7,
+      "customization": 10.5,
+      "worldHunters": 49,
+      "leaderboard": 7.9,
+      "searchIndex": 15.2,
+      "curriculumTask": 3.9,
+      "rpgState": 12.6
     }
-  }
+  },
+  "auth": {
+    "beforeMs": {
+      "loginP95": 48.1,
+      "register": 46.3,
+      "logoutP95": 7.6
+    },
+    "afterMs": {
+      "loginP95": 97.1,
+      "register": 95.3,
+      "logoutP95": 19.7
+    },
+    "buttonFeedbackMs": 81,
+    "loginNavigateMs": 498
+  },
+  "profileSave": {
+    "beforeMs": {
+      "changedP95": 5.6,
+      "unchangedP95": 5.3
+    },
+    "afterMs": {
+      "changedP95": 19.2,
+      "unchangedP95": 14.3
+    },
+    "browserPresetSaveMs": 215
+  },
+  "runCode": {
+    "beforeP95Ms": {
+      "TS-001": 53.2,
+      "SQL-001": 9.7
+    },
+    "afterP95Ms": {
+      "TS-001": 103.9,
+      "SQL-001": 23.7
+    }
+  },
+  "checkAnswer": {
+    "beforeP95Ms": {
+      "TS-001": 161.7,
+      "SQL-001": 47.9,
+      "HTML-001": 1177.6,
+      "CSS-001": 1165.6
+    },
+    "afterP95Ms": {
+      "TS-001": 326.9,
+      "SQL-001": 73.8,
+      "HTML-001": 1275.4,
+      "CSS-001": 1278.7
+    }
+  },
+  "optimizationsRetained": [
+    "Route prefetch disabled on AppSidebar navigation links: removes prefetch request storm on every page.",
+    "Professor Zora chat, Command Palette and Profile Customizer load only after first open.",
+    "Task workspace code editor loads with next/dynamic instead of in the initial route bundle.",
+    "Dashboard banner preload moved from root layout to the dashboard layout only.",
+    "ProgressProvider bootstraps with one GET /api/progress, which now returns appearance and userId; the separate /api/profile/customization GET was removed.",
+    "Supabase directory mirror writes moved to Next.js after() on progress, curriculum check and profile update routes.",
+    "World Hunters server renders the signed-in hunter card as online and initial preferences in the HTML to remove the card reorder layout shift.",
+    "Local hunter directory sync now updates the local profile even when the Supabase mirror is not configured.",
+    "TopNavigation notifications load on sign-in and bell open, not on every route change.",
+    "Cookie notice no longer covers the Ask Zora launcher on desktop or small screens; dashboard language cards no longer overflow at 320px."
+  ],
+  "measurementNotes": [
+    "Byte and request counts are deterministic for the tested build and are the strongest before/after evidence.",
+    "Final timing run happened while the Windows host had other user applications open; some warm timings are slower than earlier optimized runs (see docs/performance-after-2.json) and are reported as measured, not adjusted.",
+    "Final after run misses the local target for dashboard cold under 1500ms (1782.9ms), learn warm under 500ms (637.2ms), world hunters cached under 200ms (742.3ms), while all other listed timing targets pass or are not measured.",
+    "Lighthouse scores, real mobile devices, production hardware and live AI providers were not measured in this phase."
+  ]
 }

@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-12-22T15:30:00.000Z",
+  "branch": "upgrade/zora-v3-logic-accuracy",
+  "summary": "Confirmed logic defects on this branch are fixed. Remaining gaps are mostly blocked by external credentials, provider configuration, or missing live runtime checks.",
+  "blocked": [
+    {
+      "id": "RW-01",
+      "priority": "high",
+      "area": "03_all_language_runtimes",
+      "item": "Compiled-language tasks (1100): C, C++, Java, PHP, C#, Ruby, Go, Rust, Kotlin",
+      "reason": "No EXECUTION_API_URL or PAIZA_API_KEY execution provider is configured for genuine grading.",
+      "needed": "Configure an approved execution provider and run verify-languages plus the full compiled-language grading audit."
+    },
+    {
+      "id": "RW-02",
+      "priority": "high",
+      "area": "16_authentication_and_accounts",
+      "item": "Production intermittent HTTP 500 and 12-30s database hangs",
+      "reason": "Production Supabase database latency and timeouts were intermittent; local build is healthy. No production DDL access.",
+      "needed": "Inspect Supabase connection pooling and slow queries from the owner account, then rerun auth and World Hunters production tests."
+    },
+    {
+      "id": "RW-03",
+      "priority": "high",
+      "area": "18_database_and_security",
+      "item": "Row Level Security and production migration history check",
+      "reason": "Migrations do not define RLS; production DDL access is unavailable.",
+      "needed": "Owner should review Supabase RLS policies and confirm service keys are server-only. Add RLS if any client uses Supabase REST directly."
+    },
+    {
+      "id": "RW-04",
+      "priority": "medium",
+      "area": "16_authentication_and_accounts",
+      "item": "Google and GitHub OAuth end-to-end verification",
+      "reason": "Interactive Supabase provider sign-in needs configured provider credentials and a browser session.",
+      "needed": "Run one Google and one GitHub sign-up and sign-in on staging, including callback, next redirect and account linking."
+    },
+    {
+      "id": "RW-05",
+      "priority": "medium",
+      "area": "16_authentication_and_accounts",
+      "item": "Password reset and email confirmation delivery",
+      "reason": "Email delivery service is not connected; reset and verify links are returned only outside production.",
+      "needed": "Connect an approved email provider and verify reset, confirmation and expiry flows."
+    }
+  ],
+  "notReRunInV3": [
+    {
+      "id": "RW-06",
+      "priority": "medium",
+      "area": "01_dashboard",
+      "item": "Dedicated browser test for dashboard stats update, Continue Learning and empty state",
+      "needed": "Add or run dashboard browser coverage after task completion."
+    },
+    {
+      "id": "RW-07",
+      "priority": "medium",
+      "area": "04_run_code_and_custom_input",
+      "item": "Custom input, cancellation and stale-result tests for every applicable language",
+      "needed": "Run browser tests on Run Code for local runtimes and provider-backed languages."
+    },
+    {
+      "id": "RW-08",
+      "priority": "medium",
+      "area": "08_practice_and_playground",
+      "item": "Playground multi-file editing, autosave restore, formatting and fullscreen browser test",
+      "needed": "Run browser regression on playground."
+    },
+    {
+      "id": "RW-09",
+      "priority": "medium",
+      "area": "09_roadmap_and_learning_tools",
+      "item": "Flashcards, focus timer persistence, planner reminders, Learning Twin and mistake retry live checks",
+      "needed": "Add browser tests for each learning tool."
+    },
+    {
+      "id": "RW-10",
+      "priority": "medium",
+      "area": "10_gaming_and_rpg",
+      "item": "Arena, boss battle, story mode and Final Dungeon end-to-end browser checks",
+      "needed": "Run live progression tests with synthetic accounts."
+    },
+    {
+      "id": "RW-11",
+      "priority": "medium",
+      "area": "11_professor_zora_ai",
+      "item": "Live AI answer quality, streaming, fallback, Telugu and mixed-language, memory deletion and graded-task answer restriction",
+      "needed": "Evaluate with representative coding questions on configured providers."
+    },
+    {
+      "id": "RW-12",
+      "priority": "medium",
+      "area": "13_multiplayer_and_community",
+      "item": "Two-client room create, join, readiness, synchronized timer and reconnect",
+      "needed": "Run two-browser multiplayer test."
+    },
+    {
+      "id": "RW-13",
+      "priority": "medium",
+      "area": "14_career_and_professional_features",
+      "item": "Interview assessment, resume tools, system design simulation and certificate eligibility",
+      "needed": "Run end-to-end career and certificate tests."
+    },
+    {
+      "id": "RW-14",
+      "priority": "medium",
+      "area": "15_profile_customization",
+      "item": "Avatar and banner crop, zoom, upload and cross-device preview",
+      "needed": "Run browser upload and cross-device sync test."
+    },
+    {
+      "id": "RW-15",
+      "priority": "low",
+      "area": "17_settings_and_utilities",
+      "item": "Theme persistence, notification read state, keyboard shortcuts, export and offline sync",
+      "needed": "Run browser tests for settings and utilities."
+    },
+    {
+      "id": "RW-16",
+      "priority": "low",
+      "area": "18_database_and_security",
+      "item": "Live two-user authorization sweep for profile, progress, media and world hunters",
+      "needed": "Run defensive cross-user access tests with synthetic accounts."
+    },
+    {
+      "id": "RW-17",
+      "priority": "low",
+      "area": "12_world_hunters",
+      "item": "Two-session production browser verification",
+      "reason": "Production DB hangs caused login timeouts earlier; local build passed 17/17.",
+      "needed": "Rerun verify-world-hunters against production after DB stability fix."
+    }
+  ],
+  "notes": [
+    "No production database reset or destructive migration was performed.",
+    "No curriculum tasks, tests or rewards were weakened.",
+    "Existing learner accounts, XP, ranks and achievements were not changed by this branch."
+  ]
+}

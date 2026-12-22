@@ -604,6 +604,4 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
   );
 }
 
-export function openProfileCustomizer() {
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("zora:open-customizer"));
-}
+

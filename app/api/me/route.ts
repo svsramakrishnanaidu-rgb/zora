@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { auditLogs, profiles, users } from "@/lib/db/schema";
@@ -29,15 +30,21 @@ export const PATCH = route(async (request) => {
     throw badRequest("Name must be 2 to 40 characters.", "bad_name");
   }
 
-  await db.update(users).set({ name: displayName }).where(eq(users.id, user.id));
-  const existingProfile = await db.select({ userId: profiles.userId }).from(profiles).where(eq(profiles.userId, user.id)).limit(1);
-  if (existingProfile.length > 0) {
-    await db.update(profiles).set({ displayName }).where(eq(profiles.userId, user.id));
-  } else {
-    await db.insert(profiles).values({ userId: user.id, displayName });
-  }
+  await Promise.all([
+    db.update(users).set({ name: displayName }).where(eq(users.id, user.id)),
+    db
+      .insert(profiles)
+      .values({ userId: user.id, displayName })
+      .onConflictDoUpdate({ target: profiles.userId, set: { displayName } }),
+  ]);
 
-  await syncHunterToDirectory(user.id).catch(() => undefined);
+  after(async () => {
+    try {
+      await syncHunterToDirectory(user.id);
+    } catch {
+      // The directory mirror is best effort.
+    }
+  });
   const profile = await profileOf(user.id);
   return json(200, { ok: true, user: { ...user, name: displayName }, profile });
 });

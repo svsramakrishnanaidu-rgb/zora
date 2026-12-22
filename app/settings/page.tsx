@@ -6,7 +6,7 @@ import { Camera, GearSix, ImageSquare, LockKey, ShieldCheck, SpeakerHigh } from 
 import { AppShell } from "@/components/AppShell";
 import { useProgress } from "@/components/ProgressProvider";
 import { Badge, Panel, Toggle } from "@/components/ui";
-import { openProfileCustomizer } from "@/components/profile/ProfileCustomizer";
+import { openProfileCustomizer } from "@/components/profile/openCustomizer";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 
 const THEMES = [

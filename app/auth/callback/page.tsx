@@ -4,7 +4,9 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-const inFlightExchanges = new Map<string, Promise<void>>();
+type ExchangeResult = { ok: true } | { ok: false; message: string };
+
+const inFlightExchanges = new Map<string, Promise<ExchangeResult>>();
 
 function safeNext(value: string | null): string {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/account";
@@ -41,47 +43,18 @@ function Callback() {
 
     let active = true;
 
-    const runExchange = async () => {
-      // Reuse an in-flight exchange for the same code. This prevents
-      // React Strict Mode from exchanging one authorization code twice.
-      const existing = inFlightExchanges.get(code);
-      if (existing) {
-        await existing;
-        return;
-      }
-
-      const exchangePromise = (async () => {
-        const { data: existingSession } = await client.auth.getSession();
-        if (existingSession.session) {
-          await syncSession(existingSession.session.access_token, next, (message) => {
-            if (active) setError(message);
-          }, () => {
-            if (active) router.replace(next);
-          });
-          return;
-        }
-
-        const { data, error: exchangeError } = await client.auth.exchangeCodeForSession(code);
-        if (exchangeError || !data.session) {
-          throw new Error(exchangeError?.message || "Could not complete sign-in.");
-        }
-        await syncSession(data.session.access_token, next, (message) => {
-          if (active) setError(message);
-        }, () => {
-          if (active) router.replace(next);
-        });
-      })();
-
-      inFlightExchanges.set(code, exchangePromise);
-      try {
-        await exchangePromise;
-      } finally {
-        // Keep the promise cached until navigation/unmount to avoid duplicates.
-      }
-    };
-
-    runExchange().catch((exchangeError) => {
-      if (active) setError(exchangeError instanceof Error ? exchangeError.message : "Could not complete sign-in.");
+    // Reuse one exchange per authorization code, and give every caller its own
+    // navigation or error update. This prevents a duplicate code exchange from
+    // hanging on "Completing sign-in...".
+    const existing = inFlightExchanges.get(code);
+    const exchange = existing ?? runExchange(client, code);
+    if (!existing) inFlightExchanges.set(code, exchange);
+    void exchange.then((result) => {
+      if (!active) return;
+      if (result.ok) {
+        window.dispatchEvent(new Event("zora:account-changed"));
+        router.replace(next);
+      } else setError(result.message);
     });
 
     return () => {
@@ -101,12 +74,26 @@ function Callback() {
   return <main className="mx-auto max-w-md p-6">Completing sign-in…</main>;
 }
 
-async function syncSession(
-  accessToken: string,
-  next: string,
-  onError: (message: string) => void,
-  onSuccess: () => void,
-) {
+async function runExchange(
+  client: NonNullable<ReturnType<typeof getSupabaseBrowserClient>>,
+  code: string,
+): Promise<ExchangeResult> {
+  try {
+    const { data: existingSession } = await client.auth.getSession();
+    if (existingSession.session) {
+      return await syncSession(existingSession.session.access_token);
+    }
+    const { data, error: exchangeError } = await client.auth.exchangeCodeForSession(code);
+    if (exchangeError || !data.session) {
+      return { ok: false, message: exchangeError?.message || "Could not complete sign-in." };
+    }
+    return await syncSession(data.session.access_token);
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "Could not complete sign-in." };
+  }
+}
+
+async function syncSession(accessToken: string): Promise<ExchangeResult> {
   try {
     const response = await fetch("/api/auth/supabase", {
       method: "POST",
@@ -115,12 +102,11 @@ async function syncSession(
     });
     if (!response.ok) {
       const body = (await response.json().catch(() => ({}))) as { message?: string };
-      onError(body.message || "Could not create your session.");
-      return;
+      return { ok: false, message: body.message || "Could not create your session." };
     }
-    onSuccess();
+    return { ok: true };
   } catch {
-    onError("Network error while creating your session. Check your connection and try again.");
+    return { ok: false, message: "Network error while creating your session. Check your connection and try again." };
   }
 }
 

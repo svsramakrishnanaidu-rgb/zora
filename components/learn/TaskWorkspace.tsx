@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -19,8 +20,12 @@ import {
   TextAa,
   XCircle,
 } from "@phosphor-icons/react";
-import { CodeEditor } from "@/components/CodeEditor";
 import { useProgress } from "@/components/ProgressProvider";
+
+const CodeEditor = dynamic(() => import("@/components/CodeEditor").then((mod) => mod.CodeEditor), {
+  ssr: false,
+  loading: () => <div className="h-full min-h-[240px] animate-pulse rounded-xl bg-[#0a1120]" aria-hidden="true" />,
+});
 import { toast } from "@/components/Toaster";
 import { Badge, Button, Panel } from "@/components/ui";
 import { gradeTask, hasGrader } from "@/lib/curriculum/v2/grading";

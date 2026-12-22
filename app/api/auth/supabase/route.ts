@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { profiles, users } from "@/lib/db/schema";
@@ -22,6 +23,10 @@ export const POST = route(async (request) => {
 
   const identity = await verifySupabaseAccessToken(accessToken);
   if (!identity) throw badRequest("Supabase sign-in could not be verified.", "invalid_token");
+  // An unverified provider email must never link into an existing ZORA account.
+  if (!identity.emailVerified) {
+    throw badRequest("Verify your email with the sign-in provider, then try again.", "email_not_verified");
+  }
 
   const email = identity.email.toLowerCase();
   const existing = await db.select({ id: users.id, email: users.email, name: users.name, role: users.role }).from(users).where(eq(users.email, email)).limit(1);
@@ -45,7 +50,13 @@ export const POST = route(async (request) => {
   }
 
   await createSession(userId, request);
-  await syncHunterToDirectory(userId).catch(() => undefined);
+  after(async () => {
+    try {
+      await syncHunterToDirectory(userId);
+    } catch {
+      // The directory mirror is best effort.
+    }
+  });
   log("info", "supabase_oauth_login", { userId, email });
   return json(200, { ok: true });
 });
