@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "environment": "Local production build, Chromium headless and HTTP timing",
+  "targetsMs": {
+    "buttonFeedback": 100,
+    "sessionValidationP95": 300,
+    "emailLoginP95": 1200,
+    "oauthCallbackP95": 1200,
+    "registrationP95": 1800,
+    "logoutP95": 500
+  },
+  "beforeMs": {
+    "loginP95": 48.1,
+    "registration": 46.3,
+    "logoutP95": 7.6,
+    "sessionValidationP95": 6.2
+  },
+  "afterMs": {
+    "loginP95": 97.1,
+    "registration": 95.3,
+    "logoutP95": 19.7,
+    "sessionValidationP95": 7.8,
+    "buttonFeedback": 81,
+    "loginToAccountPage": 498
+  },
+  "targetResults": {
+    "buttonFeedbackUnder100ms": true,
+    "sessionValidationUnder300ms": true,
+    "emailLoginUnder1200ms": true,
+    "registrationUnder1800ms": true,
+    "logoutUnder500ms": true,
+    "oauthCallback": "not_measured_live_provider"
+  },
+  "optimizations": [
+    "Single GET /api/progress bootstrap after login instead of a second /api/profile/customization request.",
+    "Account changes dispatch zora:account-changed so the app updates without a full reload.",
+    "Progress and curriculum routes move directory mirror sync to after().",
+    "PATCH /api/me runs profile upsert and user update in parallel and moves sync to after().",
+    "Login/register button shows immediate feedback (measured 81ms in Chromium MutationObserver timing)."
+  ],
+  "regressionEvidence": {
+    "runtimeVerification": "docs/runtime-performance-verification.json 19/19 checks passed",
+    "authTests": "Local auth API checks: register 201, duplicate 400, wrong password 401, login 200, invalid token handling preserved from Prompt 1."
+  },
+  "blockers": [
+    "Google and GitHub OAuth callbacks were not executed end to end against live providers.",
+    "Password reset email delivery is not connected in this environment.",
+    "Production authentication latency and intermittent 500 errors were not re-measured on production."
+  ]
+}

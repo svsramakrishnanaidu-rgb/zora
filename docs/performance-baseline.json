@@ -1,0 +1,422 @@
+{
+  "generatedAt": "2026-12-22T15:15:41.524Z",
+  "baseUrl": "http://127.0.0.1:3003",
+  "environment": "Local production build (Next.js start), PGlite local database, Supabase mirror disabled",
+  "account": {
+    "emailDomain": "example.com",
+    "registrationStatus": 201
+  },
+  "auth": {
+    "registerFirstMs": 46.3,
+    "registerStatus": 201,
+    "login": {
+      "samples": 4,
+      "avgMs": 45.8,
+      "p50Ms": 45.6,
+      "p95Ms": 48.1,
+      "minMs": 43.5,
+      "maxMs": 48.1
+    },
+    "logout": {
+      "samples": 3,
+      "avgMs": 6,
+      "p50Ms": 5.6,
+      "p95Ms": 7.6,
+      "minMs": 4.9,
+      "maxMs": 7.6
+    }
+  },
+  "api": {
+    "authSession": {
+      "firstMs": 3.5,
+      "status": 200,
+      "errors": 0,
+      "samples": 14,
+      "avgMs": 4.4,
+      "p50Ms": 4.3,
+      "p95Ms": 6.2,
+      "minMs": 3.5,
+      "maxMs": 6.2
+    },
+    "me": {
+      "firstMs": 3.9,
+      "status": 200,
+      "errors": 0,
+      "samples": 14,
+      "avgMs": 4.6,
+      "p50Ms": 4.2,
+      "p95Ms": 7,
+      "minMs": 3.8,
+      "maxMs": 7
+    },
+    "progress": {
+      "firstMs": 4.1,
+      "status": 200,
+      "errors": 0,
+      "samples": 14,
+      "avgMs": 3.6,
+      "p50Ms": 3.2,
+      "p95Ms": 5.1,
+      "minMs": 3,
+      "maxMs": 5.1
+    },
+    "customization": {
+      "firstMs": 3.4,
+      "status": 200,
+      "errors": 0,
+      "samples": 14,
+      "avgMs": 4.3,
+      "p50Ms": 3.8,
+      "p95Ms": 6.7,
+      "minMs": 3.2,
+      "maxMs": 6.7
+    },
+    "worldHunters": {
+      "firstMs": 7,
+      "status": 200,
+      "errors": 0,
+      "samples": 14,
+      "avgMs": 7.2,
+      "p50Ms": 6.8,
+      "p95Ms": 9.2,
+      "minMs": 6.3,
+      "maxMs": 9.2
+    },
+    "leaderboard": {
+      "firstMs": 4.6,
+      "status": 200,
+      "errors": 0,
+      "samples": 14,
+      "avgMs": 3.5,
+      "p50Ms": 3.1,
+      "p95Ms": 4.4,
+      "minMs": 2.8,
+      "maxMs": 4.4
+    },
+    "searchIndex": {
+      "firstMs": 10.7,
+      "status": 200,
+      "errors": 0,
+      "samples": 14,
+      "avgMs": 9.7,
+      "p50Ms": 8.5,
+      "p95Ms": 16,
+      "minMs": 7,
+      "maxMs": 16
+    },
+    "curriculumTask": {
+      "firstMs": 1.8,
+      "status": 200,
+      "errors": 0,
+      "samples": 14,
+      "avgMs": 2.1,
+      "p50Ms": 1.8,
+      "p95Ms": 2.8,
+      "minMs": 1.7,
+      "maxMs": 2.8
+    },
+    "rpgState": {
+      "firstMs": 4.5,
+      "status": 200,
+      "errors": 0,
+      "samples": 14,
+      "avgMs": 5.2,
+      "p50Ms": 4.8,
+      "p95Ms": 7,
+      "minMs": 4.2,
+      "maxMs": 7
+    }
+  },
+  "profileSave": {
+    "changed": {
+      "status": 200,
+      "ok": 8,
+      "samples": 8,
+      "avgMs": 4.4,
+      "p50Ms": 4.5,
+      "p95Ms": 5.6,
+      "minMs": 3.6,
+      "maxMs": 5.6
+    },
+    "unchanged": {
+      "status": 200,
+      "ok": 6,
+      "samples": 6,
+      "avgMs": 4.1,
+      "p50Ms": 3.8,
+      "p95Ms": 5.3,
+      "minMs": 3.5,
+      "maxMs": 5.3
+    }
+  },
+  "runCode": {
+    "TS-001": {
+      "status": 200,
+      "ok": 5,
+      "samples": 5,
+      "avgMs": 44.8,
+      "p50Ms": 42.9,
+      "p95Ms": 53.2,
+      "minMs": 39.1,
+      "maxMs": 53.2
+    },
+    "SQL-001": {
+      "status": 200,
+      "ok": 5,
+      "samples": 5,
+      "avgMs": 9,
+      "p50Ms": 8.8,
+      "p95Ms": 9.7,
+      "minMs": 8.6,
+      "maxMs": 9.7
+    }
+  },
+  "checkAnswer": {
+    "TS-001": {
+      "status": 200,
+      "ok": 4,
+      "samples": 4,
+      "avgMs": 127.9,
+      "p50Ms": 114.7,
+      "p95Ms": 161.7,
+      "minMs": 113.4,
+      "maxMs": 161.7
+    },
+    "SQL-001": {
+      "status": 200,
+      "ok": 4,
+      "samples": 4,
+      "avgMs": 39.8,
+      "p50Ms": 32.7,
+      "p95Ms": 47.9,
+      "minMs": 32,
+      "maxMs": 47.9
+    },
+    "HTML-001": {
+      "status": 200,
+      "ok": 4,
+      "samples": 4,
+      "avgMs": 1171.3,
+      "p50Ms": 1167.5,
+      "p95Ms": 1177.6,
+      "minMs": 1164.2,
+      "maxMs": 1177.6
+    },
+    "CSS-001": {
+      "status": 200,
+      "ok": 4,
+      "samples": 4,
+      "avgMs": 1163.8,
+      "p50Ms": 1162.3,
+      "p95Ms": 1165.6,
+      "minMs": 1162.2,
+      "maxMs": 1165.6
+    }
+  },
+  "pages": {
+    "dashboard": {
+      "cold": {
+        "run": "cold",
+        "dclMs": 1161.1,
+        "waitSelector": "#hunter-profile-heading",
+        "contentVisibleMs": 1411.6,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 1396,
+        "cls": 0.071,
+        "jsBytes": 553899,
+        "totalResourceBytes": 1032419,
+        "resourceCount": 79,
+        "domNodes": 575,
+        "domContentLoadedMs": 1156,
+        "loadEventMs": 1271
+      },
+      "warm": {
+        "run": "warm",
+        "dclMs": 36.8,
+        "waitSelector": "#hunter-profile-heading",
+        "contentVisibleMs": 190.9,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 172,
+        "cls": 0.068,
+        "jsBytes": 1238439,
+        "totalResourceBytes": 1726327,
+        "resourceCount": 80,
+        "domNodes": 575,
+        "domContentLoadedMs": 32,
+        "loadEventMs": 89
+      }
+    },
+    "learnTask": {
+      "cold": {
+        "run": "cold",
+        "dclMs": 39.5,
+        "waitSelector": ".cm-content",
+        "contentVisibleMs": 332,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 96,
+        "cls": 0.007,
+        "jsBytes": 1832229,
+        "totalResourceBytes": 2408169,
+        "resourceCount": 80,
+        "domNodes": 505,
+        "domContentLoadedMs": 36,
+        "loadEventMs": 157
+      },
+      "warm": {
+        "run": "warm",
+        "dclMs": 34,
+        "waitSelector": ".cm-content",
+        "contentVisibleMs": 273.3,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 84,
+        "cls": 0.007,
+        "jsBytes": 1832229,
+        "totalResourceBytes": 2343928,
+        "resourceCount": 80,
+        "domNodes": 501,
+        "domContentLoadedMs": 32,
+        "loadEventMs": 121
+      }
+    },
+    "worldHunters": {
+      "cold": {
+        "run": "cold",
+        "dclMs": 44.9,
+        "waitSelector": "article[aria-label$='hunter card']",
+        "contentVisibleMs": 190.3,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 152,
+        "cls": 0.164,
+        "jsBytes": 1282768,
+        "totalResourceBytes": 1755481,
+        "resourceCount": 68,
+        "domNodes": 700,
+        "domContentLoadedMs": 42,
+        "loadEventMs": 146
+      },
+      "warm": {
+        "run": "warm",
+        "dclMs": 45.7,
+        "waitSelector": "article[aria-label$='hunter card']",
+        "contentVisibleMs": 195.3,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 148,
+        "cls": 0.164,
+        "jsBytes": 1282768,
+        "totalResourceBytes": 1755480,
+        "resourceCount": 68,
+        "domNodes": 701,
+        "domContentLoadedMs": 42,
+        "loadEventMs": 157
+      }
+    },
+    "practice": {
+      "cold": {
+        "run": "cold",
+        "dclMs": 30.8,
+        "waitSelector": "main h1",
+        "contentVisibleMs": 154.8,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 100,
+        "cls": 0.047,
+        "jsBytes": 1238439,
+        "totalResourceBytes": 1779485,
+        "resourceCount": 86,
+        "domNodes": 2460,
+        "domContentLoadedMs": 28,
+        "loadEventMs": 119
+      },
+      "warm": {
+        "run": "warm",
+        "dclMs": 29.4,
+        "waitSelector": "main h1",
+        "contentVisibleMs": 160.2,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 92,
+        "cls": 0.047,
+        "jsBytes": 1238439,
+        "totalResourceBytes": 1779504,
+        "resourceCount": 86,
+        "domNodes": 2459,
+        "domContentLoadedMs": 27,
+        "loadEventMs": 117
+      }
+    },
+    "rpg": {
+      "cold": {
+        "run": "cold",
+        "dclMs": 31.1,
+        "waitSelector": "main h1",
+        "contentVisibleMs": 194.1,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 180,
+        "cls": 0.055,
+        "jsBytes": 1238439,
+        "totalResourceBytes": 1825603,
+        "resourceCount": 74,
+        "domNodes": 686,
+        "domContentLoadedMs": 29,
+        "loadEventMs": 105
+      },
+      "warm": {
+        "run": "warm",
+        "dclMs": 26.5,
+        "waitSelector": "main h1",
+        "contentVisibleMs": 176.4,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 176,
+        "cls": 0.055,
+        "jsBytes": 1238439,
+        "totalResourceBytes": 1825602,
+        "resourceCount": 74,
+        "domNodes": 684,
+        "domContentLoadedMs": 25,
+        "loadEventMs": 100
+      }
+    },
+    "playground": {
+      "cold": {
+        "run": "cold",
+        "dclMs": 33.9,
+        "waitSelector": "main h1",
+        "contentVisibleMs": 160.8,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 96,
+        "cls": 0.003,
+        "jsBytes": 1865977,
+        "totalResourceBytes": 2373415,
+        "resourceCount": 77,
+        "domNodes": 650,
+        "domContentLoadedMs": 32,
+        "loadEventMs": 112
+      },
+      "warm": {
+        "run": "warm",
+        "dclMs": 33.1,
+        "waitSelector": "main h1",
+        "contentVisibleMs": 183.7,
+        "waitPassed": true,
+        "failedRequests": 0,
+        "lcpMs": 92,
+        "cls": 0.003,
+        "jsBytes": 1865977,
+        "totalResourceBytes": 2373417,
+        "resourceCount": 77,
+        "domNodes": 653,
+        "domContentLoadedMs": 30,
+        "loadEventMs": 117
+      }
+    }
+  }
+}

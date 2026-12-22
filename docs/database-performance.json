@@ -1,10 +1,55 @@
 {
-  "generatedAt": "2026-12-21T03:47:46.714Z",
-  "apiMeP95BeforeMs": 625.4,
-  "apiMeP95AfterMs": 7.9,
-  "optimizations": [
-    "recordAccountPass now reads and writes in one transaction",
-    "syncHunterToDirectory accepts an already-loaded state to avoid a second load"
+  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "environment": "Local production build with local PGlite QA database. Supabase mirror disabled to keep synthetic QA data out of production.",
+  "measuredApiP95Ms": {
+    "authSession": 7.8,
+    "me": 11,
+    "progress": 10.7,
+    "customization": 10.5,
+    "worldHunters": 49,
+    "leaderboard": 7.9,
+    "searchIndex": 15.2,
+    "curriculumTask": 3.9,
+    "rpgState": 12.6
+  },
+  "baselineApiP95Ms": {
+    "authSession": 6.2,
+    "me": 7,
+    "progress": 5.1,
+    "customization": 6.7,
+    "worldHunters": 9.2,
+    "leaderboard": 4.4,
+    "searchIndex": 16,
+    "curriculumTask": 2.8,
+    "rpgState": 7
+  },
+  "queryAndWriteChanges": [
+    "GET /api/progress now loads account and profile appearance in parallel and returns appearance and userId in one response.",
+    "POST /api/progress, POST /api/curriculum/check and PATCH /api/me run syncHunterToDirectory inside after(), outside the response-critical path.",
+    "PATCH /api/me uses one profiles upsert in parallel with the users update instead of sequential writes.",
+    "syncHunterToDirectory always updates the local profile and settings; it only writes to Supabase when the mirror client exists.",
+    "TopNavigation notification fetch removed from pathname navigation, which removes one DB read per route change."
   ],
-  "notes": "Local PGlite-backed staging; production latency remains higher due to network and serverless cold starts."
+  "loadTestEvidence": {
+    "report": "docs/load-test-results.json",
+    "apiMe": {
+      "maxVerifiedConcurrency": 100,
+      "p95MsAtMax": 446.8,
+      "errorRate": 0
+    },
+    "worldHunters": {
+      "maxVerifiedConcurrency": 25,
+      "p95MsAtMax": 315.1,
+      "stoppedAtConcurrency": 50,
+      "p95MsAtStop": 643.9
+    }
+  },
+  "schemaMigrationsAppliedInPrompt2": 0,
+  "indexAudit": "Existing indexes were not changed because no justified slow production query plan could be captured without production database credentials. No migration was added without measured justification.",
+  "rlsAndAuthorization": "Server-side session checks and route authorization were preserved. Production Supabase RLS/DDL verification remains blocked by missing DDL credentials.",
+  "blockers": [
+    "Production Supabase database intermittently hangs for 12-30 seconds and earlier login returned 500; not reproduced locally.",
+    "No production EXPLAIN plan or connection-pool metrics were available.",
+    "Vercel/Supabase region alignment was not measured."
+  ]
 }

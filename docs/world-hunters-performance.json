@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "environment": "Local production build, local PGlite QA database, Supabase mirror disabled",
+  "before": {
+    "coldVisibleMs": 190.3,
+    "warmVisibleMs": 195.3,
+    "coldJsKB": 1253,
+    "coldTotalKB": 1714,
+    "coldRequests": 68,
+    "lcpMs": 152,
+    "cls": 0.164
+  },
+  "after": {
+    "coldVisibleMs": 662.2,
+    "warmVisibleMs": 742.3,
+    "coldJsKB": 838,
+    "coldTotalKB": 1194,
+    "coldRequests": 30,
+    "lcpMs": 472,
+    "cls": 0
+  },
+  "change": {
+    "coldJsKB": -415,
+    "coldJsPercent": -33.1,
+    "coldTotalKB": -520,
+    "coldRequests": -38,
+    "cls": -0.164
+  },
+  "targets": {
+    "initialHuntersVisibleUnder1000ms": true,
+    "cachedDirectoryUnder200ms": false,
+    "directoryApiP95Under500ms": true,
+    "clsUnder0_1": true
+  },
+  "optimizations": [
+    "Server renders signed-in self card online and passes initial preferences, so the first client render does not reorder cards.",
+    "getEarnedBadges runs in parallel with other page data.",
+    "syncHunterToDirectory now works without Supabase mirror and writes local profile/settings before optional mirror upsert.",
+    "Route prefetch removed; JS bundle 1253KB -> 838KB; requests 68 -> 30; CLS 0.164 -> 0.0."
+  ],
+  "functionalityEvidence": {
+    "report": "docs/world-hunters-qa-local.json not found"
+  },
+  "loadTestEvidence": {
+    "maxVerifiedConcurrency": 25,
+    "p95At25": 315.1,
+    "p95At50": 643.9,
+    "stoppedAt50": true
+  },
+  "notes": [
+    "Final timing run measured cold visible 662.2ms (under 1s target) and warm visible 742.3ms (misses 200ms cached target). An earlier optimized run measured warm 169.3ms; host load varied between runs.",
+    "CLS is 0.0 in the final measured run, down from 0.164 baseline."
+  ],
+  "blockers": [
+    "Production realtime presence with two live sessions was not re-tested because production DB sometimes hangs for 12-30 seconds."
+  ]
+}

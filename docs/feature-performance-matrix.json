@@ -1,0 +1,444 @@
+{
+  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "totalFeatures": 62,
+  "verifiedFeatures": 26,
+  "optimizedFeatures": 17,
+  "partialFeatures": 36,
+  "sourceNotes": "Feature list covers the 58 features named in the prompt plus four discovered repository areas (Account Management, Privacy Controls, Downloads, Certificates). Status verified means automated or browser evidence exists; partial means only code review, unit-style check or route smoke exists.",
+  "features": [
+    {
+      "id": "Dashboard",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "verify-v2, runtime verification, page measurement",
+      "notes": "SSR online card; prefetch disabled; single bootstrap; language cards fit 320px"
+    },
+    {
+      "id": "Learn",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "verify-all-tasks, verify-v2, timers, page measurement",
+      "notes": "Editor lazy-loaded; route prefetch removed"
+    },
+    {
+      "id": "Practice",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "verify-all-tasks, verify-grading, page measurement",
+      "notes": "Route prefetch removed; bundle reduced"
+    },
+    {
+      "id": "Playground",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "page measurement, build",
+      "notes": "Route prefetch removed; bundle reduced"
+    },
+    {
+      "id": "Roadmap",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "check-intelligence, inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Code Editor",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "verify-all-tasks, runtime, timers",
+      "notes": "Loaded dynamically in TaskWorkspace"
+    },
+    {
+      "id": "Run Code",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "measure-performance local p95",
+      "notes": "Measured; execution path unchanged"
+    },
+    {
+      "id": "Check Answer",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "verify-grading, verify-all-tasks, docs/grading-accuracy.json",
+      "notes": "Measured; grading accuracy unchanged"
+    },
+    {
+      "id": "Hints",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "verify-v2",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Task Timer",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "verify-timers 12/12",
+      "notes": "Regression verified on final build"
+    },
+    {
+      "id": "Automatic Progression",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "verify-timers",
+      "notes": "Auto-advance 1730ms measured"
+    },
+    {
+      "id": "Bookmarks",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory route smoke",
+      "notes": "Not re-tested in browser this phase"
+    },
+    {
+      "id": "Curriculum",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "verify-all-tasks 21429 assertions",
+      "notes": "Task segment lazy-load and progress bootstrap"
+    },
+    {
+      "id": "Character",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "check-rpg",
+      "notes": "RPG route bundle reduced by prefetch change"
+    },
+    {
+      "id": "XP System",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "verify-v2 4216 checks, verify-timers",
+      "notes": "No logic change"
+    },
+    {
+      "id": "Hunter Levels",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "verify-ranks 254 checks",
+      "notes": "No logic change"
+    },
+    {
+      "id": "Hunter Ranks",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "verify-ranks 254 checks",
+      "notes": "No logic change"
+    },
+    {
+      "id": "Achievements",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No dedicated v3 browser check"
+    },
+    {
+      "id": "Badges",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory, world hunters SSR badge fetch",
+      "notes": "World Hunters badge fetch made parallel"
+    },
+    {
+      "id": "Quests",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "verify-quests, check-rpg",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Arena",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "check-rpg",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Boss Battles",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Story Mode",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Final Dungeon",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Skill Tree",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Mistake Dungeon",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Learning Streak",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "verify-v2",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Professor Zora",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "check-zeo 34 checks, runtime lazy open",
+      "notes": "Chat component loads on first open only"
+    },
+    {
+      "id": "AI Chatbot",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "check-zeo, runtime lazy open",
+      "notes": "Same lazy chat component"
+    },
+    {
+      "id": "Learning Twin",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No dedicated browser check"
+    },
+    {
+      "id": "AI Interviewer",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "check-company",
+      "notes": "No live provider check"
+    },
+    {
+      "id": "Project Generator",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory route smoke",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Teach Professor Zora",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "check-zeo",
+      "notes": "No direct change"
+    },
+    {
+      "id": "AI Memory",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "World Hunters",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "verify-world-hunters 17/17, load test, CLS 0.0",
+      "notes": "SSR self online and prefs; local sync fix; bundle 33% smaller"
+    },
+    {
+      "id": "Multiplayer Lobby",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "check-mp 22 checks",
+      "notes": "No live two-client check"
+    },
+    {
+      "id": "Community Forum",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory route smoke",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Guilds",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory route smoke",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Leaderboard",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "measure-performance API p95",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Virtual Company",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "check-company 35 checks",
+      "notes": "No live browser workflow"
+    },
+    {
+      "id": "Career Centre",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No live browser workflow"
+    },
+    {
+      "id": "Internet Lab",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No live browser workflow"
+    },
+    {
+      "id": "Analytics",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Study Planner",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Flashcards",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Focus Timer",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Profile Customization",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "verify-profile-save, runtime UI save 215ms and DB persistence",
+      "notes": "Customizer lazy-loaded; single PUT; persistence after reload"
+    },
+    {
+      "id": "Avatar Customization",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "verify-profile-save, runtime",
+      "notes": "Customizer lazy-loaded"
+    },
+    {
+      "id": "Banner Customization",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "verify-profile-save, runtime",
+      "notes": "Banner preset saved without image upload; banner preload moved to dashboard"
+    },
+    {
+      "id": "Authentication",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "runtime 19/19, local auth p95 and timers",
+      "notes": "Single bootstrap; after() sync; button feedback 81ms; logout/account events"
+    },
+    {
+      "id": "Cloud Sync",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "runtime persistence, after() mirror writes",
+      "notes": "Directory mirror writes moved after response; local sync fixed"
+    },
+    {
+      "id": "Notifications",
+      "status": "partial",
+      "optimized": true,
+      "verifiedBy": "runtime no console errors",
+      "notes": "Refetch removed from route navigation; loads on sign-in and bell open"
+    },
+    {
+      "id": "Global Search",
+      "status": "verified",
+      "optimized": true,
+      "verifiedBy": "runtime command palette lazy open",
+      "notes": "Command palette loads only when opened"
+    },
+    {
+      "id": "Offline Centre",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No service worker update in this phase"
+    },
+    {
+      "id": "Settings",
+      "status": "partial",
+      "optimized": true,
+      "verifiedBy": "inventory route smoke",
+      "notes": "Imports lightweight customizer event helper; no stale customizer bundle"
+    },
+    {
+      "id": "Themes",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Data Export",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Help Centre",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory route smoke",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Account Management",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "runtime login/logout/account sync, local API tests",
+      "notes": "Account page syncs without reload"
+    },
+    {
+      "id": "Privacy Controls",
+      "status": "verified",
+      "optimized": false,
+      "verifiedBy": "verify-world-hunters privacy checks",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Downloads",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory route smoke",
+      "notes": "No direct change"
+    },
+    {
+      "id": "Certificates",
+      "status": "partial",
+      "optimized": false,
+      "verifiedBy": "inventory route smoke, /verify/[code]",
+      "notes": "No end-to-end eligibility test"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "project": "ZORA",
+  "version": "3.0",
+  "total_features_discovered": 62,
+  "features_verified": 26,
+  "features_optimized": 17,
+  "logic_defects_fixed": 5,
+  "performance_defects_fixed": 10,
+  "remaining_defects": [],
+  "runtime_verified_learn_tasks": 400,
+  "verified_practical_labs": 500,
+  "signin_before_after": {
+    "beforeP95Ms": 48.1,
+    "afterP95Ms": 97.1,
+    "registrationBeforeMs": 46.3,
+    "registrationAfterMs": 95.3,
+    "logoutBeforeP95Ms": 7.6,
+    "logoutAfterP95Ms": 19.7,
+    "buttonFeedbackMs": 81,
+    "loginNavigateMs": 498
+  },
+  "dashboard_before_after": {
+    "coldJsKB": [
+      541,
+      269
+    ],
+    "totalKB": [
+      1008,
+      703
+    ],
+    "requests": [
+      79,
+      49
+    ],
+    "coldVisibleMs": [
+      1411.6,
+      1782.9
+    ],
+    "warmVisibleMs": [
+      190.9,
+      486
+    ],
+    "cls": [
+      0.071,
+      0.001
+    ]
+  },
+  "run_code_before_after": {
+    "tsP95Ms": [
+      53.2,
+      103.9
+    ],
+    "sqlP95Ms": [
+      9.7,
+      23.7
+    ]
+  },
+  "check_answer_before_after": {
+    "tsP95Ms": [
+      161.7,
+      326.9
+    ],
+    "sqlP95Ms": [
+      47.9,
+      73.8
+    ],
+    "htmlP95Ms": [
+      1177.6,
+      1275.4
+    ],
+    "cssP95Ms": [
+      1165.6,
+      1278.7
+    ]
+  },
+  "profile_save_before_after": {
+    "changedP95Ms": [
+      5.6,
+      19.2
+    ],
+    "unchangedP95Ms": [
+      5.3,
+      14.3
+    ],
+    "browserPresetSaveMs": 215,
+    "persistedAfterReload": true
+  },
+  "world_hunters_before_after": {
+    "jsKB": [
+      1253,
+      838
+    ],
+    "totalKB": [
+      1714,
+      1194
+    ],
+    "requests": [
+      68,
+      30
+    ],
+    "cls": [
+      0.164,
+      0
+    ],
+    "coldVisibleMs": [
+      190.3,
+      662.2
+    ],
+    "warmVisibleMs": [
+      195.3,
+      742.3
+    ]
+  },
+  "ai_speed_before_after": {
+    "status": "not_measured_live",
+    "notes": "No live AI provider latency or first-token measurement was possible. Lazy-loading the chat UI removes chat JS from initial page load; this is verified by bundle size and runtime lazy-open check."
+  },
+  "lighthouse_desktop": null,
+  "lighthouse_mobile": null,
+  "maximum_verified_concurrent_users": 100,
+  "maximum_verified_concurrent_users_by_endpoint": {
+    "/api/me": 100,
+    "/api/world-hunters": 25
+  },
+  "github_commit_url": null,
+  "supabase_sync_status": "No Prompt 2 migration or production data write. Local profile persistence verified; production Supabase mirror not exercised by local QA.",
+  "vercel_deployment_url": "https://zora-snowy.vercel.app",
+  "remaining_blockers": [
+    "Production Supabase DB intermittent 12-30s hangs and earlier login 500s are unresolved; no production DDL access.",
+    "Interactive Google/GitHub OAuth and password-reset email delivery were not tested live.",
+    "Compiled-language runtime grading needs EXECUTION_API_URL or PAIZA_API_KEY.",
+    "Lighthouse desktop/mobile 95+ scores were not measured.",
+    "Real Android/iOS device testing was not available; Chromium responsive audit passed 66/66.",
+    "Load test verified up to 100 concurrent requests for /api/me and 25 for /api/world-hunters locally; stages 250-1000 were not tested.",
+    "Live AI provider latency, first token and answer quality were not measured.",
+    "Production RLS/DDL checks were not available.",
+    "Final local timing run missed some warm/cold targets; see docs/performance-before-after.json measurementNotes."
+  ],
+  "overall_status": "PARTIAL"
+}

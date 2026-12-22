@@ -1,8 +1,627 @@
 {
-  "generatedAt": "2026-12-21T03:47:46.714Z",
+  "generatedAt": "2026-12-22T16:00:11.496Z",
+  "baseUrl": "http://127.0.0.1:3003",
+  "viewport": "Chromium headless, desktop and mobile widths",
   "testedWidths": [
-    390
+    320,
+    360,
+    375,
+    390,
+    412,
+    430,
+    768,
+    1024,
+    1366,
+    1440,
+    1920
   ],
-  "overflowPx": 0,
-  "notes": "World Hunters page had no horizontal overflow at 390px. Full multi-width audit is still recommended."
+  "pages": [
+    "/dashboard",
+    "/learn/TS/1",
+    "/world-hunters",
+    "/practice",
+    "/rpg",
+    "/community"
+  ],
+  "totalChecks": 66,
+  "passed": 66,
+  "failures": [],
+  "maxOverflowPx": 0,
+  "results": [
+    {
+      "width": 320,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 320,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 320,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 320,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 320,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 320,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 360,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 360,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 360,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 360,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 360,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 360,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 375,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 375,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 375,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 375,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 375,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 375,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 390,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 390,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 390,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 390,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 390,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 390,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 412,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 412,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 412,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 412,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 412,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 412,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 430,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 430,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 430,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 430,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 430,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 430,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 768,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 768,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 768,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 768,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 768,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 768,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1024,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1024,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1024,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1024,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1024,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1024,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1366,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1366,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1366,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1366,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1366,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1366,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1440,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1440,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1440,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1440,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1440,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1440,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1920,
+      "path": "/dashboard",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1920,
+      "path": "/learn/TS/1",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1920,
+      "path": "/world-hunters",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1920,
+      "path": "/practice",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1920,
+      "path": "/rpg",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    },
+    {
+      "width": 1920,
+      "path": "/community",
+      "status": 200,
+      "waitPassed": true,
+      "overflowPx": 0,
+      "consoleErrors": 0,
+      "ok": true
+    }
+  ],
+  "notes": "Checks horizontal page overflow, route status, primary content visibility and browser console errors. Android Chrome and iOS Safari device testing was not available."
 }

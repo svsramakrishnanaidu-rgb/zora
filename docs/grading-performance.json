@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "environment": "Local production build, Linux/Windows isolated runners described in docs/execution-isolation-report.json",
+  "runCodeP95Ms": {
+    "TS-001": 103.9,
+    "SQL-001": 23.7
+  },
+  "checkAnswerP95Ms": {
+    "TS-001": 326.9,
+    "SQL-001": 73.8,
+    "HTML-001": 1275.4,
+    "CSS-001": 1278.7
+  },
+  "baselineRunCodeP95Ms": {
+    "TS-001": 53.2,
+    "SQL-001": 9.7
+  },
+  "baselineCheckAnswerP95Ms": {
+    "TS-001": 161.7,
+    "SQL-001": 47.9,
+    "HTML-001": 1177.6,
+    "CSS-001": 1165.6
+  },
+  "targets": {
+    "runCodeWarmUnder1000ms": true,
+    "checkAnswerWarmUnder2000ms": true
+  },
+  "correctnessEvidence": {
+    "verifyGrading": "152 checks passed, 0 failed",
+    "verifyAllTasks": "21429 assertions, 1500/1500 task audits passed, 0 failed, 1489 gradable tasks, 500 labs checked, 0 failed",
+    "verifyTsNative": "301 checks passed, 0 failed",
+    "verifySqlRemote": "8 checks passed, 0 failed",
+    "gradingAccuracy": "docs/grading-accuracy.json retained from Prompt 1: genuine runners for HTML, CSS, TS, SQL; 0 false positives and 0 false negatives."
+  },
+  "changes": [
+    "Grading logic and hidden tests were not changed or reduced.",
+    "Noncritical hunter directory sync on /api/curriculum/check moved to after()."
+  ],
+  "blockers": [
+    "Compiled-language tasks (C, C++, Java, PHP, C#, Ruby, Go, Rust, Kotlin) still need EXECUTION_API_URL or PAIZA_API_KEY for runtime grading.",
+    "HTML and CSS browser grading is about 1.27s p95 locally, under the 2s target but the slowest runtime."
+  ]
+}
