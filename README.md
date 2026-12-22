@@ -105,6 +105,8 @@ npm run start:node24
 - Check the [local grader health endpoint](http://127.0.0.1:3000/api/health/grading) with the server running.
 - Use `bun run db:check` to exercise migrations in a separate in-memory PGlite database.
 - Use `bun run verify:grading` with the required runtimes installed. Keep private reference solutions, extracted workspaces and grading fixtures in protected storage.
+- The standard app build uses the checked-in curriculum. To regenerate the 400-task set, restore the private `html`, `css`, `ts` and `sql` folders under `qa/authoring/rebuilt/` from protected storage before running `bun scripts/build-rebuilt-curriculum.ts`.
+- For browser checks, set `QA_EMAIL` and `QA_PASSWORD` in the shell for a disposable test account. World Hunters uses `QA1_EMAIL` and `QA2_EMAIL` with `QA_PASSWORD`. The local load test in `scripts/load-test.mjs` reads `QA_COOKIE` from the shell.
 - See the [deployment guide](docs/deployment.md) for PostgreSQL migrations, environment settings and release checks.
 
 </details>

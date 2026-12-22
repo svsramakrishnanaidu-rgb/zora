@@ -8,9 +8,15 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 
 const BASE = (process.env.BASE_URL ?? "http://127.0.0.1:3003").replace(/\/$/, "");
 const OUT = process.env.OUT_PATH ?? "docs/world-hunters-qa-local.json";
-const EMAIL_A = process.env.QA1_EMAIL ?? "zora.qa.local1.20261221@example.com";
-const EMAIL_B = process.env.QA2_EMAIL ?? "zora.qa.local2.20261221@example.com";
-const PASSWORD = process.env.QA_PASSWORD ?? "TestPass12345";
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Set ${name} for the disposable World Hunters test accounts.`);
+  return value;
+}
+
+const EMAIL_A = required("QA1_EMAIL");
+const EMAIL_B = required("QA2_EMAIL");
+const PASSWORD = required("QA_PASSWORD");
 const NAME_A = process.env.QA1_NAME ?? "QA Local One";
 const NAME_B = process.env.QA2_NAME ?? "QA Local Two";
 const refs = JSON.parse(fs.readFileSync("qa/references/rebuilt-curriculum.json", "utf8")).tasks as Record<string, { code: string }>;

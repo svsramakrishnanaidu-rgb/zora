@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { qaEmail, qaPassword } from "./qa-login.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -18,8 +19,8 @@ page.on("console", (msg) => {
 page.on("pageerror", (err) => errors.push(`${page.url()} :: ${err.message}`));
 
 await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
-await page.locator('input[type="email"], input[name="email"]').first().fill("qa-learner-1797686192@example.com");
-await page.locator('input[type="password"]').first().fill("ZoraPass2026!");
+await page.locator('input[type="email"], input[name="email"]').first().fill(qaEmail);
+await page.locator('input[type="password"]').first().fill(qaPassword);
 await page.locator('button[type="submit"]').first().click();
 await page.waitForTimeout(2000);
 await page.goto(`${BASE}/dashboard`, { waitUntil: "networkidle" });
