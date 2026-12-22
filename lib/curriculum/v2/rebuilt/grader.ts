@@ -868,44 +868,163 @@ async function runSqlCase(
   }
 }
 
+type SqlCaseOutcome =
+  | { ok: true; fields: string[]; rows: Record<string, unknown>[] }
+  | { ok: false; error: string };
+
+class SqlRollback extends Error {}
+
+/** Splits trusted SQL text into statements without cutting quoted strings. */
+function splitSqlStatements(text: string): string[] {
+  const out: string[] = [];
+  let current = "";
+  let inSingle = false;
+  let inDouble = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "'" && !inDouble) {
+      if (inSingle && text[i + 1] === "'") {
+        current += "''";
+        i += 1;
+        continue;
+      }
+      inSingle = !inSingle;
+      current += ch;
+      continue;
+    }
+    if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+      current += ch;
+      continue;
+    }
+    if (ch === ";" && !inSingle && !inDouble) {
+      if (current.trim()) out.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  if (current.trim()) out.push(current.trim());
+  return out;
+}
+
+/**
+ * Remote PostgreSQL path for hosts where PGlite cannot start. Every case runs
+ * in a fresh temporary schema inside a transaction that always rolls back.
+ */
+async function runSqlCaseRemote(
+  databaseUrl: string,
+  spec: SqlSpecJson,
+  seedKey: string,
+  code: string,
+): Promise<SqlCaseOutcome> {
+  const seed = spec.seeds[seedKey];
+  if (!seed) return { ok: false, error: `Unknown dataset ${seedKey}.` };
+  let postgres: typeof import("postgres").default;
+  try {
+    const module = await import("postgres");
+    postgres = module.default;
+  } catch {
+    return { ok: false, error: "The remote PostgreSQL driver (postgres) is not installed on this server." };
+  }
+  const client = postgres(databaseUrl, {
+    max: 1,
+    connect_timeout: 10,
+    idle_timeout: 5,
+    prepare: false,
+  });
+  const schema = `zora_grade_${crypto.randomUUID().replace(/-/g, "")}`;
+  let outcome: SqlCaseOutcome = { ok: false, error: "The SQL query did not finish." };
+  try {
+    await client.begin(async (tx) => {
+      await tx.unsafe(`CREATE SCHEMA "${schema}"`);
+      await tx.unsafe(`SET LOCAL search_path TO "${schema}"`);
+      await tx.unsafe("SET LOCAL statement_timeout = 4000");
+      const setup = splitSqlStatements([...spec.schema, ...seed].filter((item) => item.trim().length > 0).join("\n"));
+      for (const statement of setup) await tx.unsafe(statement);
+      const collect = (result: unknown): { fields: string[]; rows: Record<string, unknown>[] } => {
+        const rows = Array.from(result as Record<string, unknown>[]);
+        const columns = (result as { columns?: { name?: string }[] }).columns;
+        let fields = columns?.map((column) => column.name ?? "").filter(Boolean) ?? [];
+        if (fields.length === 0) fields = Object.keys(rows[0] ?? {});
+        return { fields, rows };
+      };
+      if (spec.mode === "query") {
+        const result = await tx.unsafe(code);
+        outcome = { ok: true, ...collect(result) };
+      } else {
+        for (const statement of splitSqlStatements(code)) await tx.unsafe(statement);
+        if (!spec.verify) {
+          outcome = { ok: false, error: "This task has no state check." };
+          throw new SqlRollback();
+        }
+        const result = await tx.unsafe(spec.verify);
+        outcome = { ok: true, ...collect(result) };
+      }
+      throw new SqlRollback();
+    });
+  } catch (error) {
+    if (!(error instanceof SqlRollback)) {
+      outcome = { ok: false, error: `SQL error: ${firstLine(error instanceof Error ? error.message : String(error))}` };
+    }
+  } finally {
+    await client.end({ timeout: 3 }).catch(() => undefined);
+  }
+  return outcome;
+}
+
+/** Shared grading loop for the local PGlite and remote PostgreSQL engines. */
+async function gradeSqlWithRunner(
+  spec: SqlSpecJson,
+  code: string,
+  runCase: (seedKey: string, sql: string) => Promise<SqlCaseOutcome>,
+): Promise<GradeResult> {
+  const rows: GradeRow[] = [];
+  const all = [...spec.cases.map((c) => ({ ...c, hidden: false })), ...spec.hidden.map((c) => ({ ...c, hidden: true }))];
+  let hiddenIndex = 0;
+  let publicIndex = 0;
+  for (const item of all) {
+    const seedKey = /Dataset ([A-E])/i.exec(item.input)?.[1]?.toUpperCase() ?? "";
+    const outcome = await runCase(seedKey, code);
+    const aliasOk = !spec.alias || (outcome.ok && outcome.fields.some((field) => field.toLowerCase() === spec.alias?.toLowerCase()));
+    const aliasNote =
+      spec.alias && outcome.ok && !aliasOk
+        ? ` (result columns were ${outcome.fields.join(", ") || "(none)"}, expected a column named ${spec.alias})`
+        : "";
+    if (item.hidden) {
+      rows.push(hiddenRow(hiddenIndex, outcome.ok && aliasOk && normalizeOutput(formatSqlRows(outcome.fields, outcome.rows)) === normalizeOutput(item.expected)));
+      hiddenIndex += 1;
+    } else {
+      publicIndex += 1;
+      const actual = outcome.ok ? formatSqlRows(outcome.fields, outcome.rows) : outcome.error;
+      rows.push({
+        label: `Test ${publicIndex} · ${item.input}`,
+        pass: outcome.ok && aliasOk && normalizeOutput(actual) === normalizeOutput(item.expected),
+        expected: item.expected,
+        actual: (actual + aliasNote).length > 240 ? `${(actual + aliasNote).slice(0, 240)}...` : actual + aliasNote,
+      });
+    }
+  }
+  if (rows.length === 0) return unavailable("No SQL test cases ran, so the task cannot pass.");
+  const passed = rows.every((row) => row.pass);
+  return {
+    status: passed ? "passed" : "failed",
+    results: rows,
+    message: passed
+      ? "Task Completed Successfully. All test cases passed."
+      : "Some test cases failed. Read the first failure, fix one thing and try again.",
+  };
+}
+
 export async function gradeSqlRebuilt(taskId: string, code: string): Promise<GradeResult> {
   const spec = SPECS[taskId] as SqlSpecJson | undefined;
   if (!spec || spec.kind !== "sql") return unavailable("This SQL task has no fixture spec, so nothing was graded.");
+  const remoteUrl = process.env.SQL_GRADING_DATABASE_URL;
+  if (remoteUrl) {
+    return gradeSqlWithRunner(spec, code, (seedKey, sql) => runSqlCaseRemote(remoteUrl, spec, seedKey, sql));
+  }
   try {
-    return await withSqlDatabase(async (db) => {
-    const rows: GradeRow[] = [];
-    const all = [...spec.cases.map((c) => ({ ...c, hidden: false })), ...spec.hidden.map((c) => ({ ...c, hidden: true }))];
-    let hiddenIndex = 0;
-    let publicIndex = 0;
-    for (const item of all) {
-      const seedKey = /Dataset ([A-E])/i.exec(item.input)?.[1]?.toUpperCase() ?? "";
-      const outcome = await runSqlCase(db, spec, seedKey, code);
-      const aliasOk = !spec.alias || (outcome.ok && outcome.fields.some((field) => field.toLowerCase() === spec.alias?.toLowerCase()));
-      const aliasNote = spec.alias && outcome.ok && !aliasOk ? ` (result columns were ${outcome.fields.join(", ") || "(none)"}, expected a column named ${spec.alias})` : "";
-      if (item.hidden) {
-        rows.push(hiddenRow(hiddenIndex, outcome.ok && aliasOk && normalizeOutput(formatSqlRows(outcome.fields, outcome.rows)) === normalizeOutput(item.expected)));
-        hiddenIndex += 1;
-      } else {
-        publicIndex += 1;
-        const actual = outcome.ok ? formatSqlRows(outcome.fields, outcome.rows) : outcome.error;
-        rows.push({
-          label: `Test ${publicIndex} · ${item.input}`,
-          pass: outcome.ok && aliasOk && normalizeOutput(actual) === normalizeOutput(item.expected),
-          expected: item.expected,
-          actual: (actual + aliasNote).length > 240 ? `${(actual + aliasNote).slice(0, 240)}...` : actual + aliasNote,
-        });
-      }
-    }
-    if (rows.length === 0) return unavailable("No SQL test cases ran, so the task cannot pass.");
-    const passed = rows.every((row) => row.pass);
-    return {
-      status: passed ? "passed" : "failed",
-      results: rows,
-      message: passed
-        ? "Task Completed Successfully. All test cases passed."
-        : "Some test cases failed. Read the first failure, fix one thing and try again.",
-    };
-    });
+    return await withSqlDatabase(async (db) => gradeSqlWithRunner(spec, code, (seedKey, sql) => runSqlCase(db, spec, seedKey, sql)));
   } catch (error) {
     if (error instanceof Error && error.message === "pglite-not-installed") {
       return unavailable("The PostgreSQL runner (PGlite) is not installed on this server. Check Answer stays off.");
@@ -926,12 +1045,16 @@ export async function runSqlRebuiltPreview(taskId: string, code: string): Promis
   const spec = SPECS[taskId] as SqlSpecJson | undefined;
   if (!spec || spec.kind !== "sql") return null;
   const started = Date.now();
+  const toPreview = (outcome: SqlCaseOutcome) =>
+    outcome.ok
+      ? { ok: true, fields: outcome.fields, rows: outcome.rows, actual: formatSqlRows(outcome.fields, outcome.rows), error: "", ms: Date.now() - started }
+      : { ok: false, fields: [], rows: [], actual: "", error: outcome.error, ms: Date.now() - started };
+  const remoteUrl = process.env.SQL_GRADING_DATABASE_URL;
+  if (remoteUrl) {
+    return toPreview(await runSqlCaseRemote(remoteUrl, spec, "A", code));
+  }
   try {
-    return await withSqlDatabase(async (db) => {
-      const outcome = await runSqlCase(db, spec, "A", code);
-      if (!outcome.ok) return { ok: false, fields: [], rows: [], actual: "", error: outcome.error, ms: Date.now() - started };
-      return { ok: true, fields: outcome.fields, rows: outcome.rows, actual: formatSqlRows(outcome.fields, outcome.rows), error: "", ms: Date.now() - started };
-    });
+    return await withSqlDatabase(async (db) => toPreview(await runSqlCase(db, spec, "A", code)));
   } catch (error) {
     const notInstalled = error instanceof Error && error.message === "pglite-not-installed";
     return {

@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-12-22T15:30:00.000Z",
+  "branch": "upgrade/zora-v3-logic-accuracy",
+  "baselineCommit": "f1f9af6",
+  "fixes": [
+    {
+      "id": "BUG-V3-001",
+      "area": "03_all_language_runtimes / 05_check_answer_accuracy",
+      "title": "Rebuilt SQL grader ignored the remote grading database",
+      "files": [
+        "lib/curriculum/v2/rebuilt/grader.ts",
+        "scripts/verify-sql-remote.ts"
+      ],
+      "problem": "gradeSqlRebuilt and runSqlRebuiltPreview always used local PGlite even when SQL_GRADING_DATABASE_URL was set, so remote SQL grading did not run against the configured database. The existing remote SQL verification script also referenced retired worklog fixtures.",
+      "rootCause": "SQL grading had only a local PGlite execution path; remote setup helper existed only in the older exec-graders module.",
+      "fix": "Added runSqlCaseRemote in the rebuilt grader. Each case runs in a temporary schema inside a transaction, supports query and script modes, checks aliases, and always rolls back. Shared gradeSqlWithRunner drives local and remote paths. Updated verify-sql-remote.ts to current products rebuilt SQL tasks.",
+      "verification": "verify-sql-remote: 8 checks passed, 0 failed. verify-grading: 152 checks passed. verify-all-tasks: 21429 assertions, 500 labs, 0 failed. Typecheck and production build passed."
+    },
+    {
+      "id": "BUG-V3-002",
+      "area": "16_authentication_and_accounts / 18_database_and_security",
+      "title": "Unverified Supabase email could link into an existing account",
+      "files": ["app/api/auth/supabase/route.ts"],
+      "problem": "POST /api/auth/supabase looked up an existing user by email and created a session even when the Supabase identity email was not verified. A Supabase identity with an unverified matching email could take over an existing ZORA account.",
+      "rootCause": "The route used identity.emailVerified only to update emailVerifiedAt and did not require it before account lookup or creation.",
+      "fix": "Reject Supabase sign-in with 400 email_not_verified when identity.emailVerified is false. Also moved hunter directory sync into after() so the login response does not wait for the mirror.",
+      "verification": "Invalid token returns 400 invalid_token in local runtime test. Typecheck and production build passed. Verified-email provider flow was not run interactively in v3."
+    },
+    {
+      "id": "BUG-V3-003",
+      "area": "16_authentication_and_accounts",
+      "title": "Supabase OAuth callback could stall on reused in-flight exchange",
+      "files": ["app/auth/callback/page.tsx"],
+      "problem": "The in-flight exchange map returned early for a reused authorization code without navigating or setting an error, and the active ref prevented a remounted effect from navigating. The page could stay on Completing sign-in.",
+      "rootCause": "The shared exchange promise used callbacks bound to one effect run instead of a shared result.",
+      "fix": "runExchange now returns a result object. Every caller handles the result with its own active flag and navigates or shows the error. Also added safeNext validation for the next parameter.",
+      "verification": "Typecheck and production build passed. Interactive Supabase OAuth callback was not run in v3."
+    },
+    {
+      "id": "BUG-V3-004",
+      "area": "16_authentication_and_accounts / 18_database_and_security",
+      "title": "Login next parameter accepted external paths",
+      "files": ["app/login/page.tsx"],
+      "problem": "The login form passed the raw next query parameter to router.push after email sign-in and into the OAuth redirect URL.",
+      "rootCause": "Only the OAuth callback page sanitized next; the login page did not.",
+      "fix": "Added safeNext in app/login/page.tsx. It accepts only same-site paths that start with a single slash and falls back to /account.",
+      "verification": "Typecheck and production build passed. Code inspection confirms all three next usages in the page use safeNext."
+    },
+    {
+      "id": "BUG-V3-005",
+      "area": "16_authentication_and_accounts / 18_database_and_security",
+      "title": "Concurrent duplicate registration returned HTTP 500",
+      "files": ["app/api/auth/register/route.ts"],
+      "problem": "Two simultaneous register requests with the same email both passed the existence check, then one hit the unique index and returned a server error.",
+      "rootCause": "The unique violation was not mapped to the existing 400 email_taken response.",
+      "fix": "Catch unique violation code 23505 on the user insert and return 400 email_taken with the same message as the sequential duplicate path.",
+      "verification": "Local runtime test: sequential duplicate returned 400; two concurrent registers returned 201 and 400, no 500."
+    }
+  ],
+  "existingEvidenceReused": [
+    "docs/grading-accuracy.json",
+    "docs/timer-verification.json",
+    "docs/execution-isolation-report.json",
+    "docs/qa-sweep.json",
+    "docs/complete-feature-audit.json"
+  ]
+}

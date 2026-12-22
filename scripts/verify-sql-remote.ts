@@ -24,23 +24,23 @@ async function main() {
   try {
     const { gradeCodeTask, runSqlTask } = await import("../lib/curriculum/v2/exec-graders");
 
-    const good = await gradeCodeTask("SQL-001", "SELECT id FROM worklog ORDER BY id;");
+    const good = await gradeCodeTask("SQL-001", "SELECT id FROM products ORDER BY id;");
     check("remote SQL-001 correct passes", good.status === "passed", good);
-    check("remote SQL-001 has 3 rows", good.results.length === 3, good.results.length);
+    check("remote SQL-001 has 5 rows", good.results.length === 5, good.results.length);
 
-    const bad = await gradeCodeTask("SQL-001", "SELECT who FROM worklog ORDER BY id;");
+    const bad = await gradeCodeTask("SQL-001", "SELECT 99 AS id;");
     check("remote SQL-001 wrong fails", bad.status === "failed", bad);
 
-    const aliasGood = await gradeCodeTask("SQL-004", "SELECT pts AS score FROM worklog ORDER BY id;");
+    const aliasGood = await gradeCodeTask("SQL-004", "SELECT name AS product, price AS cost FROM products ORDER BY id;");
     check("remote SQL-004 alias heading passes", aliasGood.status === "passed", aliasGood);
-    const aliasBad = await gradeCodeTask("SQL-004", "SELECT pts AS points FROM worklog ORDER BY id;");
+    const aliasBad = await gradeCodeTask("SQL-004", "SELECT name AS item, price AS cost FROM products ORDER BY id;");
     check("remote SQL-004 wrong heading fails", aliasBad.status === "failed", aliasBad);
 
-    const dangerous = await gradeCodeTask("SQL-001", "DROP TABLE worklog; SELECT id FROM worklog ORDER BY id;");
+    const dangerous = await gradeCodeTask("SQL-001", "DROP TABLE products; SELECT id FROM products ORDER BY id;");
     check("remote SQL-001 destructive query fails", dangerous.status === "failed", dangerous);
 
-    const run = await runSqlTask("SQL-001", "SELECT id FROM worklog ORDER BY id;", "Dataset A");
-    check("remote runSqlTask returns rows", run.ok && run.rows.length > 0, run);
+    const run = await runSqlTask("SQL-001", "SELECT id FROM products ORDER BY id;", "Dataset A");
+    check("remote runSqlTask returns rows", run.ok && run.rows.length === 5, run);
 
     const leftovers = await db.query<{ count: number }>(
       "SELECT count(*)::int AS count FROM information_schema.schemata WHERE schema_name LIKE 'zora_grade_%'",

@@ -1,0 +1,267 @@
+{
+  "generatedAt": "2026-12-22T15:30:00.000Z",
+  "project": "ZORA",
+  "version": "3.0",
+  "repository": "https://github.com/svsramakrishnanaidu-rgb/zora",
+  "branch": "upgrade/zora-v3-logic-accuracy",
+  "productionUrl": "https://zora-snowy.vercel.app",
+  "inventory": {
+    "pages": 47,
+    "apiRoutes": 52,
+    "migrations": 7,
+    "activeTracks": 15,
+    "learnTasks": 1500,
+    "practicalLabs": 500,
+    "rebuiltRuntimeSpecs": 400
+  },
+  "features": [
+    {
+      "id": "01_dashboard",
+      "area": "Dashboard",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "Code inspection of app/dashboard/page.tsx, ContinueLearningCard, WeeklyActivityChart, StatisticsCard",
+        "docs/qa-sweep.json route smoke check (/dashboard HTTP 200, desktop and mobile, no overflow)",
+        "verify-v2 (4216 checks) for level, XP, track wins and nextStep calculations"
+      ],
+      "notes": "Statistics use levelInfo, xpEarned and trackWins from v2 state. Continue Learning selects the last unfinished task, then the active or next track task. Weekly activity counts v2 completions and legacy wins by local calendar day; streak counts consecutive days from today or yesterday.",
+      "gaps": [
+        "No dedicated v3 browser test for dashboard synchronization after completion or empty-state rendering."
+      ]
+    },
+    {
+      "id": "02_learn_and_curriculum",
+      "area": "Learn and Curriculum",
+      "status": "verified",
+      "verifiedBy": [
+        "verify-all-tasks: 1500/1500 task audits passed, 21429 assertions, 1489 gradable tasks, 0 failed",
+        "Data sanity check: 15 active tracks, 1500 tasks, 0 duplicate ids/questions/titles, 0 empty hints/questions/concepts, every task has at least 3 checks",
+        "verify-v2: 4216 checks passed, 0 failed (unlocking, sequencing, progression)",
+        "verify-quests: all code quest expectations match reference"
+      ],
+      "notes": "Archived PLS and TSQL tracks stay redirect-only through middleware. Active curriculum stays at 15 x 100 tasks plus 500 labs.",
+      "gaps": [
+        "Compiled-language reference execution is blocked without an external execution provider."
+      ]
+    },
+    {
+      "id": "03_all_language_runtimes",
+      "area": "All Language Runtimes",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "docs/grading-accuracy.json: 400 rebuilt tasks (HTML, CSS, TS, SQL) graded with genuine runners; 400 correct accepted, 900 incorrect rejected, 0 false positives or negatives",
+        "verify-ts-native: 301 checks passed, 0 failed",
+        "verify-sql-remote: 8 checks passed, 0 failed after remote SQL path fix",
+        "docs/execution-isolation-report.json: TS in QuickJS WASM, SQL in fresh PGlite databases, HTML/CSS in isolated Chromium"
+      ],
+      "notes": "HTML, CSS, TypeScript and SQL run locally in production. C, C++, Java, PHP, C#, Ruby, Go, Rust and Kotlin need EXECUTION_API_URL or PAIZA_API_KEY.",
+      "gaps": [
+        "1100 compiled-language tasks are not runtime-verified in this environment.",
+        "Provider-backed grading was not tested against a live external execution provider."
+      ]
+    },
+    {
+      "id": "04_run_code_and_custom_input",
+      "area": "Run Code and Custom Input",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "Code path reviewed: /api/curriculum/run uses latest submitted code, does not award XP",
+        "docs/production-verification.json runCode checks for rebuilt runtimes"
+      ],
+      "gaps": [
+        "Custom-input behavior for every compiled language was not re-run in v3 without an execution provider.",
+        "Cancellation and stale-result handling were reviewed in code, not browser-tested in v3."
+      ]
+    },
+    {
+      "id": "05_check_answer_accuracy",
+      "area": "Check Answer Accuracy",
+      "status": "verified",
+      "verifiedBy": [
+        "verify-grading: 152 checks passed, 0 failed",
+        "verify-all-tasks: 21429 assertions, 0 failed",
+        "docs/grading-accuracy.json: 1300 graded submissions, 0 false positives, 0 false negatives",
+        "verify-sql-remote: 8 checks passed after SQL remote grading fix",
+        "verify-timers: XP awarded once after completion"
+      ],
+      "notes": "Rebuilt grader now executes SQL cases against a temporary schema in a transaction and always rolls back, including remote SQL. Local rebuilt grading and lab grading rerun clean after the change.",
+      "gaps": [
+        "Compiled-language grading remains blocked by the missing external execution provider."
+      ]
+    },
+    {
+      "id": "06_timer_and_automatic_progression",
+      "area": "Timer and Automatic Progression",
+      "status": "verified",
+      "verifiedBy": [
+        "verify-timers run against local production build on 2026-12-22: 12/12 browser checks passed, 0 failures",
+        "Checks: auto-start, draft persistence, refresh resume, single timer across tabs, stop on completion, XP once, auto-advance to next task, next timer auto-start, no timer on review tasks, no timer on locked tasks, no console errors"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "07_xp_levels_ranks_and_hints",
+      "area": "XP, Levels, Ranks and Hints",
+      "status": "verified",
+      "verifiedBy": [
+        "verify-v2: 4216 checks passed, 0 failed",
+        "verify-ranks: 254 checks passed, 0 failed",
+        "check-rpg: 23 passed, 0 failed",
+        "config confirmed: learn 10 XP, lab 15 XP, 3 free hints, 2 XP per extra hint, max level 100, max base XP 22500"
+      ],
+      "notes": "verify-v2 covers available versus lifetime XP, hint deduction floors, rank promotion, streak and milestone rules.",
+      "gaps": []
+    },
+    {
+      "id": "08_practice_and_playground",
+      "area": "Practice Labs and Playground",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "verify-all-tasks: 500/500 labs checked, 0 failed",
+        "verify-grading and docs/grading-accuracy.json include lab grading evidence"
+      ],
+      "gaps": [
+        "Playground multi-file editing, autosave restoration and fullscreen behavior were not browser-tested in v3."
+      ]
+    },
+    {
+      "id": "09_roadmap_and_learning_tools",
+      "area": "Roadmap and Learning Tools",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "check-intelligence: 49 passed, 0 failed",
+        "docs/qa-sweep.json route smoke passed for roadmap, skill-tree, curriculum, analytics, planner, bookmarks, mistake-dungeon, project-generator",
+        "verify-v2 progression and unlock checks"
+      ],
+      "gaps": [
+        "Flashcards, focus timer persistence and study planner reminders were not individually browser-tested in v3.",
+        "Learning Twin and mistake retry flows were code-reviewed only."
+      ]
+    },
+    {
+      "id": "10_gaming_and_rpg",
+      "area": "Gaming and RPG",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "check-rpg: 23 passed, 0 failed",
+        "verify-ranks: 254 checks passed, 0 failed",
+        "verify-quests: all expectations match reference",
+        "verify-v2 covers quest and reward consistency"
+      ],
+      "gaps": [
+        "Arena, boss battles, story mode and Final Dungeon were not browser-tested end to end in v3."
+      ]
+    },
+    {
+      "id": "11_professor_zora_ai",
+      "area": "Professor Zora AI",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "check-zeo: 34 passed, 0 failed",
+        "check-intelligence: 49 passed, 0 failed",
+        "docs/chat-render-report.json"
+      ],
+      "notes": "Local status and teaching-rule checks pass. Provider keys exist locally only and are not committed.",
+      "gaps": [
+        "Live streaming answers, provider fallback, Telugu and mixed-language quality, memory deletion and graded-task answer restrictions were not evaluated against live AI providers in v3."
+      ]
+    },
+    {
+      "id": "12_world_hunters",
+      "area": "World Hunters",
+      "status": "verified",
+      "verifiedBy": [
+        "verify-world-hunters run against local production build on 2026-12-22: 17/17 checks passed, 0 failures",
+        "Checks: registered offline hunter visible, own online card, live presence online, API status, privacy hide/restore presence, privacy hide/restore card, progress card update, search filter, sort control, status filter, pagination clamp, mobile no overflow, tab-close offline, no browser errors",
+        "Earlier production performance and multi-session work is in main commits up to f1f9af6"
+      ],
+      "gaps": [
+        "Production DB intermittently hangs 12-30s, so two-session production browser verification is not reliable."
+      ]
+    },
+    {
+      "id": "13_multiplayer_and_community",
+      "area": "Multiplayer and Community",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "check-mp: 22 passed, 0 failed",
+        "docs/qa-sweep.json route smoke for lobby, community, guilds, leaderboard, arena",
+        "verify-v2 leaderboard and reward logic checks"
+      ],
+      "gaps": [
+        "Room creation, matchmaking, synchronized timers and reconnect behavior were not run with two live browser clients in v3."
+      ]
+    },
+    {
+      "id": "14_career_and_professional_features",
+      "area": "Career and Professional Features",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "check-company: 35 passed, 0 failed",
+        "docs/qa-sweep.json route smoke for company, career, internet-lab, interview, project-generator",
+        "Certificate route /verify/[code] present in build output"
+      ],
+      "gaps": [
+        "Interview assessment quality, resume tools, system design simulations and certificate eligibility were not end-to-end tested in v3."
+      ]
+    },
+    {
+      "id": "15_profile_customization",
+      "area": "Profile Customization",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "verify-profile-save: passed",
+        "docs/qa-sweep.json route smoke for /profile and /account"
+      ],
+      "notes": "Earlier main work fixed infinite Saving states and persistence defects.",
+      "gaps": [
+        "Avatar and banner crop, zoom, upload and cross-device preview were not re-tested in a browser in v3."
+      ]
+    },
+    {
+      "id": "16_authentication_and_accounts",
+      "area": "Authentication and Accounts",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "Local production build API checks on 2026-12-22: register 201, duplicate register 400 email_taken, concurrent duplicate register 201 + 400 (no 500), wrong password 401, correct login 200, invalid Supabase token 400, OAuth route 307 to /login, session endpoint 200",
+        "Code inspection of login, register, password reset, verify-email, session, Supabase OAuth callback and routes",
+        "Production health 200, session 200 on 2026-12-22"
+      ],
+      "notes": "Fixed unverified Supabase email linking into an existing account, OAuth callback in-flight exchange stall, open redirect in login next parameter, and concurrent duplicate registration 500.",
+      "gaps": [
+        "Google and GitHub OAuth end-to-end provider flow was not run because it needs interactive Supabase provider sign-in.",
+        "Password reset email delivery is not connected; reset link is returned only outside production.",
+        "Production auth latency and intermittent 500s reported earlier were not re-measured after this branch."
+      ]
+    },
+    {
+      "id": "17_settings_and_utilities",
+      "area": "Settings and Utilities",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "docs/qa-sweep.json route smoke passed for settings, notifications, offline, downloads, help, privacy, account",
+        "Build output includes all these routes"
+      ],
+      "gaps": [
+        "Theme persistence, notification read status, keyboard shortcuts, data export and offline sync were not browser-tested in v3."
+      ]
+    },
+    {
+      "id": "18_database_and_security",
+      "area": "Database and Security",
+      "status": "partially_verified",
+      "verifiedBy": [
+        "Server-side session gate in lib/auth/session.ts and middleware.ts reviewed",
+        "Rate limits exist for register, login and password reset",
+        "Password reset revokes all sessions",
+        "git ls-files shows only .env.example and .env.production.example, no secret files tracked",
+        "docs/execution-isolation-report.json covers TS, SQL, HTML, CSS sandbox limits"
+      ],
+      "gaps": [
+        "Migrations do not enable Row Level Security; the app uses server-side database access with service credentials, so RLS behavior in Supabase cannot be verified without production DDL access.",
+        "Production database credential rotation and Supabase RLS audit need owner access.",
+        "No live cross-user authorization test suite was run in v3."
+      ]
+    }
+  ]
+}

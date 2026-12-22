@@ -48,10 +48,19 @@ export const POST = route(async (request) => {
   if (existing.length > 0) throw badRequest("An account with this email already exists.", "email_taken");
 
   const passwordHash = await hashPassword(password);
-  const inserted = await db
-    .insert(users)
-    .values({ email, name, passwordHash })
-    .returning({ id: users.id, email: users.email, name: users.name, role: users.role });
+  let inserted: { id: string; email: string; name: string; role: "learner" | "mentor" | "admin" }[];
+  try {
+    inserted = await db
+      .insert(users)
+      .values({ email, name, passwordHash })
+      .returning({ id: users.id, email: users.email, name: users.name, role: users.role });
+  } catch (error) {
+    // Two sign-ups can pass the check above at the same time. The unique index
+    // decides the winner; the other request gets a clear 400, never a 500.
+    const code = (error as { code?: string }).code ?? (error as { cause?: { code?: string } }).cause?.code;
+    if (code === "23505") throw badRequest("An account with this email already exists.", "email_taken");
+    throw error;
+  }
 
   const user = inserted[0];
   await db.insert(profiles).values({ userId: user.id, displayName: name, path });

@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-22T15:30:00.000Z",
+  "branch": "upgrade/zora-v3-logic-accuracy",
+  "scope": "Defensive review of auth boundaries, secret handling, execution isolation, input validation and access control on the local production build and repository.",
+  "summary": {
+    "passed": 7,
+    "fixed": 3,
+    "partial": 4,
+    "blocked": 2
+  },
+  "checks": [
+    {
+      "id": "SEC-01",
+      "check": "Secrets are not tracked in git",
+      "status": "passed",
+      "evidence": "git ls-files returns only .env.example and .env.production.example. Local .env.local is ignored. Values were not printed in reports or logs."
+    },
+    {
+      "id": "SEC-02",
+      "check": "Supabase server verification and account linking",
+      "status": "fixed",
+      "evidence": "app/api/auth/supabase/route.ts now rejects unverified provider emails before email lookup or account creation. Invalid token returns 400 invalid_token in local runtime test. Access token is verified with Supabase getUser server-side."
+    },
+    {
+      "id": "SEC-03",
+      "check": "OAuth callback duplicate exchange and redirect safety",
+      "status": "fixed",
+      "evidence": "app/auth/callback/page.tsx uses a shared exchange result and safeNext. app/login/page.tsx uses safeNext for email redirect and OAuth redirectTo. External and protocol-relative next values fall back to /account."
+    },
+    {
+      "id": "SEC-04",
+      "check": "Duplicate account creation does not leak server errors",
+      "status": "fixed",
+      "evidence": "Unique violation 23505 in app/api/auth/register/route.ts returns 400 email_taken. Local concurrent test returned 201 and 400."
+    },
+    {
+      "id": "SEC-05",
+      "check": "Password storage and reset",
+      "status": "passed",
+      "evidence": "Passwords are hashed with the existing lib/auth/password helper. Reset tokens are stored as hashes with 30 minute expiry, single use, and all existing sessions are revoked after reset."
+    },
+    {
+      "id": "SEC-06",
+      "check": "Rate limits on auth endpoints",
+      "status": "passed",
+      "evidence": "Register, login and forgot-password routes call lib/rate-limit with bounded windows."
+    },
+    {
+      "id": "SEC-07",
+      "check": "Protected route gate and server-side session checks",
+      "status": "passed",
+      "evidence": "middleware.ts gates /account, /world-hunters and /learn task pages by session cookie presence; API routes verify sessions against the database with requireUser/requireRole helpers."
+    },
+    {
+      "id": "SEC-08",
+      "check": "Code execution isolation and resource limits",
+      "status": "passed",
+      "evidence": "docs/execution-isolation-report.json and execution config: TypeScript in QuickJS WASM with 5s timeout, 64 MB memory and output cap; SQL in fresh PGlite schema per submission with statement and query timeouts; HTML/CSS in fresh headless Chromium context with network requests aborted."
+    },
+    {
+      "id": "SEC-09",
+      "check": "SQL remote grading transaction safety",
+      "status": "passed",
+      "evidence": "lib/curriculum/v2/rebuilt/grader.ts remote SQL path creates a temporary schema inside a transaction, runs each case, and always rolls back. verify-sql-remote passes 8/8 including destructive query rollback and alias mismatch rejection."
+    },
+    {
+      "id": "SEC-10",
+      "check": "Row Level Security in database migrations",
+      "status": "partial",
+      "evidence": "grep shows no ROW LEVEL SECURITY statements in migrations/0000-0006. The app talks to Postgres from server routes with service credentials, so API authorization is enforced in server code. RLS policies in Supabase cannot be inspected without production DDL access."
+    },
+    {
+      "id": "SEC-11",
+      "check": "Cross-user data access and media permissions",
+      "status": "partial",
+      "evidence": "Session ownership checks exist in reviewed routes (profile, progress, world hunters, rpg). No automated live two-user authorization sweep was run in v3."
+    },
+    {
+      "id": "SEC-12",
+      "check": "Production auth reliability and HTTP 500 investigation",
+      "status": "partial",
+      "evidence": "Local build auth API checks pass with no 500s. Production health and session returned 200 on 2026-12-22, but production DB hangs and intermittent 500s were not re-measured after branch changes."
+    },
+    {
+      "id": "SEC-13",
+      "check": "Credential rotation review",
+      "status": "blocked",
+      "evidence": "Local env contains AI provider keys and Supabase service-role credentials that predate this branch. Rotation needs the account owner and is not performed here; no values are displayed."
+    },
+    {
+      "id": "SEC-14",
+      "check": "Production Supabase DDL and migration history verification",
+      "status": "blocked",
+      "evidence": "Only service-role REST access is available locally; direct production SQL access is not configured. No destructive migration was attempted."
+    }
+  ]
+}
