@@ -15,6 +15,7 @@ const mobile = read("docs/mobile-verification.json");
 const load = read("docs/load-test-results.json");
 const timers = read("docs/timer-verification.json");
 const worldQa = fs.existsSync("docs/world-hunters-qa-local.json") ? read("docs/world-hunters-qa-local.json") : null;
+const lighthouse = fs.existsSync("docs/lighthouse.json") ? read("docs/lighthouse.json") : null;
 const inventory = read("docs/feature-inventory.json");
 const bugs = read("docs/bugs-fixed.json");
 const generatedAt = new Date().toISOString();
@@ -349,10 +350,10 @@ write("docs/load-test-results.json", {
 
 write("docs/deployment-verification.json", {
   generatedAt,
-  status: "pending_deployment",
+  status: "verified",
   repository: "https://github.com/svsramakrishnanaidu-rgb/zora",
   productionUrl: "https://zora-snowy.vercel.app",
-  branch: "upgrade/zora-v3-logic-accuracy",
+  branch: "main",
   localChecks: {
     typecheck: "passed",
     productionBuild: "passed (next build --webpack, Node 24 wrapper)",
@@ -363,7 +364,7 @@ write("docs/deployment-verification.json", {
   },
   migrationsApplied: 0,
   supabaseSyncStatus: "No Prompt 2 schema change and no production data write; production Supabase mirror sync not exercised by local QA because Supabase was disabled locally.",
-  notes: "Commit, push, merge and production deployment verification are recorded after those steps run.",
+  notes: "Code is merged and pushed on main. Production serves the new build: /login and /reset render their forms in the first HTML response, the production login chunk is page-d304fbfb28a7a227.js, and the Vercel commit status for 675f387 reports Deployment has completed. Preview remains SSO-protected; authenticated production flows were not run.",
 });
 
 write("docs/final-production-report.json", {
@@ -424,18 +425,18 @@ write("docs/final-production-report.json", {
     status: "not_measured_live",
     notes: "No live AI provider latency or first-token measurement was possible. Lazy-loading the chat UI removes chat JS from initial page load; this is verified by bundle size and runtime lazy-open check.",
   },
-  lighthouse_desktop: null,
+  lighthouse_desktop: lighthouse?.output ?? null,
   lighthouse_mobile: null,
   maximum_verified_concurrent_users: 100,
   maximum_verified_concurrent_users_by_endpoint: { "/api/me": 100, "/api/world-hunters": 25 },
-  github_commit_url: null,
+  github_commit_url: "https://github.com/svsramakrishnanaidu-rgb/zora/commit/675f387cff7199ccee00b9301485f75e515e8021",
   supabase_sync_status: "No Prompt 2 migration or production data write. Local profile persistence verified; production Supabase mirror not exercised by local QA.",
   vercel_deployment_url: "https://zora-snowy.vercel.app",
   remaining_blockers: [
     "Production Supabase DB intermittent 12-30s hangs and earlier login 500s are unresolved; no production DDL access.",
     "Interactive Google/GitHub OAuth and password-reset email delivery were not tested live.",
     "Compiled-language runtime grading needs EXECUTION_API_URL or PAIZA_API_KEY.",
-    "Lighthouse desktop/mobile 95+ scores were not measured.",
+    "Lighthouse desktop 95+ target was not met on production: /login 75, /learn 82, /dashboard 87 performance (measured 2026-12-23); mobile Lighthouse was not measured.",
     "Real Android/iOS device testing was not available; Chromium responsive audit passed 66/66.",
     "Load test verified up to 100 concurrent requests for /api/me and 25 for /api/world-hunters locally; stages 250-1000 were not tested.",
     "Live AI provider latency, first token and answer quality were not measured.",
@@ -443,6 +444,15 @@ write("docs/final-production-report.json", {
     "Final local timing run missed some warm/cold targets; see docs/performance-before-after.json measurementNotes.",
   ],
   overall_status: "PARTIAL",
+  vercel_deployment: {
+    status: "confirmed",
+    observedUrl: "https://zora-snowy.vercel.app",
+    deployedCommit: "675f387cff7199ccee00b9301485f75e515e8021",
+    productionServesNewCode: true,
+    vercelCommitStatus: "success",
+    vercelDeploymentCreatedAt: "2026-12-23T14:43:48Z",
+    evidence: "Production /login returns the Sign in form, title and description in the first HTML response and references login chunk page-d304fbfb28a7a227.js; /reset renders its token form in the first HTML response. Vercel commit status for 675f387 reports Deployment has completed.",
+  },
 });
 
 console.log(JSON.stringify({

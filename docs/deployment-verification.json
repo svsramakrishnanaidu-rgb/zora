@@ -1,20 +1,23 @@
 {
-  "generatedAt": "2026-12-22T16:41:12.577Z",
-  "status": "partial",
+  "generatedAt": "2026-12-23T14:47:10.000Z",
+  "status": "verified",
   "repository": "https://github.com/svsramakrishnanaidu-rgb/zora",
   "productionUrl": "https://zora-snowy.vercel.app",
-  "branch": "upgrade/zora-v3-logic-accuracy",
+  "branch": "main",
   "localChecks": {
     "typecheck": "passed",
     "productionBuild": "passed (next build --webpack, Node 24 wrapper)",
-    "runtimeVerification": "passed 19/19",
-    "mobileAudit": "passed 66/66, max overflow 0px",
-    "timers": "passed 12/12",
-    "pureRegressionSuites": "verify-v2 4216, verify-ranks 254, profile-save passed, check-zeo 34, check-rpg 23, check-mp 22, check-intelligence 49, check-company 35, verify-ts-native 301, verify-sql-remote 8, verify-grading 152, verify-all-tasks 21429 assertions (1500 tasks, 500 labs)"
+    "runtimeVerification": "passed 19/19 on commit 675f387",
+    "worldHuntersUi": "passed 17/17 on commit 6394ce0",
+    "worldHuntersPaging": "passed",
+    "mobileAudit": "passed 66/66, max overflow 0px (earlier Prompt 2 build)",
+    "timers": "passed 12/12 (earlier Prompt 2 build)",
+    "pureRegressionSuites": "verify-v2 4216, verify-ranks 254, profile-save passed, check-zeo 34, check-rpg 23, check-mp 22, check-intelligence 49, check-company 35, verify-ts-native 301, verify-sql-remote 8, verify-grading 152, verify-all-tasks 21429 assertions (1500 tasks, 500 labs)",
+    "loginResetSsr": "passed: /login 62231 bytes with form, title and description; /reset 60030 bytes; /reset?token=demo shows the new-password form in the first HTML response"
   },
   "migrationsApplied": 0,
   "supabaseSyncStatus": "No Prompt 2 schema migration and no production data write; production Supabase mirror was not exercised because local QA disabled Supabase.",
-  "notes": "Code is merged and pushed on main. Production serving the old build was not changed by this agent. Vercel production deployment could not be triggered or confirmed without Vercel credentials.",
+  "notes": "Code is merged and pushed on main. Production serves the new build: /login and /reset render their forms in the first HTML response, the production login chunk is page-d304fbfb28a7a227.js, and the Vercel commit status for 675f387 reports Deployment has completed. The preview URL remains SSO-protected, and authenticated production flows were not run.",
   "github": {
     "branchPushed": true,
     "pullRequest": "https://github.com/svsramakrishnanaidu-rgb/zora/pull/1",
@@ -25,7 +28,9 @@
     "mergeCommit": "c744c77005ed0c513bdba6157fdd8047c380af3c",
     "codeCommit": "53fc0f82a5a15ea1eaade09a408c2bc74e7aec99",
     "docsCommit": "8fda3375a947af96646c0b252f97ef990e9234d7",
-    "commitUrl": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/c744c77005ed0c513bdba6157fdd8047c380af3c",
+    "worldHuntersCommit": "6394ce081a68750cce49842dbe8b0c61a69e50bf",
+    "latestMainCommit": "675f387cff7199ccee00b9301485f75e515e8021",
+    "commitUrl": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/675f387cff7199ccee00b9301485f75e515e8021",
     "conflictResolution": "Merged origin/main World Hunters paging/pool fixes with Prompt 2 SSR self-online and initialPrefs changes in app/world-hunters/page.tsx and components/world-hunters/WorldHuntersClient.tsx.",
     "postMergeChecks": {
       "typecheck": "passed",
@@ -37,40 +42,47 @@
   },
   "production": {
     "url": "https://zora-snowy.vercel.app",
+    "deployedCommitConfirmed": true,
+    "deployedCommit": "675f387cff7199ccee00b9301485f75e515e8021",
+    "vercelDeployment": {
+      "state": "success",
+      "description": "Deployment has completed",
+      "createdAt": "2026-12-23T14:43:48Z",
+      "targetUrl": "https://vercel.com/svsramakrishnanaidu-rgb/zora/9vfvVh8R8AiQmxQkmexKtYgMkzKp"
+    },
     "smoke": {
       "GET /api/auth/session": {
         "status": 200,
-        "timeSecondsRange": [
-          0.53,
-          0.64
-        ]
+        "timeSeconds": 0.627
       },
       "GET /login": {
         "status": 200,
-        "timeSecondsRange": [
-          0.3,
-          0.86
-        ]
+        "timeSeconds": 0.313
       },
       "GET /": {
         "status": 307,
-        "timeSeconds": 0.82
+        "location": "/dashboard",
+        "timeSeconds": 0.69
       },
       "GET /dashboard": {
         "status": 200,
-        "timeSeconds": 0.47
+        "timeSeconds": 0.728
       },
       "GET /world-hunters": {
         "status": 307,
-        "timeSeconds": 1.02
+        "location": "/login?next=%2Fworld-hunters",
+        "timeSeconds": 0.359
       }
     },
-    "deployedCommitConfirmed": false,
     "observedBuild": {
-      "layoutChunk": "/_next/static/chunks/app/layout-5548182b04876d0b.js",
-      "newCodeMarkerFound": false,
-      "pollDurationSeconds": 240,
-      "notes": "Production still served the old layout chunk and did not include zora:account-changed after deletion of the HTTP cache was attempted via fresh requests for about 4 minutes. GitHub deployments API returned no deployments for the merge commit or production environment. Vercel Preview URL returned 302 to vercel.com SSO."
+      "loginHtmlBytes": 62231,
+      "loginChunk": "/_next/static/chunks/app/login/page-d304fbfb28a7a227.js",
+      "loginFormInHtml": true,
+      "loginMetadataInHtml": true,
+      "loginTitle": "Sign in · zora",
+      "resetHtmlBytes": 60030,
+      "resetTokenFormInHtml": true,
+      "previousFalseNegative": "The earlier check looked for zora:account-changed in the layout chunk. That marker is in the login page chunk, so the old layout chunk layout-5548182b04876d0b.js did not prove old code. Production login page chunk page-24dc6f13b30ffe77.js did contain the marker added in 53fc0f8."
     },
     "previewUrl": "https://zora-git-upgrade-zora-v3-logic-accuracy-svsramakrishnanaidu-rgb.vercel.app",
     "previewStatus": "302 SSO-protected (not verifiable without Vercel session)",

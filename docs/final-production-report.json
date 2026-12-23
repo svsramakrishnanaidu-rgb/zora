@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-22T16:41:12.577Z",
+  "generatedAt": "2026-12-23T14:47:10.000Z",
   "project": "ZORA",
   "version": "3.0",
   "total_features_discovered": 62,
   "features_verified": 26,
-  "features_optimized": 17,
+  "features_optimized": 18,
   "logic_defects_fixed": 5,
-  "performance_defects_fixed": 10,
+  "performance_defects_fixed": 11,
   "remaining_defects": [],
   "runtime_verified_learn_tasks": 400,
   "verified_practical_labs": 500,
@@ -18,7 +18,13 @@
     "logoutBeforeP95Ms": 7.6,
     "logoutAfterP95Ms": 19.7,
     "buttonFeedbackMs": 81,
-    "loginNavigateMs": 498
+    "loginNavigateMs": 498,
+    "latestRuntimeVerification": {
+      "loginFeedbackMs": 56,
+      "loginToAccountMs": 306,
+      "presetSaveMs": 173,
+      "report": "docs/runtime-performance-verification.json"
+    }
   },
   "dashboard_before_after": {
     "coldJsKB": [
@@ -110,47 +116,99 @@
     "warmVisibleMs": [
       195.3,
       742.3
-    ]
+    ],
+    "latestQa": {
+      "report": "docs/world-hunters-qa-local.json",
+      "passed": 17,
+      "failed": 0,
+      "pagingRegression": "passed"
+    }
   },
   "ai_speed_before_after": {
     "status": "not_measured_live",
     "notes": "No live AI provider latency or first-token measurement was possible. Lazy-loading the chat UI removes chat JS from initial page load; this is verified by bundle size and runtime lazy-open check."
   },
-  "lighthouse_desktop": null,
+  "lighthouse_desktop": {
+    "measuredAt": "2026-12-23T14:45:08.991Z",
+    "baseUrl": "https://zora-snowy.vercel.app",
+    "formFactor": "desktop",
+    "runs": 1,
+    "report": "docs/lighthouse.json",
+    "/login": {
+      "performance": 75,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 66,
+      "lcpMs": 2473,
+      "cls": 0.008,
+      "tbtMs": 152
+    },
+    "/learn": {
+      "performance": 82,
+      "accessibility": 97,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1851,
+      "cls": 0.001,
+      "tbtMs": 104
+    },
+    "/dashboard": {
+      "performance": 87,
+      "accessibility": 96,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1528,
+      "cls": 0,
+      "tbtMs": 132
+    },
+    "notes": "Lighthouse /login SEO 66 is caused by robots.txt disallowing /login, which is intentional; the page now has its own title, description and form in the first HTML response."
+  },
   "lighthouse_mobile": null,
   "maximum_verified_concurrent_users": 100,
   "maximum_verified_concurrent_users_by_endpoint": {
     "/api/me": 100,
     "/api/world-hunters": 25
   },
-  "github_commit_url": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/c744c77005ed0c513bdba6157fdd8047c380af3c",
+  "github_commit_url": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/675f387cff7199ccee00b9301485f75e515e8021",
+  "merge_commit_url": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/c744c77005ed0c513bdba6157fdd8047c380af3c",
   "supabase_sync_status": "No Prompt 2 migration or production data write. Local profile persistence verified; production Supabase mirror not exercised by local QA.",
   "vercel_deployment_url": "https://zora-snowy.vercel.app",
   "remaining_blockers": [
     "Production Supabase DB intermittent 12-30s hangs and earlier login 500s are unresolved; no production DDL access.",
     "Interactive Google/GitHub OAuth and password-reset email delivery were not tested live.",
     "Compiled-language runtime grading needs EXECUTION_API_URL or PAIZA_API_KEY.",
-    "Lighthouse desktop/mobile 95+ scores were not measured.",
+    "Lighthouse desktop 95+ target was not met on production: /login 75, /learn 82, /dashboard 87 performance (measured 2026-12-23); mobile Lighthouse was not measured.",
     "Real Android/iOS device testing was not available; Chromium responsive audit passed 66/66.",
     "Load test verified up to 100 concurrent requests for /api/me and 25 for /api/world-hunters locally; stages 250-1000 were not tested.",
     "Live AI provider latency, first token and answer quality were not measured.",
     "Production RLS/DDL checks were not available.",
-    "Final local timing run missed some warm/cold targets; see docs/performance-before-after.json measurementNotes.",
-    "Vercel production deployment was not confirmed: production still served old JS assets after merge, and no Vercel token/CLI was available to trigger or inspect deployments."
+    "Final local timing run missed some warm/cold targets; see docs/performance-before-after.json measurementNotes."
   ],
   "overall_status": "PARTIAL",
   "vercel_deployment": {
-    "status": "not_confirmed",
+    "status": "confirmed",
     "observedUrl": "https://zora-snowy.vercel.app",
-    "productionServesNewCode": false,
-    "evidence": "Production smoke endpoints return 200/307, but production still served old layout chunk layout-5548182b04876d0b.js without the new client code after about 4 minutes of polling. No Vercel CLI token was available."
+    "deployedCommit": "675f387cff7199ccee00b9301485f75e515e8021",
+    "productionServesNewCode": true,
+    "vercelCommitStatus": "success",
+    "vercelDeploymentCreatedAt": "2026-12-23T14:43:48Z",
+    "evidence": "Production /login returns 62231 bytes with the Sign in form, title Sign in · zora and description in the first HTML response; it references login chunk page-d304fbfb28a7a227.js. /reset returns 60030 bytes and /reset?token=demo renders the new-password form in the first HTML response. Vercel commit status for 675f387 reports Deployment has completed. Earlier production page-24dc6f13b30ffe77.js chunk already contained zora:account-changed from 53fc0f8; the previous report checked the wrong chunk."
   },
   "postMergeVerification": {
     "mergeCommit": "c744c77005ed0c513bdba6157fdd8047c380af3c",
+    "latestMainCommit": "675f387cff7199ccee00b9301485f75e515e8021",
     "typecheck": "passed",
     "productionBuild": "passed",
-    "worldHuntersUi": "17/17 passed on merged build",
+    "worldHuntersUi": "17/17 passed on commit 6394ce0",
     "worldHuntersPaging": "passed",
-    "runtimeVerification": "19/19 passed on merged build"
-  }
+    "runtimeVerification": "19/19 passed on commit 675f387",
+    "productionSmoke": "passed (200/307 responses, 0.31-0.73s)"
+  },
+  "postMergeFixes": [
+    {
+      "commit": "675f387cff7199ccee00b9301485f75e515e8021",
+      "issue": "Login and reset pages rendered nothing in the first HTML response because useSearchParams was wrapped in Suspense fallback null.",
+      "fix": "Moved forms into client components with server page metadata; /login now ships its form, title and description in HTML and /reset reads token on the server."
+    }
+  ]
 }

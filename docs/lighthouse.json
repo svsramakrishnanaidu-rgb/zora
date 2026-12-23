@@ -1,9 +1,37 @@
 {
-  "generatedAt": "2026-12-21T03:58:44.129Z",
+  "generatedAt": "2026-12-23T14:45:08.991Z",
   "baseUrl": "https://zora-snowy.vercel.app",
   "formFactor": "desktop",
   "runs": 1,
   "output": {
+    "/login": {
+      "runs": [
+        {
+          "performance": 75,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "lcp": 2473,
+          "cls": 0.008,
+          "tbt": 152,
+          "fcp": 1440,
+          "si": 2090,
+          "ttfb": 64
+        }
+      ],
+      "median": {
+        "performance": 75,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 66,
+        "lcp": 2473,
+        "cls": 0.008,
+        "tbt": 152,
+        "fcp": 1440,
+        "si": 2090,
+        "ttfb": 64
+      }
+    },
     "/learn": {
       "runs": [
         {
@@ -11,12 +39,12 @@
           "accessibility": 97,
           "bestPractices": 100,
           "seo": 100,
-          "lcp": 2003,
+          "lcp": 1851,
           "cls": 0.001,
-          "tbt": 117,
-          "fcp": 1178,
-          "si": 2336,
-          "ttfb": 63
+          "tbt": 104,
+          "fcp": 1176,
+          "si": 2757,
+          "ttfb": 73
         }
       ],
       "median": {
@@ -24,12 +52,40 @@
         "accessibility": 97,
         "bestPractices": 100,
         "seo": 100,
-        "lcp": 2003,
+        "lcp": 1851,
         "cls": 0.001,
-        "tbt": 117,
-        "fcp": 1178,
-        "si": 2336,
-        "ttfb": 63
+        "tbt": 104,
+        "fcp": 1176,
+        "si": 2757,
+        "ttfb": 73
+      }
+    },
+    "/dashboard": {
+      "runs": [
+        {
+          "performance": 87,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 1528,
+          "cls": 0,
+          "tbt": 132,
+          "fcp": 1003,
+          "si": 1992,
+          "ttfb": 77
+        }
+      ],
+      "median": {
+        "performance": 87,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": 1528,
+        "cls": 0,
+        "tbt": 132,
+        "fcp": 1003,
+        "si": 1992,
+        "ttfb": 77
       }
     }
   }

@@ -294,6 +294,6 @@
     "Byte and request counts are deterministic for the tested build and are the strongest before/after evidence.",
     "Final timing run happened while the Windows host had other user applications open; some warm timings are slower than earlier optimized runs (see docs/performance-after-2.json) and are reported as measured, not adjusted.",
     "Final after run misses the local target for dashboard cold under 1500ms (1782.9ms), learn warm under 500ms (637.2ms), world hunters cached under 200ms (742.3ms), while all other listed timing targets pass or are not measured.",
-    "Lighthouse scores, real mobile devices, production hardware and live AI providers were not measured in this phase."
+"Lighthouse desktop was measured later on production (see docs/lighthouse.json); real mobile devices, production hardware timing and live AI providers were not measured in this phase."
   ]
 }
