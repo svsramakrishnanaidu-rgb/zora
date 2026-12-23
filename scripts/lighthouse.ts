@@ -44,6 +44,9 @@ async function runOne(url: string): Promise<Run> {
     if (!result) throw new Error("lighthouse returned no result");
     const categories = result.lhr.categories;
     const audits = result.lhr.audits;
+    if (categories.performance?.score == null) {
+      throw new Error("lighthouse returned no performance score");
+    }
     return {
       performance: Math.round((categories.performance?.score ?? 0) * 100),
       accessibility: Math.round((categories.accessibility?.score ?? 0) * 100),
