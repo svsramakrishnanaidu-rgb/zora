@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "generatedAt": "2026-12-24T01:59:30.868Z",
   "totalFeatures": 62,
   "verifiedFeatures": 26,
   "optimizedFeatures": 17,
@@ -440,5 +440,6 @@
       "verifiedBy": "inventory route smoke, /verify/[code]",
       "notes": "No end-to-end eligibility test"
     }
-  ]
+  ],
+  "finalVerificationNote": "On 2026-12-24 the final local build passed typecheck/build, runtime 19/19, world hunters 17/17, mobile 66/66, AI smoke 19/19 and local Lighthouse desktop 97/95/95 and mobile 99/100/100. Production commit f84c041 passed smoke and production mobile Lighthouse 100/99/99; production desktop was 97/91/91. Some feature rows remain marked partial from earlier code-review-only status; see docs/final-production-report.json for open blockers."
 }

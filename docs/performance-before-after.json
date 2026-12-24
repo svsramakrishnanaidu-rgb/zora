@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "generatedAt": "2026-12-24T01:59:30.868Z",
   "project": "ZORA",
   "version": "3.0",
   "branch": "upgrade/zora-v3-logic-accuracy",
@@ -294,6 +294,201 @@
     "Byte and request counts are deterministic for the tested build and are the strongest before/after evidence.",
     "Final timing run happened while the Windows host had other user applications open; some warm timings are slower than earlier optimized runs (see docs/performance-after-2.json) and are reported as measured, not adjusted.",
     "Final after run misses the local target for dashboard cold under 1500ms (1782.9ms), learn warm under 500ms (637.2ms), world hunters cached under 200ms (742.3ms), while all other listed timing targets pass or are not measured.",
-"Lighthouse desktop was measured later on production (see docs/lighthouse.json); real mobile devices, production hardware timing and live AI providers were not measured in this phase."
-  ]
+    "Lighthouse desktop was measured later on production (see docs/lighthouse.json); real mobile devices, production hardware timing and live AI providers were not measured in this phase."
+  ],
+  "finalVerification2026_12_24": {
+    "local": {
+      "desktop": {
+        "/login": {
+          "performance": 97,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "lcp": 927,
+          "cls": 0,
+          "tbt": 94,
+          "fcp": 927,
+          "si": 927,
+          "ttfb": 5
+        },
+        "/learn": {
+          "performance": 95,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 1222,
+          "cls": 0,
+          "tbt": 104,
+          "fcp": 922,
+          "si": 1229,
+          "ttfb": 87
+        },
+        "/dashboard": {
+          "performance": 95,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 1293,
+          "cls": 0,
+          "tbt": 111,
+          "fcp": 918,
+          "si": 1181,
+          "ttfb": 4
+        }
+      },
+      "mobile": {
+        "/login": {
+          "performance": 99,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "lcp": 914,
+          "cls": 0,
+          "tbt": 97,
+          "fcp": 914,
+          "si": 914,
+          "ttfb": 4
+        },
+        "/learn": {
+          "performance": 100,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 1217,
+          "cls": 0.038,
+          "tbt": 96,
+          "fcp": 917,
+          "si": 1103,
+          "ttfb": 6
+        },
+        "/dashboard": {
+          "performance": 100,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 1290,
+          "cls": 0.038,
+          "tbt": 131,
+          "fcp": 915,
+          "si": 1272,
+          "ttfb": 4
+        }
+      },
+      "reports": [
+        "docs/lighthouse-local.json",
+        "docs/lighthouse-mobile-local.json"
+      ]
+    },
+    "production": {
+      "desktop": {
+        "/login": {
+          "performance": 97,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "lcp": 1181,
+          "cls": 0,
+          "tbt": 95,
+          "fcp": 1181,
+          "si": 1584,
+          "ttfb": 72
+        },
+        "/learn": {
+          "performance": 91,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 2049,
+          "cls": 0,
+          "tbt": 104,
+          "fcp": 1156,
+          "si": 1550,
+          "ttfb": 64
+        },
+        "/dashboard": {
+          "performance": 91,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 2159,
+          "cls": 0,
+          "tbt": 116,
+          "fcp": 1109,
+          "si": 1546,
+          "ttfb": 68
+        }
+      },
+      "mobile": {
+        "/login": {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "lcp": 957,
+          "cls": 0,
+          "tbt": 104,
+          "fcp": 957,
+          "si": 1198,
+          "ttfb": 68
+        },
+        "/learn": {
+          "performance": 99,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 1334,
+          "cls": 0,
+          "tbt": 182,
+          "fcp": 1109,
+          "si": 1731,
+          "ttfb": 75
+        },
+        "/dashboard": {
+          "performance": 99,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 1399,
+          "cls": 0,
+          "tbt": 141,
+          "fcp": 1099,
+          "si": 1578,
+          "ttfb": 75
+        }
+      },
+      "beforeDesktopMeasuredOnOldBuild": {
+        "/login": 75,
+        "/learn": 82,
+        "/dashboard": 87
+      },
+      "beforeMobile": null,
+      "reports": [
+        "docs/lighthouse.json",
+        "docs/lighthouse-mobile.json"
+      ],
+      "note": "Production desktop /learn and /dashboard scored 91 with LCP ~2.05-2.16 s; local desktop scored 95-97 with LCP ~1.22-1.29 s. The 95+ desktop target is met locally and on production /login, but not on production /learn and /dashboard. Mobile production scores meet 95+ on all three routes."
+    },
+    "pageHtml": {
+      "loginBeforeBytes": 62231,
+      "loginAfterBytes": 19912,
+      "note": "Production /login HTML shrank after moving to the lightweight auth shell and inlining the cookie/hydration fixes."
+    },
+    "aiBeforeAfter": {
+      "beforePassed": 7,
+      "afterPassed": 19,
+      "total": 19,
+      "beforeEmptyFailures": [
+        "graphs",
+        "javascript"
+      ],
+      "medianFirstTokenMs": 468,
+      "medianTotalMs": 817,
+      "report": "docs/ai-evaluation.json"
+    },
+    "api": {
+      "meLoadRpsLocal": "231-252 rps at 250-1000 concurrency with 0 errors (p95 1.26-4.00 s)",
+      "productionSessionSeconds": 0.597,
+      "productionInvalidLoginSeconds": 1.475
+    }
+  }
 }

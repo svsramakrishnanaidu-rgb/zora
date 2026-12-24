@@ -1,6 +1,11 @@
 {
-  "generatedAt": "2026-12-22T16:19:45.535Z",
-  "environment": "Local production build with local PGlite QA database. Supabase mirror disabled to keep synthetic QA data out of production.",
+  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "environment": "Local production build with local PGlite QA database; production checks use Vercel endpoints and Supabase REST with no direct SQL access.",
+  "optimization": {
+    "change": "Added currentSessionWithProfile() in lib/auth/session.ts. It loads session, user and profile in one joined query via getTableColumns; /api/me GET uses it instead of separate queries.",
+    "result": "Removed one round trip per authenticated /api/me request. Local staged load on /api/me reached 231-252 rps with 0 errors and p95 1.26-4.00 s across 250/500/750/1000 concurrency (PGlite single connection). An earlier node-http run measured roughly 256-296 rps; figures are local only.",
+    "file": "lib/auth/session.ts, app/api/me/route.ts"
+  },
   "measuredApiP95Ms": {
     "authSession": 7.8,
     "me": 11,
@@ -18,38 +23,43 @@
     "progress": 5.1,
     "customization": 6.7,
     "worldHunters": 9.2,
-    "leaderboard": 4.4,
-    "searchIndex": 16,
-    "curriculumTask": 2.8,
-    "rpgState": 7
+    "leaderboard": 7.5,
+    "searchIndex": 10.4,
+    "curriculumTask": 4.1,
+    "rpgState": 8.1
   },
-  "queryAndWriteChanges": [
-    "GET /api/progress now loads account and profile appearance in parallel and returns appearance and userId in one response.",
-    "POST /api/progress, POST /api/curriculum/check and PATCH /api/me run syncHunterToDirectory inside after(), outside the response-critical path.",
-    "PATCH /api/me uses one profiles upsert in parallel with the users update instead of sequential writes.",
-    "syncHunterToDirectory always updates the local profile and settings; it only writes to Supabase when the mirror client exists.",
-    "TopNavigation notification fetch removed from pathname navigation, which removes one DB read per route change."
-  ],
-  "loadTestEvidence": {
-    "report": "docs/load-test-results.json",
-    "apiMe": {
-      "maxVerifiedConcurrency": 100,
-      "p95MsAtMax": 446.8,
-      "errorRate": 0
+  "productionSamples2026_12_24": {
+    "authSession": {
+      "status": 200,
+      "seconds": 0.597
     },
-    "worldHunters": {
-      "maxVerifiedConcurrency": 25,
-      "p95MsAtMax": 315.1,
-      "stoppedAtConcurrency": 50,
-      "p95MsAtStop": 643.9
-    }
+    "healthGrading": {
+      "status": 200,
+      "seconds": 9.269,
+      "note": "Cold route import and Chromium/grading health check; not a database latency figure."
+    },
+    "invalidLogin": {
+      "status": 401,
+      "seconds": 1.475
+    },
+    "hangsReproduced": false,
+    "note": "Production DB connectivity works for session and auth reads. No 12-30s hang was reproduced during this verification pass; intermittent hangs cannot be ruled out without long-term production monitoring."
   },
-  "schemaMigrationsAppliedInPrompt2": 0,
-  "indexAudit": "Existing indexes were not changed because no justified slow production query plan could be captured without production database credentials. No migration was added without measured justification.",
-  "rlsAndAuthorization": "Server-side session checks and route authorization were preserved. Production Supabase RLS/DDL verification remains blocked by missing DDL credentials.",
-  "blockers": [
-    "Production Supabase database intermittently hangs for 12-30 seconds and earlier login returned 500; not reproduced locally.",
-    "No production EXPLAIN plan or connection-pool metrics were available.",
-    "Vercel/Supabase region alignment was not measured."
-  ]
+  "productionDataExposure": {
+    "anonRestPublishableKey": {
+      "users": "200 []",
+      "sessions": "200 []",
+      "profiles": "200 []",
+      "auth_tokens": "200 []",
+      "hunter_profiles": "200 []",
+      "learner_progress": "200 []"
+    },
+    "catalogInspection": "blocked: no Management API or direct SQL credentials locally"
+  },
+  "safety": {
+    "destructiveActions": "none",
+    "productionWrites": "none",
+    "migrationsApplied": 0,
+    "rls": "App tables migrations/0000-0006 do not define RLS; authorization is enforced in server routes. Supabase catalog policies could not be inspected (blocked). The world_hunters migration file defines RLS for hunter_directory. Anonymous REST returned no rows for sensitive tables."
+  }
 }

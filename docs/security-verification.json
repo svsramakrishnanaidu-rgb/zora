@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-22T15:30:00.000Z",
-  "branch": "upgrade/zora-v3-logic-accuracy",
-  "scope": "Defensive review of auth boundaries, secret handling, execution isolation, input validation and access control on the local production build and repository.",
+  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "branch": "main",
+  "scope": "Defensive review of auth boundaries, secret handling, execution isolation, input validation, access control, dependency vulnerabilities, security headers and production data exposure on the deployed commit.",
   "summary": {
-    "passed": 7,
+    "passed": 11,
     "fixed": 3,
-    "partial": 4,
+    "partial": 3,
     "blocked": 2
   },
   "checks": [
@@ -13,85 +13,97 @@
       "id": "SEC-01",
       "check": "Secrets are not tracked in git",
       "status": "passed",
-      "evidence": "git ls-files returns only .env.example and .env.production.example. Local .env.local is ignored. Values were not printed in reports or logs."
+      "evidence": "git ls-files returns only .env.example and .env.production.example. .env.local and .localdb-*/ are ignored. No secret values were printed in reports or logs."
     },
     {
       "id": "SEC-02",
       "check": "Supabase server verification and account linking",
-      "status": "fixed",
-      "evidence": "app/api/auth/supabase/route.ts now rejects unverified provider emails before email lookup or account creation. Invalid token returns 400 invalid_token in local runtime test. Access token is verified with Supabase getUser server-side."
+      "status": "passed",
+      "evidence": "app/api/auth/supabase/route.ts verifies access tokens server-side and rejects unverified provider emails. Production /api/auth/supabase with an invalid token returns 400 invalid_token; local runtime verified."
     },
     {
       "id": "SEC-03",
       "check": "OAuth callback duplicate exchange and redirect safety",
-      "status": "fixed",
-      "evidence": "app/auth/callback/page.tsx uses a shared exchange result and safeNext. app/login/page.tsx uses safeNext for email redirect and OAuth redirectTo. External and protocol-relative next values fall back to /account."
+      "status": "passed",
+      "evidence": "app/auth/callback/page.tsx uses a shared exchange result and safeNext; external and protocol-relative next values fall back to /account. Production /auth/callback without a code shows the error state. Production Google login click redirects to accounts.google.com."
     },
     {
       "id": "SEC-04",
       "check": "Duplicate account creation does not leak server errors",
-      "status": "fixed",
-      "evidence": "Unique violation 23505 in app/api/auth/register/route.ts returns 400 email_taken. Local concurrent test returned 201 and 400."
+      "status": "passed",
+      "evidence": "Unique violation 23505 returns 400 email_taken. Local tests covered duplicate and concurrent registration."
     },
     {
       "id": "SEC-05",
       "check": "Password storage and reset",
       "status": "passed",
-      "evidence": "Passwords are hashed with the existing lib/auth/password helper. Reset tokens are stored as hashes with 30 minute expiry, single use, and all existing sessions are revoked after reset."
+      "evidence": "Passwords use the lib/auth/password hash helper. Reset tokens are stored only as SHA-256 hashes, 30 minute expiry, single use, and all existing sessions are revoked after reset. Local tests covered invalid, expired and reused tokens plus old-password rejection."
     },
     {
       "id": "SEC-06",
-      "check": "Rate limits on auth endpoints",
+      "check": "Rate limits on auth and AI endpoints",
       "status": "passed",
-      "evidence": "Register, login and forgot-password routes call lib/rate-limit with bounded windows."
+      "evidence": "Register, login, forgot-password, progress sync and mentor routes use lib/rate-limit. Local login rate-limit test returned 429."
     },
     {
       "id": "SEC-07",
       "check": "Protected route gate and server-side session checks",
       "status": "passed",
-      "evidence": "middleware.ts gates /account, /world-hunters and /learn task pages by session cookie presence; API routes verify sessions against the database with requireUser/requireRole helpers."
+      "evidence": "middleware.ts gates protected pages; API routes verify sessions and roles server-side. Anonymous local requests: /api/me 401, /api/world-hunters 401, /api/progress 200 with signedIn:false and no user data."
     },
     {
       "id": "SEC-08",
       "check": "Code execution isolation and resource limits",
       "status": "passed",
-      "evidence": "docs/execution-isolation-report.json and execution config: TypeScript in QuickJS WASM with 5s timeout, 64 MB memory and output cap; SQL in fresh PGlite schema per submission with statement and query timeouts; HTML/CSS in fresh headless Chromium context with network requests aborted."
+      "evidence": "TypeScript runs in QuickJS WASM with timeout, memory and output caps; SQL runs in a fresh PGlite schema; HTML/CSS run in a fresh headless Chromium context with network requests aborted. See docs/execution-isolation-report.json."
     },
     {
       "id": "SEC-09",
       "check": "SQL remote grading transaction safety",
       "status": "passed",
-      "evidence": "lib/curriculum/v2/rebuilt/grader.ts remote SQL path creates a temporary schema inside a transaction, runs each case, and always rolls back. verify-sql-remote passes 8/8 including destructive query rollback and alias mismatch rejection."
+      "evidence": "Remote SQL grading creates a temporary schema in a transaction and rolls back. verify-sql-remote passed 8/8."
     },
     {
       "id": "SEC-10",
-      "check": "Row Level Security in database migrations",
-      "status": "partial",
-      "evidence": "grep shows no ROW LEVEL SECURITY statements in migrations/0000-0006. The app talks to Postgres from server routes with service credentials, so API authorization is enforced in server code. RLS policies in Supabase cannot be inspected without production DDL access."
+      "check": "Dependency vulnerabilities",
+      "status": "passed",
+      "evidence": "npm audit --omit=dev reported 0 vulnerabilities (info/low/moderate/high/critical all 0) on 2026-12-24."
     },
     {
       "id": "SEC-11",
-      "check": "Cross-user data access and media permissions",
-      "status": "partial",
-      "evidence": "Session ownership checks exist in reviewed routes (profile, progress, world hunters, rpg). No automated live two-user authorization sweep was run in v3."
+      "check": "Security headers",
+      "status": "passed",
+      "evidence": "Local and production responses include CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options, Permissions-Policy, Cross-Origin-Opener-Policy and Strict-Transport-Security. CSP still allows 'unsafe-inline' and 'unsafe-eval' for Next.js inline scripts and the local code runner; this is a known hardening opportunity, not a verified exploit."
     },
     {
       "id": "SEC-12",
-      "check": "Production auth reliability and HTTP 500 investigation",
-      "status": "partial",
-      "evidence": "Local build auth API checks pass with no 500s. Production health and session returned 200 on 2026-12-22, but production DB hangs and intermittent 500s were not re-measured after branch changes."
+      "check": "XSS review of dynamic HTML",
+      "status": "passed",
+      "evidence": "The only dangerouslySetInnerHTML in app code is a static cookie-seen bootstrap script with no user input. innerHTML use in the browser grader is on isolated test DOM strings; code runner specifiers are not request user input."
     },
     {
       "id": "SEC-13",
-      "check": "Credential rotation review",
-      "status": "blocked",
-      "evidence": "Local env contains AI provider keys and Supabase service-role credentials that predate this branch. Rotation needs the account owner and is not performed here; no values are displayed."
+      "check": "Cross-user data access and media permissions",
+      "status": "partial",
+      "evidence": "World Hunters two-account QA passed privacy hide/restore and directory visibility checks (17/17), and reviewed routes check session ownership. No full automated two-user authorization sweep covers every route."
     },
     {
       "id": "SEC-14",
-      "check": "Production Supabase DDL and migration history verification",
+      "check": "Production database RLS and data exposure",
+      "status": "partial",
+      "evidence": "Anonymous production Supabase REST reads with the publishable key returned [] for users, sessions, profiles, auth_tokens, hunter_profiles and learner_progress. Direct production SQL/DDL/RLS policy catalog access is not configured, so policy definitions and migration history cannot be confirmed."
+    },
+    {
+      "id": "SEC-15",
+      "check": "Credential rotation review",
       "status": "blocked",
-      "evidence": "Only service-role REST access is available locally; direct production SQL access is not configured. No destructive migration was attempted."
+      "evidence": "Local env contains AI provider keys and Supabase credentials that predate this branch. Rotation needs the account owner and was not performed; no values are displayed."
+    },
+    {
+      "id": "SEC-16",
+      "check": "Email verification and password recovery delivery",
+      "status": "blocked",
+      "evidence": "Local valid verification token flow passed (307 redirect, reuse rejected 400, emailVerified true). Production forgot-password returns emailNotice that email delivery is not connected; no email provider is configured, so live reset email delivery cannot be verified."
     }
   ]
 }

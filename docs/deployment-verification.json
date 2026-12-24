@@ -1,92 +1,91 @@
 {
-  "generatedAt": "2026-12-23T14:47:10.000Z",
-  "status": "verified",
+  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "status": "verified_for_application_commit_with_open_external_blockers",
   "repository": "https://github.com/svsramakrishnanaidu-rgb/zora",
   "productionUrl": "https://zora-snowy.vercel.app",
   "branch": "main",
+  "deployedApplicationCommit": "f84c041f3db4bd665debc68fdd9fb978833f74de",
+  "githubCommitUrl": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/f84c041f3db4bd665debc68fdd9fb978833f74de",
+  "vercelDeploymentUrl": "https://vercel.com/svsramakrishnanaidu-rgb/zora/5iXTvztnQcSRdxKsEh6qTXUAdHkb",
+  "vercelCommitStatus": {
+    "state": "success",
+    "observedAt": "2026-12-24T07:21:04Z",
+    "evidence": "GitHub commit status API for f84c041 reported Vercel success after pending."
+  },
+  "productionServesNewCode": {
+    "verified": true,
+    "evidence": "Production /login returned 200, 19912 bytes (down from 62231), references /_next/static/chunks/app/login/page-f0596aa10fc68d84.js, preloads /fonts/plus-jakarta-sans-var.woff2 and includes the zora.cookies.v1 inline bootstrap script."
+  },
   "localChecks": {
     "typecheck": "passed",
-    "productionBuild": "passed (next build --webpack, Node 24 wrapper)",
-    "runtimeVerification": "passed 19/19 on commit 675f387",
-    "worldHuntersUi": "passed 17/17 on commit 6394ce0",
+    "productionBuild": "passed (next build --webpack, Node 24 wrapper, exit 0)",
+    "runtimeVerification": "19/19 checks passed on final build",
+    "worldHuntersUi": "17/17 passed on final build",
     "worldHuntersPaging": "passed",
-    "mobileAudit": "passed 66/66, max overflow 0px (earlier Prompt 2 build)",
-    "timers": "passed 12/12 (earlier Prompt 2 build)",
-    "pureRegressionSuites": "verify-v2 4216, verify-ranks 254, profile-save passed, check-zeo 34, check-rpg 23, check-mp 22, check-intelligence 49, check-company 35, verify-ts-native 301, verify-sql-remote 8, verify-grading 152, verify-all-tasks 21429 assertions (1500 tasks, 500 labs)",
-    "loginResetSsr": "passed: /login 62231 bytes with form, title and description; /reset 60030 bytes; /reset?token=demo shows the new-password form in the first HTML response"
-  },
-  "migrationsApplied": 0,
-  "supabaseSyncStatus": "No Prompt 2 schema migration and no production data write; production Supabase mirror was not exercised because local QA disabled Supabase.",
-  "notes": "Code is merged and pushed on main. Production serves the new build: /login and /reset render their forms in the first HTML response, the production login chunk is page-d304fbfb28a7a227.js, and the Vercel commit status for 675f387 reports Deployment has completed. The preview URL remains SSO-protected, and authenticated production flows were not run.",
-  "github": {
-    "branchPushed": true,
-    "pullRequest": "https://github.com/svsramakrishnanaidu-rgb/zora/pull/1",
-    "merged": true,
-    "mergedAt": "2026-12-22T16:31:00Z",
-    "mergeMethod": "merge",
-    "headCommit": "4570600f82e9e991e572e92abf2701e183f01cf9",
-    "mergeCommit": "c744c77005ed0c513bdba6157fdd8047c380af3c",
-    "codeCommit": "53fc0f82a5a15ea1eaade09a408c2bc74e7aec99",
-    "docsCommit": "8fda3375a947af96646c0b252f97ef990e9234d7",
-    "worldHuntersCommit": "6394ce081a68750cce49842dbe8b0c61a69e50bf",
-    "latestMainCommit": "675f387cff7199ccee00b9301485f75e515e8021",
-    "commitUrl": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/675f387cff7199ccee00b9301485f75e515e8021",
-    "conflictResolution": "Merged origin/main World Hunters paging/pool fixes with Prompt 2 SSR self-online and initialPrefs changes in app/world-hunters/page.tsx and components/world-hunters/WorldHuntersClient.tsx.",
-    "postMergeChecks": {
-      "typecheck": "passed",
-      "productionBuild": "passed",
-      "worldHuntersUi": "17/17 checks passed on merged build",
-      "worldHuntersPaging": "passed",
-      "runtimeVerification": "19/19 checks passed on merged build"
-    }
-  },
-  "production": {
-    "url": "https://zora-snowy.vercel.app",
-    "deployedCommitConfirmed": true,
-    "deployedCommit": "675f387cff7199ccee00b9301485f75e515e8021",
-    "vercelDeployment": {
-      "state": "success",
-      "description": "Deployment has completed",
-      "createdAt": "2026-12-23T14:43:48Z",
-      "targetUrl": "https://vercel.com/svsramakrishnanaidu-rgb/zora/9vfvVh8R8AiQmxQkmexKtYgMkzKp"
-    },
-    "smoke": {
-      "GET /api/auth/session": {
-        "status": 200,
-        "timeSeconds": 0.627
+    "mobileAudit": "66/66 checks passed, 0 px horizontal overflow at 320-1920 widths",
+    "timers": "12/12 passed (earlier on this branch)",
+    "pureRegressionSuites": "verify-v2 4216, verify-ranks 254, verify-grading 152, check-zeo 34/34, check-rpg 23/23, check-mp 22/22, check-intelligence 49/49, check-company 35/35, verify-profile-save passed, verify-progress passed, verify-ts-native passed, verify-sql-remote 8/8",
+    "authFlows": "register/login/logout/password-reset/rate-limit/expired tokens passed; valid email verification passed (307 redirect, single-use 400, emailVerified true)",
+    "aiEvaluation": "19/19 smoke cases passed, median first token 468 ms, all on groq; forced Gemini Telugu check passed with Telugu script",
+    "lighthouseLocal": {
+      "desktop": {
+        "/login": 97,
+        "/learn": 95,
+        "/dashboard": 95
       },
-      "GET /login": {
-        "status": 200,
-        "timeSeconds": 0.313
-      },
-      "GET /": {
-        "status": 307,
-        "location": "/dashboard",
-        "timeSeconds": 0.69
-      },
-      "GET /dashboard": {
-        "status": 200,
-        "timeSeconds": 0.728
-      },
-      "GET /world-hunters": {
-        "status": 307,
-        "location": "/login?next=%2Fworld-hunters",
-        "timeSeconds": 0.359
+      "mobile": {
+        "/login": 99,
+        "/learn": 100,
+        "/dashboard": 100
       }
     },
-    "observedBuild": {
-      "loginHtmlBytes": 62231,
-      "loginChunk": "/_next/static/chunks/app/login/page-d304fbfb28a7a227.js",
-      "loginFormInHtml": true,
-      "loginMetadataInHtml": true,
-      "loginTitle": "Sign in · zora",
-      "resetHtmlBytes": 60030,
-      "resetTokenFormInHtml": true,
-      "previousFalseNegative": "The earlier check looked for zora:account-changed in the layout chunk. That marker is in the login page chunk, so the old layout chunk layout-5548182b04876d0b.js did not prove old code. Production login page chunk page-24dc6f13b30ffe77.js did contain the marker added in 53fc0f8."
+    "lighthouseProduction": {
+      "desktop": {
+        "/login": 97,
+        "/learn": 91,
+        "/dashboard": 91
+      },
+      "mobile": {
+        "/login": 100,
+        "/learn": 99,
+        "/dashboard": 99
+      }
     },
-    "previewUrl": "https://zora-git-upgrade-zora-v3-logic-accuracy-svsramakrishnanaidu-rgb.vercel.app",
-    "previewStatus": "302 SSO-protected (not verifiable without Vercel session)",
-    "vercelCliOrTokenAvailable": false
+    "notCompleted": [
+      "verify-labs timed out at 100/500 labs",
+      "verify-all-tasks and verify-languages not rerun during this pass",
+      "real Android/iOS device testing"
+    ]
   },
-  "rollbackPerformed": false
+  "productionSmoke2026_12_24": {
+    "readEndpoints": {
+      "/login": "200",
+      "/learn": "200",
+      "/dashboard": "200",
+      "/api/auth/session": "200",
+      "/api/ai/status": "200",
+      "/api/health/grading": "200"
+    },
+    "invalidLogin": "401 in 1.475 s",
+    "invalidSupabaseToken": "400 invalid_token (earlier check on production)",
+    "oauthStart": "Google login click redirected to accounts.google.com/v3/signin/identifier",
+    "mentor": {
+      "status": 200,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "question": "BFS vs DFS",
+      "words": 158,
+      "containsBfs": true,
+      "containsDfs": true,
+      "totalMs": 344
+    },
+    "anonSupabaseRest": {
+      "allSensitiveTables": "200 [] with publishable key"
+    },
+    "emailDelivery": "blocked: forgot-password reports email delivery is not connected",
+    "logs": "No unresolved production server error observed in this pass; Vercel log access is not available locally."
+  },
+  "migrationsApplied": 0,
+  "productionWrites": "none",
+  "supabaseSyncStatus": "No production schema/data write during this task. Production DDL/RLS catalog inspection remains blocked without direct SQL/Management API credentials."
 }

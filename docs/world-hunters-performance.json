@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T16:19:45.535Z",
+  "generatedAt": "2026-12-24T01:59:30.868Z",
   "environment": "Local production build, local PGlite QA database, Supabase mirror disabled",
   "before": {
     "coldVisibleMs": 190.3,
@@ -53,5 +53,12 @@
   ],
   "blockers": [
     "Production realtime presence with two live sessions was not re-tested because production DB sometimes hangs for 12-30 seconds."
-  ]
+  ],
+  "finalVerification": {
+    "qaTwoAccount": "17/17 passed on local final build (presence, privacy hide/restore, live progress, search/filter/sort, pagination clamp, mobile no overflow, offline on tab close, no browser errors)",
+    "paging": "passed",
+    "load": "750 concurrent requests clean (0 errors, p95 ~6.8 s, 108-141 rps) local PGlite; 1000 concurrent requests had 236 client-side Windows loopback connection errors in the staged run while server logs showed HTTP 200 and no 5xx. A fresh direct 1000 probe succeeded 1000/1000 in ~9.3 s.",
+    "productionLoad": "not verified; no disruptive load sent to production",
+    "report": "docs/world-hunters-qa-local.json, docs/load-test-results.json"
+  }
 }

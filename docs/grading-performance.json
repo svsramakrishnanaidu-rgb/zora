@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-22T16:19:45.535Z",
-  "environment": "Local production build, Linux/Windows isolated runners described in docs/execution-isolation-report.json",
+  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "environment": "Local production build, isolated runners described in docs/execution-isolation-report.json. Live compiled runner uses the Paiza guest fallback because no local compilers or execution API keys are installed.",
   "runCodeP95Ms": {
     "TS-001": 103.9,
     "SQL-001": 23.7
@@ -21,23 +21,48 @@
     "HTML-001": 1177.6,
     "CSS-001": 1165.6
   },
-  "targets": {
-    "runCodeWarmUnder1000ms": true,
-    "checkAnswerWarmUnder2000ms": true
+  "compiledRunnerVerification": {
+    "liveRuns": [
+      {
+        "task": "C-001",
+        "endpoint": "/api/curriculum/run",
+        "status": "ok",
+        "seconds": 2.56,
+        "runner": "paiza guest"
+      },
+      {
+        "task": "JAVA-001",
+        "endpoint": "/api/curriculum/run",
+        "status": "ok",
+        "seconds": 1.75,
+        "runner": "paiza guest"
+      },
+      {
+        "task": "GO-001",
+        "endpoint": "/api/curriculum/run",
+        "status": "ok",
+        "seconds": 1.78,
+        "runner": "paiza guest"
+      },
+      {
+        "task": "C-001",
+        "endpoint": "/api/curriculum/check",
+        "status": "5/5 cases passed",
+        "seconds": 6.05,
+        "runner": "paiza guest"
+      }
+    ],
+    "localCompilers": "gcc/g++/javac/php/ruby/go/rustc/kotlinc/dotnet/csc are not installed on this host.",
+    "executionEnv": "EXECUTION_API_URL, EXECUTION_API_KEY and PAIZA_API_KEY are not set in .env.local.",
+    "limitation": "Paiza guest quota and external network latency are external limits; not verified under load or production keys."
   },
-  "correctnessEvidence": {
-    "verifyGrading": "152 checks passed, 0 failed",
-    "verifyAllTasks": "21429 assertions, 1500/1500 task audits passed, 0 failed, 1489 gradable tasks, 500 labs checked, 0 failed",
-    "verifyTsNative": "301 checks passed, 0 failed",
-    "verifySqlRemote": "8 checks passed, 0 failed",
-    "gradingAccuracy": "docs/grading-accuracy.json retained from Prompt 1: genuine runners for HTML, CSS, TS, SQL; 0 false positives and 0 false negatives."
-  },
-  "changes": [
-    "Grading logic and hidden tests were not changed or reduced.",
-    "Noncritical hunter directory sync on /api/curriculum/check moved to after()."
-  ],
-  "blockers": [
-    "Compiled-language tasks (C, C++, Java, PHP, C#, Ruby, Go, Rust, Kotlin) still need EXECUTION_API_URL or PAIZA_API_KEY for runtime grading.",
-    "HTML and CSS browser grading is about 1.27s p95 locally, under the 2s target but the slowest runtime."
-  ]
+  "regressions": {
+    "verifyGrading": "152 passed (earlier on this branch)",
+    "verifyV2": "4216 passed (earlier on this branch)",
+    "verifyRanks": "254 passed (earlier on this branch)",
+    "verifySqlRemote": "8/8 passed",
+    "verifyTsNative": "passed",
+    "verifyLabs": "not completed: timed out at 100/500 labs during this pass",
+    "verifyAllTasks": "not rerun during this pass; earlier recorded run 21429 assertions (1500 tasks, 500 labs)"
+  }
 }

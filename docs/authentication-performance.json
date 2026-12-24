@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-22T16:19:45.535Z",
-  "environment": "Local production build, Chromium headless and HTTP timing",
+  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "environment": "Local production build (next start) on Windows with PGlite QA DB and Chromium headless for browser timings; production timings are single curl samples against Vercel serverless.",
   "targetsMs": {
     "buttonFeedback": 100,
     "sessionValidationP95": 300,
@@ -20,31 +20,73 @@
     "registration": 95.3,
     "logoutP95": 19.7,
     "sessionValidationP95": 7.8,
-    "buttonFeedback": 81,
-    "loginToAccountPage": 498
+    "buttonFeedback": 56,
+    "loginToAccountMs": 306,
+    "presetSaveMs": 173
   },
-  "targetResults": {
-    "buttonFeedbackUnder100ms": true,
-    "sessionValidationUnder300ms": true,
-    "emailLoginUnder1200ms": true,
-    "registrationUnder1800ms": true,
-    "logoutUnder500ms": true,
-    "oauthCallback": "not_measured_live_provider"
+  "finalRuntimeVerification": {
+    "report": "docs/runtime-performance-verification.json",
+    "passed": true,
+    "checks": {
+      "guest_dashboard_rendered": true,
+      "guest_footer_local_text": true,
+      "guest_single_progress_request": true,
+      "guest_no_customization_request": true,
+      "guest_no_console_errors": true,
+      "login_button_feedback_under_100ms": true,
+      "login_navigates_to_account": true,
+      "login_bootstrap_single_progress": true,
+      "login_no_customization_request": true,
+      "account_sync_after_login_without_reload": true,
+      "lazy_chat_opens": true,
+      "lazy_command_palette_opens": true,
+      "lazy_customizer_opens": true,
+      "preset_save_single_put": true,
+      "preset_save_no_stuck_saving": true,
+      "preset_save_no_stuck_busy": true,
+      "preset_persisted_to_database": true,
+      "preset_banner_after_reload": true,
+      "no_console_errors": true
+    },
+    "errors": []
   },
-  "optimizations": [
-    "Single GET /api/progress bootstrap after login instead of a second /api/profile/customization request.",
-    "Account changes dispatch zora:account-changed so the app updates without a full reload.",
-    "Progress and curriculum routes move directory mirror sync to after().",
-    "PATCH /api/me runs profile upsert and user update in parallel and moves sync to after().",
-    "Login/register button shows immediate feedback (measured 81ms in Chromium MutationObserver timing)."
-  ],
-  "regressionEvidence": {
-    "runtimeVerification": "docs/runtime-performance-verification.json 19/19 checks passed",
-    "authTests": "Local auth API checks: register 201, duplicate 400, wrong password 401, login 200, invalid token handling preserved from Prompt 1."
+  "productionSamples2026_12_24": {
+    "loginPage": {
+      "status": 200,
+      "seconds": 0.984,
+      "bytes": 19912
+    },
+    "learnPage": {
+      "status": 200,
+      "seconds": 1.26
+    },
+    "dashboardPage": {
+      "status": 200,
+      "seconds": 0.722
+    },
+    "authSession": {
+      "status": 200,
+      "seconds": 0.597
+    },
+    "invalidLogin": {
+      "status": 401,
+      "seconds": 1.475
+    },
+    "note": "Single curl samples; serverless cold start and network variance apply. No production hang was reproduced in this pass."
   },
-  "blockers": [
-    "Google and GitHub OAuth callbacks were not executed end to end against live providers.",
-    "Password reset email delivery is not connected in this environment.",
-    "Production authentication latency and intermittent 500 errors were not re-measured on production."
-  ]
+  "functionalFlowsLocal": {
+    "registerValidInvalidDuplicate": "passed",
+    "loginWrongCorrect": "passed",
+    "logoutAndSessionRevocation": "passed",
+    "forgotGenericReplyNoEnumeration": "passed",
+    "resetInvalidExpiredReusedTokens": "passed",
+    "weakPasswordRejected": "passed",
+    "validResetRevokesOldSessionAndPassword": "passed",
+    "expiredSessionCookieRejected": "passed",
+    "loginRateLimit429": "passed",
+    "validEmailVerification": "passed (307 redirect to /account?verified=1, reuse 400, login shows emailVerified true)",
+    "expiredVerifyTokenRejected": "passed",
+    "oauthStartProduction": "passed (Google click redirects to accounts.google.com)",
+    "oauthCompleteProduction": "not tested (needs real Google/GitHub account credentials)"
+  }
 }
