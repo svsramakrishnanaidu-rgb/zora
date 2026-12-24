@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "generatedAt": "2026-12-24T02:07:16.386Z",
   "project": "ZORA",
   "version": "3.0",
   "overall_status": "PARTIAL",
-  "declaration": "NOT FULLY VERIFIED AND PRODUCTION-READY: all verifiable local and production checks in this pass passed, but external blockers remain (email delivery, production RLS/DDL catalog access, live OAuth completion, compiled runner quota, production desktop Lighthouse target).",
+  "declaration": "NOT FULLY VERIFIED AND PRODUCTION-READY: local and production application checks and production Supabase RLS/migration checks passed, but external blockers remain (email delivery, live OAuth completion, compiled runner quota, production desktop Lighthouse target, production load capacity, some heavy test suites).",
   "audit": {
     "total_issues_discovered": "21 documented in this audit and prior reports (16 prior defects in old report + 5 new confirmed in this pass)",
-    "issues_resolved_in_this_pass": 6,
+    "issues_resolved_in_this_pass": 7,
     "new_issues": [
       {
         "id": "AI-01",
@@ -57,6 +57,17 @@
         "fix": "Restored alt='Hunter profile banner' for non-preview (container remains aria-hidden).",
         "files": [
           "components/profile/ProfileBanner.tsx"
+        ]
+      },
+      {
+        "id": "DB-01",
+        "issue": "Production Supabase RLS/DDL catalog was not previously inspected.",
+        "rootCause": "No direct SQL access was used before; only REST probes were run.",
+        "fix": "Used connected Supabase read-only catalog queries: confirmed 9 applied migrations, 42/42 public tables with RLS enabled, hunter_directory and realtime presence policies, service-role-only world_hunters_page execute, and hunter_directory in supabase_realtime publication. No schema change was pending.",
+        "files": [
+          "docs/supabase-verification.json",
+          "docs/security-verification.json",
+          "docs/database-performance.json"
         ]
       }
     ],
@@ -187,9 +198,10 @@
     "productionAuthSessionSeconds": 0.597,
     "productionHangs": "none reproduced in this pass",
     "anonRest": "all six sensitive tables returned [] with publishable key",
-    "rlsDdlCatalog": "blocked: no production SQL/Management API credentials",
+    "rlsDdlCatalog": "verified: 42/42 public tables have RLS enabled, 9 migrations applied, no pending migration, policies and function privileges confirmed",
     "migrationsApplied": 0,
-    "report": "docs/database-performance.json"
+    "report": "docs/database-performance.json",
+    "productionCatalog": "docs/supabase-verification.json"
   },
   "authentication": {
     "local": "all listed flows passed; valid email verification passed; rate limit 429; reset/old-session revocation passed",
@@ -209,9 +221,8 @@
     "report": "docs/world-hunters-performance.json"
   },
   "security": {
-    "summary": "secrets not tracked; npm audit 0 vulnerabilities; security headers present; anon API/REST do not expose user data; auth rate limits; execution isolation; CSP allows unsafe-inline/unsafe-eval as known hardening opportunity",
+    "summary": "secrets not tracked; npm audit 0 vulnerabilities; security headers present; anon API/REST do not expose user data; production Supabase 42/42 tables RLS enabled; auth rate limits; execution isolation; CSP allows unsafe-inline/unsafe-eval as known hardening opportunity",
     "open": [
-      "production RLS/DDL catalog not inspectable",
       "credential rotation not performed",
       "email delivery not connected"
     ],
@@ -265,12 +276,12 @@
     "github_commit_url": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/f84c041f3db4bd665debc68fdd9fb978833f74de",
     "vercel_deployment_url": "https://vercel.com/svsramakrishnanaidu-rgb/zora/5iXTvztnQcSRdxKsEh6qTXUAdHkb",
     "vercel_commit_status": "success",
-    "supabase_sync_status": "no production writes or migrations; production DDL/RLS catalog verification blocked",
+    "supabase_sync_status": "Verified in sync: 9 migrations applied, 42/42 public tables have RLS enabled, World Hunters policies and function verified; no production writes or migrations were made.",
     "report": "docs/deployment-verification.json"
   },
   "remaining_blockers": [
+    "Supabase production catalog verified in sync: 9 migrations applied, 42/42 public tables have RLS enabled, World Hunters policies/function/realtime publication verified. No pending schema update.",
     "Email delivery is not connected in production: forgot-password returns an emailNotice and verification links are hidden, so real password-reset/verification email delivery is not verified and users cannot receive reset links.",
-    "Production Supabase direct DDL/RLS catalog inspection is blocked (no Management API/SQL credentials). Anonymous REST returns no rows, but RLS policies and migration history cannot be confirmed.",
     "Live OAuth completion (Google/GitHub) is not tested because it requires real provider credentials; start redirect and invalid callback state were verified.",
     "Compiled-language runner relies on Paiza guest fallback; no local compilers or production EXECUTION_API keys; guest quota and throughput remain external limits.",
     "Production desktop Lighthouse missed the 95+ target on /learn (91) and /dashboard (91) with LCP ~2.05-2.16 s; local desktop passed 95-97 and production mobile passed 99-100.",
@@ -296,6 +307,7 @@
     "load_test_results": "docs/load-test-results.json",
     "deployment_verification": "docs/deployment-verification.json",
     "final_production_report": "docs/final-production-report.json",
-    "ai_evaluation": "docs/ai-evaluation.json"
+    "ai_evaluation": "docs/ai-evaluation.json",
+    "supabase_verification": "docs/supabase-verification.json"
   }
 }

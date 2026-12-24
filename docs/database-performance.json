@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "generatedAt": "2026-12-24T02:07:16.386Z",
   "environment": "Local production build with local PGlite QA database; production checks use Vercel endpoints and Supabase REST with no direct SQL access.",
   "optimization": {
     "change": "Added currentSessionWithProfile() in lib/auth/session.ts. It loads session, user and profile in one joined query via getTableColumns; /api/me GET uses it instead of separate queries.",
@@ -54,12 +54,17 @@
       "hunter_profiles": "200 []",
       "learner_progress": "200 []"
     },
-    "catalogInspection": "blocked: no Management API or direct SQL credentials locally"
+    "catalogInspection": "verified: 42 public tables, 42/42 RLS enabled, migrations applied, policies and function privileges inspected via read-only catalog queries"
   },
   "safety": {
     "destructiveActions": "none",
     "productionWrites": "none",
     "migrationsApplied": 0,
-    "rls": "App tables migrations/0000-0006 do not define RLS; authorization is enforced in server routes. Supabase catalog policies could not be inspected (blocked). The world_hunters migration file defines RLS for hunter_directory. Anonymous REST returned no rows for sensitive tables."
+    "rls": "Verified in production: all 42 public tables have RLS enabled; hunter_directory read policy is authenticated + visible + not disabled; realtime.messages presence policies exist; world_hunters_page execute is service_role only; migrations 0000-0006, world_hunters and enable_rls_public_tables are recorded as applied."
+  },
+  "productionMigrationHistory": {
+    "applied": 9,
+    "pending": [],
+    "report": "docs/supabase-verification.json"
   }
 }

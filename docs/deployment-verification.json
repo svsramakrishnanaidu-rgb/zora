@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "generatedAt": "2026-12-24T02:07:16.386Z",
   "status": "verified_for_application_commit_with_open_external_blockers",
   "repository": "https://github.com/svsramakrishnanaidu-rgb/zora",
   "productionUrl": "https://zora-snowy.vercel.app",
@@ -80,12 +80,14 @@
       "totalMs": 344
     },
     "anonSupabaseRest": {
-      "allSensitiveTables": "200 [] with publishable key"
+      "allSensitiveTables": "200 [] with publishable key",
+      "catalogVerified": "42 tables, 42/42 RLS enabled, 9 migrations applied via read-only queries"
     },
     "emailDelivery": "blocked: forgot-password reports email delivery is not connected",
     "logs": "No unresolved production server error observed in this pass; Vercel log access is not available locally."
   },
   "migrationsApplied": 0,
   "productionWrites": "none",
-  "supabaseSyncStatus": "No production schema/data write during this task. Production DDL/RLS catalog inspection remains blocked without direct SQL/Management API credentials."
+  "supabaseSyncStatus": "Verified in sync: 9 migrations applied, 42/42 public tables have RLS enabled, hunter_directory/realtime policies and world_hunters_page function privileges confirmed; no schema change was pending and no production writes or migrations were made in this pass.",
+  "supabaseVerificationReport": "docs/supabase-verification.json"
 }

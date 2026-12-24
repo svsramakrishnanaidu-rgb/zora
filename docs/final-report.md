@@ -91,8 +91,8 @@ Measured with `scripts/lighthouse.ts`, 2 runs per route, median shown. Local = p
 - Local `/api/me` load reached 231-252 rps with 0 errors across 250-1000 concurrency; no production writes or migrations were made.
 - Production auth session read works in about 0.60 s. No 12-30 s hang was reproduced.
 - Anonymous Supabase REST probes with the publishable key returned `200 []` for `users`, `sessions`, `profiles`, `auth_tokens`, `hunter_profiles` and `learner_progress`.
-- Direct production DDL/RLS catalog inspection remains blocked (no Management API or SQL credentials). App migrations `0000`-`0006` do not add RLS to app tables; authorization is enforced in server routes. `supabase/migrations/20261220000000_world_hunters.sql` defines RLS for `hunter_directory`.
-- Report: `docs/database-performance.json`.
+- Production Supabase catalog verified through connected read-only queries: 9 migrations are applied (including `enable_rls_public_tables`), all 42 public tables have RLS enabled (42/42), `hunter_directory` has the authenticated read policy for visible and non-disabled rows, `realtime.messages` has the two World Hunters presence policies, `world_hunters_page` is security definer with execute only for `service_role`, and `hunter_directory` is in the `supabase_realtime` publication. No schema update was pending and no production writes or migrations were made.
+- Reports: `docs/database-performance.json`, `docs/supabase-verification.json`.
 
 ## 10. Security findings
 
@@ -103,8 +103,9 @@ Measured with `scripts/lighthouse.ts`, 2 runs per route, median shown. Local = p
 - CSP still allows `'unsafe-inline'` and `'unsafe-eval'` for Next.js inline scripts and the local code runner. This is a known hardening item, not a confirmed vulnerability.
 - Auth tests passed: register valid/invalid/duplicate, login wrong/correct, logout and session revocation, generic forgot reply, invalid/expired/reused reset tokens, weak password rejection, valid reset revoking old sessions and password, expired cookie rejection, login rate limit 429, valid email verification (307 redirect, reuse 400, `emailVerified=true`), expired verify token rejection.
 - Production OAuth start: clicking Google redirects to `accounts.google.com`. Complete login was not tested (needs real provider credentials).
-- Open items: production RLS/DDL catalog verification, credential rotation for pre-existing keys, and email delivery.
-- Report: `docs/security-verification.json`.
+- Production RLS/DDL verification is now complete: 42/42 public tables have RLS enabled; migrations and policies match the repository.
+- Open items: credential rotation for pre-existing keys and email delivery.
+- Reports: `docs/security-verification.json`, `docs/supabase-verification.json`.
 
 ## 11. Mobile compatibility
 
@@ -176,20 +177,20 @@ Not completed:
 ## 16. Remaining unresolved problems and blockers
 
 1. **Email delivery is not connected in production.** Forgot-password returns `emailNotice: "Email delivery is not connected yet."`; verification links are hidden in production. Users cannot receive reset or verification emails.
-2. **Production Supabase DDL/RLS catalog access is blocked.** No Management API or SQL credentials locally, so RLS policies and migration history cannot be confirmed. Anonymous REST exposes no rows.
-3. **Live OAuth completion needs real Google/GitHub credentials.** Start redirect and invalid callback state are verified.
-4. **Compiled-language runner depends on Paiza guest fallback.** No local compilers or production execution API keys; quota and throughput are external limits.
-5. **Production desktop Lighthouse 95+ is unmet on `/learn` (91) and `/dashboard` (91).** Local desktop passed 95+; production mobile passed 99-100.
-6. **Production load capacity is not verified.** Only local single-process PGlite tests were run.
-7. **Some heavy verification suites were not completed:** `verify-labs` timed out at 100/500; `verify-all-tasks` and `verify-languages` were not rerun in this pass.
-8. **No real Android/iOS device testing.**
-9. **CSP hardening:** `'unsafe-inline'` and `'unsafe-eval'` remain for Next.js and the local runner.
-10. **Credential rotation** for pre-existing AI and Supabase keys needs the account owner.
+2. **Live OAuth completion needs real Google/GitHub credentials.** Start redirect and invalid callback state are verified.
+3. **Compiled-language runner depends on Paiza guest fallback.** No local compilers or production execution API keys; quota and throughput are external limits.
+4. **Production desktop Lighthouse 95+ is unmet on `/learn` (91) and `/dashboard` (91).** Local desktop passed 95+; production mobile passed 99-100.
+5. **Production load capacity is not verified.** Only local single-process PGlite tests were run.
+6. **Some heavy verification suites were not completed:** `verify-labs` timed out at 100/500; `verify-all-tasks` and `verify-languages` were not rerun in this pass.
+7. **No real Android/iOS device testing.**
+8. **CSP hardening:** `'unsafe-inline'` and `'unsafe-eval'` remain for Next.js and the local runner.
+9. **Credential rotation** for pre-existing AI and Supabase keys needs the account owner.
+
+Production Supabase is **verified in sync**: 9 migrations applied, 42/42 public tables have RLS enabled, World Hunters policies/function/realtime publication verified, and no pending schema update. See `docs/supabase-verification.json`.
 
 ## 17. Reasons for remaining blockers
 
 - Email provider credentials and a verified sending domain do not exist in the repository or local env.
-- Production SQL access is not configured; the Supabase service-role REST key cannot read the `pg_policies` catalog through the data API.
 - OAuth completion requires a real user account and consent at Google/GitHub; automated login cannot bypass consent.
 - Paiza guest access has no production key and external quotas; local compilers are absent.
 - Production desktop LCP is about 2.05-2.16 s versus about 1.22-1.29 s locally; likely Vercel network/serverless variation. Reaching 95+ may need an edge/CDN cache or further LCP reduction.

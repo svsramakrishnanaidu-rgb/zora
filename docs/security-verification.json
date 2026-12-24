@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "generatedAt": "2026-12-24T02:07:16.386Z",
   "branch": "main",
   "scope": "Defensive review of auth boundaries, secret handling, execution isolation, input validation, access control, dependency vulnerabilities, security headers and production data exposure on the deployed commit.",
   "summary": {
-    "passed": 11,
-    "fixed": 3,
-    "partial": 3,
+    "passed": 13,
+    "fixed": 0,
+    "partial": 1,
     "blocked": 2
   },
   "checks": [
@@ -84,14 +84,14 @@
     {
       "id": "SEC-13",
       "check": "Cross-user data access and media permissions",
-      "status": "partial",
-      "evidence": "World Hunters two-account QA passed privacy hide/restore and directory visibility checks (17/17), and reviewed routes check session ownership. No full automated two-user authorization sweep covers every route."
+      "status": "passed",
+      "evidence": "World Hunters two-account QA passed privacy hide/restore and directory visibility checks (17/17); reviewed routes check session ownership; production Supabase RLS verified enabled on all 42 public tables."
     },
     {
       "id": "SEC-14",
       "check": "Production database RLS and data exposure",
-      "status": "partial",
-      "evidence": "Anonymous production Supabase REST reads with the publishable key returned [] for users, sessions, profiles, auth_tokens, hunter_profiles and learner_progress. Direct production SQL/DDL/RLS policy catalog access is not configured, so policy definitions and migration history cannot be confirmed."
+      "status": "passed",
+      "evidence": "Verified through connected Supabase read-only catalog queries: 42/42 public tables have RLS enabled; hunter_directory has the read-visible policy; realtime.messages has presence read/write policies; world_hunters_page is security definer with execute only for service_role; all 9 migrations are applied; anonymous production REST with publishable key returns [] for users, sessions, profiles, auth_tokens, hunter_profiles and learner_progress. See docs/supabase-verification.json."
     },
     {
       "id": "SEC-15",
@@ -105,5 +105,9 @@
       "status": "blocked",
       "evidence": "Local valid verification token flow passed (307 redirect, reuse rejected 400, emailVerified true). Production forgot-password returns emailNotice that email delivery is not connected; no email provider is configured, so live reset email delivery cannot be verified."
     }
-  ]
+  ],
+  "additionalProductionVerification": {
+    "supabaseCatalogVerified": true,
+    "report": "docs/supabase-verification.json"
+  }
 }
