@@ -4,6 +4,7 @@
  * Usage: bun scripts/verify-quests.ts
  */
 import { QUESTS } from "../lib/quests";
+import { QUEST_META } from "../lib/quests/meta";
 
 type Fn = (...args: unknown[]) => unknown;
 
@@ -301,6 +302,24 @@ function stable(value: unknown): string {
 }
 
 let failures = 0;
+
+const metaMatches =
+  QUEST_META.length === QUESTS.length &&
+  QUESTS.every((quest, index) => {
+    const meta = QUEST_META[index];
+    return (
+      meta.id === quest.id &&
+      meta.path === quest.path &&
+      meta.world === quest.world &&
+      meta.index === quest.index &&
+      meta.xp === quest.xp &&
+      meta.boss === Boolean(quest.boss)
+    );
+  });
+if (!metaMatches) {
+  console.error("FAIL lib/quests/meta.ts is out of sync with lib/quests");
+  failures += 1;
+}
 
 for (const quest of QUESTS) {
   if (quest.kind !== "code") continue;

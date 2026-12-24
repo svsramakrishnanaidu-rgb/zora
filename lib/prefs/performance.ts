@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 const KEY = "zora.perf.v1";
 
@@ -210,18 +210,15 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-let version = 0;
 export function usePerformancePrefs(): { prefs: PerfPrefs; resolved: Resolved } {
-  const snapshot = useSyncExternalStore(subscribe, () => version, () => 0);
+  const [snapshot, setSnapshot] = useState(() => ({ prefs, resolved }));
   useEffect(() => {
-    const bump = () => {
-      version += 1;
-    };
-    listeners.add(bump);
+    const update = () => setSnapshot({ prefs, resolved });
+    listeners.add(update);
+    update();
     return () => {
-      listeners.delete(bump);
+      listeners.delete(update);
     };
   }, []);
-  void snapshot;
-  return { prefs, resolved };
+  return snapshot;
 }

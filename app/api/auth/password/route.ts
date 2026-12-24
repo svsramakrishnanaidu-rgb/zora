@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { authTokens, sessions, users } from "@/lib/db/schema";
@@ -5,6 +6,7 @@ import { checkPassword, hashPassword } from "@/lib/auth/password";
 import { emailIsValid, hashToken, minutesFromNow, newToken, normalizeEmail } from "@/lib/auth/tokens";
 import { badRequest, json, readJson, route, tooMany } from "@/lib/http";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { appOrigin, emailConfigured, sendEmail } from "@/lib/email";
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -32,6 +34,7 @@ export const POST = route(async (request) => {
 
     const rows = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
     let resetUrl: string | undefined;
+    const configured = emailConfigured();
     if (rows[0]) {
       const token = newToken();
       await db.insert(authTokens).values({
@@ -40,15 +43,31 @@ export const POST = route(async (request) => {
         tokenHash: hashToken(token),
         expiresAt: minutesFromNow(30),
       });
-      if (process.env.NODE_ENV !== "production") resetUrl = `/reset?token=${token}`;
-      log("info", "password_reset_requested", { userId: rows[0].id });
+      const resetLink = `${appOrigin(request)}/reset?token=${encodeURIComponent(token)}`;
+      if (configured) {
+        // Send after the reply so request timing does not reveal whether an account exists.
+        after(async () => {
+          const sent = await sendEmail({
+            to: email,
+            subject: "Reset your zora password",
+            text: `Reset your password: ${resetLink}\n\nThis link expires in 30 minutes and works once. If you did not ask for this, ignore this email.`,
+            html: `<p>Reset your password:</p><p><a href="${resetLink}">Choose a new password</a></p><p>This link expires in 30 minutes and works once. If you did not ask for this, ignore this email.</p>`,
+          });
+          log("info", "password_reset_email", { userId: rows[0].id, emailSent: sent.ok });
+        });
+      } else if (process.env.NODE_ENV !== "production") {
+        resetUrl = `/reset?token=${token}`;
+      }
+      log("info", "password_reset_requested", { userId: rows[0].id, emailConfigured: configured });
     }
     // Always the same reply, so the endpoint cannot reveal which emails exist.
     return json(200, {
       ok: true,
-      message: "If that email has an account, a reset link was created.",
+      message: configured
+        ? "If that email has an account, a reset link is on its way."
+        : "If that email has an account, a reset link was created.",
       resetUrl,
-      emailNotice: "Email delivery is not connected yet.",
+      emailNotice: configured ? "Check the inbox for that address." : "Email delivery is not connected yet.",
     });
   }
 
@@ -75,10 +94,13 @@ export const POST = route(async (request) => {
     if (!row) throw badRequest("This reset link expired or was already used.", "bad_token");
 
     const hash = await hashPassword(password);
-    await db.update(users).set({ passwordHash: hash, updatedAt: new Date() }).where(eq(users.id, row.userId));
-    await db.update(authTokens).set({ usedAt: new Date() }).where(eq(authTokens.id, row.id));
-    // Every old session stops working after a password reset.
-    await db.update(sessions).set({ revokedAt: new Date() }).where(eq(sessions.userId, row.userId));
+    const now = new Date();
+    await Promise.all([
+      db.update(users).set({ passwordHash: hash, updatedAt: now }).where(eq(users.id, row.userId)),
+      db.update(authTokens).set({ usedAt: now }).where(eq(authTokens.id, row.id)),
+      // Every old session stops working after a password reset.
+      db.update(sessions).set({ revokedAt: now }).where(eq(sessions.userId, row.userId)),
+    ]);
     log("info", "password_reset_done", { userId: row.userId });
     return json(200, { ok: true, message: "Password changed. Please sign in." });
   }

@@ -109,9 +109,7 @@ export function listTrackMeta() {
   }));
 }
 
-export function getTrackTasks(trackId: string) {
-  const track = tracks.find((t) => t.id === trackId);
-  if (!track) return null;
+function buildTrackTasks(track: TrackRecord) {
   return {
     id: track.id,
     language: track.language,
@@ -125,6 +123,19 @@ export function getTrackTasks(trackId: string) {
       kind: task.kind ?? "program",
     })),
   };
+}
+
+const trackTasksCache = new Map<string, ReturnType<typeof buildTrackTasks>>();
+
+/** Static catalog view; built once per track and reused across requests. */
+export function getTrackTasks(trackId: string) {
+  const cached = trackTasksCache.get(trackId);
+  if (cached) return cached;
+  const track = tracks.find((t) => t.id === trackId);
+  if (!track) return null;
+  const view = buildTrackTasks(track);
+  trackTasksCache.set(trackId, view);
+  return view;
 }
 
 export function getTrackTask(trackId: string, n: number) {
@@ -168,7 +179,7 @@ export function getLab(n: number) {
   return { kind: "lab" as const, total: labs.length, lab };
 }
 
-export function getCatalogSummary() {
+function buildCatalogSummary() {
   return {
     tracks: listTrackMeta().map((t) => ({ id: t.id, language: t.language, path: t.path, focus: t.focus, total: t.total })),
     projects: projects.map((p) => ({
@@ -199,4 +210,12 @@ export function getCatalogSummary() {
       featureName: l.featureName,
     })),
   };
+}
+
+let catalogSummaryCache: ReturnType<typeof buildCatalogSummary> | null = null;
+
+/** Catalog metadata is static; build the summary once per server process. */
+export function getCatalogSummary() {
+  if (!catalogSummaryCache) catalogSummaryCache = buildCatalogSummary();
+  return catalogSummaryCache;
 }

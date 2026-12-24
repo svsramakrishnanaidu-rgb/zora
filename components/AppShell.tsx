@@ -58,9 +58,9 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
 
   const v2Info = levelInfo(progress.v2);
   const theme = progress.settings.theme ?? "dark";
-  // The dashboard banner is the main paint there, so the small launcher art
-  // must not compete with it for bandwidth.
-  const launcherPriority = pathname.startsWith("/dashboard") ? "low" : "high";
+  // On the dashboard the banner is the largest paint; elsewhere the launcher
+  // art is the largest paint, so it loads with high priority there.
+  const launcherPriority = pathname.startsWith("/dashboard") || pathname.startsWith("/mentor") ? "low" : "high";
 
   useEffect(() => {
     hydratePrefs();
@@ -111,6 +111,7 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
       if (event.key === "Escape") {
         setZeoOpen(false);
         setMobileOpen(false);
+        setPaletteOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -163,7 +164,9 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
 
   return (
     <div className="min-h-dvh bg-[#0D101E]">
-      <link rel="preload" href={ZEO_LAUNCHER_ART} as="image" type="image/avif" fetchPriority={launcherPriority} />
+      {pathname.startsWith("/mentor") ? null : (
+        <link rel="preload" href={ZEO_LAUNCHER_ART} as="image" type="image/avif" fetchPriority={launcherPriority} />
+      )}
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:rounded-xl focus:border focus:border-[#BB86FC] focus:bg-[#191D30] focus:px-3 focus:py-2 focus:text-sm focus:text-ink"

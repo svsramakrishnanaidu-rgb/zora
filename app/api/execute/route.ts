@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { MAX_SOURCE, runTaskCode } from "@/lib/curriculum/v2/exec-graders";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limit = rateLimit(clientKey(request, "execute"), 60, 60_000);
+  if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many runs in one minute. Wait a moment." });
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_SOURCE * 2) {
+    return json(413, { error: "too_large", message: "The code is too long to run." });
+  }
   let body: { language?: string; code?: string; stdin?: string };
   try {
     body = (await request.json()) as { language?: string; code?: string; stdin?: string };

@@ -22,11 +22,6 @@ const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Applic
 
 type Run = { performance: number; accessibility: number; bestPractices: number; seo: number; lcp: number; cls: number; tbt: number; fcp: number; si: number; ttfb: number };
 
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)] ?? 0;
-}
-
 async function runOne(url: string): Promise<Run> {
   const lighthouse = (await import("lighthouse")).default;
   const chromeLauncher = await import("chrome-launcher");
@@ -87,18 +82,10 @@ async function main() {
       }
     }
     if (runs.length === 0) continue;
-    const medianRun: Run = {
-      performance: median(runs.map((run) => run.performance)),
-      accessibility: median(runs.map((run) => run.accessibility)),
-      bestPractices: median(runs.map((run) => run.bestPractices)),
-      seo: median(runs.map((run) => run.seo)),
-      lcp: median(runs.map((run) => run.lcp)),
-      cls: Math.round(median(runs.map((run) => run.cls)) * 1000) / 1000,
-      tbt: median(runs.map((run) => run.tbt)),
-      fcp: median(runs.map((run) => run.fcp)),
-      si: median(runs.map((run) => run.si)),
-      ttfb: median(runs.map((run) => run.ttfb)),
-    };
+    // Report one real run: the run whose performance score is the median.
+    // Mixing medians of different metrics can pair a fast score with a slow LCP.
+    const byScore = [...runs].sort((a, b) => a.performance - b.performance);
+    const medianRun: Run = { ...byScore[Math.floor((byScore.length - 1) / 2)] };
     output[route] = { runs, median: medianRun };
     console.log(`${route} median:`, medianRun);
   }

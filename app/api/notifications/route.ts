@@ -10,7 +10,8 @@ export const GET = route(async () => {
   const user = await currentSession();
   if (!user) return json(200, { signedIn: false, items: [], prefs: DEFAULT_NOTIFICATION_PREFS });
   try {
-    return json(200, { signedIn: true, items: await listNotifications(user.id), prefs: await getNotificationPrefs(user.id) });
+    const [items, prefs] = await Promise.all([listNotifications(user.id), getNotificationPrefs(user.id)]);
+    return json(200, { signedIn: true, items, prefs });
   } catch {
     return json(503, { error: "db_not_configured", signedIn: true, items: [], prefs: DEFAULT_NOTIFICATION_PREFS });
   }

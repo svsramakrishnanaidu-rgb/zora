@@ -156,7 +156,12 @@ export function recordUsage(promptChars: number, replyChars: number): void {
 
 type CacheEntry = { text: string; at: number; hits: number };
 
-const cacheStore = globalThis as typeof globalThis & { __zeoCache?: Map<string, CacheEntry> };
+const cacheStore = globalThis as typeof globalThis & { __zeoCache?: Map<string, CacheEntry>; __zeoCacheStats?: { hits: number; lookups: number } };
+
+function cacheCounters() {
+  if (!cacheStore.__zeoCacheStats) cacheStore.__zeoCacheStats = { hits: 0, lookups: 0 };
+  return cacheStore.__zeoCacheStats;
+}
 
 function cache(): Map<string, CacheEntry> {
   if (!cacheStore.__zeoCache) cacheStore.__zeoCache = new Map();
@@ -167,7 +172,8 @@ export function cacheStats() {
   const now = Date.now();
   let live = 0;
   for (const entry of cache().values()) if (now - entry.at < 10 * 60_000) live += 1;
-  return { entries: cache().size, live, limit: 80 };
+  const counters = cacheCounters();
+  return { entries: cache().size, live, limit: 80, hits: counters.hits, lookups: counters.lookups };
 }
 
 export function cacheKey(parts: string[]): string {
@@ -181,8 +187,10 @@ export function cacheKey(parts: string[]): string {
 }
 
 export function cacheGet(key: string): string | null {
+  cacheCounters().lookups += 1;
   const entry = cache().get(key);
   if (!entry) return null;
+  cacheCounters().hits += 1;
   if (Date.now() - entry.at > 10 * 60_000) {
     cache().delete(key);
     return null;

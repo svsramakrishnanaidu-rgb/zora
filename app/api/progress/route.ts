@@ -1,10 +1,10 @@
 import { after, NextResponse } from "next/server";
-import { currentSession } from "@/lib/auth/session";
+import { currentSession, currentSessionWithProgress } from "@/lib/auth/session";
 import { dbConfigured } from "@/lib/db";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { loadAccountV2, saveAccountV2 } from "@/lib/curriculum/v2/progress-server";
+import { saveAccountV2 } from "@/lib/curriculum/v2/progress-server";
 import { normalizeV2 } from "@/lib/curriculum/v2/engine";
-import { getProfileConfigForUser } from "@/lib/profile/server";
+import { normalizeProfileConfig } from "@/lib/profile-config";
 import { syncHunterToDirectory } from "@/lib/world-hunters/server";
 
 export const runtime = "nodejs";
@@ -18,13 +18,14 @@ function reply(body: unknown, status = 200) {
 
 /** Returns the signed-in learner's stored v2 state, or signedIn:false. */
 export async function GET() {
-  const user = await currentSession();
-  if (!user) {
+  // One request and one joined query bootstrap progress and appearance for the client shell.
+  const session = await currentSessionWithProgress();
+  if (!session) {
     return reply({ configured: dbConfigured(), signedIn: false, userId: null, v2: null, appearance: null });
   }
-  // One request bootstraps progress and appearance for the whole client shell.
-  const [state, appearance] = await Promise.all([loadAccountV2(user.id), getProfileConfigForUser(user.id)]);
-  return reply({ configured: true, signedIn: true, userId: user.id, v2: state, appearance });
+  const state = session.progress ? normalizeV2(session.progress) : null;
+  const appearance = normalizeProfileConfig(session.appearance);
+  return reply({ configured: true, signedIn: true, userId: session.user.id, v2: state, appearance });
 }
 
 /** Merges the client snapshot into the account state and returns the merged copy. */

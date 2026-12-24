@@ -45,7 +45,7 @@ export function ResetForm({ token }: { token: string }) {
           <Badge tone={token ? "mint" : "gold"}>{token ? "New password" : "Password help"}</Badge>
           <h1 className="heading-5 mt-3">{token ? "Choose a new password" : "Reset your password"}</h1>
           <p className="body-6 mt-1 text-muted">
-            {token ? "This link works once and expires in 30 minutes." : "We create a reset link for the address on your account."}
+            {token ? "This link works once and expires in 30 minutes." : "We send a reset link to the address on your account."}
           </p>
 
           {error ? (
@@ -98,7 +98,7 @@ export function ResetForm({ token }: { token: string }) {
               </div>
             )}
             <Button type="submit" size="md" disabled={busy} className="w-full">
-              {busy ? "Working…" : token ? "Save new password" : "Create reset link"}
+              {busy ? "Working…" : token ? "Save new password" : "Send reset link"}
             </Button>
           </form>
 

@@ -1,3 +1,5 @@
+import { availableParallelism } from "node:os";
+
 /**
  * In-process metrics for the admin performance dashboard.
  * Values are real samples taken in this server process. Nothing is invented.
@@ -89,11 +91,11 @@ export type MetricsSnapshot = {
   };
   db: { overall: Aggregate; byLabel: { label: string; stats: Aggregate }[] };
   errors: ErrorSample[];
-  cache: { entries: number; live: number; limit: number; hitRate: number };
+  cache: { entries: number; live: number; limit: number; lookups: number; hitRate: number };
   connections: { activeAiStreams: number };
 };
 
-export function metricsSnapshot(extra: { cache?: { entries: number; live: number; limit: number }; activeStreams?: number } = {}): MetricsSnapshot {
+export function metricsSnapshot(extra: { cache?: { entries: number; live: number; limit: number; hits?: number; lookups?: number }; activeStreams?: number } = {}): MetricsSnapshot {
   const data = store();
   const memory = process.memoryUsage();
   const cpu = process.cpuUsage();
@@ -136,8 +138,8 @@ export function metricsSnapshot(extra: { cache?: { entries: number; live: number
     dbByLabel.set(row.label, list);
   }
 
-  const hits = extra.cache?.entries ?? 0;
-  const requests = Math.max(data.routes.length, 1);
+  const hits = extra.cache?.hits ?? 0;
+  const lookups = extra.cache?.lookups ?? 0;
 
   return {
     startedAt: new Date(data.startedAt).toISOString(),
@@ -149,7 +151,7 @@ export function metricsSnapshot(extra: { cache?: { entries: number; live: number
       externalMb: Math.round(memory.external / 1048576),
       cpuUserMs: Math.round(cpu.user / 1000),
       cpuSystemMs: Math.round(cpu.system / 1000),
-      cores: typeof navigator === "undefined" ? 0 : 0,
+      cores: availableParallelism(),
     },
     routes: {
       overall: aggregate(routeValues, routeErrors),
@@ -176,10 +178,11 @@ export function metricsSnapshot(extra: { cache?: { entries: number; live: number
     },
     errors: [...data.errors].reverse().slice(0, 20),
     cache: {
-      entries: hits,
+      entries: extra.cache?.entries ?? 0,
       live: extra.cache?.live ?? 0,
       limit: extra.cache?.limit ?? 0,
-      hitRate: Math.round((hits / requests) * 1000) / 10,
+      lookups,
+      hitRate: lookups > 0 ? Math.round((hits / lookups) * 1000) / 10 : 0,
     },
     connections: { activeAiStreams: extra.activeStreams ?? 0 },
   };

@@ -8,6 +8,7 @@ import { checkPassword, hashPassword } from "@/lib/auth/password";
 import { emailIsValid, hashToken, minutesFromNow, newToken, normalizeEmail } from "@/lib/auth/tokens";
 import { badRequest, json, readJson, route, tooMany } from "@/lib/http";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { appOrigin, emailConfigured, sendEmail } from "@/lib/email";
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -63,18 +64,18 @@ export const POST = route(async (request) => {
   }
 
   const user = inserted[0];
-  await db.insert(profiles).values({ userId: user.id, displayName: name, path });
-
   const verifyToken = newToken();
-  await db.insert(authTokens).values({
-    userId: user.id,
-    kind: "verify",
-    tokenHash: hashToken(verifyToken),
-    expiresAt: minutesFromNow(60 * 24),
-  });
-
-  await db.insert(auditLogs).values({ actorId: user.id, action: "user.register", target: user.id });
-  await createSession(user.id, request);
+  await Promise.all([
+    db.insert(profiles).values({ userId: user.id, displayName: name, path }),
+    db.insert(authTokens).values({
+      userId: user.id,
+      kind: "verify",
+      tokenHash: hashToken(verifyToken),
+      expiresAt: minutesFromNow(60 * 24),
+    }),
+    db.insert(auditLogs).values({ actorId: user.id, action: "user.register", target: user.id }),
+    createSession(user.id, request),
+  ]);
   after(async () => {
     try {
       await syncHunterToDirectory(user.id);
@@ -82,12 +83,33 @@ export const POST = route(async (request) => {
       // The directory mirror is best effort.
     }
   });
-  log("info", "user_registered", { userId: user.id });
+
+  const verifyLink = `${appOrigin(request)}/api/auth/verify-email?token=${encodeURIComponent(verifyToken)}`;
+  let emailStatus: "sent" | "failed" | "not_configured" = "not_configured";
+  if (emailConfigured()) {
+    const sent = await sendEmail({
+      to: email,
+      subject: "Confirm your zora email",
+      text: `Confirm your email address: ${verifyLink}\n\nThis link expires in 24 hours. If you did not create an account, ignore this email.`,
+      html: `<p>Confirm your email address:</p><p><a href="${verifyLink}">Confirm email</a></p><p>This link expires in 24 hours. If you did not create an account, ignore this email.</p>`,
+    });
+    emailStatus = sent.ok ? "sent" : "failed";
+  }
+  log("info", "user_registered", { userId: user.id, emailStatus });
 
   return json(201, {
     user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerified: false },
-    // No email service is connected yet, so the link is shown only outside production.
-    verifyUrl: process.env.NODE_ENV === "production" ? undefined : `/api/auth/verify-email?token=${verifyToken}`,
-    emailNotice: "Email delivery is not connected yet. The address stays unverified until you confirm it.",
+    // A dev link is returned only when no email was sent outside production.
+    verifyUrl:
+      process.env.NODE_ENV === "production" || emailStatus === "sent"
+        ? undefined
+        : `/api/auth/verify-email?token=${verifyToken}`,
+    emailStatus,
+    emailNotice:
+      emailStatus === "sent"
+        ? "We sent a confirmation link to your email."
+        : emailStatus === "failed"
+          ? "The confirmation email could not be sent. Try again later."
+          : "Email delivery is not connected yet. The address stays unverified until you confirm it.",
   });
 });

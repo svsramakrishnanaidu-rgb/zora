@@ -61,6 +61,15 @@ export default function DashboardPage() {
 
   return (
     <AppShell wide>
+      <link
+        rel="preload"
+        as="image"
+        type="image/avif"
+        href="/assets/zora/Banners/hunter-banner-768.avif"
+        imageSrcSet="/assets/zora/Banners/hunter-banner-768.avif 768w, /assets/zora/Banners/hunter-banner-1440.avif 1440w"
+        imageSizes="(min-width: 1024px) 700px, 100vw"
+        fetchPriority="high"
+      />
       <div className="space-y-5">
         <HunterBanner />
 

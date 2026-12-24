@@ -5,9 +5,10 @@ import { AppShell } from "@/components/AppShell";
 import { Badge } from "@/components/ui";
 import { ZeoChat } from "@/components/zeo/ZeoChat";
 import { ChatResizeFrame } from "@/components/ChatResize";
-import { useProgress, nextQuest } from "@/components/ProgressProvider";
+import { useProgress } from "@/components/ProgressProvider";
 import { localize } from "@/lib/i18n";
 import { questById } from "@/lib/quests";
+import { nextQuest } from "@/lib/quests/next";
 import type { ZeoContext } from "@/lib/zeo/store";
 
 export default function MentorPage() {

@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { auditLogs, profiles, users } from "@/lib/db/schema";
 import { verifyPassword } from "@/lib/auth/password";
-import { currentSessionWithProfile, destroyCurrentSession, profileOf, requireSession } from "@/lib/auth/session";
+import { currentSessionWithProfile, destroyCurrentSession, requireSession } from "@/lib/auth/session";
 import { badRequest, json, readJson, route, unauthorized } from "@/lib/http";
 import { log } from "@/lib/log";
 import { removeHunterFromDirectory, syncHunterToDirectory } from "@/lib/world-hunters/server";
@@ -30,12 +30,13 @@ export const PATCH = route(async (request) => {
     throw badRequest("Name must be 2 to 40 characters.", "bad_name");
   }
 
-  await Promise.all([
+  const [, saved] = await Promise.all([
     db.update(users).set({ name: displayName }).where(eq(users.id, user.id)),
     db
       .insert(profiles)
       .values({ userId: user.id, displayName })
-      .onConflictDoUpdate({ target: profiles.userId, set: { displayName } }),
+      .onConflictDoUpdate({ target: profiles.userId, set: { displayName } })
+      .returning(),
   ]);
 
   after(async () => {
@@ -45,8 +46,7 @@ export const PATCH = route(async (request) => {
       // The directory mirror is best effort.
     }
   });
-  const profile = await profileOf(user.id);
-  return json(200, { ok: true, user: { ...user, name: displayName }, profile });
+  return json(200, { ok: true, user: { ...user, name: displayName }, profile: saved[0] ?? null });
 });
 
 /** Deletes the account and its rows. Requires the password to confirm. */

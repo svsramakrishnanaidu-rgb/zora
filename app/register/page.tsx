@@ -15,6 +15,7 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sendWait, setSendWait] = useState<string | null>(null);
+  const [emailState, setEmailState] = useState<{ kind: "sent" | "failed"; text: string } | null>(null);
 
   const strength = password.length === 0 ? 0 : password.length < 10 ? 1 : /[a-zA-Z]/.test(password) && /[0-9]/.test(password) ? 3 : 2;
 
@@ -28,14 +29,19 @@ export default function RegisterPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name, email, password }),
       });
-      const data = (await response.json()) as { message?: string; verifyUrl?: string };
+      const data = (await response.json()) as { message?: string; verifyUrl?: string; emailStatus?: string; emailNotice?: string };
       if (!response.ok) {
         setError(data.message ?? "Could not create the account.");
         return;
       }
       window.dispatchEvent(new Event("zora:account-changed"));
       if (data.verifyUrl) setSendWait(data.verifyUrl);
-      else router.push("/account");
+      else if (data.emailStatus === "sent" || data.emailStatus === "failed") {
+        setEmailState({
+          kind: data.emailStatus,
+          text: data.emailNotice ?? (data.emailStatus === "sent" ? "Check your email to confirm your address." : "The confirmation email could not be sent."),
+        });
+      } else router.push("/account");
     } catch {
       setError("The network did not answer. Try again.");
     } finally {
@@ -134,6 +140,17 @@ export default function RegisterPage() {
               <a href={sendWait} className="caption-2 mt-1 block break-all text-cyan underline underline-offset-2">
                 Confirm this email now (dev link)
               </a>
+            </div>
+          ) : null}
+          {emailState ? (
+            <div
+              role="status"
+              className={`mt-4 rounded-lg border p-3 ${emailState.kind === "sent" ? "border-[#1c5c38] bg-[#082417]" : "border-[#6b5620] bg-[#2a2208]"}`}
+            >
+              <p className={`caption-2 ${emailState.kind === "sent" ? "text-[#9fe0bd]" : "text-[#e8c98a]"}`}>{emailState.text}</p>
+              <Link href="/account" className="caption-2 mt-1 block text-cyan underline underline-offset-2">
+                Continue to your account
+              </Link>
             </div>
           ) : null}
 

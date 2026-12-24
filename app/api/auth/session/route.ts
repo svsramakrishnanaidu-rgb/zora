@@ -1,4 +1,4 @@
-import { currentSession, profileOf } from "@/lib/auth/session";
+import { currentSessionWithProfile } from "@/lib/auth/session";
 import { dbConfigured } from "@/lib/db";
 import { json, route } from "@/lib/http";
 
@@ -9,8 +9,9 @@ export const GET = route(async () => {
   if (!dbConfigured()) {
     return json(200, { configured: false, user: null, profile: null });
   }
-  const user = await currentSession();
-  const profile = user ? await profileOf(user.id) : null;
+  const session = await currentSessionWithProfile();
+  if (!session) return json(200, { configured: true, user: null, profile: null });
+  const { user, profile } = session;
   return json(200, {
     configured: true,
     user,

@@ -4,6 +4,7 @@ import { currentSession } from "@/lib/auth/session";
 import { dbConfigured } from "@/lib/db";
 import { recordAccountPass } from "@/lib/curriculum/v2/progress-server";
 import { syncHunterToDirectory } from "@/lib/world-hunters/server";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,7 +14,16 @@ export const maxDuration = 60;
  * Server-side Check Answer endpoint. Learner code is graded here, never in the
  * browser, so a learner cannot claim a pass by editing client code.
  */
+function unavailable(status: number, message: string) {
+  return NextResponse.json({ status: "unavailable", results: [], message }, { status, headers: { "cache-control": "no-store" } });
+}
+
 export async function POST(request: Request) {
+  const limit = rateLimit(clientKey(request, "curriculum-check"), 120, 60_000);
+  if (!limit.ok) return unavailable(429, "Too many checks in one minute. Wait a moment and press Check Answer again.");
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_SOURCE * 2 + 8000) {
+    return unavailable(413, "The code is too long to grade. Keep it below 40,000 characters.");
+  }
   let body: { taskId?: unknown; code?: unknown };
   try {
     body = (await request.json()) as { taskId?: unknown; code?: unknown };

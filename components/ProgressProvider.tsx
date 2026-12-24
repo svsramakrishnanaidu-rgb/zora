@@ -20,8 +20,8 @@ import type {
 } from "@/lib/types";
 import { gradeReview, newReview } from "@/lib/intelligence/revision";
 import { rankFor } from "@/lib/worlds";
-import { QUESTS } from "@/lib/quests";
-import { rpgLevel, xpForLevel } from "@/lib/rpg";
+import { QUEST_META } from "@/lib/quests/meta";
+import { rpgLevel, xpForLevel } from "@/lib/rpg/level";
 import { DEFAULT_PROFILE_CONFIG, normalizeProfileConfig, type ProfileConfig } from "@/lib/profile-config";
 import { saveProfileAppearance } from "@/lib/profile/save";
 import { WorldHuntersPresenceProvider } from "./world-hunters/PresenceProvider";
@@ -126,36 +126,44 @@ export function defaultProgress(): Progress {
   };
 }
 
-function load(): Progress | null {
-  if (typeof window === "undefined") return null;
+function parseProgress(raw: string): Progress | null {
   try {
-    const raw = window.localStorage.getItem(KEY);
-    if (!raw) return null;
     const parsed = JSON.parse(raw) as Progress;
     if (parsed.version !== 1) return null;
+    const base = defaultProgress();
     return {
-      ...defaultProgress(),
+      ...base,
       ...parsed,
       reflections: parsed.reflections ?? {},
-      onboarding: { ...defaultProgress().onboarding, ...(parsed.onboarding ?? {}) },
+      onboarding: { ...base.onboarding, ...(parsed.onboarding ?? {}) },
       mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
       reviews: parsed.reviews ?? {},
       plans: parsed.plans ?? {},
       focus: Array.isArray(parsed.focus) ? parsed.focus : [],
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
       flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards : [],
-      prefs: { ...defaultProgress().prefs, ...(parsed.prefs ?? {}) },
+      prefs: { ...base.prefs, ...(parsed.prefs ?? {}) },
       rpg: {
-        ...defaultProgress().rpg,
+        ...base.rpg,
         ...(parsed.rpg ?? {}),
-        avatar: { ...defaultProgress().rpg.avatar, ...(parsed.rpg?.avatar ?? {}) },
-        story: { ...defaultProgress().rpg.story, ...(parsed.rpg?.story ?? {}) },
-        arena: { ...defaultProgress().rpg.arena, ...(parsed.rpg?.arena ?? {}) },
+        avatar: { ...base.rpg.avatar, ...(parsed.rpg?.avatar ?? {}) },
+        story: { ...base.rpg.story, ...(parsed.rpg?.story ?? {}) },
+        arena: { ...base.rpg.arena, ...(parsed.rpg?.arena ?? {}) },
       },
       lessonsCompleted: parsed.lessonsCompleted ?? {},
-      settings: { ...defaultProgress().settings, ...parsed.settings },
+      settings: { ...base.settings, ...parsed.settings },
       v2: normalizeV2(parsed.v2),
     };
+  } catch {
+    return null;
+  }
+}
+
+function load(): Progress | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    return raw ? parseProgress(raw) : null;
   } catch {
     return null;
   }
@@ -248,7 +256,7 @@ export function levelStatus(p: Progress, level: number): "none" | "studied" | "c
 }
 
 export function pathXp(p: Progress, path: "dsa" | "fullstack"): number {
-  return QUESTS.filter((q) => q.path === path && p.wins[q.id]).reduce((sum, q) => sum + p.wins[q.id].xp, 0);
+  return QUEST_META.filter((q) => q.path === path && p.wins[q.id]).reduce((sum, q) => sum + p.wins[q.id].xp, 0);
 }
 
 export function totalXp(p: Progress): number {
@@ -269,18 +277,11 @@ export function levelProgress(xp: number): { level: number; into: number; need: 
 }
 
 export function questUnlocked(p: Progress, id: string): boolean {
-  const quest = QUESTS.find((q) => q.id === id);
+  const quest = QUEST_META.find((q) => q.id === id);
   if (!quest) return false;
   if (quest.index === 1) return true;
-  const prev = QUESTS.find((q) => q.path === quest.path && q.world === quest.world && q.index === quest.index - 1);
+  const prev = QUEST_META.find((q) => q.path === quest.path && q.world === quest.world && q.index === quest.index - 1);
   return Boolean(prev && p.wins[prev.id]);
-}
-
-export function nextQuest(p: Progress, path: "dsa" | "fullstack") {
-  const list = QUESTS.filter((q) => q.path === path).sort((a, b) => a.world - b.world || a.index - b.index);
-  const next = list.find((q) => !p.wins[q.id] && questUnlocked(p, q.id));
-  if (next) return next;
-  return list.find((q) => !p.wins[q.id] && questUnlocked(p, q.id)) ?? list.find((q) => !p.wins[q.id]) ?? list[0];
 }
 
 type Ctx = {
@@ -367,20 +368,32 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const timeRef = useRef(0);
   const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSynced = useRef("");
+  const lastWritten = useRef<string | null>(null);
   const progressRef = useRef(progress);
   progressRef.current = progress;
 
   /**
    * Every change first merges the saved copy from other tabs, then applies the
    * change, then saves once. A stale tab can no longer erase a newer win.
+   * When storage still holds our own last write, skip the parse and merge.
    */
   const setProgress = useCallback((action: Progress | ((prev: Progress) => Progress)) => {
     setProgressState((prev) => {
-      const stored = load();
-      const base = stored ? mergeProgress(stored, prev) : prev;
+      let base = prev;
+      try {
+        const raw = window.localStorage.getItem(KEY);
+        if (raw && raw !== lastWritten.current) {
+          const stored = parseProgress(raw);
+          if (stored) base = mergeProgress(stored, prev);
+        }
+      } catch {
+        /* keep the in-memory copy */
+      }
       const next = typeof action === "function" ? (action as (p: Progress) => Progress)(base) : action;
       try {
-        window.localStorage.setItem(KEY, JSON.stringify(next));
+        const serialized = JSON.stringify(next);
+        window.localStorage.setItem(KEY, serialized);
+        lastWritten.current = serialized;
       } catch {
         /* Storage can be full or blocked; the tab keeps working. */
       }
@@ -389,13 +402,21 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const stored = load();
+    let raw: string | null = null;
+    try {
+      raw = window.localStorage.getItem(KEY);
+    } catch {
+      /* storage may be blocked */
+    }
+    const stored = raw ? parseProgress(raw) : null;
     if (stored) setProgressState(stored);
+    lastWritten.current = raw;
     setReady(true);
     const onStorage = (event: StorageEvent) => {
       if (event.key !== KEY || !event.newValue) return;
-      const incoming = load();
+      const incoming = parseProgress(event.newValue);
       if (!incoming) return;
+      lastWritten.current = event.newValue;
       setProgressState((prev) => mergeProgress(prev, incoming));
     };
     window.addEventListener("storage", onStorage);
@@ -862,7 +883,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const award = useCallback((id: string) => {
-    const quest = QUESTS.find((q) => q.id === id);
+    const quest = QUEST_META.find((q) => q.id === id);
     let result = { firstWin: false, xp: 0 };
     if (!quest) return result;
     setProgress((p) => {
@@ -902,8 +923,13 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const reset = useCallback(() => {
     const fresh = defaultProgress();
     setProgress(fresh);
-    if (typeof window !== "undefined") window.localStorage.removeItem(KEY);
-    window.localStorage.setItem(KEY, JSON.stringify(fresh));
+    try {
+      const serialized = JSON.stringify(fresh);
+      window.localStorage.setItem(KEY, serialized);
+      lastWritten.current = serialized;
+    } catch {
+      /* storage may be blocked */
+    }
   }, [setProgress]);
 
   const addTime = useCallback((sec: number) => {
@@ -983,20 +1009,20 @@ function evaluateAchievements(p: Progress): string[] {
   const level = Math.max(pathLevel(dsaXp), pathLevel(fsXp));
 
   if (wins.length >= 1) set.add("first-win");
-  if (QUESTS.some((q) => q.boss && p.wins[q.id])) set.add("boss-1");
+  if (QUEST_META.some((q) => q.boss && p.wins[q.id])) set.add("boss-1");
   if (dsaXp > 0 && fsXp > 0) set.add("both-paths");
   if (level >= 3) set.add("level-3");
   if (p.streakCount >= 3) set.add("streak-3");
   if (wins.filter((id) => p.wins[id].independent).length >= 10) set.add("independent-10");
 
   const completedWorld = (path: "dsa" | "fullstack", world: number) => {
-    const list = QUESTS.filter((q) => q.path === path && q.world === world);
+    const list = QUEST_META.filter((q) => q.path === path && q.world === world);
     return list.length > 0 && list.every((q) => p.wins[q.id]);
   };
   for (let w = 1; w <= 6; w += 1) if (completedWorld("dsa", w) || completedWorld("fullstack", w)) set.add("world-1");
 
   const trackDone = (path: "dsa" | "fullstack") => {
-    const list = QUESTS.filter((q) => q.path === path);
+    const list = QUEST_META.filter((q) => q.path === path);
     return list.length > 0 && list.every((q) => p.wins[q.id]);
   };
   if (trackDone("dsa")) set.add("track-dsa");

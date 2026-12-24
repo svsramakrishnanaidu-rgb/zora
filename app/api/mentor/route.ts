@@ -82,28 +82,31 @@ async function collectText(stream: ReadableStream<Uint8Array>): Promise<{ text: 
   let buffer = "";
   let text = "";
   let finishReason: string | null = null;
+  const take = (line: string) => {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("data:")) return;
+    const data = trimmed.slice(5).trim();
+    if (!data || data === "[DONE]") return;
+    try {
+      const parsed = JSON.parse(data) as { choices?: { delta?: { content?: string }; message?: { content?: string }; finish_reason?: string }[] };
+      const choice = parsed.choices?.[0];
+      if (choice?.finish_reason) finishReason = choice.finish_reason;
+      const delta = choice?.delta?.content ?? choice?.message?.content ?? "";
+      if (typeof delta === "string") text += delta;
+    } catch {
+      /* ignore a partial frame */
+    }
+  };
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     const lines = buffer.split("\n");
     buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed.startsWith("data:")) continue;
-      const data = trimmed.slice(5).trim();
-      if (!data || data === "[DONE]") continue;
-      try {
-        const parsed = JSON.parse(data) as { choices?: { delta?: { content?: string }; message?: { content?: string }; finish_reason?: string }[] };
-        const choice = parsed.choices?.[0];
-        if (choice?.finish_reason) finishReason = choice.finish_reason;
-        const delta = choice?.delta?.content ?? choice?.message?.content ?? "";
-        if (typeof delta === "string") text += delta;
-      } catch {
-        /* ignore a partial frame */
-      }
-    }
+    for (const line of lines) take(line);
   }
+  buffer += decoder.decode();
+  if (buffer.trim()) take(buffer);
   return { text, finishReason };
 }
 
@@ -119,6 +122,9 @@ function cleanMemory(input: unknown): string[] {
 
 export async function POST(request: Request) {
   const startedAt = Date.now();
+  if (Number(request.headers.get("content-length") ?? 0) > 2_500_000) {
+    return json(413, { error: "too_large", message: "Keep the image under about 1 MB." });
+  }
   let body: Body;
   try {
     body = (await request.json()) as Body;

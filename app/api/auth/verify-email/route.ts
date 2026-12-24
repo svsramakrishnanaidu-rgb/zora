@@ -28,8 +28,11 @@ async function confirm(token: string) {
   const row = rows[0];
   if (!row) return { ok: false as const, status: 400, message: "This link expired or was already used." };
 
-  await db.update(users).set({ emailVerifiedAt: new Date(), updatedAt: new Date() }).where(eq(users.id, row.userId));
-  await db.update(authTokens).set({ usedAt: new Date() }).where(eq(authTokens.id, row.id));
+  const now = new Date();
+  await Promise.all([
+    db.update(users).set({ emailVerifiedAt: now, updatedAt: now }).where(eq(users.id, row.userId)),
+    db.update(authTokens).set({ usedAt: now }).where(eq(authTokens.id, row.id)),
+  ]);
   return { ok: true as const, status: 200, message: "Email confirmed." };
 }
 

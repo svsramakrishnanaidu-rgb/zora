@@ -231,7 +231,39 @@ function killTree(child: ChildProcessWithoutNullStreams) {
   }
 }
 
-function runLocal(adapter: LocalAdapter, code: string, stdin: string): Promise<RunResult> {
+// Bound concurrent local compiler/Node processes. Without this, a burst of
+// grading requests can starve the CPU and make simple programs hit the timeout.
+const LOCAL_JOB_LIMIT = Math.max(
+  2,
+  Math.min(16, Number(process.env.ZORA_LOCAL_JOB_LIMIT ?? (process.platform === "win32" ? 6 : 8)) || 6),
+);
+let activeLocalJobs = 0;
+const localJobQueue: Array<() => void> = [];
+
+function acquireLocalSlot(): Promise<void> {
+  if (activeLocalJobs < LOCAL_JOB_LIMIT) {
+    activeLocalJobs += 1;
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => localJobQueue.push(resolve));
+}
+
+function releaseLocalSlot(): void {
+  const next = localJobQueue.shift();
+  if (next) next();
+  else activeLocalJobs = Math.max(0, activeLocalJobs - 1);
+}
+
+async function runLocal(adapter: LocalAdapter, code: string, stdin: string): Promise<RunResult> {
+  await acquireLocalSlot();
+  try {
+    return await runLocalProcess(adapter, code, stdin);
+  } finally {
+    releaseLocalSlot();
+  }
+}
+
+function runLocalProcess(adapter: LocalAdapter, code: string, stdin: string): Promise<RunResult> {
   const dir = mkdtempSync(join(tmpdir(), "zora-grade-"));
   const file = join(dir, adapter.file);
   writeFileSync(file, code, "utf8");

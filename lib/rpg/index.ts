@@ -1,5 +1,8 @@
 import { QUESTS, worldQuests } from "../quests";
 import { WORLDS, rankFor } from "../worlds";
+import { rpgLevel, xpForLevel } from "./level";
+
+export { rpgLevel, xpForLevel };
 import { buildProfile, type LearnerProfile } from "../intelligence/profile";
 import type { Mistake, Progress, Quest, RpgState, AvatarConfig } from "../types";
 
@@ -154,14 +157,6 @@ export const AWAKENINGS = [
   { id: "echo", name: "Echo Mind", level: 15, power: "Explain a solution without reading it." },
   { id: "core", name: "Core Clarity", level: 22, power: "Design the failure path first." },
 ] as const;
-
-export function rpgLevel(xp: number): number {
-  return Math.max(1, 1 + Math.floor(Math.max(0, xp) / 250));
-}
-
-export function xpForLevel(level: number): number {
-  return Math.max(0, level - 1) * 250;
-}
 
 /* ------------------------------------------------------------------ */
 /* Titles                                                              */
