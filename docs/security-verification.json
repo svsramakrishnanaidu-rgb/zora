@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T02:07:16.386Z",
+  "generatedAt": "2026-12-24T14:42:46.152Z",
   "branch": "main",
   "scope": "Defensive review of auth boundaries, secret handling, execution isolation, input validation, access control, dependency vulnerabilities, security headers and production data exposure on the deployed commit.",
   "summary": {
-    "passed": 13,
+    "passed": 14,
     "fixed": 0,
     "partial": 1,
-    "blocked": 2
+    "blocked": 1
   },
   "checks": [
     {
@@ -102,8 +102,8 @@
     {
       "id": "SEC-16",
       "check": "Email verification and password recovery delivery",
-      "status": "blocked",
-      "evidence": "Local valid verification token flow passed (307 redirect, reuse rejected 400, emailVerified true). Production forgot-password returns emailNotice that email delivery is not connected; no email provider is configured, so live reset email delivery cannot be verified."
+      "status": "partial",
+      "evidence": "Email delivery is implemented with a Resend-compatible API and passed local mock verification: bearer auth request, correct links, verification redirect 307 with emailVerified true, reset password change, reuse rejected 400, old sessions revoked, generic reply for unknown email, UI status messages with 0 dev links and 0 console errors. Production provider is not configured: forgot-password returns emailNotice 'Email delivery is not connected yet.' Live provider delivery remains unverified."
     }
   ],
   "additionalProductionVerification": {

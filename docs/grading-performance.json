@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "generatedAt": "2026-12-24T14:42:46.152Z",
   "environment": "Local production build, isolated runners described in docs/execution-isolation-report.json. Live compiled runner uses the Paiza guest fallback because no local compilers or execution API keys are installed.",
   "runCodeP95Ms": {
     "TS-001": 103.9,
@@ -57,12 +57,14 @@
     "limitation": "Paiza guest quota and external network latency are external limits; not verified under load or production keys."
   },
   "regressions": {
-    "verifyGrading": "152 passed (earlier on this branch)",
-    "verifyV2": "4216 passed (earlier on this branch)",
-    "verifyRanks": "254 passed (earlier on this branch)",
+    "verifyGrading": "152 passed, 0 failed",
+    "verifyLabs": "1500/1500 checks passed after concurrency cap",
+    "verifyAllTasks": "1500/1500 tasks, 21429 assertions, 0 failures",
+    "verifyLanguages": "49 checks passed, 0 failed",
+    "verifyV2": "4216 passed (earlier on branch)",
+    "verifyRanks": "254 passed (earlier on branch)",
     "verifySqlRemote": "8/8 passed",
-    "verifyTsNative": "passed",
-    "verifyLabs": "not completed: timed out at 100/500 labs during this pass",
-    "verifyAllTasks": "not rerun during this pass; earlier recorded run 21429 assertions (1500 tasks, 500 labs)"
-  }
+    "verifyTsNative": "passed"
+  },
+  "localRunnerConcurrency": "ZORA_LOCAL_JOB_LIMIT caps concurrent local processes (default 6 on Windows, 8 elsewhere); fixes false timeout failures under suite load."
 }

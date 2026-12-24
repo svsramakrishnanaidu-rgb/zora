@@ -1,36 +1,37 @@
 {
-  "generatedAt": "2026-12-24T02:07:16.386Z",
+  "generatedAt": "2026-12-24T14:42:46.152Z",
   "status": "verified_for_application_commit_with_open_external_blockers",
   "repository": "https://github.com/svsramakrishnanaidu-rgb/zora",
   "productionUrl": "https://zora-snowy.vercel.app",
   "branch": "main",
-  "deployedApplicationCommit": "f84c041f3db4bd665debc68fdd9fb978833f74de",
-  "githubCommitUrl": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/f84c041f3db4bd665debc68fdd9fb978833f74de",
-  "vercelDeploymentUrl": "https://vercel.com/svsramakrishnanaidu-rgb/zora/5iXTvztnQcSRdxKsEh6qTXUAdHkb",
+  "deployedApplicationCommit": "cc7be6ef209dc4e926b9f47224a75d0878139edd",
+  "githubCommitUrl": "https://github.com/svsramakrishnananaidu-rgb/zora/commit/cc7be6ef209dc4e926b9f47224a75d0878139edd",
+  "vercelDeploymentUrl": "https://vercel.com/svsramakrishnananaidu-rgb/zora/FHuFFxmrm155pRmyjUKz1Q1v7sdo",
   "vercelCommitStatus": {
     "state": "success",
-    "observedAt": "2026-12-24T07:21:04Z",
-    "evidence": "GitHub commit status API for f84c041 reported Vercel success after pending."
+    "observedAt": "2026-12-24T14:22:00.000Z",
+    "evidence": "GitHub commit status API for cc7be6e reported Vercel success after pending."
   },
   "productionServesNewCode": {
     "verified": true,
-    "evidence": "Production /login returned 200, 19912 bytes (down from 62231), references /_next/static/chunks/app/login/page-f0596aa10fc68d84.js, preloads /fonts/plus-jakarta-sans-var.woff2 and includes the zora.cookies.v1 inline bootstrap script."
+    "evidence": "Production /reset returns 200 with new copy 'We send a reset link to the address on your account.' and a changed page chunk; /register returns 200 with a changed page chunk; forgot-password returns the new message/emailNotice fields."
   },
   "localChecks": {
     "typecheck": "passed",
     "productionBuild": "passed (next build --webpack, Node 24 wrapper, exit 0)",
-    "runtimeVerification": "19/19 checks passed on final build",
-    "worldHuntersUi": "17/17 passed on final build",
-    "worldHuntersPaging": "passed",
-    "mobileAudit": "66/66 checks passed, 0 px horizontal overflow at 320-1920 widths",
-    "timers": "12/12 passed (earlier on this branch)",
-    "pureRegressionSuites": "verify-v2 4216, verify-ranks 254, verify-grading 152, check-zeo 34/34, check-rpg 23/23, check-mp 22/22, check-intelligence 49/49, check-company 35/35, verify-profile-save passed, verify-progress passed, verify-ts-native passed, verify-sql-remote 8/8",
-    "authFlows": "register/login/logout/password-reset/rate-limit/expired tokens passed; valid email verification passed (307 redirect, single-use 400, emailVerified true)",
-    "aiEvaluation": "19/19 smoke cases passed, median first token 468 ms, all on groq; forced Gemini Telugu check passed with Telugu script",
+    "verifyAllTasks": "1500/1500 tasks, 21429 assertions, 0 failures",
+    "verifyLabs": "1500/1500 checks passed after local runner concurrency cap",
+    "verifyLanguages": "49 checks passed, 0 failed",
+    "verifyGrading": "152 checks passed, 0 failed",
+    "verifyQuests": "passed",
+    "runtimeVerification": "19/19 + passed true",
+    "mobileAudit": "66/66 checks, max overflow 0 px",
+    "verifyProgress": "9/9; check-rpg 23/23; check-intelligence 49/49; verify-ranks 254",
+    "emailFlow": "local mock provider verified verification and reset delivery, links, reuse rejection and UI messages; production provider not configured",
     "lighthouseLocal": {
       "desktop": {
         "/login": 97,
-        "/learn": 95,
+        "/learn": 96,
         "/dashboard": 95
       },
       "mobile": {
@@ -41,20 +42,20 @@
     },
     "lighthouseProduction": {
       "desktop": {
-        "/login": 97,
-        "/learn": 91,
-        "/dashboard": 91
+        "/login": 96,
+        "/learn": 89,
+        "/dashboard": 89
       },
       "mobile": {
-        "/login": 100,
-        "/learn": 99,
-        "/dashboard": 99
+        "/login": 99,
+        "/learn": 98,
+        "/dashboard": 98
       }
     },
     "notCompleted": [
-      "verify-labs timed out at 100/500 labs",
-      "verify-all-tasks and verify-languages not rerun during this pass",
-      "real Android/iOS device testing"
+      "live email provider delivery (no production provider credentials)",
+      "real Android/iOS device testing",
+      "production load testing"
     ]
   },
   "productionSmoke2026_12_24": {
@@ -62,32 +63,18 @@
       "/login": "200",
       "/learn": "200",
       "/dashboard": "200",
-      "/api/auth/session": "200",
-      "/api/ai/status": "200",
-      "/api/health/grading": "200"
+      "/reset": "200",
+      "/api/auth/session": "200"
     },
-    "invalidLogin": "401 in 1.475 s",
-    "invalidSupabaseToken": "400 invalid_token (earlier check on production)",
-    "oauthStart": "Google login click redirected to accounts.google.com/v3/signin/identifier",
-    "mentor": {
-      "status": 200,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "question": "BFS vs DFS",
-      "words": 158,
-      "containsBfs": true,
-      "containsDfs": true,
-      "totalMs": 344
-    },
-    "anonSupabaseRest": {
-      "allSensitiveTables": "200 [] with publishable key",
-      "catalogVerified": "42 tables, 42/42 RLS enabled, 9 migrations applied via read-only queries"
-    },
-    "emailDelivery": "blocked: forgot-password reports email delivery is not connected",
-    "logs": "No unresolved production server error observed in this pass; Vercel log access is not available locally."
+    "invalidLogin": "401 unauthorized",
+    "forgotUnknown": "200 generic reply with emailNotice 'Email delivery is not connected yet.'",
+    "oauthStart": "Supabase authorize probe returned 302 to accounts.google.com with redirect_to=https://zora-snowy.vercel.app/auth/callback",
+    "productionWrites": "none",
+    "productionMigrations": 0,
+    "productionLoadTest": "not run"
   },
   "migrationsApplied": 0,
   "productionWrites": "none",
-  "supabaseSyncStatus": "Verified in sync: 9 migrations applied, 42/42 public tables have RLS enabled, hunter_directory/realtime policies and world_hunters_page function privileges confirmed; no schema change was pending and no production writes or migrations were made in this pass.",
+  "supabaseSyncStatus": "Read-only verification from prior pass unchanged: 9 migrations applied, 42/42 public tables RLS enabled, World Hunters policies/function/realtime publication confirmed; no schema change was pending and no production writes or migrations were made in this pass.",
   "supabaseVerificationReport": "docs/supabase-verification.json"
 }

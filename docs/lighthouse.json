@@ -1,127 +1,163 @@
 {
-  "generatedAt": "2026-12-24T01:52:38.319Z",
+  "generatedAt": "2026-12-24T14:33:58.432Z",
   "baseUrl": "https://zora-snowy.vercel.app",
   "formFactor": "desktop",
-  "runs": 2,
+  "runs": 3,
   "output": {
     "/login": {
       "runs": [
         {
-          "performance": 92,
+          "performance": 96,
           "accessibility": 100,
           "bestPractices": 100,
           "seo": 66,
-          "lcp": 1181,
+          "lcp": 959,
           "cls": 0,
-          "tbt": 95,
-          "fcp": 1181,
-          "si": 1584,
-          "ttfb": 72
+          "tbt": 92,
+          "fcp": 959,
+          "si": 1187,
+          "ttfb": 73
+        },
+        {
+          "performance": 96,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "lcp": 951,
+          "cls": 0,
+          "tbt": 84,
+          "fcp": 951,
+          "si": 1175,
+          "ttfb": 61
         },
         {
           "performance": 97,
           "accessibility": 100,
           "bestPractices": 100,
           "seo": 66,
-          "lcp": 943,
+          "lcp": 939,
           "cls": 0,
-          "tbt": 79,
-          "fcp": 943,
-          "si": 1177,
-          "ttfb": 65
+          "tbt": 62,
+          "fcp": 939,
+          "si": 1120,
+          "ttfb": 76
         }
       ],
       "median": {
-        "performance": 97,
+        "performance": 96,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 66,
-        "lcp": 1181,
+        "lcp": 951,
         "cls": 0,
-        "tbt": 95,
-        "fcp": 1181,
-        "si": 1584,
-        "ttfb": 72
+        "tbt": 84,
+        "fcp": 951,
+        "si": 1175,
+        "ttfb": 61
       }
     },
     "/learn": {
       "runs": [
         {
-          "performance": 86,
+          "performance": 88,
           "accessibility": 97,
           "bestPractices": 100,
           "seo": 100,
-          "lcp": 2049,
+          "lcp": 1363,
           "cls": 0,
-          "tbt": 101,
-          "fcp": 1149,
-          "si": 1317,
-          "ttfb": 64
+          "tbt": 160,
+          "fcp": 1138,
+          "si": 1601,
+          "ttfb": 75
         },
         {
-          "performance": 91,
+          "performance": 90,
           "accessibility": 97,
           "bestPractices": 100,
           "seo": 100,
-          "lcp": 1381,
+          "lcp": 1382,
           "cls": 0,
-          "tbt": 104,
-          "fcp": 1156,
-          "si": 1550,
-          "ttfb": 62
+          "tbt": 120,
+          "fcp": 1157,
+          "si": 1633,
+          "ttfb": 75
+        },
+        {
+          "performance": 89,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 1352,
+          "cls": 0,
+          "tbt": 155,
+          "fcp": 1127,
+          "si": 1583,
+          "ttfb": 66
         }
       ],
       "median": {
-        "performance": 91,
+        "performance": 89,
         "accessibility": 97,
         "bestPractices": 100,
         "seo": 100,
-        "lcp": 2049,
+        "lcp": 1352,
         "cls": 0,
-        "tbt": 104,
-        "fcp": 1156,
-        "si": 1550,
-        "ttfb": 64
+        "tbt": 155,
+        "fcp": 1127,
+        "si": 1583,
+        "ttfb": 66
       }
     },
     "/dashboard": {
       "runs": [
         {
-          "performance": 84,
+          "performance": 89,
           "accessibility": 96,
           "bestPractices": 100,
           "seo": 100,
-          "lcp": 2159,
+          "lcp": 1388,
           "cls": 0,
-          "tbt": 107,
-          "fcp": 1109,
-          "si": 1546,
-          "ttfb": 68
+          "tbt": 155,
+          "fcp": 1095,
+          "si": 1621,
+          "ttfb": 74
         },
         {
-          "performance": 91,
+          "performance": 89,
           "accessibility": 96,
           "bestPractices": 100,
           "seo": 100,
-          "lcp": 1398,
+          "lcp": 1438,
           "cls": 0,
-          "tbt": 116,
-          "fcp": 1098,
-          "si": 1533,
-          "ttfb": 60
+          "tbt": 139,
+          "fcp": 1138,
+          "si": 1607,
+          "ttfb": 73
+        },
+        {
+          "performance": 89,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": 1382,
+          "cls": 0,
+          "tbt": 149,
+          "fcp": 1082,
+          "si": 1728,
+          "ttfb": 79
         }
       ],
       "median": {
-        "performance": 91,
+        "performance": 89,
         "accessibility": 96,
         "bestPractices": 100,
         "seo": 100,
-        "lcp": 2159,
+        "lcp": 1438,
         "cls": 0,
-        "tbt": 116,
-        "fcp": 1109,
-        "si": 1546,
-        "ttfb": 68
+        "tbt": 139,
+        "fcp": 1138,
+        "si": 1607,
+        "ttfb": 73
       }
     }
   }

@@ -1,313 +1,121 @@
 {
-  "generatedAt": "2026-12-24T02:07:16.386Z",
+  "generatedAt": "2026-12-24T14:40:00.000Z",
   "project": "ZORA",
   "version": "3.0",
   "overall_status": "PARTIAL",
-  "declaration": "NOT FULLY VERIFIED AND PRODUCTION-READY: local and production application checks and production Supabase RLS/migration checks passed, but external blockers remain (email delivery, live OAuth completion, compiled runner quota, production desktop Lighthouse target, production load capacity, some heavy test suites).",
-  "audit": {
-    "total_issues_discovered": "21 documented in this audit and prior reports (16 prior defects in old report + 5 new confirmed in this pass)",
-    "issues_resolved_in_this_pass": 7,
-    "new_issues": [
-      {
-        "id": "AI-01",
-        "issue": "Mentor route hard-capped answers to 240 tokens and 4 lines, ignoring quick/normal/detailed/deep modes and budget.ts.",
-        "rootCause": "Math.min(budget.maxTokens, 240) plus unconditional createReplyLimiter overwrote mode budgets.",
-        "fix": "Honor mode budgets for general chat with safe ceilings; keep strict shortReply and guard for graded/hint paths.",
-        "files": [
-          "app/api/mentor/route.ts",
-          "lib/mentorPrompt.ts"
-        ]
-      },
-      {
-        "id": "AI-02",
-        "issue": "Empty replies surfaced for some questions (graphs/javascript) and truncated tail sentences were discarded.",
-        "rootCause": "Provider 200 responses with empty/truncated stream were accepted; limiter dropped tails when finish_reason=length; no first-token validation.",
-        "fix": "Gateway now peeks the first non-empty content frame and falls back to the next healthy provider; 240-token cap removed; finish_reason forwarded to the client.",
-        "files": [
-          "lib/ai/gateway.ts",
-          "app/api/mentor/route.ts"
-        ]
-      },
-      {
-        "id": "AI-03",
-        "issue": "Telugu request returned English when Gemini was the active provider.",
-        "rootCause": "Weak language instruction at the start of a long system prompt; user message said preferred language English; eval harness also hard-coded context.lang=en.",
-        "fix": "Explicit final language rule in the system prompt, full language instruction in user message, stronger script instructions in languages.ts, and eval harness passes the case language.",
-        "files": [
-          "app/api/mentor/route.ts",
-          "lib/ai/languages.ts",
-          "lib/mentorPrompt.ts",
-          "scripts/eval-zeo.ts"
-        ]
-      },
-      {
-        "id": "AI-04",
-        "issue": "AI evaluation failed 12/19 cases before the fix.",
-        "rootCause": "Same mode/streaming/empty/tail bugs plus language conflict.",
-        "fix": "All 19 smoke cases now pass; forced Gemini Telugu check also returns Telugu script.",
-        "files": [
-          "docs/ai-evaluation.json",
-          "docs/ai-evaluation.log"
-        ]
-      },
-      {
-        "id": "QA-01",
-        "issue": "Restoring profile banner alt text was needed after the performance edit changed it to empty, which broke verify-performance-runtime selector.",
-        "rootCause": "Performance edit removed the non-preview alt text; test expects the alt string inside an aria-hidden container.",
-        "fix": "Restored alt='Hunter profile banner' for non-preview (container remains aria-hidden).",
-        "files": [
-          "components/profile/ProfileBanner.tsx"
-        ]
-      },
-      {
-        "id": "DB-01",
-        "issue": "Production Supabase RLS/DDL catalog was not previously inspected.",
-        "rootCause": "No direct SQL access was used before; only REST probes were run.",
-        "fix": "Used connected Supabase read-only catalog queries: confirmed 9 applied migrations, 42/42 public tables with RLS enabled, hunter_directory and realtime presence policies, service-role-only world_hunters_page execute, and hunter_directory in supabase_realtime publication. No schema change was pending.",
-        "files": [
-          "docs/supabase-verification.json",
-          "docs/security-verification.json",
-          "docs/database-performance.json"
-        ]
-      }
+  "declaration": "NOT FULLY VERIFIED AND PRODUCTION-READY: local code fixes, builds and all verification suites passed; the new commit is deployed and production smoke checks passed; external setup blockers remain (live email provider credentials, real OAuth consent, compiled runner service, production load/device testing, CSP hardening, credential rotation) and production desktop Lighthouse is below target on /learn and /dashboard.",
+  "completionPass": {
+    "productionCommit": "cc7be6ef209dc4e926b9f47224a75d0878139edd",
+    "localChanges": [
+      "Email verification and password reset delivery with production-safe dev-link fallback (lib/email.ts, auth routes, register and reset UI, .env.example).",
+      "Quest dataset moved to route-only chunks; progress chunk 136 to 49 KiB; /learn first-load modern JS 691 KiB raw / 213 KiB gzip.",
+      "Dashboard banner preload and launcher preload priority tuning.",
+      "Lighthouse script reports one real median run.",
+      "Local grading runner concurrency cap (`ZORA_LOCAL_JOB_LIMIT`) fixed false timeout failures under load.",
+      "Earlier branch fixes: performance prefs hook, command palette Escape, service worker private routes, metrics CPU/cache, joined session/profile query, rate limits/body guards, mentor stream tail, parallel auth writes, curriculum memoization."
     ],
-    "prior_fixes_carried": "Previous report recorded 5 logic defects and 11 performance defects fixed on earlier commits. This pass adds critical-page performance work (AuthShell, image variants, font preload, SSR dashboard/cookie banner, sidebar DOM reduction), single-query session/profile lookup, first-token gateway validation, and mode/language fixes."
+    "localLighthouseDesktop": {
+      "/login": 97,
+      "/learn": 96,
+      "/dashboard": 95,
+      "note": "/learn LCP 1226 ms TBT 52 ms; /dashboard LCP 1286 ms TBT 70 ms."
+    },
+    "localLighthouseMobile": {
+      "/login": 99,
+      "/learn": 100,
+      "/dashboard": 100
+    },
+    "productionLighthouse": {
+      "desktop": {
+        "/login": { "performance": 96, "lcp": 951, "tbt": 84, "cls": 0, "seo": 66 },
+        "/learn": { "performance": 89, "lcp": 1352, "tbt": 155, "cls": 0, "seo": 100 },
+        "/dashboard": { "performance": 89, "lcp": 1438, "tbt": 139, "cls": 0, "seo": 100 }
+      },
+      "mobile": {
+        "/login": { "performance": 99, "lcp": 944, "tbt": 102, "cls": 0, "seo": 66 },
+        "/learn": { "performance": 98, "lcp": 1349, "tbt": 159, "cls": 0, "seo": 100 },
+        "/dashboard": { "performance": 98, "lcp": 1402, "tbt": 141, "cls": 0, "seo": 100 }
+      },
+      "targetMet": "Local desktop: yes (95-96). Production mobile: yes (95+ all routes). Production desktop: /login yes; /learn and /dashboard no (89 each).",
+      "reports": ["docs/lighthouse.json", "docs/lighthouse.md", "docs/lighthouse-mobile.json", "docs/lighthouse-mobile.md", "docs/lighthouse-local.json", "docs/lighthouse-mobile-local.json"]
+    },
+    "emailVerification": {
+      "implementation": "lib/email.ts uses Resend-compatible POST /emails with bearer auth, 8 s timeout. Register sends verification mail; forgot sends reset mail after response with 30-minute single-use token. Dev links shown only when non-production and email is not configured.",
+      "localMockEvidence": [
+        "Mock endpoint on 127.0.0.1:3999 received POST /emails with bearer auth and correct from/to/subject/text/html/local link.",
+        "Verification link returned 307 to /account?verified=1 and login showed emailVerified true.",
+        "Reset link changed password; reuse returned 400 bad_token; old sessions revoked.",
+        "Unknown email returned the same generic reply and sent no mail.",
+        "Browser check showed status messages with 0 dev links and 0 console errors."
+      ],
+      "production": "Provider not configured: forgot-password returns 200 with generic reply and emailNotice 'Email delivery is not connected yet.' Live provider delivery was not tested.",
+      "env": ["RESEND_API_KEY", "EMAIL_FROM", "EMAIL_API_URL (optional)"]
+    },
+    "localRegressionSuites": {
+      "typecheck": "passed (exit 0)",
+      "productionBuild": "passed (next build --webpack, Node 24 wrapper, exit 0)",
+      "verifyAllTasks": "1500/1500 tasks, 21429 assertions, 0 failures (1489 auto-gradable, 11 project/manual)",
+      "verifyLabs": "1500/1500 checks passed after runner concurrency cap",
+      "verifyLanguages": "49 checks passed, 0 failed",
+      "verifyGrading": "152 checks passed, 0 failed",
+      "verifyQuests": "passed",
+      "verifyPerformanceRuntime": "19/19 + passed true",
+      "verifyMobileWidths": "66/66, maxOverflowPx 0",
+      "verifyProgress": "9/9",
+      "checkRpg": "23/23",
+      "checkIntelligence": "49/49",
+      "verifyRanks": "254",
+      "earlierOnBranch": "verify-v2 4216, verify-sql-remote 8/8, verify-timers 12/12, AI smoke 19/19, npm audit --omit=dev 0 vulnerabilities"
+    }
   },
-  "files_modified_in_this_mission": [
-    "app/api/mentor/route.ts",
-    "lib/ai/gateway.ts",
-    "lib/ai/languages.ts",
-    "lib/mentorPrompt.ts",
-    "scripts/eval-zeo.ts",
-    "app/api/me/route.ts",
-    "lib/auth/session.ts",
-    "app/layout.tsx",
-    "app/globals.css",
-    "app/not-found.tsx",
-    "app/login/LoginForm.tsx",
-    "app/register/page.tsx",
-    "app/reset/ResetForm.tsx",
-    "components/AuthShell.tsx",
-    "components/AppShell.tsx",
-    "components/AppSidebar.tsx",
-    "components/CookieBanner.tsx",
-    "components/profile/ProfileBanner.tsx",
-    "components/profile/ProfileAvatar.tsx",
-    "components/zeo/ZeoLauncher.tsx",
-    "components/hunter/HunterRankBadge.tsx",
-    "components/dashboard/ContinueLearningCard.tsx",
-    "components/world-hunters/WorldHuntersClient.tsx",
-    "app/api/world-hunters/avatar/[publicKey]/route.ts",
-    "lib/world-hunters/server.ts",
-    "lib/assets.ts",
-    "lib/profile-config.ts",
-    "scripts/lighthouse.ts",
-    "scripts/load-test-local.mjs",
-    "public/fonts/plus-jakarta-sans-var.woff2",
-    "public/assets/zora/* optimized AVIF/WebP assets",
-    ".gitignore",
-    "docs/*"
+  "production": {
+    "url": "https://zora-snowy.vercel.app",
+    "commit": "cc7be6ef209dc4e926b9f47224a75d0878139edd",
+    "githubCommitUrl": "https://github.com/svsramakrishnananaidu-rgb/zora/commit/cc7be6ef209dc4e926b9f47224a75d0878139edd",
+    "vercelDeploymentUrl": "https://vercel.com/svsramakrishnananaidu-rgb/zora/FHuFFxmrm155pRmyjUKz1Q1v7sdo",
+    "vercelCommitStatus": "success",
+    "servesNewCode": true,
+    "evidence": "/reset returns 200 with new copy 'We send a reset link to the address on your account.' and a changed page chunk; /register returns 200 with a changed page chunk; forgot-password returns the new configured/not-configured message fields.",
+    "smoke": {
+      "pages": { "/login": 200, "/learn": 200, "/dashboard": 200, "/reset": 200, "/api/auth/session": 200 },
+      "invalidLogin": "401 unauthorized",
+      "forgotUnknown": "200 generic reply, emailNotice not connected",
+      "oauthStart": "Supabase authorize probe returned 302 to accounts.google.com with redirect_to=https://zora-snowy.vercel.app/auth/callback",
+      "productionWrites": "none",
+      "productionMigrations": 0,
+      "productionLoadTest": "not run (avoids disruptive traffic)"
+    },
+    "supabase": "Read-only checks from prior pass unchanged: 9 migrations applied, 42/42 public tables RLS enabled, World Hunters policies/function/realtime publication verified, no pending schema update. Anon REST returned [] for sensitive tables."
+  },
+  "remainingBlockers": [
+    "Production email provider is not configured: set RESEND_API_KEY and verified EMAIL_FROM in Vercel; live provider delivery is unverified.",
+    "Live Google/GitHub OAuth completion needs real user consent; start redirect is verified.",
+    "Compiled-language runner relies on Paiza guest fallback; no local compilers or production EXECUTION_API_URL/KEY; public Piston is whitelist-only (checked 2026-12-24).",
+    "Production desktop Lighthouse 95+ target is unmet on /learn (89) and /dashboard (89); local desktop is 95-96 and production mobile is 98-99.",
+    "Production load capacity is unverified; local single-process PGlite results are not production capacity.",
+    "Real Android/iOS devices were not tested; Chromium responsive audit passed 66/66.",
+    "CSP still allows 'unsafe-inline' and 'unsafe-eval' for Next.js inline scripts and local runner.",
+    "Credential rotation for pre-existing AI/Supabase keys is an owner action.",
+    "11 capstone project tasks require manual evidence review by design; 1489 are auto-gradable.",
+    "Old 416-blocked-task list is stale; current 15 tracks have no PL/SQL or T-SQL track and all 100 SQL tasks are query tasks verified by the SQL suite."
   ],
-  "performance": {
-    "lighthouse_desktop": {
-      "local": {
-        "/login": 97,
-        "/learn": 95,
-        "/dashboard": 95
-      },
-      "production": {
-        "/login": 97,
-        "/learn": 91,
-        "/dashboard": 91
-      },
-      "production_before": {
-        "/login": 75,
-        "/learn": 82,
-        "/dashboard": 87
-      },
-      "targetMet": "Local: yes (95+). Production: /login yes; /learn and /dashboard no (91, LCP ~2.05-2.16 s).",
-      "reports": [
-        "docs/lighthouse.json",
-        "docs/lighthouse-local.json"
-      ]
-    },
-    "lighthouse_mobile": {
-      "local": {
-        "/login": 99,
-        "/learn": 100,
-        "/dashboard": 100
-      },
-      "production": {
-        "/login": 100,
-        "/learn": 99,
-        "/dashboard": 99
-      },
-      "production_before": null,
-      "targetMet": "yes on local and production (95+ all three routes)",
-      "reports": [
-        "docs/lighthouse-mobile.json",
-        "docs/lighthouse-mobile-local.json"
-      ]
-    },
-    "production_api_samples": {
-      "loginPageSeconds": 0.984,
-      "learnSeconds": 1.26,
-      "dashboardSeconds": 0.722,
-      "authSessionSeconds": 0.597,
-      "invalidLoginSeconds": 1.475,
-      "aiStatusSeconds": 0.52,
-      "healthGradingSeconds": 9.269
-    },
-    "production_login_html": {
-      "beforeBytes": 62231,
-      "afterBytes": 19912
-    },
-    "local_load": {
-      "/api/me": "1000 concurrent requests, 0 server errors (p95 ~4.0 s)",
-      "/api/world-hunters": "750 concurrent requests, 0 errors (p95 ~6.8 s); 1000 concurrent requests returned 1000 HTTP 200 on a fresh direct probe but repeated bursts hit Windows client connection errors",
-      "/learn": "1000 concurrent requests, 0 errors (p95 ~1.68 s)"
-    },
-    "production_load": "not verified (no disruptive traffic sent to production)"
-  },
-  "ai_evaluation": {
-    "suite": "19 smoke cases (lib/ai/eval-set.ts)",
-    "before": {
-      "passed": 7,
-      "total": 19
-    },
-    "after": {
-      "passed": 19,
-      "total": 19
-    },
-    "medianFirstTokenMs": 468,
-    "medianTotalMs": 817,
-    "medianWords": 129,
-    "provider": "groq (openai/gpt-oss-120b) for all 19 final cases",
-    "forcedGeminiTelugu": "passed (Telugu script present, 88 words)",
-    "productionMentor": "200, groq, 158 words, correct BFS/DFS terms, 344 ms total",
-    "limitations": [
-      "Smoke checks verify presence of expected terms, minimum depth and forbidden strings; they do not prove factual accuracy on unseen questions or measure hallucination rate statistically.",
-      "Groq free-tier token limits can force Gemini fallback during long runs; increasing the pause to 6.5s kept all 19 requests on Groq for this run.",
-      "Latency depends on external provider load; Gemini first-token latency spiked to 14.7s in the earlier 19-case run when Groq rate-limited.",
-      "No answer-quality judge or human grading beyond deterministic checks was run."
-    ],
-    "report": "docs/ai-evaluation.json"
-  },
-  "database": {
-    "optimization": "currentSessionWithProfile joined query; /api/me load 231-252 rps, 0 errors, p95 1.26-4.00 s local at 250-1000 concurrency",
-    "productionAuthSessionSeconds": 0.597,
-    "productionHangs": "none reproduced in this pass",
-    "anonRest": "all six sensitive tables returned [] with publishable key",
-    "rlsDdlCatalog": "verified: 42/42 public tables have RLS enabled, 9 migrations applied, no pending migration, policies and function privileges confirmed",
-    "migrationsApplied": 0,
-    "report": "docs/database-performance.json",
-    "productionCatalog": "docs/supabase-verification.json"
-  },
-  "authentication": {
-    "local": "all listed flows passed; valid email verification passed; rate limit 429; reset/old-session revocation passed",
-    "production": "invalid login 401; invalid Supabase token 400; Google OAuth start redirects to accounts.google.com; callback without code shows error state",
-    "emailDelivery": "blocked: no email provider configured; forgot response includes emailNotice",
-    "oauthCompletion": "not tested: requires real Google/GitHub credentials",
-    "report": "docs/authentication-performance.json"
-  },
-  "grading": {
-    "compiledRunner": "Paiza guest fallback passed C-001/JAVA-001/GO-001 runs and C-001 check 5/5; no local compilers or execution keys; guest quota external",
-    "regressions": "verify-grading 152, verify-v2 4216, verify-ranks 254, verify-sql-remote 8/8, verify-ts-native passed; verify-labs timed out at 100/500 and was not completed",
-    "report": "docs/grading-performance.json"
-  },
-  "world_hunters": {
-    "qa": "17/17 passed final build; paging passed",
-    "load": "clean through 750 concurrent (0 errors); 1000 had client-side Windows loopback errors with server HTTP 200; fresh direct 1000 probe 1000/1000",
-    "report": "docs/world-hunters-performance.json"
-  },
-  "security": {
-    "summary": "secrets not tracked; npm audit 0 vulnerabilities; security headers present; anon API/REST do not expose user data; production Supabase 42/42 tables RLS enabled; auth rate limits; execution isolation; CSP allows unsafe-inline/unsafe-eval as known hardening opportunity",
-    "open": [
-      "credential rotation not performed",
-      "email delivery not connected"
-    ],
-    "report": "docs/security-verification.json"
-  },
-  "mobile": {
-    "pixelWidths": "320-1920",
-    "checks": "66/66 passed, 0 px overflow",
-    "realDevices": "not tested",
-    "report": "docs/mobile-verification.json"
-  },
-  "load_testing": {
-    "local": "250/500/750/1000 tested per endpoint; /api/me and /learn 0 errors; /api/world-hunters 0 errors to 750 and client-side errors at 1000",
-    "environment": "single local Node process + PGlite, Windows; not production capacity",
-    "production": "not verified",
-    "report": "docs/load-test-results.json"
-  },
-  "tests": {
-    "typecheck": "passed",
-    "productionBuild": "passed",
-    "runtimeVerification": "19/19 passed",
-    "worldHunters": "17/17 passed",
-    "worldHuntersPaging": "passed",
-    "mobileAudit": "66/66 passed",
-    "timers": "12/12 passed (earlier)",
-    "checkZeo": "34/34 passed (final build)",
-    "checkRpg": "23/23 passed",
-    "checkMp": "22/22 passed",
-    "checkIntelligence": "49/49 passed",
-    "checkCompany": "35/35 passed",
-    "verifyV2": "4216 passed (earlier on branch)",
-    "verifyRanks": "254 passed (earlier on branch)",
-    "verifyGrading": "152 passed (earlier on branch)",
-    "verifySqlRemote": "8/8 passed",
-    "verifyProfileSave": "passed",
-    "verifyProgress": "passed",
-    "verifyTsNative": "passed",
-    "verifyLabs": "timed out at 100/500; not passed",
-    "verifyAllTasks": "not rerun this pass (earlier reported 21429 assertions)",
-    "verifyLanguages": "not completed (too heavy for Paiza guest fallback)",
-    "e2eAuth": "local flows passed including valid email verification; production OAuth completion not tested",
-    "aiSmoke": "19/19 passed final",
-    "lighthouse": "see performance section",
-    "load": "see load testing section",
-    "npmAudit": "0 vulnerabilities"
-  },
-  "deployment": {
-    "status": "application commit f84c041f3db4bd665debc68fdd9fb978833f74de deployed successfully per GitHub/Vercel commit status; production serves new login chunk and font/cookie markers",
-    "verified_commit_hash": "f84c041f3db4bd665debc68fdd9fb978833f74de",
-    "productionUrl": "https://zora-snowy.vercel.app",
-    "github_commit_url": "https://github.com/svsramakrishnanaidu-rgb/zora/commit/f84c041f3db4bd665debc68fdd9fb978833f74de",
-    "vercel_deployment_url": "https://vercel.com/svsramakrishnanaidu-rgb/zora/5iXTvztnQcSRdxKsEh6qTXUAdHkb",
-    "vercel_commit_status": "success",
-    "supabase_sync_status": "Verified in sync: 9 migrations applied, 42/42 public tables have RLS enabled, World Hunters policies and function verified; no production writes or migrations were made.",
-    "report": "docs/deployment-verification.json"
-  },
-  "remaining_blockers": [
-    "Supabase production catalog verified in sync: 9 migrations applied, 42/42 public tables have RLS enabled, World Hunters policies/function/realtime publication verified. No pending schema update.",
-    "Email delivery is not connected in production: forgot-password returns an emailNotice and verification links are hidden, so real password-reset/verification email delivery is not verified and users cannot receive reset links.",
-    "Live OAuth completion (Google/GitHub) is not tested because it requires real provider credentials; start redirect and invalid callback state were verified.",
-    "Compiled-language runner relies on Paiza guest fallback; no local compilers or production EXECUTION_API keys; guest quota and throughput remain external limits.",
-    "Production desktop Lighthouse missed the 95+ target on /learn (91) and /dashboard (91) with LCP ~2.05-2.16 s; local desktop passed 95-97 and production mobile passed 99-100.",
-    "Production load capacity at 250-1000 users is not verified; only local single-process PGlite results are available.",
-    "verify-labs timed out at 100/500 labs and verify-all-tasks was not rerun in this pass; earlier reports are historical evidence, not fresh results.",
-    "Real Android/iOS device testing was not available; Chromium responsive audit passed 66/66.",
-    "CSP allows 'unsafe-inline' and 'unsafe-eval' for Next.js and the local runner; tightening needs nonce/hash work and runner changes.",
-    "Credential rotation for pre-existing AI/Supabase keys needs the account owner."
+  "remainingDefects": [
+    "External blockers above prevent a FULLY VERIFIED AND PRODUCTION-READY declaration.",
+    "Production desktop Lighthouse target unmet on /learn and /dashboard."
   ],
-  "remaining_defects": [
-    "External blockers listed above prevent a FULLY VERIFIED AND PRODUCTION-READY declaration.",
-    "Production desktop Lighthouse 95+ target is unmet on /learn and /dashboard."
-  ],
-  "required_reports": {
-    "performance_baseline": "docs/performance-baseline.json",
-    "performance_before_after": "docs/performance-before-after.json",
-    "feature_performance_matrix": "docs/feature-performance-matrix.json",
-    "database_performance": "docs/database-performance.json",
-    "authentication_performance": "docs/authentication-performance.json",
-    "grading_performance": "docs/grading-performance.json",
-    "world_hunters_performance": "docs/world-hunters-performance.json",
-    "mobile_verification": "docs/mobile-verification.json",
-    "load_test_results": "docs/load-test-results.json",
-    "deployment_verification": "docs/deployment-verification.json",
-    "final_production_report": "docs/final-production-report.json",
-    "ai_evaluation": "docs/ai-evaluation.json",
-    "supabase_verification": "docs/supabase-verification.json"
+  "reports": {
+    "finalReport": "docs/final-report.md",
+    "remainingBlockers": "docs/remaining-blockers.md",
+    "deploymentVerification": "docs/deployment-verification.json",
+    "authenticationPerformance": "docs/authentication-performance.json",
+    "gradingPerformance": "docs/grading-performance.json",
+    "securityVerification": "docs/security-verification.json",
+    "databasePerformance": "docs/database-performance.json",
+    "supabaseVerification": "docs/supabase-verification.json",
+    "mobileVerification": "docs/mobile-verification.json",
+    "taskAudit": "docs/task-audit.json",
+    "runtimePerformanceVerification": "docs/runtime-performance-verification.json",
+    "loadTestResults": "docs/load-test-results.json",
+    "aiEvaluation": "docs/ai-evaluation.json"
   }
 }

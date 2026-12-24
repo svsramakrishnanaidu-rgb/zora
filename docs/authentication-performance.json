@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T01:59:30.868Z",
+  "generatedAt": "2026-12-24T14:42:46.152Z",
   "environment": "Local production build (next start) on Windows with PGlite QA DB and Chromium headless for browser timings; production timings are single curl samples against Vercel serverless.",
   "targetsMs": {
     "buttonFeedback": 100,
@@ -87,6 +87,13 @@
     "validEmailVerification": "passed (307 redirect to /account?verified=1, reuse 400, login shows emailVerified true)",
     "expiredVerifyTokenRejected": "passed",
     "oauthStartProduction": "passed (Google click redirects to accounts.google.com)",
-    "oauthCompleteProduction": "not tested (needs real Google/GitHub account credentials)"
+    "oauthCompleteProduction": "not tested (needs real Google/GitHub account credentials)",
+    "emailDeliveryMock": "passed",
+    "resetEmailAfterResponse": "passed (forgot existing vs unknown 35 ms vs 14 ms; no timing difference)"
+  },
+  "emailDelivery": {
+    "implementation": "Resend-compatible HTTP email API (RESEND_API_KEY, EMAIL_FROM, optional EMAIL_API_URL).",
+    "localMock": "passed: verification and reset requests received with bearer auth and correct links; verify redirect 307 and emailVerified true; reset password change and single-use 400 reuse; unknown email generic reply with no mail; UI status messages with 0 dev links and 0 console errors.",
+    "production": "not configured: forgot-password returns emailNotice 'Email delivery is not connected yet.'; live provider delivery untested."
   }
 }

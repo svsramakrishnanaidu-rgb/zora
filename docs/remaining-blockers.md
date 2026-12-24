@@ -1,6 +1,7 @@
 # Remaining Blockers and Untested Areas
 
 Generated: 2026-12-24 completion pass
+Production application commit: `cc7be6ef209dc4e926b9f47224a75d0878139edd` (deployed, Vercel status success)
 
 ## Fixed and verified locally in this pass
 
@@ -50,18 +51,30 @@ Generated: 2026-12-24 completion pass
 - `verify-ranks.ts`: 254.
 - Local mock email flow and browser checks: passed as described above.
 
+## Production results on cc7be6e
+
+- Vercel deployment succeeded: `cc7be6e` is live at https://zora-snowy.vercel.app.
+- Smoke checks: `/login`, `/learn`, `/dashboard`, `/reset`, `/api/auth/session` return 200; invalid login returns 401; forgot unknown email returns 200 with generic reply and `emailNotice`.
+- New reset page copy "We send a reset link to the address on your account." is live.
+- Supabase Google authorize probe returns 302 to `accounts.google.com` with the production callback URL.
+- Production Lighthouse (3-run medians):
+  - Desktop: `/login` 96, `/learn` 89 (LCP 1352 ms, TBT 155 ms), `/dashboard` 89 (LCP 1438 ms, TBT 139 ms).
+  - Mobile: `/login` 99, `/learn` 98, `/dashboard` 98.
+- Production email provider is not configured: forgot-password response has `emailNotice: "Email delivery is not connected yet."`.
+
 ## Remaining external blockers and owner actions
 
 1. **Live email provider setup.** Production needs `RESEND_API_KEY` and `EMAIL_FROM` (sender on a verified domain) in Vercel. No live provider email was sent here. Without these values, production shows the email-not-configured message and hides links.
 2. **Live OAuth completion.** Supabase read-only auth config shows Google and GitHub enabled, client IDs/secrets present, `site_url` set to `https://zora-snowy.vercel.app`, and redirect allowlist includes `https://zora-snowy.vercel.app/*` and `/auth/callback`. Start redirect is verified. Real sign-in still needs a user to grant consent at the provider.
 3. **Compiled-language execution service.** Local compilers are absent. Paiza guest fallback passed 49/49 language checks. Public Piston API is whitelist-only (checked 2026-12-24), so no anonymous Piston fallback was added. Set `EXECUTION_API_URL` and optional `EXECUTION_API_KEY` to a self-hosted Piston-compatible service for production reliability.
-4. **Production load test.** Not run to avoid disrupting live users. Local single-process PGlite load earlier had 0 errors for `/api/me` and `/learn` up to 1000 concurrent, and `/api/world-hunters` had 0 errors to 750 with Windows loopback client errors at 1000. This is not production capacity evidence.
-5. **Real mobile devices.** Android and iOS hardware was not available. Chromium responsive audit passed 66/66, and mobile Lighthouse passed locally and in production.
-6. **CSP hardening.** CSP still allows `'unsafe-inline'` and `'unsafe-eval'` for Next.js inline scripts and the local code runner. A nonce/hash design needs architecture work.
-7. **Credential rotation.** Rotation of pre-existing AI and Supabase keys is an owner action.
-8. **Capstone projects.** 11 project/manual tasks (C-100, CPP-100, JAVA-100, PY-100, JS-100, PHP-100, CS-100, RB-100, GO-100, RS-100, KT-100) require manual evidence review by design. 1489 tasks are auto-gradable.
-9. **Stale old blocker counts.** The earlier 416 blocked-task list (HTML/CSS, PL/SQL, T-SQL, SQL procedures) is no longer valid for the current 15-track curriculum. Active tracks have no PL/SQL or T-SQL track, and all 100 SQL tasks are query tasks verified by the SQL suite.
+4. **Production desktop Lighthouse target.** `/learn` and `/dashboard` are 89 each against the 95 target. Local desktop is 95-96 and production mobile is 98-99. More LCP/TBT/JS reduction or edge caching is needed to close the gap.
+5. **Production load test.** Not run to avoid disrupting live users. Local single-process PGlite load earlier had 0 errors for `/api/me` and `/learn` up to 1000 concurrent, and `/api/world-hunters` had 0 errors to 750 with Windows loopback client errors at 1000. This is not production capacity evidence.
+6. **Real mobile devices.** Android and iOS hardware was not available. Chromium responsive audit passed 66/66, and mobile Lighthouse passed locally and in production.
+7. **CSP hardening.** CSP still allows `'unsafe-inline'` and `'unsafe-eval'` for Next.js inline scripts and the local code runner. A nonce/hash design needs architecture work.
+8. **Credential rotation.** Rotation of pre-existing AI and Supabase keys is an owner action.
+9. **Capstone projects.** 11 project/manual tasks (C-100, CPP-100, JAVA-100, PY-100, JS-100, PHP-100, CS-100, RB-100, GO-100, RS-100, KT-100) require manual evidence review by design. 1489 tasks are auto-gradable.
+10. **Stale old blocker counts.** The earlier 416 blocked-task list (HTML/CSS, PL/SQL, T-SQL, SQL procedures) is no longer valid for the current 15-track curriculum. Active tracks have no PL/SQL or T-SQL track, and all 100 SQL tasks are query tasks verified by the SQL suite.
 
 ## Status rule
 
-The project stays **PARTIAL** until the owner resolves the external items above. Local fixes, builds, and verification suites are complete.
+The project stays **PARTIAL** until the owner resolves the external items above and the production desktop performance target is met. Local fixes, builds, and verification suites are complete.
