@@ -1,0 +1,224 @@
+{
+  "generatedAt": "2026-12-24T01:48:57.626Z",
+  "suite": "lib/ai/eval-set.ts",
+  "runner": "scripts/eval-zeo.ts --limit=19",
+  "baseUrl": "http://127.0.0.1:3003",
+  "environment": "Local production build (next start), PGlite QA database, live provider keys from local .env.local; not a production benchmark.",
+  "methodology": "19 repeatable smoke cases (16 general learning questions spanning fundamentals, languages, backend, SQL, databases, system design, cloud, debugging, math; one Telugu output; one graded hint). Each answer is checked by the runner for required terms/concepts, minimum depth, forbidden leaked solution text, and Telugu script. Run with ZEO_EVAL_PAUSE_MS=6500 to stay inside provider rate limits. This is a small smoke set, not a general accuracy benchmark.",
+  "progression": [
+    {
+      "run": "before fix",
+      "passed": 7,
+      "total": 19,
+      "summary": "Route hard-capped output at 240 tokens and 4 lines, ignored answer modes, discarded truncated tails and produced empty replies on graphs/javascript; Telugu failed on Gemini fallback."
+    },
+    {
+      "run": "after mode/stream/gateway fix",
+      "passed": 18,
+      "total": 19,
+      "summary": "Only Telugu failed when routed to Gemini; language instruction was not prominent enough and the eval harness sent context.lang=en."
+    },
+    {
+      "run": "final after language prompt fix",
+      "passed": 19,
+      "total": 19,
+      "summary": "All smoke cases pass; Telugu passed with Groq and a forced-Gemini server check also returned Telugu script (88 words)."
+    }
+  ],
+  "summary": {
+    "passed": 19,
+    "total": 19,
+    "medianFirstTokenMs": 468,
+    "medianTotalMs": 817,
+    "medianWords": 129,
+    "providers": [
+      "groq"
+    ]
+  },
+  "cases": [
+    {
+      "id": "arrays",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 672,
+      "totalMs": 900,
+      "words": 115,
+      "reasons": []
+    },
+    {
+      "id": "strings",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 686,
+      "totalMs": 982,
+      "words": 128,
+      "reasons": []
+    },
+    {
+      "id": "linked-list",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 310,
+      "totalMs": 715,
+      "words": 191,
+      "reasons": []
+    },
+    {
+      "id": "trees",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 404,
+      "totalMs": 786,
+      "words": 156,
+      "reasons": []
+    },
+    {
+      "id": "graphs",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 377,
+      "totalMs": 675,
+      "words": 134,
+      "reasons": []
+    },
+    {
+      "id": "dp",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 468,
+      "totalMs": 790,
+      "words": 144,
+      "reasons": []
+    },
+    {
+      "id": "html",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 689,
+      "totalMs": 950,
+      "words": 118,
+      "reasons": []
+    },
+    {
+      "id": "css",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 407,
+      "totalMs": 864,
+      "words": 207,
+      "reasons": []
+    },
+    {
+      "id": "javascript",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 636,
+      "totalMs": 918,
+      "words": 126,
+      "reasons": []
+    },
+    {
+      "id": "react",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 632,
+      "totalMs": 958,
+      "words": 153,
+      "reasons": []
+    },
+    {
+      "id": "backend",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 632,
+      "totalMs": 895,
+      "words": 129,
+      "reasons": []
+    },
+    {
+      "id": "sql",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 625,
+      "totalMs": 839,
+      "words": 97,
+      "reasons": []
+    },
+    {
+      "id": "databases",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 455,
+      "totalMs": 809,
+      "words": 155,
+      "reasons": []
+    },
+    {
+      "id": "system-design",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 454,
+      "totalMs": 785,
+      "words": 142,
+      "reasons": []
+    },
+    {
+      "id": "cloud",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 359,
+      "totalMs": 624,
+      "words": 113,
+      "reasons": []
+    },
+    {
+      "id": "debugging",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 579,
+      "totalMs": 848,
+      "words": 131,
+      "reasons": []
+    },
+    {
+      "id": "math",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 434,
+      "totalMs": 726,
+      "words": 102,
+      "reasons": []
+    },
+    {
+      "id": "telugu",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 361,
+      "totalMs": 817,
+      "words": 70,
+      "reasons": []
+    },
+    {
+      "id": "graded-hint",
+      "pass": true,
+      "provider": "groq",
+      "firstTokenMs": 661,
+      "totalMs": 661,
+      "words": 36,
+      "reasons": []
+    }
+  ],
+  "forcedGeminiTeluguCheck": {
+    "provider": "gemini",
+    "teluguScriptMatched": true,
+    "words": 88,
+    "status": "passed",
+    "note": "Second local server on port 3004 with all other provider keys blanked; /api/mentor returned Telugu script."
+  },
+  "limitations": [
+    "Smoke checks verify presence of expected terms, minimum depth and forbidden strings; they do not prove factual accuracy on unseen questions or measure hallucination rate statistically.",
+    "Groq free-tier token limits can force Gemini fallback during long runs; increasing the pause to 6.5s kept all 19 requests on Groq for this run.",
+    "Latency depends on external provider load; Gemini first-token latency spiked to 14.7s in the earlier 19-case run when Groq rate-limited.",
+    "No answer-quality judge or human grading beyond deterministic checks was run."
+  ]
+}

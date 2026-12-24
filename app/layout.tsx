@@ -47,9 +47,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-motion="normal" data-contrast="normal">
       <head>
-        {/* The two fonts that paint the first screen load before the CSS asks for them. */}
+        {/* Only the fonts that paint the first screen load before the CSS asks for them. */}
+        <link rel="preload" href="/fonts/plus-jakarta-sans-var.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/space-grotesk-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('zora.cookies.v1'))document.documentElement.dataset.cookieSeen='1'}catch(e){}" }} />
       </head>
       <body className="min-h-dvh antialiased">
         <ProgressProvider>{children}</ProgressProvider>

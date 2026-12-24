@@ -224,13 +224,15 @@ function SidebarBody({
                     <CaretRight size={11} className={`transition-transform duration-150 ${isOpen ? "rotate-90" : ""}`} aria-hidden="true" />
                   </button>
                 ) : null}
-                <ul className={`space-y-0.5 overflow-hidden ${isOpen || collapsed ? "" : "hidden"}`}>
-                  {group.items.map((item) => (
-                    <li key={item.href}>
-                      <NavRow item={item} active={isActive(pathname, item.href)} collapsed={collapsed} onNavigate={onNavigate} />
-                    </li>
-                  ))}
-                </ul>
+                {isOpen || collapsed || groupHasActive ? (
+                  <ul className="space-y-0.5 overflow-hidden">
+                    {group.items.map((item) => (
+                      <li key={item.href}>
+                        <NavRow item={item} active={isActive(pathname, item.href)} collapsed={collapsed} onNavigate={onNavigate} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             );
           })}

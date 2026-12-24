@@ -77,3 +77,6 @@ Thumbs.db
 
 # Deployment artifacts
 .freebuff/
+
+# Local QA databases
+.localdb-*/

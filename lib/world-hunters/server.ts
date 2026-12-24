@@ -709,7 +709,7 @@ export function buildVisibleHunterCard(
       ? `/api/world-hunters/avatar/${row.publicId}?v=${avatarConfig.avatarVersion ?? mediaVersion}`
       : avatarConfig.avatarSource === "mascot"
         ? ZORA_ASSETS.professorZora.webp
-        : ZORA_ASSETS.hunterAvatar.webp;
+        : ZORA_ASSETS.hunterAvatarSmall.webp;
   const lastSeenSource =
     options.lastSeen ?? getWorldHuntersHub().getLastSeen(row.publicId) ?? wh.lastSeenAt ?? row.profileLastActiveAt?.toISOString() ?? null;
   const lastSeenAt = wh.showLastSeen && showPresence && status === "offline" ? approxMinute(lastSeenSource) : null;

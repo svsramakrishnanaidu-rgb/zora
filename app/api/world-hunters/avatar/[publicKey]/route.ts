@@ -38,8 +38,8 @@ export async function GET(request: Request, context: { params: Promise<{ publicK
         });
       }
     }
-    return redirectTo(request, ZORA_ASSETS.hunterAvatar.webp);
+    return redirectTo(request, ZORA_ASSETS.hunterAvatarSmall.webp);
   } catch {
-    return redirectTo(request, ZORA_ASSETS.hunterAvatar.webp);
+    return redirectTo(request, ZORA_ASSETS.hunterAvatarSmall.webp);
   }
 }

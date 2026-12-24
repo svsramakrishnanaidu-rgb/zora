@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { auditLogs, profiles, users } from "@/lib/db/schema";
 import { verifyPassword } from "@/lib/auth/password";
-import { destroyCurrentSession, profileOf, requireSession } from "@/lib/auth/session";
-import { badRequest, json, readJson, route } from "@/lib/http";
+import { currentSessionWithProfile, destroyCurrentSession, profileOf, requireSession } from "@/lib/auth/session";
+import { badRequest, json, readJson, route, unauthorized } from "@/lib/http";
 import { log } from "@/lib/log";
 import { removeHunterFromDirectory, syncHunterToDirectory } from "@/lib/world-hunters/server";
 import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
@@ -13,9 +13,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const GET = route(async () => {
-  const user = await requireSession();
-  const profile = await profileOf(user.id);
-  return json(200, { user, profile });
+  const session = await currentSessionWithProfile();
+  if (!session) throw unauthorized();
+  return json(200, { user: session.user, profile: session.profile });
 });
 
 /** Updates the signed-in user's display name and syncs the World Hunters directory. */

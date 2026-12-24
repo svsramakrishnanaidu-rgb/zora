@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-12-23T16:16:50.267Z",
+  "baseUrl": "http://127.0.0.1:3003",
+  "levels": [
+    250,
+    500,
+    750,
+    1000
+  ],
+  "requestsPerLevel": 1000,
+  "stopOnThreshold": false,
+  "results": [
+    {
+      "endpoint": "/api/world-hunters",
+      "concurrency": 250,
+      "requests": 1000,
+      "durationSeconds": 9.36,
+      "requestsPerSecond": 106.8,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 2326.1,
+      "p95Ms": 2354.7,
+      "p99Ms": 2426.7,
+      "maxMs": 4467.2
+    },
+    {
+      "endpoint": "/api/world-hunters",
+      "concurrency": 500,
+      "requests": 1000,
+      "durationSeconds": 8.86,
+      "requestsPerSecond": 112.9,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 4421,
+      "p95Ms": 4431,
+      "p99Ms": 4431.8,
+      "maxMs": 4780.7
+    },
+    {
+      "endpoint": "/api/world-hunters",
+      "concurrency": 750,
+      "requests": 1000,
+      "durationSeconds": 8.96,
+      "requestsPerSecond": 111.6,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 6774.8,
+      "p95Ms": 6797.3,
+      "p99Ms": 6798.4,
+      "maxMs": 6798.6
+    },
+    {
+      "endpoint": "/api/world-hunters",
+      "concurrency": 1000,
+      "requests": 1000,
+      "durationSeconds": 7.08,
+      "requestsPerSecond": 141.3,
+      "errors": 236,
+      "errorRate": 23.6,
+      "p50Ms": 7021.1,
+      "p95Ms": 7053.6,
+      "p99Ms": 7055.8,
+      "maxMs": 7055.8
+    }
+  ],
+  "maxVerifiedConcurrentUsers": 0
+}

@@ -55,7 +55,7 @@ export function normalizeProfileConfig(raw: unknown): ProfileConfig {
 export function resolveAvatarSrc(config: ProfileConfig, userId: string | null): string {
   if (config.avatarSource === "custom" && userId) return `/api/profile/media/${userId}/avatar?v=${config.avatarVersion ?? "1"}`;
   if (config.avatarSource === "mascot") return ZORA_ASSETS.professorZora.webp;
-  return ZORA_ASSETS.hunterAvatar.webp;
+  return ZORA_ASSETS.hunterAvatarSmall.webp;
 }
 
 export function resolveBannerSrc(config: ProfileConfig, userId: string | null): string {

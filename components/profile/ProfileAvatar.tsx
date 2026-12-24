@@ -38,6 +38,7 @@ export function ProfileAvatar({
               }
         }
         loading="eager"
+        fetchPriority="low"
         decoding="async"
       />
     </span>

@@ -33,6 +33,112 @@ function ollamaReachable(spec: ReturnType<typeof providerConfig>) {
   return Boolean(spec.configured);
 }
 
+function frameHasText(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("data:")) return false;
+  const payload = trimmed.slice(5).trim();
+  if (!payload || payload === "[DONE]") return false;
+  try {
+    const parsed = JSON.parse(payload) as {
+      choices?: { delta?: { content?: unknown }; message?: { content?: unknown } }[];
+    };
+    const choice = parsed.choices?.[0];
+    const text = choice?.delta?.content ?? choice?.message?.content;
+    return typeof text === "string" && text.trim().length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Waits for the first non-empty content frame before committing to a
+ * provider. A 200 response with an empty body or an error frame is treated
+ * as a failed attempt, so the next provider can answer instead of showing
+ * an empty reply. The timeout on the fetch still runs while we wait.
+ */
+async function peekFirstContent(
+  stream: ReadableStream<Uint8Array>,
+): Promise<{ ok: true; chunks: Uint8Array[]; reader: ReadableStreamDefaultReader<Uint8Array> } | { ok: false }> {
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let found = false;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) {
+        if (!found && buffer && frameHasText(buffer)) found = true;
+        break;
+      }
+      if (value) {
+        chunks.push(value);
+        buffer += decoder.decode(value, { stream: true });
+        let newline = buffer.indexOf("\n");
+        while (newline >= 0) {
+          const line = buffer.slice(0, newline);
+          buffer = buffer.slice(newline + 1);
+          if (frameHasText(line)) {
+            found = true;
+            break;
+          }
+          newline = buffer.indexOf("\n");
+        }
+        if (found) break;
+      }
+    }
+  } catch (error) {
+    void reader.cancel().catch(() => {});
+    throw error;
+  }
+  if (!found) {
+    void reader.cancel().catch(() => {});
+    return { ok: false };
+  }
+  return { ok: true, chunks, reader };
+}
+
+function replayStream(
+  initial: Uint8Array[],
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  onDone: () => void,
+): ReadableStream<Uint8Array> {
+  let closed = false;
+  const finish = () => {
+    if (closed) return;
+    closed = true;
+    onDone();
+  };
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const chunk of initial) controller.enqueue(chunk);
+    },
+    async pull(controller) {
+      if (closed) return;
+      try {
+        const { done, value } = await reader.read();
+        if (done) {
+          finish();
+          controller.close();
+        } else if (value) {
+          controller.enqueue(value);
+        }
+      } catch (error) {
+        finish();
+        controller.error(error);
+      }
+    },
+    async cancel(reason) {
+      finish();
+      try {
+        await reader.cancel(reason);
+      } catch {
+        /* the provider already closed */
+      }
+    },
+  });
+}
+
 /**
  * Sends one chat request to the first healthy provider in order.
  * A failed provider is skipped and the next one is tried. No request is
@@ -54,10 +160,14 @@ export async function streamChat(
 
     const started = Date.now();
     const controller = new AbortController();
-    const limitMs = options.signal ? timeoutFor(id) : timeoutFor(id);
-    const timer = setTimeout(() => controller.abort(), Math.min(limitMs, TIMEOUT_MS * 2));
+    const timer = setTimeout(() => controller.abort(), Math.min(timeoutFor(id), TIMEOUT_MS * 2));
     const onAbort = () => controller.abort();
     options.signal?.addEventListener("abort", onAbort, { once: true });
+    let handedOff = false;
+    const cleanup = () => {
+      clearTimeout(timer);
+      options.signal?.removeEventListener("abort", onAbort);
+    };
 
     try {
       if (config.shape === "cloudflare") {
@@ -114,9 +224,24 @@ export async function streamChat(
         continue;
       }
 
+      const preview = await peekFirstContent(response.body);
+      if (!preview.ok) {
+        attempts.push({ id, label: spec.label, ok: false, reason: "empty reply" });
+        recordFailure(id, undefined, "empty reply");
+        continue;
+      }
+
+      clearTimeout(timer);
+      handedOff = true;
       attempts.push({ id, label: spec.label, ok: true });
       recordSuccess(id, Date.now() - started);
-      return { stream: response.body, provider: id, label: spec.label, model: config.model, attempts };
+      return {
+        stream: replayStream(preview.chunks, preview.reader, () => options.signal?.removeEventListener("abort", onAbort)),
+        provider: id,
+        label: spec.label,
+        model: config.model,
+        attempts,
+      };
     } catch (error) {
       attempts.push({
         id,
@@ -126,8 +251,7 @@ export async function streamChat(
       });
       recordFailure(id, undefined, error instanceof Error ? error.name : "network error");
     } finally {
-      clearTimeout(timer);
-      options.signal?.removeEventListener("abort", onAbort);
+      if (!handedOff) cleanup();
     }
   }
 

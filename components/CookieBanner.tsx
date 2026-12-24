@@ -2,19 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Cookie, X } from "@phosphor-icons/react";
 import { Button } from "./ui";
 
 const KEY = "zora.cookies.v1";
 
 export function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+  // Paint the notice in the first HTML response so it never causes a late
+  // layout/paint update. A tiny head script hides it before paint for learners
+  // who already made a choice.
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     try {
-      if (!window.localStorage.getItem(KEY)) setVisible(true);
+      if (window.localStorage.getItem(KEY)) setVisible(false);
     } catch {
-      setVisible(true);
+      /* storage may be blocked; the notice stays visible */
     }
   }, []);
 
@@ -38,9 +40,8 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-20 z-[55] rounded-2xl border border-line bg-panel p-3 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.95)] sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-sm">
+    <div className="cookie-banner fixed inset-x-3 bottom-20 z-[55] rounded-2xl border border-line bg-panel p-3 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.95)] sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-sm">
       <div className="flex items-start gap-2">
-        <Cookie size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
         <div className="min-w-0">
           <p className="title-4">Cookies and storage</p>
           <p className="caption-2 mt-1 text-muted">
@@ -62,7 +63,7 @@ export function CookieBanner() {
           aria-label="Close cookie notice"
           className="rounded p-1 text-dim hover:text-ink"
         >
-          <X size={14} aria-hidden="true" />
+          <span aria-hidden="true">×</span>
         </button>
       </div>
     </div>

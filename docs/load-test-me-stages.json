@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-12-23T16:15:46.066Z",
+  "baseUrl": "http://127.0.0.1:3003",
+  "levels": [
+    250,
+    500,
+    750,
+    1000
+  ],
+  "requestsPerLevel": 1000,
+  "stopOnThreshold": false,
+  "results": [
+    {
+      "endpoint": "/api/me",
+      "concurrency": 250,
+      "requests": 1000,
+      "durationSeconds": 4.33,
+      "requestsPerSecond": 231.2,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 1037.1,
+      "p95Ms": 1259.5,
+      "p99Ms": 1262.8,
+      "maxMs": 1948.4
+    },
+    {
+      "endpoint": "/api/me",
+      "concurrency": 500,
+      "requests": 1000,
+      "durationSeconds": 3.96,
+      "requestsPerSecond": 252.3,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 1957.9,
+      "p95Ms": 2001.4,
+      "p99Ms": 2005.9,
+      "maxMs": 2007.2
+    },
+    {
+      "endpoint": "/api/me",
+      "concurrency": 750,
+      "requests": 1000,
+      "durationSeconds": 4.37,
+      "requestsPerSecond": 229,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 3234.8,
+      "p95Ms": 3261.2,
+      "p99Ms": 3262.4,
+      "maxMs": 3262.7
+    },
+    {
+      "endpoint": "/api/me",
+      "concurrency": 1000,
+      "requests": 1000,
+      "durationSeconds": 4.03,
+      "requestsPerSecond": 248.1,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 3995.1,
+      "p95Ms": 3999.4,
+      "p99Ms": 4000.1,
+      "maxMs": 4000.5
+    }
+  ],
+  "maxVerifiedConcurrentUsers": 0
+}

@@ -7,9 +7,12 @@ export const ZORA_ASSETS = {
   logo: { png: `${base}/Brand/zora-logo.png`, webp: `${base}/Brand/zora-logo.webp`, width: 1720, height: 600, alt: "ZORA" },
   mark: { png: `${base}/Brand/zora-mark.png`, webp: `${base}/Brand/zora-mark.webp`, width: 1024, height: 1182, alt: "ZORA mark" },
   hunterAvatar: { png: `${base}/Avatars/hunter-avatar.png`, webp: `${base}/Avatars/hunter-avatar.webp`, width: 1254, height: 1254, alt: "Hunter portrait" },
+  hunterAvatarSmall: { png: `${base}/Avatars/hunter-avatar.png`, webp: `${base}/Avatars/hunter-avatar-128.webp`, width: 128, height: 128, alt: "Hunter portrait" },
   hunterBanner: { png: `${base}/Banners/hunter-banner.png`, webp: `${base}/Banners/hunter-banner.webp`, width: 2172, height: 724, alt: "A Hunter overlooking a fantasy citadel" },
+  hunterBannerSmall: { png: `${base}/Banners/hunter-banner.png`, webp: `${base}/Banners/hunter-banner-960.webp`, width: 960, height: 320, alt: "A Hunter overlooking a fantasy citadel" },
   twilightBanner: { png: `${base}/Banners/twilight.png`, webp: `${base}/Banners/twilight.webp`, width: 2400, height: 800, alt: "Twilight fantasy landscape banner" },
   professorZora: { png: `${base}/Mascot/professor-zora.png`, webp: `${base}/Mascot/professor-zora.webp`, width: 1254, height: 1254, alt: "Professor Zora, the ZORA AI mentor" },
+  professorZoraSmall: { png: `${base}/Mascot/professor-zora.png`, webp: `${base}/Mascot/professor-zora-224.webp`, width: 224, height: 224, alt: "Professor Zora, the ZORA AI mentor" },
   rankACrystal: { png: `${base}/Bonus/rank-a-crystal.png`, webp: `${base}/Bonus/rank-a-crystal.webp`, width: 1254, height: 1254, alt: "Rank A crystal celebration artwork" },
 } satisfies Record<string, ZoraAsset>;
 

@@ -105,8 +105,6 @@ export function ContinueLearningCard() {
     };
   }, [ready, target]);
 
-  if (!ready) return <div className="hunter-card h-[230px] animate-pulse" aria-busy="true" />;
-
   const hasProgress = Object.keys(v2.completions).length > 0;
   const pct = target.kind === "lab" ? 0 : Math.round((target.wins / TASKS_PER_TRACK) * 100);
   const displayTitle = title ?? (target.kind === "lab" ? `Practical lab ${target.n}` : "Your next task is ready");

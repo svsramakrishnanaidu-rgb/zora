@@ -33,29 +33,8 @@
 
 @font-face {
   font-family: "Plus Jakarta Sans";
-  src: url("/fonts/plus-jakarta-sans-500.ttf") format("truetype");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("/fonts/plus-jakarta-sans-600.ttf") format("truetype");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("/fonts/plus-jakarta-sans-700.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("/fonts/plus-jakarta-sans-800.ttf") format("truetype");
-  font-weight: 800;
+  src: url("/fonts/plus-jakarta-sans-var.woff2") format("woff2");
+  font-weight: 500 800;
   font-style: normal;
   font-display: swap;
 }
@@ -70,20 +49,6 @@
   font-family: "Inter";
   src: url("/fonts/inter-400.woff2") format("woff2");
   font-weight: 300 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("/fonts/inter-500.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("/fonts/inter-600.woff2") format("woff2");
-  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
@@ -516,6 +481,10 @@ html[data-theme="light"] :is(.zeo-chat-panel, .zeo-chat-page) .text-\[\#e8c98a\]
 html[data-theme="light"] :is(.zeo-chat-panel, .zeo-chat-page) .text-\[\#c4b0ff\] { color: #c4b0ff !important; }
 .zeo-chat-panel .text-\[\#f1d9a3\],
 .zeo-chat-page .text-\[\#f1d9a3\] { color: #f1d9a3; }
+
+html[data-cookie-seen="1"] .cookie-banner {
+  display: none;
+}
 
 /* ---------- Print ---------- */
 @media print {

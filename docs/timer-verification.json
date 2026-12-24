@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T16:10:07.126Z",
+  "generatedAt": "2026-12-24T01:17:18.082Z",
   "baseUrl": "http://127.0.0.1:3003",
   "runtime": "node v26.3.0",
   "browserChecks": {
@@ -7,10 +7,10 @@
     "auto_start_opened_task": "t0=900s, t1=898s",
     "draft_persisted_after_reload": true,
     "timer_resumes_after_refresh": "remaining 896s -> 895s",
-    "multiple_tabs_single_timer": "tab1=890s, tab2=890s, startedAt=1797955813055",
+    "multiple_tabs_single_timer": "tab1=890s, tab2=890s, startedAt=1798075044649",
     "timer_stops_on_completion": true,
     "xp_awarded_once": "entries=1, amount=10",
-    "auto_advance_next_task": "url=/learn/TS/2 after 1730ms",
+    "auto_advance_next_task": "url=/learn/TS/2 after 2762ms",
     "auto_start_next_task_timer": "t0=900s, t1=898s, storedRunning=true",
     "review_task_does_not_start_timer": "reviewBadge=true, timerElements=0, lastTickAt=null",
     "locked_task_no_timer": "lockedText=true, attempt=false, timerElements=0",

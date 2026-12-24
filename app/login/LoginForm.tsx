@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
+import { AuthShell } from "@/components/AuthShell";
 import { Badge, Button, Panel } from "@/components/ui";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 function safeNext(value: string | null): string {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/account";
@@ -32,20 +31,28 @@ export function LoginForm() {
   }, []);
 
   const startOAuth = async (provider: "google" | "github") => {
-    const client = getSupabaseBrowserClient();
-    if (!client) {
-      setError("Supabase is not configured.");
-      return;
-    }
     setOauthBusy(provider);
     setError(null);
-    const next = nextDestination();
-    const { error: oauthError } = await client.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-    });
-    if (oauthError) {
-      setError(oauthError.message);
+    try {
+      // The OAuth client is large. Load it only when a learner chooses a provider.
+      const { getSupabaseBrowserClient } = await import("@/lib/supabase/browser");
+      const client = getSupabaseBrowserClient();
+      if (!client) {
+        setError("Supabase is not configured.");
+        setOauthBusy(null);
+        return;
+      }
+      const next = nextDestination();
+      const { error: oauthError } = await client.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      });
+      if (oauthError) {
+        setError(oauthError.message);
+        setOauthBusy(null);
+      }
+    } catch {
+      setError("The sign-in service did not answer. Try again.");
       setOauthBusy(null);
     }
   };
@@ -75,7 +82,7 @@ export function LoginForm() {
   };
 
   return (
-    <AppShell>
+    <AuthShell>
       <div className="mx-auto max-w-md">
         <Panel className="p-6">
           <Badge tone="violet">Account</Badge>
@@ -167,6 +174,6 @@ export function LoginForm() {
           </p>
         </Panel>
       </div>
-    </AppShell>
+    </AuthShell>
   );
 }

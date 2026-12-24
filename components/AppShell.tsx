@@ -21,6 +21,8 @@ const ProfileCustomizer = dynamic(() => import("./profile/ProfileCustomizer").th
   loading: () => null,
 });
 import { hydratePrefs } from "@/lib/prefs/performance";
+
+const ZEO_LAUNCHER_ART = "/assets/zora/Mascot/professor-zora-224.avif";
 import { t, LANGS } from "@/lib/i18n";
 import { LEVEL_SIZE, levelInfo, xpAvailable } from "@/lib/curriculum/v2/engine";
 import { rankTitleForLevel } from "@/lib/curriculum/v2/ranks";
@@ -56,6 +58,9 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
 
   const v2Info = levelInfo(progress.v2);
   const theme = progress.settings.theme ?? "dark";
+  // The dashboard banner is the main paint there, so the small launcher art
+  // must not compete with it for bandwidth.
+  const launcherPriority = pathname.startsWith("/dashboard") ? "low" : "high";
 
   useEffect(() => {
     hydratePrefs();
@@ -158,6 +163,7 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
 
   return (
     <div className="min-h-dvh bg-[#0D101E]">
+      <link rel="preload" href={ZEO_LAUNCHER_ART} as="image" type="image/avif" fetchPriority={launcherPriority} />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:rounded-xl focus:border focus:border-[#BB86FC] focus:bg-[#191D30] focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
@@ -203,7 +209,7 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
         </footer>
       </div>
 
-      {pathname.startsWith("/mentor") ? null : <ZeoLauncher onOpen={() => setZeoOpen(true)} />}
+      {pathname.startsWith("/mentor") ? null : <ZeoLauncher onOpen={() => setZeoOpen(true)} priority={launcherPriority} />}
       {zeoMounted ? <ZeoChat open={zeoOpen} onClose={() => setZeoOpen(false)} /> : null}
 
       {showTop ? (

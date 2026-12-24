@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
+import { AuthShell } from "@/components/AuthShell";
 import { Button, Panel } from "@/components/ui";
 
 export default function NotFound() {
   return (
-    <AppShell>
+    <AuthShell>
       <Panel className="mx-auto max-w-lg p-6 text-center">
         <p className="caption-3 text-dim">404</p>
         <h1 className="heading-5 mt-2">This page is outside the map</h1>
@@ -22,6 +22,6 @@ export default function NotFound() {
           </Link>
         </div>
       </Panel>
-    </AppShell>
+    </AuthShell>
   );
 }

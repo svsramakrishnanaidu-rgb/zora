@@ -2,8 +2,8 @@
  * Runs Lighthouse against the production server with the installed Chrome.
  * Three runs per route, then reports the median.
  *
- * Usage: bun scripts/lighthouse.ts [--base=http://127.0.0.1:3000] [--routes=/,/dashboard,/mentor]
- * Writes docs/lighthouse.json and docs/lighthouse.md.
+ * Usage: bun scripts/lighthouse.ts [--base=http://127.0.0.1:3000] [--routes=/,/dashboard,/mentor] [--formFactor=desktop|mobile]
+ * Writes docs/lighthouse.json/md (desktop) or docs/lighthouse-mobile.json/md (mobile).
  */
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -16,6 +16,8 @@ const args = new Map(process.argv.slice(2).map((item) => {
 const BASE = args.get("base") ?? "http://127.0.0.1:3000";
 const ROUTES = (args.get("routes") ?? "/,/dashboard,/mentor,/quests,/studio").split(",");
 const RUNS = Number(args.get("runs") ?? 3);
+const FORM_FACTOR = args.get("formFactor") === "mobile" ? "mobile" : "desktop";
+const OUT_NAME = FORM_FACTOR === "mobile" ? "lighthouse-mobile" : "lighthouse";
 const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
 type Run = { performance: number; accessibility: number; bestPractices: number; seo: number; lcp: number; cls: number; tbt: number; fcp: number; si: number; ttfb: number };
@@ -38,8 +40,15 @@ async function runOne(url: string): Promise<Run> {
       output: "json",
       logLevel: "error",
       onlyCategories: ["performance", "accessibility", "best-practices", "seo"],
-      formFactor: "desktop",
-      screenEmulation: { disabled: true, mobile: false, width: 1366, height: 900, deviceScaleFactor: 1 },
+      ...(FORM_FACTOR === "mobile"
+        ? {
+            formFactor: "mobile" as const,
+            screenEmulation: { disabled: false, mobile: true, width: 412, height: 823, deviceScaleFactor: 1.75 },
+          }
+        : {
+            formFactor: "desktop" as const,
+            screenEmulation: { disabled: true, mobile: false, width: 1366, height: 900, deviceScaleFactor: 1 },
+          }),
     });
     if (!result) throw new Error("lighthouse returned no result");
     const categories = result.lhr.categories;
@@ -94,12 +103,12 @@ async function main() {
     console.log(`${route} median:`, medianRun);
   }
 
-  await writeFile(path.join(process.cwd(), "docs", "lighthouse.json"), JSON.stringify({ generatedAt: new Date().toISOString(), baseUrl: BASE, formFactor: "desktop", runs: RUNS, output }, null, 2));
+  await writeFile(path.join(process.cwd(), "docs", `${OUT_NAME}.json`), JSON.stringify({ generatedAt: new Date().toISOString(), baseUrl: BASE, formFactor: FORM_FACTOR, runs: RUNS, output }, null, 2));
   const md = [
     "# Lighthouse results",
     "",
     `Generated: ${new Date().toISOString()}`,
-    `Base: ${BASE} · desktop emulation · ${RUNS} runs per route, median shown`,
+    `Base: ${BASE} · ${FORM_FACTOR} emulation · ${RUNS} runs per route, median shown`,
     "",
     "| Route | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -110,8 +119,8 @@ async function main() {
     "",
     "These are laboratory results from one machine. They are not field data, and INP is not measured by Lighthouse in this setup.",
   ].join("\n");
-  await writeFile(path.join(process.cwd(), "docs", "lighthouse.md"), md);
-  console.log("Wrote docs/lighthouse.md");
+  await writeFile(path.join(process.cwd(), "docs", `${OUT_NAME}.md`), md);
+  console.log(`Wrote docs/${OUT_NAME}.md`);
 }
 
 main().catch((error) => {

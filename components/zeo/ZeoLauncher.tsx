@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ZORA_ASSETS } from "@/lib/assets";
 
-export function ZeoLauncher({ onOpen }: { onOpen: () => void }) {
+export function ZeoLauncher({ onOpen, priority = "high" }: { onOpen: () => void; priority?: "high" | "low" }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(null);
   const movedRef = useRef(false);
@@ -90,14 +90,19 @@ export function ZeoLauncher({ onOpen }: { onOpen: () => void }) {
       <span className="mb-9 rounded-2xl rounded-br-md border border-[#E4CEFF]/60 bg-[#D9B8FF] px-3.5 py-2 text-sm font-extrabold text-[#1B1428] shadow-[0_10px_28px_-12px_rgba(187,134,252,0.9)] transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true">
         Ask Zora
       </span>
-      <img
-        src={ZORA_ASSETS.professorZora.webp}
-        alt=""
-        width={112}
-        height={112}
-        draggable={false}
-        className="h-[96px] w-[96px] select-none object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.55)] transition-transform duration-200 group-hover:-translate-y-1 sm:h-[112px] sm:w-[112px]"
-      />
+      <picture>
+        <source type="image/avif" srcSet="/assets/zora/Mascot/professor-zora-224.avif" />
+        <img
+          src={ZORA_ASSETS.professorZoraSmall.webp}
+          alt=""
+          width={112}
+          height={112}
+          fetchPriority={priority}
+          decoding="async"
+          draggable={false}
+          className="h-[96px] w-[96px] select-none object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.55)] transition-transform duration-200 group-hover:-translate-y-1 sm:h-[112px] sm:w-[112px]"
+        />
+      </picture>
     </button>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
+import { AuthShell } from "@/components/AuthShell";
 import { Badge, Button, Panel } from "@/components/ui";
 
 export function ResetForm({ token }: { token: string }) {
@@ -39,7 +39,7 @@ export function ResetForm({ token }: { token: string }) {
   };
 
   return (
-    <AppShell>
+    <AuthShell>
       <div className="mx-auto max-w-md">
         <Panel className="p-6">
           <Badge tone={token ? "mint" : "gold"}>{token ? "New password" : "Password help"}</Badge>
@@ -109,6 +109,6 @@ export function ResetForm({ token }: { token: string }) {
           </p>
         </Panel>
       </div>
-    </AppShell>
+    </AuthShell>
   );
 }

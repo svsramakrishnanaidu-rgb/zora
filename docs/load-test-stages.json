@@ -1,0 +1,245 @@
+{
+  "generatedAt": "2026-12-23T16:30:59.669Z",
+  "baseUrl": "http://127.0.0.1:3003",
+  "levels": [
+    250,
+    500,
+    750,
+    1000
+  ],
+  "requestsPerLevel": 1000,
+  "stopOnThreshold": false,
+  "results": [
+    {
+      "endpoint": "/api/me",
+      "concurrency": 250,
+      "requests": 1000,
+      "durationSeconds": 3.45,
+      "requestsPerSecond": 290,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 833.2,
+      "p95Ms": 877,
+      "p99Ms": 892.8,
+      "maxMs": 910.7
+    },
+    {
+      "endpoint": "/api/me",
+      "concurrency": 500,
+      "requests": 1000,
+      "durationSeconds": 1.74,
+      "requestsPerSecond": 574.7,
+      "errors": 471,
+      "errorRate": 47.1,
+      "errorDetails": {
+        "net:Error:ECONNREFUSED": 471
+      },
+      "errorSamples": [
+        "ECONNREFUSED",
+        "ECONNREFUSED",
+        "ECONNREFUSED"
+      ],
+      "p50Ms": 89.9,
+      "p95Ms": 1569.8,
+      "p99Ms": 1694.1,
+      "maxMs": 1732.3
+    },
+    {
+      "endpoint": "/api/me",
+      "concurrency": 750,
+      "requests": 1000,
+      "durationSeconds": 2.67,
+      "requestsPerSecond": 374.5,
+      "errors": 257,
+      "errorRate": 25.7,
+      "errorDetails": {
+        "net:Error:ECONNREFUSED": 257
+      },
+      "errorSamples": [
+        "ECONNREFUSED",
+        "ECONNREFUSED",
+        "ECONNREFUSED"
+      ],
+      "p50Ms": 864,
+      "p95Ms": 2458.2,
+      "p99Ms": 2612.2,
+      "maxMs": 2659.3
+    },
+    {
+      "endpoint": "/api/me",
+      "concurrency": 1000,
+      "requests": 1000,
+      "durationSeconds": 3.45,
+      "requestsPerSecond": 289.9,
+      "errors": 52,
+      "errorRate": 5.2,
+      "errorDetails": {
+        "net:Error:ECONNREFUSED": 52
+      },
+      "errorSamples": [
+        "ECONNREFUSED",
+        "ECONNREFUSED",
+        "ECONNREFUSED"
+      ],
+      "p50Ms": 1563.5,
+      "p95Ms": 3273.2,
+      "p99Ms": 3405.2,
+      "maxMs": 3440.4
+    },
+    {
+      "endpoint": "/api/world-hunters",
+      "concurrency": 250,
+      "requests": 1000,
+      "durationSeconds": 8.55,
+      "requestsPerSecond": 117,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 2151.2,
+      "p95Ms": 2290.1,
+      "p99Ms": 2301.5,
+      "maxMs": 2304.8
+    },
+    {
+      "endpoint": "/api/world-hunters",
+      "concurrency": 500,
+      "requests": 1000,
+      "durationSeconds": 4.39,
+      "requestsPerSecond": 227.5,
+      "errors": 502,
+      "errorRate": 50.2,
+      "errorDetails": {
+        "net:Error:ECONNREFUSED": 502
+      },
+      "errorSamples": [
+        "ECONNREFUSED",
+        "ECONNREFUSED",
+        "ECONNREFUSED"
+      ],
+      "p50Ms": 35.8,
+      "p95Ms": 3969.9,
+      "p99Ms": 4304,
+      "maxMs": 4385.9
+    },
+    {
+      "endpoint": "/api/world-hunters",
+      "concurrency": 750,
+      "requests": 1000,
+      "durationSeconds": 5.57,
+      "requestsPerSecond": 179.4,
+      "errors": 371,
+      "errorRate": 37.1,
+      "errorDetails": {
+        "net:Error:ECONNREFUSED": 273,
+        "net:Error:ECONNRESET": 98
+      },
+      "errorSamples": [
+        "ECONNREFUSED",
+        "ECONNREFUSED",
+        "ECONNREFUSED"
+      ],
+      "p50Ms": 1999.9,
+      "p95Ms": 5130.9,
+      "p99Ms": 5487.5,
+      "maxMs": 5567.2
+    },
+    {
+      "endpoint": "/api/world-hunters",
+      "concurrency": 1000,
+      "requests": 1000,
+      "durationSeconds": 5.27,
+      "requestsPerSecond": 189.6,
+      "errors": 381,
+      "errorRate": 38.1,
+      "errorDetails": {
+        "net:Error:ECONNREFUSED": 148,
+        "net:Error:ECONNRESET": 233
+      },
+      "errorSamples": [
+        "ECONNREFUSED",
+        "ECONNREFUSED",
+        "ECONNREFUSED"
+      ],
+      "p50Ms": 2144,
+      "p95Ms": 4809.8,
+      "p99Ms": 5189.1,
+      "maxMs": 5266.8
+    },
+    {
+      "endpoint": "/learn",
+      "concurrency": 250,
+      "requests": 1000,
+      "durationSeconds": 1.45,
+      "requestsPerSecond": 691.1,
+      "errors": 0,
+      "errorRate": 0,
+      "p50Ms": 350.4,
+      "p95Ms": 379.7,
+      "p99Ms": 383.1,
+      "maxMs": 390.7
+    },
+    {
+      "endpoint": "/learn",
+      "concurrency": 500,
+      "requests": 1000,
+      "durationSeconds": 1.34,
+      "requestsPerSecond": 747.9,
+      "errors": 36,
+      "errorRate": 3.6,
+      "errorDetails": {
+        "net:Error:ECONNRESET": 36
+      },
+      "errorSamples": [
+        "ECONNRESET",
+        "ECONNRESET",
+        "ECONNRESET"
+      ],
+      "p50Ms": 630.1,
+      "p95Ms": 658.7,
+      "p99Ms": 776,
+      "maxMs": 799.5
+    },
+    {
+      "endpoint": "/learn",
+      "concurrency": 750,
+      "requests": 1000,
+      "durationSeconds": 1.12,
+      "requestsPerSecond": 896.1,
+      "errors": 209,
+      "errorRate": 20.9,
+      "errorDetails": {
+        "net:Error:ECONNREFUSED": 209
+      },
+      "errorSamples": [
+        "ECONNREFUSED",
+        "ECONNREFUSED",
+        "ECONNREFUSED"
+      ],
+      "p50Ms": 399.2,
+      "p95Ms": 1036.3,
+      "p99Ms": 1097.3,
+      "maxMs": 1109.2
+    },
+    {
+      "endpoint": "/learn",
+      "concurrency": 1000,
+      "requests": 1000,
+      "durationSeconds": 1.33,
+      "requestsPerSecond": 749.1,
+      "errors": 34,
+      "errorRate": 3.4,
+      "errorDetails": {
+        "net:Error:ECONNREFUSED": 34
+      },
+      "errorSamples": [
+        "ECONNREFUSED",
+        "ECONNREFUSED",
+        "ECONNREFUSED"
+      ],
+      "p50Ms": 643.6,
+      "p95Ms": 1255.5,
+      "p99Ms": 1313.8,
+      "maxMs": 1327.3
+    }
+  ],
+  "maxVerifiedConcurrentUsers": 250
+}

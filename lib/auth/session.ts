@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, getTableColumns, gt, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { hunterProfiles, profiles, sessions, users } from "@/lib/db/schema";
 import { ApiError } from "@/lib/http";
@@ -108,6 +108,43 @@ export async function currentSession(): Promise<SessionUser | null> {
     role: row.role,
     emailVerified: Boolean(row.emailVerifiedAt),
     sessionId: row.sessionId,
+  };
+}
+
+/** One query for the session user and profile, used by the /api/me hot path. */
+export async function currentSessionWithProfile(): Promise<{ user: SessionUser; profile: typeof profiles.$inferSelect | null } | null> {
+  const db = getDb();
+  if (!db) return null;
+  const condition = await sessionCondition();
+  if (!condition) return null;
+  const rows = await db
+    .select({
+      sessionId: sessions.id,
+      id: users.id,
+      email: users.email,
+      name: users.name,
+      role: users.role,
+      emailVerifiedAt: users.emailVerifiedAt,
+      profile: getTableColumns(profiles),
+    })
+    .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.userId))
+    .leftJoin(profiles, eq(profiles.userId, users.id))
+    .where(condition)
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  const profile = row.profile?.userId ? (row.profile as typeof profiles.$inferSelect) : null;
+  return {
+    user: {
+      id: row.id,
+      email: row.email,
+      name: row.name,
+      role: row.role,
+      emailVerified: Boolean(row.emailVerifiedAt),
+      sessionId: row.sessionId,
+    },
+    profile,
   };
 }
 

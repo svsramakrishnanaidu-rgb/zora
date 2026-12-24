@@ -35,6 +35,7 @@ export function HunterRankBadge({
           height={size}
           className="h-full w-full object-contain"
           loading="eager"
+          fetchPriority="low"
           decoding="async"
         />
       </span>

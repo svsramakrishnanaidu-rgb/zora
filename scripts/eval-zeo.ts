@@ -58,7 +58,7 @@ async function runCase(item: EvalCase): Promise<Result> {
         code: "function twoSum(nums, target) {\n  // TODO\n}\n",
         lang: "en" as const,
       }
-    : { lang: "en" as const, page: "/mentor", level: 2 };
+    : { lang: (item.language === "te" ? "te" : item.language === "hi" ? "hi" : "en") as "en" | "te" | "hi", page: "/mentor", level: 2 };
 
   const started = performance.now();
   const response = await fetch(`${base}/api/mentor`, {

@@ -27,7 +27,7 @@ import {
 import { rankDefinitionForLevel, nextRankForLevel } from "@/lib/curriculum/v2/ranks";
 
 export default function DashboardPage() {
-  const { progress, ready, accountSync } = useProgress();
+  const { progress, accountSync } = useProgress();
   const v2 = progress.v2;
 
   const info = levelInfo(v2);
@@ -58,21 +58,6 @@ export default function DashboardPage() {
   const unlockedAchievements = ACHIEVEMENTS.filter((item) => progress.achievements.includes(item.id));
   const rankNext = nextRankForLevel(info.level);
   const rankDef = rankDefinitionForLevel(info.level);
-
-  if (!ready) {
-    return (
-      <AppShell wide>
-        <div className="space-y-4" aria-busy="true">
-          <div className="h-[350px] animate-pulse rounded-[20px] border border-[#2D314A] bg-[#191D30]" />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {[0, 1, 2, 3].map((item) => (
-              <div key={item} className="h-[104px] animate-pulse rounded-2xl border border-[#2D314A] bg-[#191D30]" />
-            ))}
-          </div>
-        </div>
-      </AppShell>
-    );
-  }
 
   return (
     <AppShell wide>

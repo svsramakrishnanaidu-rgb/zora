@@ -1010,7 +1010,7 @@ const HunterCard = memo(function HunterCard({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={hunter.avatarSrc || ZORA_ASSETS.hunterAvatar.webp}
+                src={hunter.avatarSrc || ZORA_ASSETS.hunterAvatarSmall.webp}
                 alt={`${hunter.displayName} profile picture`}
                 width={64}
                 height={64}
@@ -1018,7 +1018,7 @@ const HunterCard = memo(function HunterCard({
                 className="h-16 w-16 rounded-full bg-[#0D101E] object-cover"
                 onError={(event) => {
                   const target = event.currentTarget;
-                  if (!target.src.endsWith(ZORA_ASSETS.hunterAvatar.webp)) target.src = ZORA_ASSETS.hunterAvatar.webp;
+                  if (!target.src.endsWith(ZORA_ASSETS.hunterAvatarSmall.webp)) target.src = ZORA_ASSETS.hunterAvatarSmall.webp;
                 }}
               />
             </span>

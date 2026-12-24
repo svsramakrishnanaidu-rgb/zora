@@ -1,16 +1,15 @@
 {
-  "generatedAt": "2026-12-23T14:40:46.212Z",
-  "baseUrl": "http://127.0.0.1:3004",
+  "generatedAt": "2026-12-24T01:34:55.657Z",
+  "baseUrl": "http://127.0.0.1:3003",
   "timings": {
-    "loginFeedbackMs": 56,
-    "loginToAccountMs": 306,
-    "presetSaveMs": 173
+    "loginFeedbackMs": 59,
+    "loginToAccountMs": 253,
+    "presetSaveMs": 180
   },
   "apiRequests": [
     "GET /api/progress",
     "POST /api/auth/login",
     "GET /api/progress",
-    "GET /api/notifications",
     "GET /api/world-hunters/events",
     "GET /api/notifications",
     "GET /api/auth/session",

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
+import { AuthShell } from "@/components/AuthShell";
 import { Badge, Button, Panel } from "@/components/ui";
 
 export default function RegisterPage() {
@@ -44,7 +44,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <AppShell>
+    <AuthShell>
       <div className="mx-auto max-w-md">
         <Panel className="p-6">
           <Badge tone="mint">New hunter</Badge>
@@ -145,6 +145,6 @@ export default function RegisterPage() {
           </p>
         </Panel>
       </div>
-    </AppShell>
+    </AuthShell>
   );
 }
