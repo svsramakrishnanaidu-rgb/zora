@@ -35,6 +35,8 @@ Create GitHub environments `staging` and `production` (Settings → Environments
 
 No secrets belong in git, workflow files, or logs.
 
+Linting note: Next.js 16 removed the `next lint` command, and this project has no ESLint dependency or config. The workflow runs TypeScript type checking, the repository safety scan, tests, a production dependency audit and a production build instead. Add ESLint in a separate change if style linting is required; until then, linting is a documented gap.
+
 ## 2. What runs automatically
 
 ### Pull request

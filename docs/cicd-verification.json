@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-12-25T20:26:00.000Z",
+  "status": "PARTIAL — CI/CD workflows are on main; external Vercel and Supabase secrets are not configured",
+  "repository": "https://github.com/svsramakrishnanaidu-rgb/zora",
+  "productionUrl": "https://zora-snowy.vercel.app",
+  "github": {
+    "verifiedApplicationCommit": "79de3bf",
+    "pushed": true,
+    "workflowRun": {
+      "id": 51802769314,
+      "name": "CI/CD",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/svsramakrishnanaidu-rgb/zora/actions/runs/51802769314",
+      "jobs": {
+        "verify": "success (18 steps: npm ci, typecheck, repository safety/secret scan, migration manifest and additive policy, PGlite foundation 22/22, Supabase bundle order/RLS, resilience/cache/jobs/RPG checks, XP idempotency, production dependency audit, production build)",
+        "detect-db-changes": "success",
+        "database-staging": "skipped (missing SUPABASE_STAGING_ENABLED variable and staging DB secret)",
+        "database-production": "skipped (needs staging)",
+        "deploy-preview": "skipped (pull request only and missing Vercel secrets)",
+        "deploy-production": "skipped (missing VERCEL_DEPLOY_ENABLED variable and Vercel secrets)"
+      }
+    },
+    "followUpCleanup": "Removed accidentally tracked supabase/.temp/cli-latest, added supabase/.temp/ to .gitignore, added linting note and this verification report. No application or migration code changed in the cleanup."
+  },
+  "vercel": {
+    "deploymentStatus": "success",
+    "deploymentUrl": "https://vercel.com/svsramakrishnanaidu-rgb/zora/CjdmFQCEpgh6LqaSfvYkdnFJi43Q",
+    "method": "Existing Vercel Git integration auto-deployed push to main; GitHub Actions Vercel CLI deploy job was skipped because repository variables and secrets are not configured.",
+    "liveSmokeAfterDeploy": {
+      "commit": "79de3bf",
+      "result": "7/7 passed",
+      "checks": [
+        "/ HTTP 200, CSP without unsafe-eval, security headers present",
+        "/learn HTTP 200, CSP without unsafe-eval",
+        "/login HTTP 200, CSP without unsafe-eval",
+        "/runner-frame.html HTTP 200, isolated CSP with unsafe-eval",
+        "/api/auth/session HTTP 200 JSON",
+        "/api/leaderboard?scope=global HTTP 200 JSON",
+        "/api/health/grading HTTP 200 JSON"
+      ]
+    },
+    "cliDeployAndRollback": "Not exercised: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID and VERCEL_DEPLOY_ENABLED are not set. Automatic rollback path is implemented but unverified against Vercel."
+  },
+  "supabase": {
+    "migrationsAddedOrMapped": [
+      "migrations/0009_enable_rls_public_tables.sql (maps to existing production version 20261220132059 enable_rls_public_tables; adds RLS policy to fresh staging and local checks)",
+      "migrations/0008_background_jobs.sql (maps to pending version 20261226000000; still not applied to production)"
+    ],
+    "manifest": "supabase/migrations.manifest.json",
+    "localChecks": {
+      "manifest": "PASS: 11 migrations, unique versions, Drizzle journal aligned, additive policy holds",
+      "bundleOrderAndRls": "PASS: 10 migrations applied to PGlite in Supabase version order, 1 Supabase-only world_hunters file skipped for staging, 42 tables, all RLS enabled",
+      "foundation": "22/22 passed",
+      "supabaseCli": "npx supabase@3.8.0 accepted generated workdir config and command flags; connection test failed as expected because no staging/production database secret is available"
+    },
+    "productionMigrationApplied": false,
+    "stagingApplied": false,
+    "status": "Blocked: no SUPABASE_STAGING_DB_URL, no SUPABASE_PRODUCTION_DB_URL, no staging Supabase project, and no repository variables set. Production schema remains through 0007; 0008 is pending."
+  },
+  "localChecks": {
+    "typecheck": "exit 0",
+    "productionBuild": "exit 0 (next build --webpack, Node 24 wrapper)",
+    "repositorySafety": "exit 0 (no forbidden files or high-confidence secret patterns tracked)",
+    "yamlParse": "exit 0 for both workflow files",
+    "dependencyAudit": "npm audit --omit=dev --audit-level=critical: 0 vulnerabilities"
+  },
+  "remainingBlockers": [
+    "Configure GitHub repository variables: VERCEL_DEPLOY_ENABLED, SUPABASE_STAGING_ENABLED, SUPABASE_PRODUCTION_ENABLED, SUPABASE_BACKUP_ENABLED.",
+    "Add GitHub secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, SUPABASE_STAGING_DB_URL, SUPABASE_PRODUCTION_DB_URL; create staging Supabase project/database.",
+    "Configure GitHub environments staging and production (optional required reviewers on production).",
+    "Disable Vercel Git automatic production deployments once Actions Vercel secrets are configured to avoid double deployments and ensure the verified workflow gates production.",
+    "Migration 0008_background_jobs remains unapplied to production until staging verification runs; worker service is not deployed.",
+    "Linting is not configured: Next.js 16 removed next lint and the project has no ESLint dependency/config; typecheck, tests, safety scan, audit and build run instead.",
+    "Supabase CLI staging/production migration path, Vercel CLI deploy, preview deployment, automatic rollback, and backup workflow have not run against real external services yet."
+  ]
+}

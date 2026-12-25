@@ -80,3 +80,6 @@ Thumbs.db
 
 # Local QA databases
 .localdb-*/
+
+# Supabase CLI local cache
+supabase/.temp/

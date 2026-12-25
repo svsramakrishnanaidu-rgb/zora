@@ -1,8 +1,8 @@
 # Remaining Blockers and Untested Areas
 
 Generated: 2026-12-24 completion pass; updated 2026-12-25 (database/shared-cache pass and Phase 2 pass)
-Production application commit: `cc7be6ef209dc4e926b9f47224a75d0878139edd` (deployed, Vercel status success)
-Latest local code: Phase 2 plus CI/CD workflow on `main`. Push and deployment status are recorded in the latest verification report. Production database unchanged in Phase 2 (`0007` live; `0008` local only).
+Production application: https://zora-snowy.vercel.app — CI/CD pass commit `79de3bf` deployed with Vercel status success and production smoke 7/7 (a docs-only cleanup commit follows the same workflow). Earlier deployed commit was `cc7be6e`.
+Latest code: Phase 2 plus CI/CD workflow on `main`; see `docs/cicd-verification.json`. Production database unchanged (`0007` live; `0008` and `0009` local only).
 
 ## CI/CD synchronization pass (2026-12-25)
 
@@ -12,7 +12,9 @@ Latest local code: Phase 2 plus CI/CD workflow on `main`. Push and deployment st
 - Added `migrations/0009_enable_rls_public_tables.sql` and journal entry; local foundation checks now verify all public tables have RLS enabled. It maps to the existing production `enable_rls_public_tables` version `20261220132059`.
 - Added `supabase/migrations.manifest.json` so Supabase CLI matches existing production migration versions and only applies pending migrations. Migration policy blocks destructive SQL (`DROP TABLE/COLUMN/SCHEMA/DATABASE/INDEX`, `TRUNCATE`, `DELETE FROM`).
 - Details for one-time GitHub variables/secrets/environments: `docs/cicd.md`.
-- Still blocked: no `VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID`, no `SUPABASE_STAGING_DB_URL` or `SUPABASE_PRODUCTION_DB_URL`, no staging Supabase project, and no repository variables set. Workflow Vercel and database jobs skip until those exist; the existing Vercel Git integration may still deploy pushes to `main`. Migration `0008` remains local only because staging-before-production verification is not available.
+- Verified: GitHub Actions run `51802769314` completed success on push `79de3bf` (verify job 18 steps passed; database and Vercel CLI jobs skipped because flags/secrets are absent). Existing Vercel Git integration deployed `79de3bf`; live smoke passed 7/7 (home, learn, login, runner frame CSP split, session API, leaderboard API, grading health).
+- Still blocked: no `VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID`, no `SUPABASE_STAGING_DB_URL` or `SUPABASE_PRODUCTION_DB_URL`, no staging Supabase project, and no repository variables set. Workflow Vercel and database jobs skip until those exist; the existing Vercel Git integration still deploys pushes to `main`. Vercel CLI deploy, preview, automatic rollback, staging migration sync and backup workflow have not been exercised against real services. Migration `0008` remains local only because staging-before-production verification is not available.
+- Linting gap: Next.js 16 removed `next lint` and the project has no ESLint dependency or config. CI runs typecheck, tests, safety scan, dependency audit and production build instead.
 
 ## Phase 2 pass (2026-12-25)
 
