@@ -1,0 +1,46 @@
+name: Database backup
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Backup production public schema and data
+    if: ${{ vars.SUPABASE_BACKUP_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET_DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
+    steps:
+      - uses: supabase/setup-cli@v3
+      - name: Check production database secret
+        shell: bash
+        run: |
+          if [ -z "${TARGET_DATABASE_URL:-}" ]; then
+            echo "::error::SUPABASE_PRODUCTION_DB_URL secret is not set"
+            exit 1
+          fi
+      - name: Dump public schema and data
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          supabase db dump --remote="$TARGET_DATABASE_URL" --schema public -f backup/schema.sql
+          supabase db dump --remote="$TARGET_DATABASE_URL" --schema public --data-only --use-copy -f backup/data.sql
+          test -s backup/schema.sql
+          test -s backup/data.sql
+          ls -lh backup
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zora-db-backup-${{ github.run_number }}
+          path: backup
+          retention-days: 30
+          if-no-files-found: error

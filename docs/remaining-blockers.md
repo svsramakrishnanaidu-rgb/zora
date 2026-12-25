@@ -2,7 +2,17 @@
 
 Generated: 2026-12-24 completion pass; updated 2026-12-25 (database/shared-cache pass and Phase 2 pass)
 Production application commit: `cc7be6ef209dc4e926b9f47224a75d0878139edd` (deployed, Vercel status success)
-Latest local code: Phase 2 changes committed on `main`; not pushed, not deployed. Production database unchanged in Phase 2 (`0007` live; `0008` local only).
+Latest local code: Phase 2 plus CI/CD workflow on `main`. Push and deployment status are recorded in the latest verification report. Production database unchanged in Phase 2 (`0007` live; `0008` local only).
+
+## CI/CD synchronization pass (2026-12-25)
+
+- Added `.github/workflows/ci-cd.yml`: verification, security scan, PGlite migration checks, Supabase CLI staging-to-production migration sync on DB changes, Vercel preview deployment, Vercel production deployment, production smoke check and automatic Vercel rollback on failed smoke.
+- Added `.github/workflows/database-backup.yml`: daily public schema and data dump when enabled.
+- Added `scripts/ci/*`: migration manifest preparation, repository safety/secret scan, migration bundle order/RLS check, remote schema/RLS verification, and production smoke check.
+- Added `migrations/0009_enable_rls_public_tables.sql` and journal entry; local foundation checks now verify all public tables have RLS enabled. It maps to the existing production `enable_rls_public_tables` version `20261220132059`.
+- Added `supabase/migrations.manifest.json` so Supabase CLI matches existing production migration versions and only applies pending migrations. Migration policy blocks destructive SQL (`DROP TABLE/COLUMN/SCHEMA/DATABASE/INDEX`, `TRUNCATE`, `DELETE FROM`).
+- Details for one-time GitHub variables/secrets/environments: `docs/cicd.md`.
+- Still blocked: no `VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID`, no `SUPABASE_STAGING_DB_URL` or `SUPABASE_PRODUCTION_DB_URL`, no staging Supabase project, and no repository variables set. Workflow Vercel and database jobs skip until those exist; the existing Vercel Git integration may still deploy pushes to `main`. Migration `0008` remains local only because staging-before-production verification is not available.
 
 ## Phase 2 pass (2026-12-25)
 

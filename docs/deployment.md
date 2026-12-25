@@ -84,9 +84,10 @@ Run behind a TLS-terminating proxy. Review the headers configured in `next.confi
 - `GET /api/admin` — counts and recent audit rows (admin only).
 - `GET /api/mp/rooms` — lobby read.
 
-## 8. Deployment scope
+## 8. Deployment scope and CI/CD
 
-- The repository has no GitHub Actions workflow. Check deployment status on the commit in GitHub.
-- No scheduled database backup is included.
+- GitHub Actions workflow: `.github/workflows/ci-cd.yml` runs verification, migration sync and Vercel deployment. See [CI/CD and automatic synchronization](cicd.md) for variables, secrets, environments, migration policy and rollback.
+- Database backup workflow: `.github/workflows/database-backup.yml` runs daily when `SUPABASE_BACKUP_ENABLED=true` and `SUPABASE_PRODUCTION_DB_URL` is set.
+- Vercel deployment and database migration secrets are not configured in this repository yet. Until they are, deployment and migration jobs skip; the existing Vercel Git integration may still deploy `main`.
 - No error tracking service is connected. Logs go to stdout.
 - The [production grading report](production-verification.json) records one run against [ZORA on Vercel](https://zora-snowy.vercel.app). Match the recorded commit and tracks to the release you are evaluating.

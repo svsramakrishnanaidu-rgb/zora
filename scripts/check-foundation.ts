@@ -48,6 +48,16 @@ for (const name of [
   check(`hot path index exists: ${name}`, indexNames.includes(name));
 }
 
+const rls = await db.query<{ relname: string; relrowsecurity: boolean }>(
+  `select c.relname, c.relrowsecurity
+   from pg_class c
+   join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relkind = 'r'
+   order by c.relname`,
+);
+const missingRls = rls.rows.filter((row) => !row.relrowsecurity).map((row) => row.relname);
+check("all public tables have RLS enabled", missingRls.length === 0, missingRls.join(", "));
+
 // 2. Insert a learner and a profile.
 const user = await db.query<{ id: string }>(
   `insert into users (email, name, password_hash) values ($1, $2, $3) returning id`,

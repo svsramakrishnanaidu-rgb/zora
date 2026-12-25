@@ -1,0 +1,335 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verify:
+    name: Verify, test, security scan and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Repository safety and secret scan
+        run: node scripts/ci/check-repository-safety.mjs
+      - name: Validate migration manifest and additive policy
+        run: node scripts/ci/prepare-supabase-migrations.mjs --check
+      - name: Database foundation checks (PGlite)
+        run: bun scripts/check-foundation.ts
+      - name: Supabase migration bundle order and RLS check
+        run: node scripts/ci/verify-supabase-bundle.mjs
+      - name: Resilience, cache and RPG checks
+        run: |
+          bun scripts/verify-resilience.ts
+          bun scripts/verify-shared-cache.ts
+          bun scripts/verify-jobs.ts
+          bun scripts/check-rpg.ts
+      - name: XP idempotency check
+        run: bun scripts/verify-xp-idempotency.ts
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=critical
+      - name: Production build
+        run: npm run build
+
+  detect-db-changes:
+    name: Detect database changes
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    outputs:
+      migrate: ${{ steps.detect.outputs.migrate }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Detect migration or schema changes
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "migrate=true" >> "$GITHUB_OUTPUT"
+            echo "Database sync requested manually." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          before="${{ github.event.before }}"
+          if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+            echo "migrate=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$before" "${{ github.sha }}" -- \
+            'migrations/**' 'supabase/**' 'lib/db/schema.ts' \
+            'scripts/ci/prepare-supabase-migrations.mjs' \
+            'scripts/ci/verify-supabase-schema.mjs' \
+            'scripts/ci/verify-supabase-bundle.mjs' \
+            '.github/workflows/ci-cd.yml' | wc -l)
+          if [ "$changed" -gt 0 ]; then
+            echo "migrate=true" >> "$GITHUB_OUTPUT"
+            echo "Database-related files changed in ${{ github.sha }}; sync runs when staging and production flags are enabled." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "migrate=false" >> "$GITHUB_OUTPUT"
+            echo "No database-related files changed; migration sync skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  database-staging:
+    name: Sync database (staging)
+    needs: [verify, detect-db-changes]
+    if: ${{ vars.SUPABASE_STAGING_ENABLED == 'true' && needs.detect-db-changes.outputs.migrate == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+    timeout-minutes: 20
+    env:
+      TARGET_DATABASE_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+      - name: Check staging database secret
+        shell: bash
+        run: |
+          if [ -z "${TARGET_DATABASE_URL:-}" ]; then
+            echo "::error::SUPABASE_STAGING_DB_URL secret is not set"
+            exit 1
+          fi
+      - name: Prepare Supabase migration workdir
+        run: node scripts/ci/prepare-supabase-migrations.mjs --out "$RUNNER_TEMP/supabase-ci"
+      - name: Show migration history and pending files
+        run: |
+          supabase --version
+          supabase --workdir "$RUNNER_TEMP/supabase-ci" migration list --remote="$TARGET_DATABASE_URL" --output-format json
+      - name: Dry-run migrations on staging
+        run: supabase --workdir "$RUNNER_TEMP/supabase-ci" db push --remote="$TARGET_DATABASE_URL" --dry-run --yes
+      - name: Apply migrations to staging
+        run: supabase --workdir "$RUNNER_TEMP/supabase-ci" db push --remote="$TARGET_DATABASE_URL" --yes
+      - name: Verify staging schema, migration history and RLS
+        run: node scripts/ci/verify-supabase-schema.mjs
+      - name: Write summary
+        run: |
+          {
+            echo "### Staging database sync"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Supabase CLI applied pending migrations and schema verification passed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  database-production:
+    name: Sync database (production)
+    needs: [verify, detect-db-changes, database-staging]
+    if: ${{ vars.SUPABASE_PRODUCTION_ENABLED == 'true' && needs.database-staging.result == 'success' && needs.detect-db-changes.outputs.migrate == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    timeout-minutes: 25
+    env:
+      TARGET_DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+      - name: Check production database secret
+        shell: bash
+        run: |
+          if [ -z "${TARGET_DATABASE_URL:-}" ]; then
+            echo "::error::SUPABASE_PRODUCTION_DB_URL secret is not set"
+            exit 1
+          fi
+      - name: Prepare Supabase migration workdir
+        run: node scripts/ci/prepare-supabase-migrations.mjs --out "$RUNNER_TEMP/supabase-ci"
+      - name: Show migration history and pending files
+        run: |
+          supabase --version
+          supabase --workdir "$RUNNER_TEMP/supabase-ci" migration list --remote="$TARGET_DATABASE_URL" --output-format json
+      - name: Backup production public schema and data
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/db-backup"
+          supabase --workdir "$RUNNER_TEMP/supabase-ci" db dump --remote="$TARGET_DATABASE_URL" --schema public -f "$RUNNER_TEMP/db-backup/schema.sql"
+          supabase --workdir "$RUNNER_TEMP/supabase-ci" db dump --remote="$TARGET_DATABASE_URL" --schema public --data-only --use-copy -f "$RUNNER_TEMP/db-backup/data.sql"
+          test -s "$RUNNER_TEMP/db-backup/schema.sql"
+          test -s "$RUNNER_TEMP/db-backup/data.sql"
+          ls -lh "$RUNNER_TEMP/db-backup"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pre-migration-backup-${{ github.sha }}
+          path: ${{ runner.temp }}/db-backup
+          retention-days: 14
+          if-no-files-found: error
+      - name: Dry-run migrations on production
+        run: supabase --workdir "$RUNNER_TEMP/supabase-ci" db push --remote="$TARGET_DATABASE_URL" --dry-run --yes
+      - name: Apply migrations to production
+        run: supabase --workdir "$RUNNER_TEMP/supabase-ci" db push --remote="$TARGET_DATABASE_URL" --yes
+      - name: Verify production schema, migration history and RLS
+        run: node scripts/ci/verify-supabase-schema.mjs
+      - name: Write summary
+        run: |
+          {
+            echo "### Production database sync"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Pre-migration backup uploaded as artifact \`pre-migration-backup-${{ github.sha }}\` (14 days)."
+            echo "- Supabase CLI applied pending migrations and schema verification passed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-preview:
+    name: Deploy preview (Vercel)
+    needs: verify
+    if: ${{ vars.VERCEL_DEPLOY_ENABLED == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Check Vercel credentials
+        shell: bash
+        run: |
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name:-}" ]; then echo "::error::$name secret is not set"; exit 1; fi
+          done
+      - run: npm ci
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+      - name: Pull preview settings
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+      - name: Build preview artifact
+        run: vercel build --token="$VERCEL_TOKEN"
+      - name: Deploy preview
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          vercel deploy --prebuilt --token="$VERCEL_TOKEN" > deploy.log 2>&1 || { cat deploy.log; exit 1; }
+          cat deploy.log
+          url=$(grep -Eo 'https://[^[:space:]]+' deploy.log | tail -n1 || true)
+          if [ -z "$url" ]; then echo "::error::Preview deployment URL not found"; exit 1; fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Preview deployment: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-production:
+    name: Deploy production (Vercel)
+    needs: verify
+    if: ${{ vars.VERCEL_DEPLOY_ENABLED == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL || 'https://zora-snowy.vercel.app' }}
+    timeout-minutes: 25
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://zora-snowy.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Check Vercel credentials
+        shell: bash
+        run: |
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name:-}" ]; then echo "::error::$name secret is not set"; exit 1; fi
+          done
+      - run: npm ci
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+      - name: Pull production settings
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Build production artifact
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+      - name: Capture previous production deployment
+        id: previous
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch_prev() {
+            curl -fsS -m 20 -H "Authorization: Bearer $VERCEL_TOKEN" "$1"
+          }
+          body=""
+          if [ -n "${VERCEL_ORG_ID:-}" ]; then
+            body=$(fetch_prev "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&target=production&state=READY&limit=1&sort=created&teamId=$VERCEL_ORG_ID" || true)
+          fi
+          if [ -z "$body" ]; then
+            body=$(fetch_prev "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&target=production&state=READY&limit=1&sort=created" || true)
+          fi
+          prev=$(printf '%s' "$body" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);console.log(j.deployments?.[0]?.url||'')}catch{console.log('')}})")
+          echo "url=$prev" >> "$GITHUB_OUTPUT"
+          echo "Previous ready production deployment: ${prev:-not found}"
+      - name: Deploy production
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" > deploy.log 2>&1 || { cat deploy.log; exit 1; }
+          cat deploy.log
+          url=$(grep -Eo 'https://[^[:space:]]+' deploy.log | tail -n1 || true)
+          if [ -z "$url" ]; then echo "::error::Production deployment URL not found"; exit 1; fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Production deployment: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke test production
+        id: smoke
+        run: node scripts/ci/smoke-production.mjs
+      - name: Roll back failed production deployment
+        if: ${{ failure() && steps.smoke.outcome == 'failure' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          prev="${{ steps.previous.outputs.url }}"
+          if [ -z "$prev" ]; then
+            echo "::error::Smoke test failed and no previous ready deployment was captured. Roll back in Vercel now."
+            exit 1
+          fi
+          if [[ "$prev" != http* ]]; then prev="https://$prev"; fi
+          vercel rollback "$prev" --yes --token="$VERCEL_TOKEN"
+          {
+            echo "### Automatic rollback"
+            echo "Smoke check failed; rolled back production to \`$prev\`."
+          } >> "$GITHUB_STEP_SUMMARY"
