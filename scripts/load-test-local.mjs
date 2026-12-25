@@ -12,6 +12,17 @@ const levels = (process.env.LEVELS ?? "1,10,25,50,100")
 const requestsPerLevel = Number(process.env.REQUESTS_PER_LEVEL ?? 300);
 const stopOnThreshold = process.env.STOP_ON_THRESHOLD !== "false";
 const requestTimeoutMs = Number(process.env.REQUEST_TIMEOUT_MS ?? 30000);
+// Stagger first connections so one host does not open hundreds of sockets in
+// the same millisecond (the usual cause of client-side ECONNREFUSED bursts).
+const connectRampMs = Math.max(0, Number(process.env.CONNECT_RAMP_MS ?? 1500));
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isConnectionError(error) {
+  return ["ECONNREFUSED", "ECONNRESET", "EPIPE", "ETIMEDOUT", "EADDRNOTAVAIL"].includes(error?.code ?? "");
+}
 
 // A fresh keep-alive pool per stage avoids stale sockets from the previous
 // wave, which Node's global fetch dispatcher otherwise reports as errors.
@@ -46,29 +57,43 @@ async function runLevel(url, headers, concurrency, agent) {
   const latencies = [];
   let errors = 0;
   let completed = 0;
+  let connectionRetries = 0;
   const errorDetails = {};
   const errorSamples = [];
   const start = Date.now();
-  const workers = Array.from({ length: concurrency }, async () => {
+  const workers = Array.from({ length: concurrency }, async (_, workerIndex) => {
+    if (connectRampMs > 0 && workerIndex > 0) {
+      await sleep((workerIndex / concurrency) * connectRampMs);
+    }
     while (true) {
       const i = completed++;
       if (i >= requestsPerLevel) break;
       const t0 = performance.now();
-      try {
-        const response = await get(url, headers, agent);
-        latencies.push(performance.now() - t0);
-        if (response.status < 200 || response.status >= 300) {
+      for (let attempt = 0; attempt <= 2; attempt += 1) {
+        try {
+          const response = await get(url, headers, agent);
+          latencies.push(performance.now() - t0);
+          if (response.status < 200 || response.status >= 300) {
+            errors += 1;
+            const key = `http:${response.status}`;
+            errorDetails[key] = (errorDetails[key] ?? 0) + 1;
+            if (response.status < 500 && errorSamples.length < 3) errorSamples.push(response.body.slice(0, 180));
+          }
+          break;
+        } catch (error) {
+          // Retry only local connection failures; HTTP error replies are real results.
+          if (attempt < 2 && isConnectionError(error)) {
+            connectionRetries += 1;
+            await sleep(40 * (attempt + 1) + Math.random() * 80);
+            continue;
+          }
           errors += 1;
-          const key = `http:${response.status}`;
+          const key = `net:${error?.name ?? "error"}:${error?.code ?? ""}`;
           errorDetails[key] = (errorDetails[key] ?? 0) + 1;
-          if (response.status < 500 && errorSamples.length < 3) errorSamples.push(response.body.slice(0, 180));
+          if (errorSamples.length < 3) errorSamples.push(String(error?.code ?? error?.message ?? error).slice(0, 180));
+          latencies.push(performance.now() - t0);
+          break;
         }
-      } catch (error) {
-        errors += 1;
-        const key = `net:${error?.name ?? "error"}:${error?.code ?? ""}`;
-        errorDetails[key] = (errorDetails[key] ?? 0) + 1;
-        if (errorSamples.length < 3) errorSamples.push(String(error?.code ?? error?.message ?? error).slice(0, 180));
-        latencies.push(performance.now() - t0);
       }
     }
   });
@@ -80,6 +105,7 @@ async function runLevel(url, headers, concurrency, agent) {
     durationSeconds: Number(duration.toFixed(2)),
     requestsPerSecond: Number((requestsPerLevel / duration).toFixed(1)),
     errors,
+    connectionRetries,
     errorRate: Number(((errors / requestsPerLevel) * 100).toFixed(2)),
     ...(errors > 0 ? { errorDetails, errorSamples } : {}),
     p50Ms: pct(latencies, 50),
@@ -100,7 +126,8 @@ async function main() {
   const endpoints = allEndpoints.filter((endpoint) => endpointFilter.includes(endpoint.name));
   const results = [];
   const maxLevel = Math.max(...levels, 1);
-  const agent = new http.Agent({ keepAlive: true, maxSockets: maxLevel + 64, maxFreeSockets: maxLevel + 64 });
+  const maxSockets = Math.max(16, Number(process.env.MAX_SOCKETS ?? Math.min(maxLevel + 64, 1024)));
+  const agent = new http.Agent({ keepAlive: true, maxSockets, maxFreeSockets: maxSockets });
   try {
     for (const endpoint of endpoints) {
       for (const level of levels) {
@@ -121,7 +148,7 @@ async function main() {
   fs.writeFileSync(
     OUT,
     JSON.stringify(
-      { generatedAt: new Date().toISOString(), baseUrl: BASE, levels, requestsPerLevel, stopOnThreshold, results, maxVerifiedConcurrentUsers: maxVerified },
+      { generatedAt: new Date().toISOString(), baseUrl: BASE, levels, requestsPerLevel, stopOnThreshold, connectRampMs, maxSockets, results, maxVerifiedConcurrentUsers: maxVerified },
       null,
       2,
     ),

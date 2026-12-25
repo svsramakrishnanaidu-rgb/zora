@@ -1,8 +1,24 @@
 # Remaining Blockers and Untested Areas
 
-Generated: 2026-12-24 completion pass; updated 2026-12-25 (database, shared cache and rate-limit pass)
+Generated: 2026-12-24 completion pass; updated 2026-12-25 (database/shared-cache pass and Phase 2 pass)
 Production application commit: `cc7be6ef209dc4e926b9f47224a75d0878139edd` (deployed, Vercel status success)
-Latest local code: database/shared-cache pass is uncommitted and not deployed.
+Latest local code: Phase 2 changes committed on `main`; not pushed, not deployed. Production database unchanged in Phase 2 (`0007` live; `0008` local only).
+
+## Phase 2 pass (2026-12-25)
+
+Full report: `docs/phase2-report.md` and `docs/phase2-report.json`.
+
+- Added `lib/resilience.ts`: circuit breakers, retries with exponential backoff and jitter, timeouts, and a bounded `ConcurrencyGate` with load shedding. Redis REST calls now fail fast to memory when the circuit opens. Execution adapters use breakers/retries and a bounded local job queue (`ZORA_LOCAL_QUEUE_MAX`).
+- Added cache stampede protection in `lib/cache.ts`: in-flight single-flight plus distributed Redis `SET NX PX` lock with bounded wait and fallback.
+- Added durable background jobs: migration `0008_background_jobs.sql` (table, dedupe unique index, claim index, RLS enabled), `lib/jobs/queue.ts`, `lib/jobs/handlers.ts`, `lib/jobs/schedule.ts`, `scripts/worker.ts` and package script `worker`. Migration `0008` is local only and not applied to production; queue is enabled only with `ZORA_QUEUE_ENABLED=1`.
+- Fixed XP reward writes in `lib/rpg/server.ts`: claims run in a transaction with a profile row lock; duplicate claims skip the profile write; boss prerequisite is checked in the same transaction.
+- Reduced background requests: World Hunters SSE presence now runs only on `/world-hunters`, not on every signed-in page; SSE has a per-instance cap (`ZORA_PRESENCE_MAX_CONNECTIONS`, default 10,000) with 503 backpressure; last-seen writes are queued/throttled. Public forum reads cached 10s; search-index CDN cache extended.
+- CSP hardened: main pages no longer allow `'unsafe-eval'`; `'unsafe-eval'` is limited to the isolated `/runner-frame.html` sandbox (own CSP header, `sandbox="allow-scripts"` opaque origin). `'unsafe-inline'` remains on main pages for Next.js inline scripts/styles. Verified in Chromium 7/7.
+- Verification: typecheck 0, build 0, `verify-resilience.ts` 13/13, `verify-shared-cache.ts` 18/18 (mock Redis), `verify-jobs.ts` 19/19 (PGlite), `verify-xp-idempotency.ts` 13/13 (PGlite), `check-foundation.ts` 21/21, `check-rpg.ts` 23/23, `verify-csp-runner.mjs` 7/7.
+- Synthetic DB volume (20k users, 200k XP events, 20k sessions, 77,632 KB): global leaderboard 0.915 ms with index vs 14.348 ms without (15.68x); weekly leaderboard 14.363 ms vs 68.054 ms (4.74x); 1,000 cached public leaderboard reads caused 1 DB query (99.9% read reduction). See `docs/database-volume-benchmark.json`.
+- Local load (single process, PGlite, same Windows host): strict stage gates (p95 < 200 ms, errors < 0.1%) passed at 10 and 100 concurrency on `/learn` (p95 7.3 / 38.2 ms) and cached leaderboard (5.2 / 36.2 ms); `/learn` at 500 failed (p95 595.6 ms, 0 errors). Cached leaderboard at 500/1,000 had 0 errors (p95 653.5 / 668.7 ms). The earlier 168 `ECONNREFUSED` errors were confirmed as client loopback burst on the shared host and disappeared with connection ramp/retry (0 retries needed in this pass).
+- New distributed load tooling: `scripts/load-generator-worker.mjs` and `scripts/load-test-distributed.mjs`. No multi-host staging was available, so stages above local single-process limits were not run. Live production refused unless `ALLOW_PRODUCTION_LOAD_TEST=true`; remote targets require `ALLOW_REMOTE_LOAD_TEST=true`.
+- Security check: only `.env.example` and `.env.production.example` are tracked; no `.env.local` or key files in git.
 
 ## Database and shared-cache pass (2026-12-25)
 
@@ -81,12 +97,19 @@ Latest local code: database/shared-cache pass is uncommitted and not deployed.
 2. **Live OAuth completion.** Supabase read-only auth config shows Google and GitHub enabled, client IDs/secrets present, `site_url` set to `https://zora-snowy.vercel.app`, and redirect allowlist includes `https://zora-snowy.vercel.app/*` and `/auth/callback`. Start redirect is verified. Real sign-in still needs a user to grant consent at the provider.
 3. **Compiled-language execution service.** Local compilers are absent. Paiza guest fallback passed 49/49 language checks. Public Piston API is whitelist-only (checked 2026-12-24), so no anonymous Piston fallback was added. Set `EXECUTION_API_URL` and optional `EXECUTION_API_KEY` to a self-hosted Piston-compatible service for production reliability.
 4. **Production desktop Lighthouse target.** `/learn` and `/dashboard` are 89 each against the 95 target. Local desktop is 95-96 and production mobile is 98-99. More LCP/TBT/JS reduction or edge caching is needed to close the gap.
-5. **Production load test and 10M-user scalability.** Not run to avoid disrupting live users. Local single-process PGlite load had 0 errors for `/api/me` up to 1000 concurrent earlier; the latest pass reached clean 100 on cached leaderboard reads and 10 on `/learn` under the p95 threshold. Read replicas, table partitioning, background job queues, circuit breakers, dedicated AI/execution fleets, real hosted Redis testing and multi-region failover are not built or not verified. See `docs/capacity-scalability.md` and `docs/capacity-scalability.json` for the gap list and estimated infrastructure costs (estimates only). This is not production capacity evidence.
+5. **Production load test and 10M-user scalability.** Not run to avoid disrupting live users. Phase 2 added queues, circuit breakers, retries, backpressure, cache stampede protection and a distributed load generator harness, and verified strict p95 < 200 ms gates at 100 concurrency locally (single process, same host). At 500 concurrency `/learn` failed the p95 gate (595.6 ms); leaderboard at 1,000 had 0 errors at p95 668.7 ms. Hosted Redis testing, read replicas, table partitioning, dedicated AI/execution fleets, multi-host staging load tests and multi-region failover remain not built or not verified. See `docs/capacity-scalability.md`, `docs/capacity-scalability.json` and `docs/phase2-report.md`. This is not production capacity evidence.
 6. **Real mobile devices.** Android and iOS hardware was not available. Chromium responsive audit passed 66/66, and mobile Lighthouse passed locally and in production.
-7. **CSP hardening.** CSP still allows `'unsafe-inline'` and `'unsafe-eval'` for Next.js inline scripts and the local code runner. A nonce/hash design needs architecture work.
+7. **CSP hardening.** Main pages no longer allow `'unsafe-eval'`; it is limited to the isolated `/runner-frame.html` sandbox. `'unsafe-inline'` remains for Next.js inline scripts and styles, which needs nonce/hash architecture and would trade static/CDN caching.
 8. **Credential rotation.** Rotation of pre-existing AI and Supabase keys is an owner action.
 9. **Capstone projects.** 11 project/manual tasks (C-100, CPP-100, JAVA-100, PY-100, JS-100, PHP-100, CS-100, RB-100, GO-100, RS-100, KT-100) require manual evidence review by design. 1489 tasks are auto-gradable.
 10. **Stale old blocker counts.** The earlier 416 blocked-task list (HTML/CSS, PL/SQL, T-SQL, SQL procedures) is no longer valid for the current 15-track curriculum. Active tracks have no PL/SQL or T-SQL track, and all 100 SQL tasks are query tasks verified by the SQL suite.
+
+## Additional Phase 2 owner/config requirements
+
+- Hosted Redis: set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or Redis-compatible REST) on Vercel. No hosted Redis account/credentials or service provider were available here; only mock Redis was verified.
+- Background queue in production: apply additive migration `0008_background_jobs.sql`, deploy `scripts/worker.ts` as a separate service, then set `ZORA_QUEUE_ENABLED=1`.
+- Distributed load test: isolated staging, multiple generator hosts and budget/authorization. Production load is refused by default.
+- Deployment: push and Vercel deploy need explicit owner authorization. Local commit only.
 
 ## Status rule
 

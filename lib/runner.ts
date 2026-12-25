@@ -84,7 +84,7 @@ function createSandbox(): Promise<HTMLIFrameElement> {
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts");
     frame.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none";
-    frame.srcdoc = BOOTSTRAP;
+    frame.src = "/runner-frame.html?mode=js";
     let done = false;
     const timer = window.setTimeout(() => {
       if (done) return;
@@ -424,7 +424,7 @@ export async function runPython(code: string, tests: unknown[][], entry = "solve
       }
     });
   <\/script></body></html>`;
-  frame.srcdoc = bootstrap;
+  frame.src = "/runner-frame.html?mode=py";
   document.body.appendChild(frame);
   return new Promise<JsRun>((resolve, reject) => {
     let ready = false;
@@ -536,7 +536,7 @@ export async function checkSql(code: string): Promise<JsRun> {
       }
     });
   <\/script></body></html>`;
-  frame.srcdoc = bootstrap;
+  frame.src = "/runner-frame.html?mode=sql";
   document.body.appendChild(frame);
   return new Promise<JsRun>((resolve, reject) => {
     const timer = window.setTimeout(() => {

@@ -6,6 +6,7 @@ import { saveAccountV2 } from "@/lib/curriculum/v2/progress-server";
 import { normalizeV2 } from "@/lib/curriculum/v2/engine";
 import { normalizeProfileConfig } from "@/lib/profile-config";
 import { syncHunterToDirectory } from "@/lib/world-hunters/server";
+import { scheduleHunterSync } from "@/lib/jobs/schedule";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,13 +53,16 @@ export async function POST(request: Request) {
 
   try {
     const merged = await saveAccountV2(user.id, normalizeV2(body.v2));
-    after(async () => {
-      try {
-        await syncHunterToDirectory(user.id);
-      } catch {
-        // The directory mirror is best effort.
-      }
-    });
+    const queued = await scheduleHunterSync(user.id).catch(() => false);
+    if (!queued) {
+      after(async () => {
+        try {
+          await syncHunterToDirectory(user.id);
+        } catch {
+          // The directory mirror is best effort.
+        }
+      });
+    }
     return reply({ ok: true, signedIn: true, v2: merged });
   } catch {
     return reply({ ok: false, error: "save_failed", message: "Progress could not be saved on the account. Local progress is kept." }, 503);

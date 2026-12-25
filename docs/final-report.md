@@ -1,16 +1,29 @@
 # ZORA Final Audit and Optimization Report
 
 Generated: 2026-12-24 (completion pass)
-Updated: 2026-12-25 (database, shared cache and rate-limit pass)
+Updated: 2026-12-25 (database/shared-cache pass and Phase 2 pass)
 Production application commit: `cc7be6ef209dc4e926b9f47224a75d0878139edd`
-Latest local code: uncommitted database/shared-cache pass on `main` (not pushed, not deployed)
+Latest local code: Phase 2 changes committed on `main` (not pushed, not deployed)
 Production URL: https://zora-snowy.vercel.app
 
 ## Status
 
 **PARTIAL — NOT FULLY VERIFIED AND PRODUCTION-READY**
 
-All local checks and suites listed below passed on the final code. The new commit is live in production and smoke checks passed. External setup items remain, production desktop Lighthouse is below the 95 target on `/learn` and `/dashboard`, and 10M concurrent-user capacity is unverified.
+All local checks listed below passed on their code. Phase 2 added resilience, a durable job queue and worker, cache stampede protection, XP write fixes, presence/request reduction, CSP eval removal and a synthetic database volume benchmark; full details and verified numbers are in `docs/phase2-report.md` and `docs/phase2-report.json`. Production still serves `cc7be6e`. External setup items remain (hosted Redis, email provider keys, OAuth consent, compiled runner service, credential rotation, production load/staging and deployment authorization), production desktop Lighthouse is below the 95 target on `/learn` and `/dashboard`, and 10M concurrent-user capacity is unverified.
+
+## 0b. Phase 2 pass (2026-12-25)
+
+- Added circuit breakers, retries with exponential backoff and jitter, timeouts, and a bounded concurrency gate with load shedding (`lib/resilience.ts`); Redis REST uses a circuit breaker and fails fast to memory.
+- Added cache stampede protection: in-flight single-flight plus distributed Redis `SET NX PX` lock with bounded wait and fallback (`lib/cache.ts`).
+- Added durable background jobs and a separate worker: migration `0008_background_jobs.sql` (local only, not applied to production), `lib/jobs/*`, `scripts/worker.ts`. Queue is off until `ZORA_QUEUE_ENABLED=1`.
+- Fixed XP reward claims in `lib/rpg/server.ts`: transaction + profile row lock; duplicate claims skip the profile write; boss prerequisite checked in transaction.
+- Reduced requests: World Hunters SSE presence only on `/world-hunters`; per-instance SSE cap; last-seen writes queued/throttled; public forum reads cached 10s.
+- CSP: main pages no longer allow `'unsafe-eval'`; eval is limited to the isolated `/runner-frame.html` sandbox with its own CSP. `'unsafe-inline'` remains for Next.js inline scripts/styles. Chromium check 7/7.
+- Verification: `verify-resilience.ts` 13/13, `verify-shared-cache.ts` 18/18 (mock Redis), `verify-jobs.ts` 19/19 (PGlite), `verify-xp-idempotency.ts` 13/13 (PGlite), `check-foundation.ts` 21/21, `check-rpg.ts` 23/23, `verify-csp-runner.mjs` 7/7, typecheck 0, build 0.
+- Synthetic DB volume benchmark (20k users, 200k XP events, 77,632 KB): global leaderboard 0.915 ms with index vs 14.348 ms without (15.68x), weekly 14.363 ms vs 68.054 ms (4.74x); 1,000 cached leaderboard reads caused 1 DB query (99.9% reduction). Evidence: `docs/database-volume-benchmark.json`.
+- Local load with stage gates (p95 < 200 ms, error rate < 0.1%): passed 10 and 100 concurrency on `/learn` (p95 7.3 / 38.2 ms) and cached leaderboard (5.2 / 36.2 ms); failed at 500 on `/learn` (p95 595.6 ms, 0 errors). High-concurrency cached leaderboard at 500/1,000: 0 errors, p95 653.5 / 668.7 ms. Earlier `ECONNREFUSED` errors were client loopback bursts; ramp/retry removed them (0 retries in this pass). Local single process only, not production capacity.
+- Distributed load tooling added (`scripts/load-generator-worker.mjs`, `scripts/load-test-distributed.mjs`); multi-host staging unavailable and not run.
 
 ## 0. Database, shared cache and rate-limit pass (2026-12-25)
 
@@ -137,10 +150,10 @@ Local build with a mock HTTP email endpoint on `127.0.0.1:3999`:
 
 - Production Supabase catalog (2026-12-25): 10 migrations applied including `0007_hot_path_indexes`, all six new indexes confirmed present, no pending migrations. 42/42 public tables have RLS enabled; World Hunters policies, function privileges and realtime publication verified.
 - Connection pool settings in `lib/db/index.ts`: per-process pool max 5 (`DATABASE_POOL_MAX`), idle timeout 20 s, connect timeout 10 s, `prepare: false`; on the Supabase pooler port 6543 also `max_pipeline: 1`, connect timeout 4 s, queue timeout 3 s, query timeout 5 s, cancel timeout 1 s.
-- Not implemented: read replicas, table partitioning, background job queues/batch workers, circuit breakers, dedicated AI/execution fleets. See `docs/capacity-scalability.md`.
+- Phase 2 added background job queues/worker, circuit breakers, retries, backpressure, cache stampede protection and a synthetic volume benchmark. Still not implemented or verified: hosted Redis, read replicas, table partitioning, dedicated AI/execution fleets, multi-region failover. See `docs/capacity-scalability.md` and `docs/phase2-report.md`.
 - Anonymous production REST probes with the publishable key returned `[]` for sensitive tables.
 - Security headers, rate limits, session checks, execution isolation and SQL transaction rollback checks passed in this branch's verification.
-- CSP still allows `'unsafe-inline'` and `'unsafe-eval'` for Next.js inline scripts and the local code runner. This is a known hardening item.
+- CSP: main pages no longer allow `'unsafe-eval'`; eval is isolated to `/runner-frame.html`. `'unsafe-inline'` remains for Next.js inline scripts/styles. Verified in Chromium 7/7 against local production build.
 - No secret files are tracked in git. Credential rotation for pre-existing AI and Supabase keys is still an owner action.
 
 ## 7. Remaining unresolved problems and blockers
@@ -149,15 +162,15 @@ Local build with a mock HTTP email endpoint on `127.0.0.1:3999`:
 2. **Live OAuth completion needs real user consent.** Google start redirects correctly; callback with real Google/GitHub credentials was not completed.
 3. **Compiled-language runner relies on Paiza guest fallback.** No local compilers or `EXECUTION_API_URL`/`EXECUTION_API_KEY`. Public Piston is whitelist-only (checked 2026-12-24), so no anonymous fallback was added.
 4. **Production desktop Lighthouse target is not met on `/learn` (89) and `/dashboard` (89).** Mobile and local desktop meet 95+.
-5. **Production load capacity is untested and 10M concurrent users is not verified.** Only local single-process PGlite load results exist (max verified clean concurrency 100 on cached leaderboard reads, 10 on `/learn` under the p95 threshold). Production traffic was not stressed. Read replicas, partitioning, queues, circuit breakers, real Redis testing and multi-region failover are not built or not verified.
+5. **Production load capacity is untested and 10M concurrent users is not verified.** Local single-process PGlite results with Phase 2 gates reached 100 concurrency under p95 < 200 ms on both `/learn` and cached leaderboard; `/learn` failed at 500 (p95 595.6 ms); cached leaderboard at 1,000 had 0 errors at p95 668.7 ms. Production traffic was not stressed. Hosted Redis, read replicas, partitioning, dedicated AI/execution fleets, multi-host staged load tests and multi-region failover remain not built or not verified.
 6. **Real Android/iOS devices were not tested.** Chromium responsive checks passed 66/66.
-7. **CSP hardening** (`unsafe-inline`/`unsafe-eval`) needs nonce/hash work.
+7. **CSP hardening:** `'unsafe-eval'` removed from main pages; `'unsafe-inline'` remains and needs nonce/hash work.
 8. **Credential rotation** needs the account owner.
 9. **11 capstone project tasks need manual evidence review** by design; 1489 tasks are auto-gradable.
 10. The old 416 blocked-task list (HTML/CSS, PL/SQL, T-SQL, SQL procedures) is stale for the current 15-track curriculum. Active tracks have no PL/SQL or T-SQL track, and all 100 SQL tasks are query tasks verified by the SQL suite.
 
 ## 8. Reports
 
-Key reports: `docs/final-production-report.json`, `docs/remaining-blockers.md`, `docs/capacity-scalability.md`, `docs/capacity-scalability.json`, `docs/deployment-verification.json`, `docs/authentication-performance.json`, `docs/grading-performance.json`, `docs/security-verification.json`, `docs/lighthouse.json`, `docs/lighthouse-mobile.json`, `docs/lighthouse-local.json`, `docs/lighthouse-mobile-local.json`, `docs/task-audit.json`, `docs/runtime-performance-verification.json`, `docs/mobile-verification.json`, `docs/supabase-verification.json`.
+Key reports: `docs/phase2-report.md`, `docs/phase2-report.json`, `docs/database-volume-benchmark.json`, `docs/final-production-report.json`, `docs/remaining-blockers.md`, `docs/capacity-scalability.md`, `docs/capacity-scalability.json`, `docs/deployment-verification.json`, `docs/authentication-performance.json`, `docs/grading-performance.json`, `docs/security-verification.json`, `docs/lighthouse.json`, `docs/lighthouse-mobile.json`, `docs/lighthouse-local.json`, `docs/lighthouse-mobile-local.json`, `docs/task-audit.json`, `docs/runtime-performance-verification.json`, `docs/mobile-verification.json`, `docs/supabase-verification.json`.
 
 Final decision: local code fixes and verification are complete. The project cannot be declared FULLY VERIFIED AND PRODUCTION-READY while the external setup items and the production desktop performance gap remain.

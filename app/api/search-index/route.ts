@@ -29,6 +29,6 @@ export async function GET() {
 
   return NextResponse.json(
     { tracks: tracks.map(({ id, language, path, total }) => ({ id, language, path, total })), tasks, labs },
-    { headers: { "cache-control": "public, max-age=300" } },
+    { headers: { "cache-control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=600" } },
   );
 }

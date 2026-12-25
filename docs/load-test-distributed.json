@@ -1,0 +1,159 @@
+{
+  "generatedAt": "2026-12-25T14:23:33.832Z",
+  "baseUrl": "http://127.0.0.1:3004",
+  "generators": [
+    "inline"
+  ],
+  "endpoints": [
+    "/learn",
+    "/api/leaderboard?scope=global"
+  ],
+  "stages": [
+    10,
+    100,
+    500
+  ],
+  "gates": {
+    "p95LimitMs": 200,
+    "errorLimitPct": 0.1
+  },
+  "results": [
+    {
+      "concurrency": 10,
+      "endpoint": "/learn",
+      "passed": true,
+      "requests": 200,
+      "errors": 0,
+      "errorRate": 0,
+      "requestsPerSecond": 147.4,
+      "p95Ms": 7.3,
+      "p99Ms": 9.5,
+      "maxMs": 10.6,
+      "generators": [
+        {
+          "generator": "inline",
+          "requests": 200,
+          "errors": 0,
+          "errorRate": 0,
+          "requestsPerSecond": 147.4,
+          "p50Ms": 4.6,
+          "p95Ms": 7.3,
+          "p99Ms": 9.5,
+          "maxMs": 10.6
+        }
+      ]
+    },
+    {
+      "concurrency": 10,
+      "endpoint": "/api/leaderboard?scope=global",
+      "passed": true,
+      "requests": 200,
+      "errors": 0,
+      "errorRate": 0,
+      "requestsPerSecond": 146.4,
+      "p95Ms": 5.2,
+      "p99Ms": 9.1,
+      "maxMs": 19.2,
+      "generators": [
+        {
+          "generator": "inline",
+          "requests": 200,
+          "errors": 0,
+          "errorRate": 0,
+          "requestsPerSecond": 146.4,
+          "p50Ms": 3.1,
+          "p95Ms": 5.2,
+          "p99Ms": 9.1,
+          "maxMs": 19.2
+        }
+      ]
+    },
+    {
+      "concurrency": 100,
+      "endpoint": "/learn",
+      "passed": true,
+      "requests": 200,
+      "errors": 0,
+      "errorRate": 0,
+      "requestsPerSecond": 133.4,
+      "p95Ms": 38.2,
+      "p99Ms": 60,
+      "maxMs": 61.9,
+      "generators": [
+        {
+          "generator": "inline",
+          "requests": 200,
+          "errors": 0,
+          "errorRate": 0,
+          "requestsPerSecond": 133.4,
+          "p50Ms": 24.5,
+          "p95Ms": 38.2,
+          "p99Ms": 60,
+          "maxMs": 61.9
+        }
+      ]
+    },
+    {
+      "concurrency": 100,
+      "endpoint": "/api/leaderboard?scope=global",
+      "passed": true,
+      "requests": 200,
+      "errors": 0,
+      "errorRate": 0,
+      "requestsPerSecond": 133.4,
+      "p95Ms": 36.2,
+      "p99Ms": 40.6,
+      "maxMs": 56.7,
+      "generators": [
+        {
+          "generator": "inline",
+          "requests": 200,
+          "errors": 0,
+          "errorRate": 0,
+          "requestsPerSecond": 133.4,
+          "p50Ms": 12.8,
+          "p95Ms": 36.2,
+          "p99Ms": 40.6,
+          "maxMs": 56.7
+        }
+      ]
+    },
+    {
+      "concurrency": 500,
+      "endpoint": "/learn",
+      "passed": false,
+      "requests": 1000,
+      "errors": 0,
+      "errorRate": 0,
+      "requestsPerSecond": 661.4,
+      "p95Ms": 595.6,
+      "p99Ms": 643.1,
+      "maxMs": 658.2,
+      "generators": [
+        {
+          "generator": "inline",
+          "requests": 1000,
+          "errors": 0,
+          "errorRate": 0,
+          "requestsPerSecond": 661.4,
+          "p50Ms": 225.5,
+          "p95Ms": 595.6,
+          "p99Ms": 643.1,
+          "maxMs": 658.2
+        }
+      ]
+    }
+  ],
+  "passedStages": [
+    10,
+    100
+  ],
+  "firstFailedStage": {
+    "concurrency": 500,
+    "endpoint": "/learn",
+    "errorRate": 0,
+    "p95Ms": 595.6
+  },
+  "maxPassedConcurrency": 100,
+  "note": "Stage gates stop the run at the first failing stage. Figures from a single host are not production capacity."
+}

@@ -73,7 +73,7 @@
       "id": "SEC-11",
       "check": "Security headers",
       "status": "passed",
-      "evidence": "Local and production responses include CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options, Permissions-Policy, Cross-Origin-Opener-Policy and Strict-Transport-Security. CSP still allows 'unsafe-inline' and 'unsafe-eval' for Next.js inline scripts and the local code runner; this is a known hardening opportunity, not a verified exploit."
+      "evidence": "Local and production responses include CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options, Permissions-Policy, Cross-Origin-Opener-Policy and Strict-Transport-Security. Phase 2 update (local): main pages no longer allow 'unsafe-eval'; eval is limited to the isolated /runner-frame.html sandbox with its own CSP and sandbox=allow-scripts opaque origin. Verified in Chromium 7/7. 'unsafe-inline' remains on main pages for Next.js inline scripts/styles; this is a documented hardening opportunity, not a verified exploit. Production still serves cc7be6e and was not re-measured."
     },
     {
       "id": "SEC-12",

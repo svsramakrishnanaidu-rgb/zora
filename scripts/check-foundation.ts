@@ -25,7 +25,7 @@ const tables = await db.query<{ table_name: string }>(
   "select table_name from information_schema.tables where table_schema = 'public' order by table_name",
 );
 const names = tables.rows.map((row) => row.table_name);
-check("migration creates all 41 tables", names.length === 41, names.join(", "));
+check("migration creates all 42 tables", names.length === 42, names.join(", "));
 
 const indexes = await db.query<{ indexname: string }>("select indexname from pg_indexes where schemaname = 'public'");
 const indexNames = indexes.rows.map((row) => row.indexname);
@@ -34,6 +34,9 @@ check(
   indexNames.includes("xp_events_once_unique"),
 );
 check("session token lookup is indexed", indexNames.includes("sessions_token_hash_unique"));
+check("background job queue table exists", names.includes("background_jobs"));
+check("background job claim index exists", indexNames.includes("background_jobs_status_run_idx"));
+check("background job dedupe index exists", indexNames.includes("background_jobs_dedupe_unique"));
 for (const name of [
   "profiles_xp_idx",
   "profiles_level_idx",

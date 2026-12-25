@@ -2,6 +2,7 @@ import { json, readJson, route } from "@/lib/http";
 import { currentSession } from "@/lib/auth/session";
 import { rateLimit } from "@/lib/rate-limit";
 import { blockUser, createReply, createThread, listThreads, reportContent, threadDetail, voteThread } from "@/lib/mp/server";
+import { cachedJson } from "@/lib/cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,13 +12,16 @@ export const GET = route(async (request) => {
   const thread = url.searchParams.get("thread");
   if (thread) {
     try {
-      return json(200, await threadDetail(thread));
+      // Public forum reads change slowly; a 10-second cache cuts repeated scans.
+      const detail = await cachedJson(`community:thread:${thread.slice(0, 80)}`, 10, () => threadDetail(thread));
+      return json(200, detail);
     } catch {
       return json(404, { error: "thread_not_found" });
     }
   }
   try {
-    return json(200, { threads: await listThreads() });
+    const threads = await cachedJson("community:threads", 10, () => listThreads());
+    return json(200, { threads });
   } catch {
     return json(503, { error: "db_not_configured", threads: [] });
   }

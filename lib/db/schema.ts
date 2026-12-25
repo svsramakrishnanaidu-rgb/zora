@@ -11,6 +11,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /** Roles used by the server for authorization. */
 export const userRole = pgEnum("user_role", ["learner", "mentor", "admin"]);
@@ -643,4 +644,30 @@ export const profileMedia = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.kind] })],
+);
+
+/** Durable background jobs for a dedicated worker process. */
+export const backgroundJobs = pgTable(
+  "background_jobs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    kind: text("kind").notNull(),
+    dedupeKey: text("dedupe_key"),
+    payload: jsonb("payload").notNull().default({}),
+    status: text("status").notNull().default("queued"),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(5),
+    runAt: timestamp("run_at", { withTimezone: true }).notNull().defaultNow(),
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    lockedBy: text("locked_by"),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("background_jobs_status_run_idx").on(table.status, table.runAt),
+    uniqueIndex("background_jobs_dedupe_unique")
+      .on(table.kind, table.dedupeKey)
+      .where(sql`${table.status} = 'queued' AND ${table.dedupeKey} IS NOT NULL`),
+  ],
 );

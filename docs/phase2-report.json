@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-25T14:30:00.000Z",
+  "project": "ZORA",
+  "phase": "Phase 2 — blockers, performance, resilience and scale",
+  "overallStatus": "PARTIAL",
+  "productionApplication": {
+    "url": "https://zora-snowy.vercel.app",
+    "commit": "cc7be6ef209dc4e926b9f47224a75d0878139edd",
+    "changedInThisPass": false
+  },
+  "latestLocalCode": "Phase 2 changes committed on main; not pushed, not deployed",
+  "verifiedChecks": {
+    "typecheck": "passed (exit 0)",
+    "productionBuild": "passed (next build --webpack, Node 24 wrapper, exit 0)",
+    "verifyResilience": "13/13, exit 0",
+    "verifySharedCache": "18/18, exit 0 against local mock Redis REST (not hosted Redis)",
+    "verifyJobs": "19/19, exit 0 on disposable PGlite",
+    "verifyXpIdempotency": "13/13, exit 0 on disposable PGlite",
+    "checkFoundation": "21/21, exit 0 (42 tables, job indexes, RLS, rollback)",
+    "checkRpg": "23/23, exit 0",
+    "verifyCspRunner": "7/7, exit 0 in Chromium against local production build",
+    "benchDbVolume": "exit 0; results in docs/database-volume-benchmark.json",
+    "seedLocalDb": "exit 0; 9 migrations + 1000 synthetic users"
+  },
+  "implemented": {
+    "resilience": [
+      "lib/resilience.ts: circuit breaker states, retries with exponential backoff + full jitter, timeouts, ConcurrencyGate with bounded queue and load shedding",
+      "lib/redis.ts: redis:rest breaker (5 failures/30s opens 10s), fail-fast memory fallback",
+      "exec-graders.ts: local gate max queue ZORA_LOCAL_QUEUE_MAX (default 64); Piston/Paiza breakers; Piston and Paiza poll retries",
+      "lib/cache.ts: in-flight single-flight + Redis SET NX PX lock, bounded wait, fallback on lock timeout or Redis failure"
+    ],
+    "backgroundJobs": [
+      "migrations/0008_background_jobs.sql: durable table with dedupe, attempts, run_at, lock fields, indexes, RLS enabled",
+      "lib/jobs/queue.ts: enqueue with dedupe, FOR UPDATE SKIP LOCKED claim, complete, fail with backoff/dead-letter, stale recovery, runWorkerOnce",
+      "lib/jobs/handlers.ts, lib/jobs/schedule.ts: hunter directory sync and last_seen handlers; queue enabled only with ZORA_QUEUE_ENABLED=1",
+      "scripts/worker.ts and package script worker: separate poller with graceful shutdown",
+      "Migration 0008 NOT applied to production"
+    ],
+    "databaseProtection": [
+      "lib/rpg/server.ts: reward claims in transaction with profile FOR UPDATE row lock; duplicate claims skip profile write; boss prerequisite checked in transaction",
+      "Public forum thread list/detail cached 10s; search-index s-maxage 3600"
+    ],
+    "requestReduction": [
+      "World Hunters SSE presence enabled only on /world-hunters instead of every signed-in page",
+      "Per-instance SSE cap ZORA_PRESENCE_MAX_CONNECTIONS default 10000; 503 + Retry-After when full",
+      "Last-seen writes queued/throttled (10s direct throttle)",
+      "/learn confirmed static prerender with Cache-Control s-maxage=31536000"
+    ],
+    "csp": [
+      "middleware.ts sets CSP per route",
+      "Main pages: no unsafe-eval; unsafe-inline remains for Next.js inline scripts/styles",
+      "/runner-frame.html: isolated CSP with unsafe-eval, embedded sandbox allow-scripts opaque origin",
+      "public/runner-frame.html hosts JS/Python/SQL sandbox bootstraps; lib/runner.ts uses mode query",
+      "API responses: default-src none; frame-ancestors none"
+    ],
+    "security": [
+      "git ls-files check: only .env.example and .env.production.example tracked; no secret files",
+      "Credential rotation remains owner action"
+    ]
+  },
+  "databaseVolumeBenchmark": {
+    "engine": "PGlite in-process PostgreSQL WASM",
+    "dataset": {
+      "users": 20000,
+      "profiles": 20000,
+      "xpEvents": 200000,
+      "sessions": 20000,
+      "hunterProfiles": 20000,
+      "learnerProgress": 10000,
+      "totalTableBytes": 79495168,
+      "totalTableKb": 77632,
+      "seedMs": 6474
+    },
+    "withIndexesMedianMs": {
+      "globalLeaderboard": 0.915,
+      "weeklyLeaderboard": 14.363,
+      "sessionLookup": 0.508,
+      "userXpSum": 0.242,
+      "sessionExpirySweep": 0.918
+    },
+    "withoutIndexesMedianMs": {
+      "globalLeaderboard": 14.348,
+      "weeklyLeaderboard": 68.054
+    },
+    "indexSpeedup": {
+      "globalLeaderboard": 15.68,
+      "weeklyLeaderboard": 4.74
+    },
+    "cacheWorkloadReduction": {
+      "requests": 1000,
+      "databaseQueries": 1,
+      "reductionPercent": 99.9,
+      "mode": "memory (no hosted Redis configured)"
+    },
+    "note": "Synthetic local dataset with ANALYZE; timings include in-process WASM overhead and are not production network latency."
+  },
+  "localLoadTest": {
+    "environment": "Single next start process, Node 24, PGlite copy with 1000 synthetic users, client and server on same Windows host",
+    "distributedHarness": "scripts/load-test-distributed.mjs with inline generator; gates p95 < 200ms and error rate < 0.1%",
+    "stages": [
+      { "concurrency": 10, "endpoint": "/learn", "requests": 200, "rps": 147.4, "errors": 0, "p95Ms": 7.3, "passed": true },
+      { "concurrency": 10, "endpoint": "/api/leaderboard?scope=global", "requests": 200, "rps": 146.4, "errors": 0, "p95Ms": 5.2, "passed": true },
+      { "concurrency": 100, "endpoint": "/learn", "requests": 200, "rps": 133.4, "errors": 0, "p95Ms": 38.2, "passed": true },
+      { "concurrency": 100, "endpoint": "/api/leaderboard?scope=global", "requests": 200, "rps": 133.4, "errors": 0, "p95Ms": 36.2, "passed": true },
+      { "concurrency": 500, "endpoint": "/learn", "requests": 1000, "rps": 661.4, "errors": 0, "p95Ms": 595.6, "passed": false }
+    ],
+    "strictGateMaxPassedConcurrency": 100,
+    "highConcurrencyExploration": {
+      "endpoint": "/api/leaderboard?scope=global",
+      "requestsPerLevel": 1000,
+      "run500": { "rps": 651.9, "errors": 0, "connectionRetries": 0, "p95Ms": 653.5 },
+      "run1000": { "rps": 664.0, "errors": 0, "connectionRetries": 0, "p95Ms": 668.7 }
+    },
+    "evidenceFiles": [
+      "docs/load-test-distributed.json",
+      "docs/load-test-leaderboard-high-local.json",
+      "docs/load-test-capacity-local.json",
+      "docs/load-test-leaderboard-capacity-local.json",
+      "docs/load-test-learn-capacity-local.json"
+    ],
+    "notProductionCapacity": true,
+    "productionLoadTestRun": false
+  },
+  "rootCauses": [
+    "/learn is static prerendered (s-maxage=31536000); earlier p95 >500ms at 100 concurrency came from single shared-host process + client saturation, not DB or rendering; ramp/retry gives 38.2ms p95 at 100, 595.6ms at 500 on one process",
+    "168 ECONNREFUSED at 500/1000 were client loopback connection bursts on same host (server returned HTTP 200); harness now staggers connections and retries; 0 errors at 500 and 1000",
+    "Signed-in pages opened World Hunters SSE + heartbeats everywhere; now only /world-hunters",
+    "Duplicate XP claim still updated profile; now skipped under row lock",
+    "Redis outage caused per-request timeout; now circuit breaker fails fast to memory",
+    "Queue jobs could duplicate; dedupe key collapses queued jobs"
+  ],
+  "externalBlockers": {
+    "hostedRedis": {
+      "status": "blocked",
+      "needed": "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (or compatible Redis REST) in Vercel; a paid hosted Redis service/account",
+      "serviceLookup": "gravity_index returned no Redis provider",
+      "verified": "mock Redis only; circuit fallback verified"
+    },
+    "backgroundWorkerProduction": {
+      "status": "not deployed",
+      "needed": "apply migration 0008 (additive), deploy separate worker process, set ZORA_QUEUE_ENABLED=1"
+    },
+    "emailProvider": {
+      "status": "blocked",
+      "needed": "RESEND_API_KEY and EMAIL_FROM on a verified sender domain in Vercel; live delivery unverified"
+    },
+    "oauthConsent": {
+      "status": "blocked",
+      "needed": "real Google/GitHub consent by account owner in production; start redirect verified previously"
+    },
+    "compiledExecution": {
+      "status": "blocked",
+      "needed": "self-hosted Piston-compatible service: EXECUTION_API_URL and optional EXECUTION_API_KEY; no local compilers; Paiza guest fallback remains"
+    },
+    "readReplicasPartitioning": {
+      "status": "not implemented",
+      "needed": "managed Postgres read replicas + routing; time-based partitioning and retention for xp_events/sessions/logs/background_jobs; sizing from production-like load"
+    },
+    "dedicatedFleets": {
+      "status": "partial",
+      "needed": "separate deployed AI gateway and execution worker fleets; code supports external URLs and breakers/retries/backpressure"
+    },
+    "presenceAtScale": {
+      "status": "not verified",
+      "needed": "distributed pub/sub or managed realtime service able to hold millions of connections; per-instance cap and Supabase Realtime cross-instance support exist"
+    },
+    "multiRegionAvailability": {
+      "status": "not built/measured",
+      "needed": "multi-region deployment, failover drill, monitoring history; 99.99% not measured"
+    },
+    "distributedLoadTesting": {
+      "status": "tooling ready, infrastructure blocked",
+      "needed": "isolated staging, multiple generator hosts, production-like staging data, budget/authorization; scripts/load-generator-worker.mjs and scripts/load-test-distributed.mjs added; live production refused unless ALLOW_PRODUCTION_LOAD_TEST=true"
+    },
+    "lighthouseDesktop": {
+      "status": "open",
+      "needed": "production desktop /learn and /dashboard scored 89 vs 95 target; not re-measured this pass because not deployed"
+    },
+    "cspUnsafeInline": {
+      "status": "open",
+      "needed": "nonce/hash architecture for Next.js inline scripts/styles; unsafe-eval removed from app pages and limited to isolated sandbox frame"
+    },
+    "credentialRotation": {
+      "status": "blocked (owner action)"
+    },
+    "capstones": {
+      "status": "manual by design",
+      "detail": "11 project/manual tasks need human evidence review; 1489 tasks auto-gradable; mentor/admin review route rejects self-review"
+    },
+    "mobileDevices": {
+      "status": "not tested",
+      "detail": "no Android/iOS hardware; Chromium responsive audit 66/66 previously"
+    },
+    "deployment": {
+      "status": "awaiting authorization",
+      "needed": "explicit owner approval to push local commit to GitHub and deploy to Vercel, and to apply additive migration 0008 to production"
+    }
+  },
+  "estimatedCosts": {
+    "productionCurrent": "Vercel + Supabase tens to low hundreds USD/month",
+    "incrementalStagingScaleUp": "low hundreds to low thousands USD/month plus engineering (planning estimate, not a quote): hosted Redis, worker service, execution sandbox host, staging Postgres with synthetic volume, multiple load generator hosts",
+    "tenMillionConcurrent": "roughly 45,000-250,000+ USD/month plus engineering depending on request rate and cache hit ratio; planning estimate only, see docs/capacity-scalability.md"
+  },
+  "deploymentAndRollbackPlan": {
+    "executed": false,
+    "steps": [
+      "Back up production, review and apply additive 0008_background_jobs.sql (one table, indexes, RLS; no existing rows changed)",
+      "Push local commit and deploy to Vercel after authorization",
+      "Configure hosted Redis env vars; deploy worker separately and set ZORA_QUEUE_ENABLED=1 only after worker is live",
+      "Smoke-check pages, leaderboard, login, progress, XP claim, code checks and CSP headers",
+      "Rollback: redeploy cc7be6e and unset new flags; additive table can remain, or drop after queue disabled"
+    ]
+  },
+  "finalStatus": "PARTIAL — NOT FULLY VERIFIED AND PRODUCTION-READY"
+}

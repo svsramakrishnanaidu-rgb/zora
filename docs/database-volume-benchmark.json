@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-25T14:18:12.465Z",
+  "engine": "PGlite (PostgreSQL WASM) in-process",
+  "note": "Synthetic local dataset. Timings include in-process WASM overhead and are not production latency figures.",
+  "dataset": {
+    "users": 20000,
+    "profiles": 20000,
+    "xpEvents": 200000,
+    "sessions": 20000,
+    "hunterProfiles": 20000,
+    "learnerProgress": 10000,
+    "totalTableBytes": 80535552,
+    "totalTableKb": 78648,
+    "seedMs": 7167
+  },
+  "withIndexes": {
+    "globalLeaderboard": {
+      "label": "global leaderboard (profiles_xp_idx)",
+      "runs": 15,
+      "medianMs": 0.915,
+      "p95Ms": 1.601,
+      "maxMs": 1.601
+    },
+    "weeklyLeaderboard": {
+      "label": "weekly leaderboard (xp_events_created_user_idx)",
+      "runs": 15,
+      "medianMs": 14.363,
+      "p95Ms": 18.261,
+      "maxMs": 18.261
+    },
+    "sessionLookup": {
+      "label": "session lookup by token hash",
+      "runs": 50,
+      "medianMs": 0.508,
+      "p95Ms": 1.294,
+      "maxMs": 2.143
+    },
+    "userXpSum": {
+      "label": "learner XP sum",
+      "runs": 50,
+      "medianMs": 0.242,
+      "p95Ms": 0.391,
+      "maxMs": 0.476
+    },
+    "sessionExpirySweep": {
+      "label": "session expiry sweep",
+      "runs": 15,
+      "medianMs": 0.918,
+      "p95Ms": 1.922,
+      "maxMs": 1.922
+    }
+  },
+  "withoutIndexes": {
+    "globalLeaderboard": {
+      "label": "global leaderboard (no profiles_xp_idx)",
+      "runs": 15,
+      "medianMs": 14.348,
+      "p95Ms": 15.355,
+      "maxMs": 15.355
+    },
+    "weeklyLeaderboard": {
+      "label": "weekly leaderboard (no xp_events_created_user_idx)",
+      "runs": 15,
+      "medianMs": 68.054,
+      "p95Ms": 76.402,
+      "maxMs": 76.402
+    }
+  },
+  "comparison": {
+    "globalLeaderboardSpeedup": 15.68,
+    "weeklyLeaderboardSpeedup": 4.74
+  },
+  "plans": {
+    "globalWithIndex": "Limit  (cost=0.57..9.73 rows=20 width=37)\n  ->  Nested Loop  (cost=0.57..9156.16 rows=20000 width=37)\n        ->  Index Scan Backward using profiles_xp_idx on profiles p  (cost=0.29..1520.25 rows=20000 width=24)\n        ->  Index Scan using users_pkey on users u  (cost=0.29..0.38 rows=1 width=29)\n              Index Cond: (id = p.user_id)",
+    "globalWithoutIndex": "Limit  (cost=1787.70..1787.75 rows=20 width=37)\n  ->  Sort  (cost=1787.70..1837.70 rows=20000 width=37)\n        Sort Key: p.xp DESC\n        ->  Hash Join  (cost=717.00..1255.51 rows=20000 width=37)\n              Hash Cond: (u.id = p.user_id)\n              ->  Seq Scan on users u  (cost=0.00..486.00 rows=20000 width=29)\n              ->  Hash  (cost=467.00..467.00 rows=20000 width=24)\n                    ->  Seq Scan on profiles p  (cost=0.00..467.00 rows=20000 width=24)",
+    "globalAfterRestore": "Limit  (cost=0.57..9.70 rows=20 width=37)\n  ->  Nested Loop  (cost=0.57..9128.16 rows=20000 width=37)\n        ->  Index Scan Backward using profiles_xp_idx on profiles p  (cost=0.29..1492.25 rows=20000 width=24)\n        ->  Index Scan using users_pkey on users u  (cost=0.29..0.38 rows=1 width=29)\n              Index Cond: (id = p.user_id)",
+    "weeklyWithIndex": "Limit  (cost=3958.53..3958.58 rows=20 width=41)\n  ->  Sort  (cost=3958.53..3968.53 rows=4002 width=41)\n        Sort Key: (sum(e.xp)) DESC\n        ->  HashAggregate  (cost=3812.01..3852.03 rows=4002 width=41)\n              Group Key: e.user_id, u.name, p.level\n              ->  Hash Left Join  (cost=1604.44..3771.99 rows=4002 width=37)\n                    Hash Cond: (e.user_id = p.user_id)\n                    ->  Hash Join  (cost=887.44..3044.49 rows=4002 width=33)\n                          Hash Cond: (e.user_id = u.id)\n                          ->  Bitmap Heap Scan on xp_events e  (cost=151.44..2297.98 rows=4002 width=20)\n                                Recheck Cond: (created_at >= (now() - '7 days'::interval))\n                                ->  Bitmap Index Scan on xp_events_created_user_idx  (cost=0.00..150.44 rows=4002 width=0)\n                                      Index Cond: (created_at >= (now() - '7 days'::interval))\n                          ->  Hash  (cost=486.00..486.00 rows=20000 width=29)\n                                ->  Seq Scan on users u  (cost=0.00..486.00 rows=20000 width=29)\n                    ->  Hash  (cost=467.00..467.00 rows=20000 width=20)\n                          ->  Seq Scan on profiles p  (cost=0.00..467.00 rows=20000 width=20)",
+    "sessionLookup": "Limit  (cost=0.70..16.74 rows=1 width=32)\n  ->  Nested Loop  (cost=0.70..16.74 rows=1 width=32)\n        ->  Index Scan using sessions_token_hash_unique on sessions s  (cost=0.41..8.44 rows=1 width=32)\n              Index Cond: (token_hash = 'e90af6a47b1c5a3ef6873e3537e651a0'::text)\n              Filter: ((revoked_at IS NULL) AND (expires_at > now()))\n        ->  Index Only Scan using users_pkey on users u  (cost=0.29..8.30 rows=1 width=16)\n              Index Cond: (id = s.user_id)"
+  },
+  "cacheWorkloadReduction": {
+    "requests": 1000,
+    "databaseQueries": 1,
+    "cachedResponses": 999,
+    "reductionPercent": 99.9,
+    "totalMs": 5.82,
+    "cacheStats": {
+      "mode": "memory",
+      "memoryHits": 999,
+      "redisHits": 0,
+      "misses": 1,
+      "coalesced": 0,
+      "lockWaits": 0,
+      "lockTimeouts": 0,
+      "redisErrors": 0
+    }
+  }
+}

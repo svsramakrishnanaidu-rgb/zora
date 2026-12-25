@@ -24,6 +24,7 @@ import { QUEST_META } from "@/lib/quests/meta";
 import { rpgLevel, xpForLevel } from "@/lib/rpg/level";
 import { DEFAULT_PROFILE_CONFIG, normalizeProfileConfig, type ProfileConfig } from "@/lib/profile-config";
 import { saveProfileAppearance } from "@/lib/profile/save";
+import { usePathname } from "next/navigation";
 import { WorldHuntersPresenceProvider } from "./world-hunters/PresenceProvider";
 import {
   applyCheckOutcome,
@@ -356,6 +357,10 @@ type Ctx = {
 const ProgressContext = createContext<Ctx | null>(null);
 
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  // Presence uses one long-lived SSE stream per tab. Only the directory page
+  // needs it, so other pages no longer open a stream or send heartbeats.
+  const presenceEnabled = pathname.startsWith("/world-hunters");
   const [progress, setProgressState] = useState<Progress>(() => defaultProgress());
   const [ready, setReady] = useState(false);
   const [accountSync, setAccountSync] = useState<"idle" | "enabled" | "disabled">("idle");
@@ -996,7 +1001,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ProgressContext.Provider value={value}>
-      <WorldHuntersPresenceProvider enabled={accountSync === "enabled"}>{children}</WorldHuntersPresenceProvider>
+      <WorldHuntersPresenceProvider enabled={accountSync === "enabled" && presenceEnabled}>{children}</WorldHuntersPresenceProvider>
     </ProgressContext.Provider>
   );
 }

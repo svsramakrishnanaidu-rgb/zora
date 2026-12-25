@@ -1,6 +1,6 @@
 # ZORA Capacity and Scalability Report
 
-Generated: 2026-12-25 (database and shared-cache pass)
+Generated: 2026-12-25 (database/shared-cache pass; updated Phase 2 pass)
 Status: **PARTIAL — 10,000,000 concurrent users is NOT verified**
 
 This report separates three things: what was measured, what the code now does, and what is still only an estimate or a design requirement.
@@ -97,4 +97,19 @@ Smaller verified stages cost much less: the current Vercel + Supabase setup is i
 - Add monitoring dashboards and alerts for CPU, memory, DB connections, query latency, error rate, cache hit rate and cost.
 - Set the remaining external items (email keys, OAuth consent, execution service) and close the desktop Lighthouse gap.
 
-Final status stays **PARTIAL**. The local evidence proves the shared limiter and cache logic work and shows single-process limits; it does not prove 10M concurrent capacity, 99.99% availability, or production latency targets.
+## 7. Phase 2 update (2026-12-25)
+
+Full details: `docs/phase2-report.md`, `docs/phase2-report.json`, `docs/database-volume-benchmark.json`.
+
+- Implemented: circuit breakers, retries with exponential backoff and jitter, timeouts, bounded `ConcurrencyGate` with load shedding; Redis REST circuit breaker fails fast to memory; cache stampede protection (single-flight + Redis `SET NX PX` lock); durable background job queue/worker (`0008_background_jobs.sql` local only, `scripts/worker.ts`); XP claim transaction with row lock and duplicate write skip; presence SSE limited to `/world-hunters` with per-instance cap; CSP eval removal from main pages with isolated sandbox frame.
+- Synthetic DB volume benchmark (PGlite, 20k users, 200k XP events, 20k sessions, 77,632 KB): global leaderboard 0.915 ms with index vs 14.348 ms without (15.68x); weekly leaderboard 14.363 ms vs 68.054 ms (4.74x); 1,000 cached leaderboard reads caused 1 DB query (99.9% read reduction).
+- Local progressive stage test (`docs/load-test-distributed.json`, strict gates p95 < 200 ms and errors < 0.1%, single process on same host):
+  - Passed: 10 and 100 concurrency on `/learn` (p95 7.3 / 38.2 ms) and `/api/leaderboard?scope=global` (p95 5.2 / 36.2 ms), 0 errors.
+  - Failed: 500 concurrency `/learn` (p95 595.6 ms, 0 errors) — stopped by gate.
+  - High-concurrency exploration (`docs/load-test-leaderboard-high-local.json`): cached leaderboard 500 / 1,000 concurrency, 0 errors, p95 653.5 / 668.7 ms.
+  - Earlier 168 `ECONNREFUSED` errors were client loopback bursts on the shared host; stagger/retry in the load harness removed them (0 retries needed in this pass).
+  - Strict-gate maximum passed concurrency: **100** locally. This is not production capacity.
+- Changes to the gap list: background job queue/worker, circuit breakers/retries/backpressure, stampede protection and synthetic DB volume testing are now implemented (queue migration and hosted Redis still not in production). Still open: hosted Redis, read replicas, partitioning, dedicated AI/execution fleets, real-time presence at 10M, multi-region/failover, 99.99% availability, production load tests and staging infrastructure. CSP `'unsafe-eval'` is removed from main pages; `'unsafe-inline'` remains.
+- Cost note: incremental staging/scale-up for verification is roughly low hundreds to low thousands USD/month plus engineering (planning estimate, not a quote); 10M-concurrent estimate remains roughly 45,000–250,000+ USD/month plus engineering.
+
+Final status stays **PARTIAL**. The local evidence proves the shared limiter, cache, queue, resilience primitives and CSP split work and shows single-process limits; it does not prove 10M concurrent capacity, 99.99% availability, or production latency targets.

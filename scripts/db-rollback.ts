@@ -17,6 +17,7 @@ if (!url) {
 }
 
 const TABLES = [
+  "background_jobs",
   "hunter_profiles",
   "learner_progress",
   "profile_customizations",

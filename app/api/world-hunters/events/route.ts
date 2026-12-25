@@ -15,6 +15,12 @@ export async function GET(request: Request) {
   const showPresence = prefs.visible && prefs.showPresence;
 
   const hub = getWorldHuntersHub();
+  if (!hub.hasCapacity()) {
+    return NextResponse.json(
+      { error: "presence_capacity", message: "The live directory is at capacity on this server. Try again shortly." },
+      { status: 503, headers: { "cache-control": "no-store", "retry-after": "5" } },
+    );
+  }
   // registerConnection starts Realtime in the background and immediately sends local presence.
   const encoder = new TextEncoder();
   let closed = false;

@@ -6,6 +6,9 @@ import { metricsSnapshot, activeStreamCount } from "@/lib/observability/metrics"
 import { cacheStats, zeoStatus } from "@/lib/ai/zeo";
 import { sharedCacheStats } from "@/lib/cache";
 import { rateLimitStats } from "@/lib/rate-limit";
+import { redisCircuitSnapshot } from "@/lib/redis";
+import { resilienceSnapshot } from "@/lib/resilience";
+import { queueSnapshot } from "@/lib/jobs/queue";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +35,7 @@ export async function GET() {
   if (user.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
   const zeo = zeoStatus();
-  const [audit] = await Promise.all([readAudit()]);
+  const [audit, queue] = await Promise.all([readAudit(), queueSnapshot()]);
   const metrics = metricsSnapshot({ cache: cacheStats(), activeStreams: activeStreamCount() });
 
   return NextResponse.json(
@@ -57,6 +60,9 @@ export async function GET() {
       shared: {
         cache: sharedCacheStats(),
         rateLimit: rateLimitStats(),
+        redisCircuit: redisCircuitSnapshot(),
+        resilience: resilienceSnapshot(),
+        queue,
       },
       audit,
       note: "Route and web vitals values come from docs/route-audit.json, written by scripts/audit-routes.ts on this machine. They are laboratory samples, not field data.",

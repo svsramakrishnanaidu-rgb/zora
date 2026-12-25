@@ -1,6 +1,14 @@
 {
   "generatedAt": "2026-12-25T14:00:00.000Z",
   "environment": "Local production build with local PGlite QA database; production checks use Supabase SQL queries through the connected integration. Local load figures are single-process and not production capacity.",
+  "phase2SyntheticVolume2026_12_25": {
+    "report": "docs/database-volume-benchmark.json",
+    "dataset": "20,000 users, 20,000 profiles, 200,000 xp_events, 20,000 sessions, 20,000 hunter_profiles, 10,000 learner_progress; 77,632 KB",
+    "globalLeaderboardMedianMs": { "withIndex": 0.915, "withoutIndex": 14.348, "speedup": 15.68 },
+    "weeklyLeaderboardMedianMs": { "withIndex": 14.363, "withoutIndex": 68.054, "speedup": 4.74 },
+    "cacheWorkloadReduction": "1,000 public leaderboard reads caused 1 DB query (99.9% reduction, memory cache)",
+    "xpWrites": "Duplicate reward claims skip the profile write under a per-user row lock; verified 13/13 in scripts/verify-xp-idempotency.ts"
+  },
   "optimization": {
     "changes": [
       "currentSessionWithProfile() in lib/auth/session.ts loads session, user and profile in one joined query via getTableColumns; /api/me GET uses it instead of separate queries.",

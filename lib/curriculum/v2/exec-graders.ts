@@ -36,6 +36,7 @@ import { gradeTsNativeTask } from "./ts-native";
 import { gradeRebuiltTask, hasRebuiltSpec, runSqlRebuiltPreview, runTsRebuiltPreview } from "./rebuilt/grader";
 import { getGradingBrowser } from "./rebuilt/browser";
 import { gradeNativeTask, hasNativeSpec } from "./native/grader";
+import { ConcurrencyGate, getBreaker, sleep as backoffSleep, withRetry } from "../../resilience";
 
 /**
  * Load a Node-only package at run time. The specifier name is passed as a
@@ -233,33 +234,28 @@ function killTree(child: ChildProcessWithoutNullStreams) {
 
 // Bound concurrent local compiler/Node processes. Without this, a burst of
 // grading requests can starve the CPU and make simple programs hit the timeout.
+// The gate also bounds the waiting line and rejects new work when it is full,
+// so load shedding happens early instead of growing memory without limit.
 const LOCAL_JOB_LIMIT = Math.max(
   2,
   Math.min(16, Number(process.env.ZORA_LOCAL_JOB_LIMIT ?? (process.platform === "win32" ? 6 : 8)) || 6),
 );
-let activeLocalJobs = 0;
-const localJobQueue: Array<() => void> = [];
-
-function acquireLocalSlot(): Promise<void> {
-  if (activeLocalJobs < LOCAL_JOB_LIMIT) {
-    activeLocalJobs += 1;
-    return Promise.resolve();
-  }
-  return new Promise((resolve) => localJobQueue.push(resolve));
-}
-
-function releaseLocalSlot(): void {
-  const next = localJobQueue.shift();
-  if (next) next();
-  else activeLocalJobs = Math.max(0, activeLocalJobs - 1);
-}
+const LOCAL_JOB_QUEUE_MAX = Math.max(
+  0,
+  Math.min(5000, Number(process.env.ZORA_LOCAL_QUEUE_MAX ?? 64) || 64),
+);
+const localJobGate = new ConcurrencyGate("local-execution", LOCAL_JOB_LIMIT, LOCAL_JOB_QUEUE_MAX);
+const pistonBreaker = getBreaker("execution:piston", { failureThreshold: 3, cooldownMs: 8_000, successThreshold: 1 });
+const paizaBreaker = getBreaker("execution:paiza", { failureThreshold: 3, cooldownMs: 15_000, successThreshold: 1 });
 
 async function runLocal(adapter: LocalAdapter, code: string, stdin: string): Promise<RunResult> {
-  await acquireLocalSlot();
   try {
-    return await runLocalProcess(adapter, code, stdin);
-  } finally {
-    releaseLocalSlot();
+    return await localJobGate.run(() => runLocalProcess(adapter, code, stdin));
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("gate_saturated")) {
+      throw new InfraError("The code runner is busy. Press Check Answer to retry in a moment.");
+    }
+    throw error;
   }
 }
 
@@ -339,20 +335,31 @@ async function runRemote(adapter: RemoteAdapter, code: string, stdin: string): P
   try {
     const headers: Record<string, string> = { "content-type": "application/json" };
     if (process.env.EXECUTION_API_KEY) headers.authorization = `Bearer ${process.env.EXECUTION_API_KEY}`;
-    const response = await fetch(`${base.replace(/\/$/, "")}/execute`, {
-      method: "POST",
-      headers,
-      signal: controller.signal,
-      body: JSON.stringify({
-        language: adapter.language,
-        version: "*",
-        files: [{ name: adapter.file, content: code }],
-        stdin,
-        run_timeout: 3000,
-        compile_timeout: 8000,
-        memory_limit: 256000000,
-      }),
-    });
+    const response = await withRetry(
+      () =>
+        pistonBreaker.execute(() =>
+          fetch(`${base.replace(/\/$/, "")}/execute`, {
+            method: "POST",
+            headers,
+            signal: controller.signal,
+            body: JSON.stringify({
+              language: adapter.language,
+              version: "*",
+              files: [{ name: adapter.file, content: code }],
+              stdin,
+              run_timeout: 3000,
+              compile_timeout: 8000,
+              memory_limit: 256000000,
+            }),
+          }),
+        ),
+      {
+        attempts: 2,
+        baseDelayMs: 200,
+        maxDelayMs: 1000,
+        retryOn: (error) => !(error instanceof Error && error.name === "AbortError") && !(error instanceof Error && error.message.startsWith("circuit_open")),
+      },
+    );
     if (!response.ok) throw new InfraError(`The code service answered with status ${response.status}.`);
     const data = (await response.json()) as {
       compile?: { stdout?: string; stderr?: string; code?: number };
@@ -403,23 +410,37 @@ async function runPaiza(adapter: PaizaAdapter, code: string, stdin: string): Pro
   const timer = setTimeout(() => controller.abort(), 60000);
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   try {
-    const create = await fetch(`${base}/runners/create`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      signal: controller.signal,
-      body: JSON.stringify({ source_code: code, language: adapter.language, input: stdin, api_key: key }),
-    });
+    const create = await paizaBreaker.execute(() =>
+      fetch(`${base}/runners/create`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({ source_code: code, language: adapter.language, input: stdin, api_key: key }),
+      }),
+    );
     if (!create.ok) throw new InfraError(`The code service answered with status ${create.status}.`);
     const created = (await create.json()) as { id?: string; status?: string; error?: string; message?: string };
     if (!created.id) throw new InfraError(created.message || created.error || "The code service did not accept the job.");
+    const jobId: string = created.id;
     let status = created.status ?? "running";
     // Cloudflare Workers caps subrequests per request. Poll less often and
     // keep the loop bounded so five graded cases stay under that cap.
     for (let i = 0; i < 30 && status !== "completed"; i += 1) {
       await sleep(1200);
-      const poll = await fetch(`${base}/runners/get_status?id=${encodeURIComponent(created.id)}&api_key=${encodeURIComponent(key)}`, {
-        signal: controller.signal,
-      });
+      const poll = await withRetry(
+        () =>
+          paizaBreaker.execute(() =>
+            fetch(`${base}/runners/get_status?id=${encodeURIComponent(jobId)}&api_key=${encodeURIComponent(key)}`, {
+              signal: controller.signal,
+            }),
+          ),
+        {
+          attempts: 2,
+          baseDelayMs: 200,
+          maxDelayMs: 800,
+          retryOn: (error) => !(error instanceof Error && error.name === "AbortError") && !(error instanceof Error && error.message.startsWith("circuit_open")),
+        },
+      );
       if (!poll.ok) throw new InfraError(`The code service answered with status ${poll.status}.`);
       const state = (await poll.json()) as { status?: string };
       status = state.status ?? "running";
@@ -427,9 +448,19 @@ async function runPaiza(adapter: PaizaAdapter, code: string, stdin: string): Pro
     if (status !== "completed") {
       return { stdout: "", stderr: "", exitCode: null, timedOut: true, runner: "paiza" };
     }
-    const detailsResponse = await fetch(
-      `${base}/runners/get_details?id=${encodeURIComponent(created.id)}&api_key=${encodeURIComponent(key)}`,
-      { signal: controller.signal },
+    const detailsResponse = await withRetry(
+      () =>
+        paizaBreaker.execute(() =>
+          fetch(`${base}/runners/get_details?id=${encodeURIComponent(jobId)}&api_key=${encodeURIComponent(key)}`, {
+            signal: controller.signal,
+          }),
+        ),
+      {
+        attempts: 2,
+        baseDelayMs: 200,
+        maxDelayMs: 800,
+        retryOn: (error) => !(error instanceof Error && error.name === "AbortError") && !(error instanceof Error && error.message.startsWith("circuit_open")),
+      },
     );
     if (!detailsResponse.ok) throw new InfraError(`The code service answered with status ${detailsResponse.status}.`);
     const details = (await detailsResponse.json()) as {
@@ -569,7 +600,10 @@ async function runProgramCheck(
     } catch (error) {
       if (error instanceof InfraError) {
         lastInfra = `Grading service problem: ${error.message} Your draft is kept and no failure was counted. Press Check Answer to retry.`;
-        if (attempt === 0) continue;
+        if (attempt === 0) {
+          await backoffSleep(150 + Math.random() * 250);
+          continue;
+        }
         return { infra: lastInfra };
       }
       return { infra: "The grader could not finish because of a system error. Your draft is kept. Press Check Answer to retry." };

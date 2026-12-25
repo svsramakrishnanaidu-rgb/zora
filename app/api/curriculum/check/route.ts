@@ -4,6 +4,7 @@ import { currentSession } from "@/lib/auth/session";
 import { dbConfigured } from "@/lib/db";
 import { recordAccountPass } from "@/lib/curriculum/v2/progress-server";
 import { syncHunterToDirectory } from "@/lib/world-hunters/server";
+import { scheduleHunterSync } from "@/lib/jobs/schedule";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -57,13 +58,16 @@ export async function POST(request: Request) {
         if (user) {
           const state = await recordAccountPass(user.id, taskId, new Date().toISOString());
           // The directory mirror is not needed to grade or reward the task.
-          after(async () => {
-            try {
-              await syncHunterToDirectory(user.id, { state: state ?? undefined });
-            } catch {
-              // Best-effort mirror.
-            }
-          });
+          const queued = await scheduleHunterSync(user.id, state ?? null).catch(() => false);
+          if (!queued) {
+            after(async () => {
+              try {
+                await syncHunterToDirectory(user.id, { state: state ?? undefined });
+              } catch {
+                // Best-effort mirror.
+              }
+            });
+          }
         }
       } catch {
         /* account mirror is best effort; grading result is unchanged */

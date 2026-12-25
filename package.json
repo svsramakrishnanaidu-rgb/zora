@@ -24,7 +24,8 @@
     "db:migrate": "bun scripts/db-migrate.ts",
     "db:rollback": "bun scripts/db-rollback.ts",
     "db:check": "bun scripts/check-foundation.ts",
-    "dev:db": "bun scripts/dev-db.ts"
+    "dev:db": "bun scripts/dev-db.ts",
+    "worker": "bun scripts/worker.ts"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.2",

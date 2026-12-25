@@ -3,10 +3,31 @@
   "project": "ZORA",
   "version": "3.0",
   "overall_status": "PARTIAL",
-  "declaration": "NOT FULLY VERIFIED AND PRODUCTION-READY: local code fixes, builds and all verification suites passed; commit cc7be6e is deployed with production smoke checks passed; the 2026-12-25 database/shared-cache pass passed local checks and had its additive index migration applied to production; external setup blockers remain (live email provider credentials, real OAuth consent, compiled runner service, production load/device testing, CSP hardening, credential rotation), production desktop Lighthouse is below target on /learn and /dashboard, and 10M concurrent-user capacity is unverified.",
+  "declaration": "NOT FULLY VERIFIED AND PRODUCTION-READY: local code fixes, builds and verification suites passed; commit cc7be6e is deployed; Phase 2 (resilience, job queue/worker, cache stampede protection, XP write fix, presence reduction, CSP eval removal, synthetic DB benchmark, distributed load tooling) passed local checks but is committed locally only and not deployed; migration 0008 is local only; external blockers remain (hosted Redis credentials, live email provider keys, real OAuth consent, compiled runner service, multi-host staging load tests, read replicas/partitioning, credential rotation, deployment authorization), production desktop Lighthouse is below target on /learn and /dashboard, and 10M concurrent-user capacity is unverified.",
+  "phase2Pass": {
+    "date": "2026-12-25",
+    "codeStatus": "Committed locally on main; not pushed, not deployed. Production remains cc7be6e. Migration 0008 not applied to production.",
+    "report": "docs/phase2-report.md",
+    "summaryJson": "docs/phase2-report.json",
+    "verified": {
+      "typecheck": "passed",
+      "build": "passed",
+      "verifyResilience": "13/13",
+      "verifySharedCache": "18/18 (mock Redis)",
+      "verifyJobs": "19/19 (PGlite)",
+      "verifyXpIdempotency": "13/13 (PGlite)",
+      "checkFoundation": "21/21",
+      "checkRpg": "23/23",
+      "verifyCspRunner": "7/7 (Chromium)"
+    },
+    "databaseVolumeBenchmark": "docs/database-volume-benchmark.json: 20k users, 200k XP events; global leaderboard 15.68x faster with index, weekly 4.74x; 1000 cached reads caused 1 DB query (99.9% reduction)",
+    "localLoad": "docs/load-test-distributed.json: gates p95<200ms/error<0.1% passed 10 and 100 concurrency on /learn and leaderboard; failed 500 /learn p95 595.6ms 0 errors; leaderboard 500/1000 p95 653.5/668.7ms 0 errors; local single process, not production capacity",
+    "csp": "Main pages no unsafe-eval; isolated /runner-frame.html sandbox has its own CSP; unsafe-inline remains for Next.js inline scripts/styles",
+    "queue": "Migration 0008 background_jobs local only; worker script added; ZORA_QUEUE_ENABLED=1 required"
+  },
   "databaseAndSharedCachePass": {
     "date": "2026-12-25",
-    "codeStatus": "Local uncommitted changes on main; not pushed, not deployed to Vercel.",
+    "codeStatus": "Local commit ed3154e on main; not pushed, not deployed to Vercel.",
     "changes": [
       "lib/redis.ts: optional Upstash-compatible Redis REST client (UPSTASH_REDIS_REST_URL/TOKEN, fallbacks REDIS_REST_URL/TOKEN).",
       "lib/rate-limit.ts: async shared limiter with one atomic Lua INCR+PEXPIRE script per SHA-256-hashed key; per-process fallback on Redis errors; all 22 rate-limited routes await rateLimit.",
@@ -148,9 +169,9 @@
     "Live Google/GitHub OAuth completion needs real user consent; start redirect is verified.",
     "Compiled-language runner relies on Paiza guest fallback; no local compilers or production EXECUTION_API_URL/KEY; public Piston is whitelist-only (checked 2026-12-24).",
     "Production desktop Lighthouse 95+ target is unmet on /learn (89) and /dashboard (89); local desktop is 95-96 and production mobile is 98-99.",
-    "Production load capacity is unverified and 10M concurrent users is not verified; local single-process PGlite results only (max clean concurrency 100 on cached leaderboard, 10 on /learn under p95 threshold). Read replicas, partitioning, queues, circuit breakers and real hosted Redis are not tested.",
+    "Production load capacity is unverified and 10M concurrent users is not verified; Phase 2 local single-process results passed stage gates at 100 concurrency on /learn and leaderboard (p95 38.2/36.2 ms) and failed 500 /learn (p95 595.6 ms); leaderboard 500/1000 had 0 errors at p95 653.5/668.7 ms. Hosted Redis, read replicas, partitioning, dedicated AI/execution fleets, multi-host staging and multi-region failover are not built or not verified.",
     "Real Android/iOS devices were not tested; Chromium responsive audit passed 66/66.",
-    "CSP still allows 'unsafe-inline' and 'unsafe-eval' for Next.js inline scripts and local runner.",
+    "CSP: main pages no longer allow unsafe-eval; unsafe-eval is isolated to /runner-frame.html; unsafe-inline remains for Next.js inline scripts/styles.",
     "Credential rotation for pre-existing AI/Supabase keys is an owner action.",
     "11 capstone project tasks require manual evidence review by design; 1489 are auto-gradable.",
     "Old 416-blocked-task list is stale; current 15 tracks have no PL/SQL or T-SQL track and all 100 SQL tasks are query tasks verified by the SQL suite."
@@ -174,6 +195,10 @@
     "loadTestResults": "docs/load-test-results.json",
     "capacityScalability": "docs/capacity-scalability.md",
     "capacityScalabilityJson": "docs/capacity-scalability.json",
+    "phase2Report": "docs/phase2-report.md",
+    "phase2ReportJson": "docs/phase2-report.json",
+    "databaseVolumeBenchmark": "docs/database-volume-benchmark.json",
+    "loadTestDistributed": "docs/load-test-distributed.json",
     "aiEvaluation": "docs/ai-evaluation.json"
   }
 }

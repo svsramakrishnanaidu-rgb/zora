@@ -1,23 +1,8 @@
 import type { NextConfig } from "next";
 
-const csp = [
-  "default-src 'self'",
-  // static.cloudflareinsights.com is the Web Analytics beacon that Freebuff Sites adds to hosted pages.
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://static.cloudflareinsights.com",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "connect-src 'self' https://cdn.jsdelivr.net https://cloudflareinsights.com https://txymidpbzngxmdibgots.supabase.co wss://txymidpbzngxmdibgots.supabase.co",
-  "frame-src 'self' blob: data:",
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'self'",
-].join("; ");
-
+// Content-Security-Policy is set per route in middleware.ts. Main pages do
+// not allow eval; only the isolated /runner-frame.html sandbox does.
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -105,6 +90,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Cache-Control", value: "no-store" },
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'" },
         ],
       },
     ];

@@ -1,14 +1,16 @@
 {
-  "generatedAt": "2026-12-25T14:00:00.000Z",
+  "generatedAt": "2026-12-25T14:30:00.000Z",
   "project": "ZORA",
   "status": "PARTIAL",
   "tenMillionConcurrentVerified": false,
+  "phase2Update": "See docs/phase2-report.json and docs/database-volume-benchmark.json. Strict local stage gates (p95<200ms, errors<0.1%) passed 10 and 100 concurrency on /learn and cached leaderboard, failed 500 /learn p95 595.6ms; cached leaderboard 500/1000 had 0 errors at p95 653.5/668.7ms. Queue/worker, circuit breakers, retries, backpressure, stampede protection and synthetic DB volume benchmark were implemented and locally verified. Hosted Redis, migration 0008 in production and multi-host staging load tests are still not done.",
   "localEnvironment": "Single Next.js production build process, Node 24, PGlite database copy, client and server on the same Windows host.",
   "maxVerifiedConcurrentUsers": {
-    "cachedLeaderboardZeroErrors": 100,
-    "learnAt500msP95Threshold": 10,
+    "strictStageGateP95Under200ms": 100,
+    "cachedLeaderboardZeroErrors": 1000,
+    "learnAt500msP95Threshold": 100,
     "earlierLocalApiMeZeroErrors": 1000,
-    "note": "Local single-process figures only; not production capacity."
+    "note": "Phase 2 local single-process figures with ramp/retry; not production capacity."
   },
   "localLoadResults": [
     { "endpoint": "/api/leaderboard", "concurrency": 10, "rps": 559.3, "errors": 0, "p95Ms": 23.2, "report": "docs/load-test-leaderboard-capacity-local.json" },
@@ -27,15 +29,15 @@
     "Mock Redis verification 11/11 (scripts/verify-shared-cache.ts) and foundation checks 18/18 (scripts/check-foundation.ts)."
   ],
   "notImplemented": [
+    "Hosted Redis configuration and verification (mock only)",
     "Read replicas and read routing",
     "Table partitioning and archival",
-    "Background job queues and batch workers",
-    "Circuit breakers on AI, database and runner calls",
+    "Production deployment of background job worker and migration 0008",
     "Dedicated execution and AI worker fleets",
     "Distributed real-time presence tested at scale",
     "Edge caching for dynamic APIs and pages",
     "Multi-region failover and restore drill",
-    "Production-like load tests at 10 to 10,000,000 users",
+    "Production-like distributed load tests at 10 to 10,000,000 users",
     "Availability measurement for 99.99% target"
   ],
   "estimatedMonthlyCostUsd": {
@@ -51,6 +53,10 @@
   },
   "reports": {
     "capacityReport": "docs/capacity-scalability.md",
+    "phase2Report": "docs/phase2-report.md",
+    "phase2ReportJson": "docs/phase2-report.json",
+    "databaseVolumeBenchmark": "docs/database-volume-benchmark.json",
+    "loadTestDistributed": "docs/load-test-distributed.json",
     "databasePerformance": "docs/database-performance.json",
     "supabaseVerification": "docs/supabase-verification.json"
   }

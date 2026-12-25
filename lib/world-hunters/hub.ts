@@ -36,6 +36,8 @@ type UserPresence = {
 
 const ACTIVE_LIMIT_MS = 5 * 60 * 1000;
 const STALE_LIMIT_MS = 30 * 1000;
+// Per-instance cap protects one process from unbounded SSE connections.
+const MAX_CONNECTIONS = Math.max(1, Number(process.env.ZORA_PRESENCE_MAX_CONNECTIONS ?? 10000) || 10000);
 const PRUNE_INTERVAL_MS = 5 * 1000;
 const USER_CHANNEL_IDLE_MS = 5 * 60 * 1000;
 const INSTANCE_ID = crypto.randomUUID().slice(0, 8);
@@ -390,6 +392,14 @@ class WorldHuntersHub {
     });
   }
 
+  hasCapacity(): boolean {
+    return this.connections.size < MAX_CONNECTIONS;
+  }
+
+  getConnectionCount(): number {
+    return this.connections.size;
+  }
+
   async registerConnection(
     userId: string,
     publicId: string,
@@ -397,6 +407,7 @@ class WorldHuntersHub {
     sessionId: string,
     listener: Listener,
   ): Promise<{ connectionId: string; cleanup: () => Promise<void> }> {
+    if (this.connections.size >= MAX_CONNECTIONS) throw new Error("presence_capacity");
     const connectionId = crypto.randomUUID();
     const now = Date.now();
     const connection: Connection = {
@@ -483,8 +494,8 @@ class WorldHuntersHub {
       const at = new Date().toISOString();
       this.localLastSeen.set(connection.publicId, at);
       try {
-        const { recordHunterLastSeen } = await import("./server");
-        await recordHunterLastSeen(connection.userId, at);
+        const { scheduleHunterLastSeen } = await import("../jobs/schedule");
+        await scheduleHunterLastSeen(connection.userId, at);
       } catch {
         /* last-seen persistence is best effort */
       }

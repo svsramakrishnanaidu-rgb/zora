@@ -1,0 +1,178 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ZORA runner</title></head>
+<body>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var mode = params.get("mode") || "js";
+  var send = function (message) {
+    parent.postMessage(Object.assign({ zoraSandbox: true, pySandbox: true, sqlSandbox: true }, message), "*");
+  };
+
+  if (mode === "js") {
+    var logs = [];
+    var format = function (value) {
+      if (typeof value === "string") return value;
+      if (value === undefined) return "undefined";
+      if (typeof value === "number" || typeof value === "boolean" || value === null) return String(value);
+      try { return JSON.stringify(value); } catch (error) { return String(value); }
+    };
+    console.log = function () {
+      var args = Array.prototype.slice.call(arguments);
+      logs.push(args.map(format).join(" "));
+      if (logs.length > 200) logs.shift();
+    };
+    window.onerror = function (message) {
+      send({ type: "error", message: String(message) });
+      return true;
+    };
+    window.addEventListener("message", function (event) {
+      var data = event.data || {};
+      if (!data.zoraRun) return;
+      logs = [];
+      var results = [];
+      var started = performance.now();
+      try {
+        if (!data.entry) {
+          new Function(data.code)();
+          send({ type: "done", results: [], logs: logs, error: null, ms: Math.round(performance.now() - started) });
+          return;
+        }
+        var wrapped = data.code + "\n;return typeof " + data.entry + " === 'function' ? " + data.entry + " : undefined;";
+        var factory = new Function(wrapped);
+        var fn = factory();
+        if (typeof fn !== "function") {
+          send({ type: "done", results: [], logs: logs, error: "No function named " + data.entry + " was found. Keep the function name.", ms: Math.round(performance.now() - started) });
+          return;
+        }
+        for (var i = 0; i < data.tests.length; i += 1) {
+          var args = data.tests[i];
+          var one = performance.now();
+          var actual;
+          var failure = null;
+          try { actual = fn.apply(null, args); }
+          catch (error) { failure = String((error && error.message) || error); }
+          var serialized;
+          try {
+            serialized = JSON.stringify(actual, function (key, value) {
+              if (typeof value === "undefined") return "__zora_undefined__";
+              if (typeof value === "number" && !isFinite(value)) return "__zora_number__" + String(value);
+              return value;
+            });
+          } catch (error) { serialized = null; }
+          results.push({
+            value: serialized === undefined ? "__zora_undefined__" : serialized,
+            error: failure,
+            ms: Math.round((performance.now() - one) * 100) / 100
+          });
+        }
+        send({ type: "done", results: results, logs: logs, error: null, ms: Math.round(performance.now() - started) });
+      } catch (error) {
+        send({ type: "done", results: [], logs: logs, error: String((error && error.message) || error), ms: Math.round(performance.now() - started) });
+      }
+    });
+    send({ type: "ready" });
+    return;
+  }
+
+  if (mode === "py") {
+    var py = null;
+    var pyStarted = false;
+    var pyLogs = [];
+    var bootPy = function () {
+      if (pyStarted) return;
+      pyStarted = true;
+      loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/" })
+        .then(function (engine) {
+          py = engine;
+          py.setStdout({ batched: function (line) { pyLogs.push(line); } });
+          py.setStderr({ batched: function (line) { pyLogs.push(line); } });
+          send({ type: "ready" });
+        })
+        .catch(function () { send({ type: "fatal", error: "Python engine failed to load. Check your internet connection." }); });
+    };
+    var pyScript = document.createElement("script");
+    pyScript.src = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js";
+    pyScript.onload = bootPy;
+    pyScript.onerror = function () { send({ type: "fatal", error: "Python engine failed to load. Check your internet connection." }); };
+    document.head.appendChild(pyScript);
+    window.addEventListener("message", function (event) {
+      var d = event.data || {};
+      if (!d.pyRun || !py) return;
+      try {
+        var payload = JSON.stringify({ code: String(d.code || ""), entry: d.entry, args: d.tests || [] });
+        var harness = [
+          "import json, io, sys, traceback",
+          "__d = json.loads(" + JSON.stringify(payload) + ")",
+          "__logs = []",
+          "__results = []",
+          "__error = None",
+          "__buf = io.StringIO()",
+          "__old = sys.stdout",
+          "sys.stdout = __buf",
+          "try:",
+          "    exec(compile(__d['code'], '<quest>', 'exec'), globals())",
+          "    for __args in __d['args']:",
+          "        try:",
+          "            __value = globals()[__d['entry']](*__args)",
+          "            try:",
+          "                __encoded = json.dumps(__value)",
+          "            except Exception:",
+          "                __encoded = json.dumps(str(__value))",
+          "            __results.append({'value': __encoded, 'error': None, 'ms': 0})",
+          "        except Exception as __exc:",
+          "            __results.append({'value': '', 'error': str(__exc), 'ms': 0})",
+          "except Exception:",
+          "    __error = traceback.format_exc().strip().splitlines()[-1]",
+          "finally:",
+          "    sys.stdout = __old",
+          "__logs = __buf.getvalue().splitlines()",
+          "json.dumps({'logs': __logs, 'results': __results, 'error': __error})"
+        ].join("\n");
+        var parsed = JSON.parse(py.runPython(harness));
+        send({ type: "done", results: parsed.results, logs: parsed.logs, error: parsed.error });
+      } catch (error) {
+        var message = String((error && error.message) || error).replace(/^.*Error: /, "");
+        send({ type: "done", results: [], logs: [], error: message });
+      }
+    });
+    return;
+  }
+
+  if (mode === "sql") {
+    var engine = null;
+    var sqlStarted = false;
+    var bootSql = function () {
+      if (sqlStarted) return;
+      sqlStarted = true;
+      initSqlJs({ locateFile: function (f) { return "https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/" + f; } })
+        .then(function (SQL) { engine = SQL; send({ type: "ready" }); })
+        .catch(function () { send({ type: "fatal", error: "The SQL engine could not load. Check your connection." }); });
+    };
+    var sqlScript = document.createElement("script");
+    sqlScript.src = "https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/sql-wasm.js";
+    sqlScript.onload = bootSql;
+    sqlScript.onerror = function () { send({ type: "fatal", error: "The SQL engine could not load. Check your connection." }); };
+    document.head.appendChild(sqlScript);
+    window.addEventListener("message", function (event) {
+      var d = event.data || {};
+      if (!d.sqlRun || !engine) return;
+      try {
+        var db = new engine.Database();
+        db.run("CREATE TABLE players (id INTEGER PRIMARY KEY, name TEXT, xp INTEGER);");
+        db.run("INSERT INTO players VALUES (1,'Asha',320),(2,'Bilal',150),(3,'Chen',0);");
+        var res = db.exec(d.code)[0];
+        send({ type: "done", result: res ? { columns: res.columns, values: res.values } : null, error: null });
+      } catch (error) {
+        send({ type: "done", result: null, error: String((error && error.message) || error) });
+      }
+    });
+    return;
+  }
+
+  send({ type: "fatal", error: "Unknown runner mode." });
+})();
+</script>
+</body>
+</html>
