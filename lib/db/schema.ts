@@ -46,7 +46,10 @@ export const profiles = pgTable("profiles", {
   aiConsent: boolean("ai_consent").notNull().default(false),
   lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [
+  index("profiles_xp_idx").on(table.xp),
+  index("profiles_level_idx").on(table.level),
+]);
 
 export const sessions = pgTable(
   "sessions",
@@ -66,6 +69,7 @@ export const sessions = pgTable(
   (table) => [
     uniqueIndex("sessions_token_hash_unique").on(table.tokenHash),
     index("sessions_user_idx").on(table.userId, table.createdAt),
+    index("sessions_expires_idx").on(table.expiresAt),
   ],
 );
 
@@ -80,7 +84,10 @@ export const oauthAccounts = pgTable(
     providerAccountId: text("provider_account_id").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [uniqueIndex("oauth_provider_account_unique").on(table.provider, table.providerAccountId)],
+  (table) => [
+    uniqueIndex("oauth_provider_account_unique").on(table.provider, table.providerAccountId),
+    index("oauth_accounts_user_idx").on(table.userId),
+  ],
 );
 
 export const authTokens = pgTable(
@@ -99,6 +106,7 @@ export const authTokens = pgTable(
   (table) => [
     uniqueIndex("auth_tokens_hash_unique").on(table.tokenHash),
     index("auth_tokens_user_kind_idx").on(table.userId, table.kind),
+    index("auth_tokens_expires_idx").on(table.expiresAt),
   ],
 );
 
@@ -211,6 +219,7 @@ export const xpEvents = pgTable(
   (table) => [
     uniqueIndex("xp_events_once_unique").on(table.userId, table.eventType, table.eventSource),
     index("xp_events_user_created_idx").on(table.userId, table.createdAt),
+    index("xp_events_created_user_idx").on(table.createdAt, table.userId),
   ],
 );
 

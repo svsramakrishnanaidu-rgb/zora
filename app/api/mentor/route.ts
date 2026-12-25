@@ -132,7 +132,7 @@ export async function POST(request: Request) {
     return json(400, { error: "bad_request" });
   }
 
-  const limit = rateLimit(clientKey(request, "mentor"), 20, 60_000);
+  const limit = await rateLimit(clientKey(request, "mentor"), 20, 60_000);
   if (!limit.ok) {
     return json(429, {
       error: "rate_limited",

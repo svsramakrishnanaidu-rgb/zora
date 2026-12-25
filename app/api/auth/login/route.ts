@@ -27,8 +27,10 @@ export const POST = route(async (request) => {
   const password = body.password ?? "";
   if (!emailIsValid(email) || !password) throw badRequest("Enter your email and password.", "missing_fields");
 
-  const ipLimit = rateLimit(clientKey(request, "login-ip"), 20, 15 * 60 * 1000);
-  const emailLimit = rateLimit(`login-email:${email}`, 8, 15 * 60 * 1000);
+  const [ipLimit, emailLimit] = await Promise.all([
+    rateLimit(clientKey(request, "login-ip"), 20, 15 * 60 * 1000),
+    rateLimit(`login-email:${email}`, 8, 15 * 60 * 1000),
+  ]);
   if (!ipLimit.ok || !emailLimit.ok) throw tooMany("Too many attempts. Wait a few minutes.");
 
   const started = Date.now();

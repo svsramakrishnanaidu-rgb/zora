@@ -94,6 +94,7 @@ async function main() {
   const allEndpoints = [
     { name: "/api/me", url: `${BASE}/api/me` },
     { name: "/api/world-hunters", url: `${BASE}/api/world-hunters` },
+    { name: "/api/leaderboard", url: `${BASE}/api/leaderboard?scope=global` },
     { name: "/learn", url: `${BASE}/learn` },
   ];
   const endpoints = allEndpoints.filter((endpoint) => endpointFilter.includes(endpoint.name));

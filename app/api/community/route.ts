@@ -38,7 +38,7 @@ type Body = {
 export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to join the discussion." });
-  const limit = rateLimit(`community:${user.id}`, 20, 60_000);
+  const limit = await rateLimit(`community:${user.id}`, 20, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited", message: "Slow down for a minute." });
   const payload = await readJson<Body>(request);
   try {

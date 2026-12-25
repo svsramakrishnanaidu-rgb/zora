@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   const user = await currentSession();
   const db = getDb();
   if (!user || !db) return NextResponse.json({ skipped: true }, { headers: { "cache-control": "no-store" } });
-  const limit = rateLimit(clientKey(request, `zeo-sync:${user.id}`), 40, 60_000);
+  const limit = await rateLimit(clientKey(request, `zeo-sync:${user.id}`), 40, 60_000);
   if (!limit.ok) return NextResponse.json({ skipped: true, error: "rate_limited" }, { status: 429 });
 
   let body: { remoteId?: string | null; title?: string; messages?: Message[] };

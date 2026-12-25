@@ -38,7 +38,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const limit = rateLimit(clientKey(request, "execute"), 60, 60_000);
+  const limit = await rateLimit(clientKey(request, "execute"), 60, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many runs in one minute. Wait a moment." });
   if (Number(request.headers.get("content-length") ?? 0) > MAX_SOURCE * 2) {
     return json(413, { error: "too_large", message: "The code is too long to run." });

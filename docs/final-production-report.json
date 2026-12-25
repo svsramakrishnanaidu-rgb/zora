@@ -1,9 +1,65 @@
 {
-  "generatedAt": "2026-12-24T14:40:00.000Z",
+  "generatedAt": "2026-12-25T14:00:00.000Z",
   "project": "ZORA",
   "version": "3.0",
   "overall_status": "PARTIAL",
-  "declaration": "NOT FULLY VERIFIED AND PRODUCTION-READY: local code fixes, builds and all verification suites passed; the new commit is deployed and production smoke checks passed; external setup blockers remain (live email provider credentials, real OAuth consent, compiled runner service, production load/device testing, CSP hardening, credential rotation) and production desktop Lighthouse is below target on /learn and /dashboard.",
+  "declaration": "NOT FULLY VERIFIED AND PRODUCTION-READY: local code fixes, builds and all verification suites passed; commit cc7be6e is deployed with production smoke checks passed; the 2026-12-25 database/shared-cache pass passed local checks and had its additive index migration applied to production; external setup blockers remain (live email provider credentials, real OAuth consent, compiled runner service, production load/device testing, CSP hardening, credential rotation), production desktop Lighthouse is below target on /learn and /dashboard, and 10M concurrent-user capacity is unverified.",
+  "databaseAndSharedCachePass": {
+    "date": "2026-12-25",
+    "codeStatus": "Local uncommitted changes on main; not pushed, not deployed to Vercel.",
+    "changes": [
+      "lib/redis.ts: optional Upstash-compatible Redis REST client (UPSTASH_REDIS_REST_URL/TOKEN, fallbacks REDIS_REST_URL/TOKEN).",
+      "lib/rate-limit.ts: async shared limiter with one atomic Lua INCR+PEXPIRE script per SHA-256-hashed key; per-process fallback on Redis errors; all 22 rate-limited routes await rateLimit.",
+      "lib/cache.ts: shared public JSON cache using Redis TTL with bounded memory fallback (ZORA_MEMORY_CACHE_ENTRIES, default 500); /api/leaderboard cached 20 seconds per scope; private learner data never cached.",
+      "app/api/admin/performance: exposes shared cache and rate-limit mode and counters.",
+      "migrations/0007_hot_path_indexes.sql and lib/db/schema.ts: six hot-path indexes.",
+      ".env.example: Redis variables."
+    ],
+    "verification": {
+      "typecheck": "passed (exit 0)",
+      "productionBuild": "passed (next build --webpack, exit 0)",
+      "verifySharedCache": "11/11 checks, exit 0, against a local mock Redis REST server",
+      "checkFoundation": "18/18 checks, exit 0, including six new indexes"
+    },
+    "productionSupabase": {
+      "migrationApplied": "0007_hot_path_indexes, version 20261225000000",
+      "indexesCreatedAndVerified": [
+        "profiles_xp_idx",
+        "profiles_level_idx",
+        "sessions_expires_idx",
+        "oauth_accounts_user_idx",
+        "auth_tokens_expires_idx",
+        "xp_events_created_user_idx"
+      ],
+      "migrationsAppliedTotal": 10,
+      "rlsEnabledTables": "42/42",
+      "dataRowsChanged": 0,
+      "note": "Additive index migration only. Production tables are tiny (144 KB total), so index speedup is not measurable on production data yet."
+    },
+    "localLoadEvidence": {
+      "environment": "Single Next.js production process, Node 24, PGlite copy, client and server on the same Windows host.",
+      "leaderboard": [
+        { "concurrency": 10, "rps": 559.3, "errors": 0, "p95Ms": 23.2 },
+        { "concurrency": 100, "rps": 453.7, "errors": 0, "p95Ms": 333.7 },
+        { "concurrency": 500, "rps": 687.8, "errors": 168, "errorType": "client ECONNREFUSED", "p95Ms": 665.8 },
+        { "concurrency": 1000, "rps": 1344.1, "errors": 168, "errorType": "client ECONNREFUSED", "p95Ms": 340.5 }
+      ],
+      "learn": [
+        { "concurrency": 10, "rps": 335.3, "errors": 0, "p95Ms": 41.3 },
+        { "concurrency": 100, "rps": 394.9, "errors": 0, "p95Ms": 517.3, "note": "over 500 ms safety threshold; stopped before 500" }
+      ],
+      "maxVerifiedCleanConcurrency": { "cachedLeaderboard": 100, "learnAt500msP95": 10 },
+      "reports": ["docs/load-test-capacity-local.json", "docs/load-test-leaderboard-capacity-local.json", "docs/load-test-learn-capacity-local.json"],
+      "notProductionCapacity": true
+    },
+    "capacity": {
+      "tenMillionConcurrentVerified": false,
+      "report": "docs/capacity-scalability.md",
+      "summaryJson": "docs/capacity-scalability.json",
+      "notImplemented": ["read replicas", "partitioning", "background job queues", "circuit breakers", "dedicated AI/execution fleets", "edge caching for dynamic routes", "multi-region failover"],
+      "estimatedMonthlyCostUsd": "roughly 45,000-250,000+ plus engineering for a 10M-concurrent architecture; planning estimate only"
+    }
+  },
   "completionPass": {
     "productionCommit": "cc7be6ef209dc4e926b9f47224a75d0878139edd",
     "localChanges": [
@@ -81,18 +137,18 @@
       "invalidLogin": "401 unauthorized",
       "forgotUnknown": "200 generic reply, emailNotice not connected",
       "oauthStart": "Supabase authorize probe returned 302 to accounts.google.com with redirect_to=https://zora-snowy.vercel.app/auth/callback",
-      "productionWrites": "none",
-      "productionMigrations": 0,
+      "productionWrites": "none during the cc7be6e pass; on 2026-12-25 the additive index migration 0007_hot_path_indexes and one schema_migrations row were applied",
+      "productionMigrations": 1,
       "productionLoadTest": "not run (avoids disruptive traffic)"
     },
-    "supabase": "Read-only checks from prior pass unchanged: 9 migrations applied, 42/42 public tables RLS enabled, World Hunters policies/function/realtime publication verified, no pending schema update. Anon REST returned [] for sensitive tables."
+    "supabase": "2026-12-25 checks: 10 migrations applied including 0007_hot_path_indexes, all six new indexes confirmed present, no pending migrations, 42/42 public tables RLS enabled, World Hunters policies/function/realtime publication verified. Anon REST returned [] for sensitive tables."
   },
   "remainingBlockers": [
     "Production email provider is not configured: set RESEND_API_KEY and verified EMAIL_FROM in Vercel; live provider delivery is unverified.",
     "Live Google/GitHub OAuth completion needs real user consent; start redirect is verified.",
     "Compiled-language runner relies on Paiza guest fallback; no local compilers or production EXECUTION_API_URL/KEY; public Piston is whitelist-only (checked 2026-12-24).",
     "Production desktop Lighthouse 95+ target is unmet on /learn (89) and /dashboard (89); local desktop is 95-96 and production mobile is 98-99.",
-    "Production load capacity is unverified; local single-process PGlite results are not production capacity.",
+    "Production load capacity is unverified and 10M concurrent users is not verified; local single-process PGlite results only (max clean concurrency 100 on cached leaderboard, 10 on /learn under p95 threshold). Read replicas, partitioning, queues, circuit breakers and real hosted Redis are not tested.",
     "Real Android/iOS devices were not tested; Chromium responsive audit passed 66/66.",
     "CSP still allows 'unsafe-inline' and 'unsafe-eval' for Next.js inline scripts and local runner.",
     "Credential rotation for pre-existing AI/Supabase keys is an owner action.",
@@ -116,6 +172,8 @@
     "taskAudit": "docs/task-audit.json",
     "runtimePerformanceVerification": "docs/runtime-performance-verification.json",
     "loadTestResults": "docs/load-test-results.json",
+    "capacityScalability": "docs/capacity-scalability.md",
+    "capacityScalabilityJson": "docs/capacity-scalability.json",
     "aiEvaluation": "docs/ai-evaluation.json"
   }
 }

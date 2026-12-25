@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-25T14:00:00.000Z",
+  "project": "ZORA",
+  "status": "PARTIAL",
+  "tenMillionConcurrentVerified": false,
+  "localEnvironment": "Single Next.js production build process, Node 24, PGlite database copy, client and server on the same Windows host.",
+  "maxVerifiedConcurrentUsers": {
+    "cachedLeaderboardZeroErrors": 100,
+    "learnAt500msP95Threshold": 10,
+    "earlierLocalApiMeZeroErrors": 1000,
+    "note": "Local single-process figures only; not production capacity."
+  },
+  "localLoadResults": [
+    { "endpoint": "/api/leaderboard", "concurrency": 10, "rps": 559.3, "errors": 0, "p95Ms": 23.2, "report": "docs/load-test-leaderboard-capacity-local.json" },
+    { "endpoint": "/api/leaderboard", "concurrency": 100, "rps": 453.7, "errors": 0, "p95Ms": 333.7, "report": "docs/load-test-leaderboard-capacity-local.json" },
+    { "endpoint": "/api/leaderboard", "concurrency": 500, "rps": 687.8, "errors": 168, "errorType": "client ECONNREFUSED", "report": "docs/load-test-leaderboard-capacity-local.json" },
+    { "endpoint": "/learn", "concurrency": 10, "rps": 335.3, "errors": 0, "p95Ms": 41.3, "report": "docs/load-test-learn-capacity-local.json" },
+    { "endpoint": "/learn", "concurrency": 100, "rps": 394.9, "errors": 0, "p95Ms": 517.3, "stopped": "over 500 ms safety threshold", "report": "docs/load-test-learn-capacity-local.json" },
+    { "endpoint": "/api/leaderboard", "concurrency": 1000, "rps": 1344.1, "errors": 168, "errorType": "client ECONNREFUSED", "p95Ms": 340.5, "report": "docs/load-test-capacity-local.json" }
+  ],
+  "implementedThisPass": [
+    "Optional Upstash-compatible Redis REST client (lib/redis.ts).",
+    "Shared async rate limiter with atomic INCR+PEXPIRE Lua script and per-process fallback (lib/rate-limit.ts); 22 API routes await rateLimit.",
+    "Shared public JSON cache with Redis TTL and bounded memory fallback (lib/cache.ts); /api/leaderboard cached 20 s per scope; private learner data never cached.",
+    "Shared cache and rate-limit stats in /api/admin/performance.",
+    "Six hot-path indexes in migration 0007_hot_path_indexes.sql, applied to production Supabase and recorded as version 20261225000000 in supabase_migrations.schema_migrations.",
+    "Mock Redis verification 11/11 (scripts/verify-shared-cache.ts) and foundation checks 18/18 (scripts/check-foundation.ts)."
+  ],
+  "notImplemented": [
+    "Read replicas and read routing",
+    "Table partitioning and archival",
+    "Background job queues and batch workers",
+    "Circuit breakers on AI, database and runner calls",
+    "Dedicated execution and AI worker fleets",
+    "Distributed real-time presence tested at scale",
+    "Edge caching for dynamic APIs and pages",
+    "Multi-region failover and restore drill",
+    "Production-like load tests at 10 to 10,000,000 users",
+    "Availability measurement for 99.99% target"
+  ],
+  "estimatedMonthlyCostUsd": {
+    "label": "Planning estimate only; not a vendor quote and not measured.",
+    "CDN WAF and edge": "10,000-50,000+",
+    "application compute": "5,000-40,000",
+    "Redis cluster": "5,000-30,000",
+    "PostgreSQL primary replicas pooler storage": "10,000-60,000",
+    "sandboxed execution workers": "10,000-60,000",
+    "observability logging backups": "3,000-15,000",
+    "AI provider": "usage-based, variable",
+    "indicativeTotal": "roughly 45,000-250,000+ per month plus engineering, assuming 0.1-0.5 requests per user per second at peak with 90%+ cache hits"
+  },
+  "reports": {
+    "capacityReport": "docs/capacity-scalability.md",
+    "databasePerformance": "docs/database-performance.json",
+    "supabaseVerification": "docs/supabase-verification.json"
+  }
+}

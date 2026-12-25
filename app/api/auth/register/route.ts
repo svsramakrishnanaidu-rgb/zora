@@ -23,7 +23,7 @@ const PASSWORD_MESSAGE: Record<string, string> = {
 };
 
 export const POST = route(async (request) => {
-  const limit = rateLimit(clientKey(request, "register"), 5, 60 * 60 * 1000);
+  const limit = await rateLimit(clientKey(request, "register"), 5, 60 * 60 * 1000);
   if (!limit.ok) throw tooMany("Too many sign-ups from this network. Try again later.");
 
   const db = getDb();

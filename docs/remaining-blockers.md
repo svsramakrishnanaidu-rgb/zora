@@ -1,7 +1,20 @@
 # Remaining Blockers and Untested Areas
 
-Generated: 2026-12-24 completion pass
+Generated: 2026-12-24 completion pass; updated 2026-12-25 (database, shared cache and rate-limit pass)
 Production application commit: `cc7be6ef209dc4e926b9f47224a75d0878139edd` (deployed, Vercel status success)
+Latest local code: database/shared-cache pass is uncommitted and not deployed.
+
+## Database and shared-cache pass (2026-12-25)
+
+- Added optional shared Redis REST support (`lib/redis.ts`) for a shared rate limiter and public read cache.
+- Rate limiting now uses one atomic Redis Lua script (`INCR` plus first-window `PEXPIRE`) with hashed keys and a per-process fallback on Redis errors. All 22 rate-limited API routes await it.
+- `/api/leaderboard` is cached 20 seconds per scope in Redis/memory; private learner data is not cached.
+- `/api/admin/performance` shows cache and rate-limit mode and counters.
+- Added migration `0007_hot_path_indexes.sql` with six hot-path indexes. Applied to production Supabase and recorded as version `20261225000000`; all six indexes confirmed present, no data rows changed.
+- Typecheck passed, production build passed, `verify-shared-cache.ts` 11/11 (mock Redis), `check-foundation.ts` 18/18.
+- Local load (single process, PGlite): cached leaderboard 10 concurrency 559 rps p95 23 ms 0 errors; 100 concurrency 454 rps p95 334 ms 0 errors; 500 concurrency had 168 client `ECONNREFUSED` (server HTTP 200 logged). `/learn` 10 concurrency 335 rps p95 41 ms 0 errors; 100 concurrency p95 517 ms, stopped by the 500 ms safety threshold.
+- Maximum verified clean concurrency: 100 on cached leaderboard, 10 on `/learn` under the p95 threshold. Local only.
+- Shared Redis was tested against a mock endpoint, not a hosted service.
 
 ## Fixed and verified locally in this pass
 
@@ -68,7 +81,7 @@ Production application commit: `cc7be6ef209dc4e926b9f47224a75d0878139edd` (deplo
 2. **Live OAuth completion.** Supabase read-only auth config shows Google and GitHub enabled, client IDs/secrets present, `site_url` set to `https://zora-snowy.vercel.app`, and redirect allowlist includes `https://zora-snowy.vercel.app/*` and `/auth/callback`. Start redirect is verified. Real sign-in still needs a user to grant consent at the provider.
 3. **Compiled-language execution service.** Local compilers are absent. Paiza guest fallback passed 49/49 language checks. Public Piston API is whitelist-only (checked 2026-12-24), so no anonymous Piston fallback was added. Set `EXECUTION_API_URL` and optional `EXECUTION_API_KEY` to a self-hosted Piston-compatible service for production reliability.
 4. **Production desktop Lighthouse target.** `/learn` and `/dashboard` are 89 each against the 95 target. Local desktop is 95-96 and production mobile is 98-99. More LCP/TBT/JS reduction or edge caching is needed to close the gap.
-5. **Production load test.** Not run to avoid disrupting live users. Local single-process PGlite load earlier had 0 errors for `/api/me` and `/learn` up to 1000 concurrent, and `/api/world-hunters` had 0 errors to 750 with Windows loopback client errors at 1000. This is not production capacity evidence.
+5. **Production load test and 10M-user scalability.** Not run to avoid disrupting live users. Local single-process PGlite load had 0 errors for `/api/me` up to 1000 concurrent earlier; the latest pass reached clean 100 on cached leaderboard reads and 10 on `/learn` under the p95 threshold. Read replicas, table partitioning, background job queues, circuit breakers, dedicated AI/execution fleets, real hosted Redis testing and multi-region failover are not built or not verified. See `docs/capacity-scalability.md` and `docs/capacity-scalability.json` for the gap list and estimated infrastructure costs (estimates only). This is not production capacity evidence.
 6. **Real mobile devices.** Android and iOS hardware was not available. Chromium responsive audit passed 66/66, and mobile Lighthouse passed locally and in production.
 7. **CSP hardening.** CSP still allows `'unsafe-inline'` and `'unsafe-eval'` for Next.js inline scripts and the local code runner. A nonce/hash design needs architecture work.
 8. **Credential rotation.** Rotation of pre-existing AI and Supabase keys is an owner action.

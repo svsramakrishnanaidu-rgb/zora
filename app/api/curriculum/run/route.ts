@@ -19,7 +19,7 @@ function reply(body: unknown, status = 200) {
  * It never grades and never awards XP.
  */
 export async function POST(request: Request) {
-  const limit = rateLimit(clientKey(request, "curriculum-run"), 120, 60_000);
+  const limit = await rateLimit(clientKey(request, "curriculum-run"), 120, 60_000);
   if (!limit.ok) return reply({ ok: false, message: "Too many runs in one minute. Wait a moment." }, 429);
   if (Number(request.headers.get("content-length") ?? 0) > MAX_SOURCE * 2 + 8000) {
     return reply({ ok: false, message: "The code is too long to run. Keep it below 40,000 characters." }, 413);

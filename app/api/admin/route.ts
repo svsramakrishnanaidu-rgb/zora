@@ -31,7 +31,7 @@ export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return gate(401, { error: "sign_in_required" });
   if (user.role !== "admin") return gate(403, { error: "forbidden", message: "This action needs an admin account." });
-  const limit = rateLimit(`admin:${user.id}`, 40, 60_000);
+  const limit = await rateLimit(`admin:${user.id}`, 40, 60_000);
   if (!limit.ok) return gate(429, { error: "rate_limited" });
 
   const body = await readJson<{ action?: string; targetId?: string; role?: string; reportId?: string; status?: string; key?: string; enabled?: boolean }>(request);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T02:07:16.386Z",
+  "generatedAt": "2026-12-25T14:00:00.000Z",
   "project": {
     "ref": "txymidpbzngxmdibgots",
     "name": "zora",
@@ -8,52 +8,39 @@
     "postgresVersion": "17.12.0.010",
     "readOnlyMode": false
   },
-  "verificationMethod": "Supabase connected integration read-only queries against production project catalog and migration history; no writes or migrations applied.",
+  "verificationMethod": "Supabase connected integration queries against production project catalog and migration history. The only production write was additive migration 0007_hot_path_indexes: six CREATE INDEX IF NOT EXISTS statements and one schema_migrations row. No data rows changed.",
   "schema": {
     "publicTables": 42,
     "expectedAppTablesFromMigrations": 41,
     "extraHunterDirectoryTable": 1,
-    "mismatch": false
+    "mismatch": false,
+    "totalSizeBytes": 147456,
+    "note": "All public tables are very small (144 KB total), so index speedups cannot be measured on production data yet."
   },
   "migrationsApplied": [
-    {
-      "version": "20261220131424",
-      "name": "world_hunters"
-    },
-    {
-      "version": "20261220131915",
-      "name": "0000_init"
-    },
-    {
-      "version": "20261220131956",
-      "name": "0002_company"
-    },
-    {
-      "version": "20261220131957",
-      "name": "0006_world_hunters"
-    },
-    {
-      "version": "20261220132023",
-      "name": "0001_multiplayer"
-    },
-    {
-      "version": "20261220132032",
-      "name": "0003_admin"
-    },
-    {
-      "version": "20261220132038",
-      "name": "0004_progress"
-    },
-    {
-      "version": "20261220132044",
-      "name": "0005_profile_customization"
-    },
-    {
-      "version": "20261220132059",
-      "name": "enable_rls_public_tables"
-    }
+    { "version": "20261220131424", "name": "world_hunters" },
+    { "version": "20261220131915", "name": "0000_init" },
+    { "version": "20261220131956", "name": "0002_company" },
+    { "version": "20261220131957", "name": "0006_world_hunters" },
+    { "version": "20261220132023", "name": "0001_multiplayer" },
+    { "version": "20261220132032", "name": "0003_admin" },
+    { "version": "20261220132038", "name": "0004_progress" },
+    { "version": "20261220132044", "name": "0005_profile_customization" },
+    { "version": "20261220132059", "name": "enable_rls_public_tables" },
+    { "version": "20261225000000", "name": "0007_hot_path_indexes" }
   ],
   "pendingMigrations": [],
+  "hotPathIndexesAdded": {
+    "migration": "0007_hot_path_indexes.sql",
+    "createdAndVerifiedInProduction": [
+      "profiles_xp_idx",
+      "profiles_level_idx",
+      "sessions_expires_idx",
+      "oauth_accounts_user_idx",
+      "auth_tokens_expires_idx",
+      "xp_events_created_user_idx"
+    ]
+  },
   "rls": {
     "publicTables": 42,
     "rlsEnabled": 42,
@@ -62,9 +49,7 @@
         "table": "hunter_directory",
         "policy": "world_hunters_read_visible_directory",
         "cmd": "SELECT",
-        "roles": [
-          "authenticated"
-        ],
+        "roles": ["authenticated"],
         "using": "visible AND NOT disabled"
       }
     ],
@@ -73,17 +58,13 @@
         "table": "realtime.messages",
         "policy": "world_hunters_presence_read",
         "cmd": "SELECT",
-        "roles": [
-          "authenticated"
-        ]
+        "roles": ["authenticated"]
       },
       {
         "table": "realtime.messages",
         "policy": "world_hunters_presence_write",
         "cmd": "INSERT",
-        "roles": [
-          "authenticated"
-        ]
+        "roles": ["authenticated"]
       }
     ]
   },
@@ -107,6 +88,9 @@
     "note": "All public tables have RLS enabled; data is reached through server-side routes with service credentials or direct server DB connection."
   },
   "dataCountsNotPrintedInReports": true,
-  "writesPerformed": [],
-  "note": "No schema update was needed because recent code changes did not alter the database schema. Production schema and RLS match the repository migrations."
+  "writesPerformed": [
+    "CREATE INDEX IF NOT EXISTS for six hot-path indexes",
+    "INSERT INTO supabase_migrations.schema_migrations (version 20261225000000, name 0007_hot_path_indexes)"
+  ],
+  "note": "Production schema and RLS match repository migrations through 0007."
 }

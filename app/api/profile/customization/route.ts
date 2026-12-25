@@ -25,7 +25,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const limit = rateLimit(clientKey(request, "profile-customization"), 60, 60_000);
+  const limit = await rateLimit(clientKey(request, "profile-customization"), 60, 60_000);
   if (!limit.ok) return reply({ ok: false, message: "Too many changes. Try again in a moment." }, 429);
   const user = await currentSession();
   if (!user) return reply({ ok: false, signedIn: false, message: "Sign in to save profile customization across devices." }, 401);

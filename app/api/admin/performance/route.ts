@@ -4,6 +4,8 @@ import path from "node:path";
 import { currentSession } from "@/lib/auth/session";
 import { metricsSnapshot, activeStreamCount } from "@/lib/observability/metrics";
 import { cacheStats, zeoStatus } from "@/lib/ai/zeo";
+import { sharedCacheStats } from "@/lib/cache";
+import { rateLimitStats } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,6 +53,10 @@ export async function GET() {
           cooldown: provider.health.cooldown,
           lastError: provider.health.lastError,
         })),
+      },
+      shared: {
+        cache: sharedCacheStats(),
+        rateLimit: rateLimitStats(),
       },
       audit,
       note: "Route and web vitals values come from docs/route-audit.json, written by scripts/audit-routes.ts on this machine. They are laboratory samples, not field data.",

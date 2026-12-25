@@ -54,7 +54,7 @@ function cropRegion(width: number, height: number, crop: CropSettings, aspect: n
 }
 
 export async function POST(request: Request) {
-  const limit = rateLimit(clientKey(request, "profile-upload"), 30, 60_000);
+  const limit = await rateLimit(clientKey(request, "profile-upload"), 30, 60_000);
   if (!limit.ok) return reply({ ok: false, message: "Too many uploads. Try again in a moment." }, 429);
   const user = await currentSession();
   if (!user) return reply({ ok: false, message: "Sign in to upload a custom profile picture or banner." }, 401);

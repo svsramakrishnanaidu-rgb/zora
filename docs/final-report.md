@@ -1,14 +1,60 @@
 # ZORA Final Audit and Optimization Report
 
 Generated: 2026-12-24 (completion pass)
+Updated: 2026-12-25 (database, shared cache and rate-limit pass)
 Production application commit: `cc7be6ef209dc4e926b9f47224a75d0878139edd`
+Latest local code: uncommitted database/shared-cache pass on `main` (not pushed, not deployed)
 Production URL: https://zora-snowy.vercel.app
 
 ## Status
 
 **PARTIAL — NOT FULLY VERIFIED AND PRODUCTION-READY**
 
-All local checks and suites listed below passed on the final code. The new commit is live in production and smoke checks passed. External setup items remain, and production desktop Lighthouse is below the 95 target on `/learn` and `/dashboard`.
+All local checks and suites listed below passed on the final code. The new commit is live in production and smoke checks passed. External setup items remain, production desktop Lighthouse is below the 95 target on `/learn` and `/dashboard`, and 10M concurrent-user capacity is unverified.
+
+## 0. Database, shared cache and rate-limit pass (2026-12-25)
+
+### Changes
+
+- **Optional shared Redis client** (`lib/redis.ts`): Upstash-compatible REST (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, fallbacks `REDIS_REST_URL`, `REDIS_REST_TOKEN`). Without configuration, the app uses one-process memory, so local development needs no service.
+- **Shared rate limiting** (`lib/rate-limit.ts`): async limiter using one atomic Redis Lua script (`INCR` plus first-window `PEXPIRE`) per key. Keys are SHA-256 hashes, so emails and IPs are not stored in Redis. On a Redis error it falls back to the per-process window for that request. All 22 rate-limited API routes now `await rateLimit`.
+- **Shared public read cache** (`lib/cache.ts`): Redis REST with TTL and bounded memory fallback (`ZORA_MEMORY_CACHE_ENTRIES`, default 500). `/api/leaderboard` is cached for 20 seconds per scope. Private learner data is not cached.
+- **Operational visibility**: `/api/admin/performance` reports shared cache and rate-limit mode plus hit/miss/error counters.
+- **Hot-path indexes**: migration `0007_hot_path_indexes.sql` adds `profiles_xp_idx`, `profiles_level_idx`, `sessions_expires_idx`, `oauth_accounts_user_idx`, `auth_tokens_expires_idx` and `xp_events_created_user_idx` (created_at, user_id). The same definitions are in `lib/db/schema.ts`.
+- **Environment**: `.env.example` lists the Redis variables.
+
+### Production Supabase
+
+- Applied the six `CREATE INDEX IF NOT EXISTS` statements to production via the connected Supabase SQL tool.
+- Inserted the migration record `version=20261225000000`, `name=0007_hot_path_indexes` into `supabase_migrations.schema_migrations`.
+- Read-only queries confirmed all six indexes exist and the migration row is present. Production now has 10 applied migrations (0000–0007 plus World Hunters and RLS enablement).
+- All 42 public tables still have RLS enabled. No data rows were changed.
+- Production data is tiny (42 public tables, 144 KB total), so the index speedup cannot be measured on real production data yet.
+
+### Local verification
+
+- TypeScript `tsc --noEmit`: passed (exit 0).
+- Production build `next build --webpack` (Node 24 wrapper): passed (exit 0).
+- `scripts/verify-shared-cache.ts`: **11/11 checks**, exit 0. Checks shared count, over-limit block, hashed keys, bearer auth, one loader run, Redis hit stats, Redis outage fallback for both limiter and cache, and error counters.
+- `scripts/check-foundation.ts`: **18/18 checks**, exit 0, including the six new indexes.
+- These two scripts used a local mock Redis REST server, not a hosted Redis service.
+
+### Local load results (single process, PGlite copy, same Windows host)
+
+| Endpoint | Concurrency | Throughput | Errors | p95 |
+| --- | ---: | ---: | ---: | ---: |
+| `/api/leaderboard` | 10 | 559.3 rps | 0 | 23.2 ms |
+| `/api/leaderboard` | 100 | 453.7 rps | 0 | 333.7 ms |
+| `/api/leaderboard` | 500 | 687.8 rps | 168 client `ECONNREFUSED` | 665.8 ms |
+| `/api/leaderboard` (earlier run) | 1000 | 1344.1 rps | 168 client `ECONNREFUSED` | 340.5 ms |
+| `/learn` | 10 | 335.3 rps | 0 | 41.3 ms |
+| `/learn` | 100 | 394.9 rps | 0 | 517.3 ms (over 500 ms safety threshold, stopped before 500) |
+
+- Server logs during the leaderboard runs showed HTTP 200 with handler time mostly 0–1 ms (cache hits). The 168 errors were client-side loopback socket failures, but the tests are still recorded as failed at that concurrency.
+- **Maximum verified clean concurrency: 100** on cached leaderboard reads; **10** on `/learn` under the 500 ms p95 safety threshold. Earlier local runs reached 1000 `/api/me` with 0 errors at higher p95.
+- These are local single-process results, not production capacity. No production load test was run.
+- Full capacity analysis, 10M-user architecture requirements and estimated costs: `docs/capacity-scalability.md` and `docs/capacity-scalability.json`.
+- Load evidence: `docs/load-test-capacity-local.json`, `docs/load-test-leaderboard-capacity-local.json`, `docs/load-test-learn-capacity-local.json`.
 
 ## 1. Completion pass changes
 
@@ -89,7 +135,9 @@ Local build with a mock HTTP email endpoint on `127.0.0.1:3999`:
 
 ## 6. Database and security state
 
-- Production Supabase catalog (read-only checks from the prior pass, unchanged): 9 migrations applied, 42/42 public tables have RLS enabled, World Hunters policies, function privileges and realtime publication verified. No pending schema update.
+- Production Supabase catalog (2026-12-25): 10 migrations applied including `0007_hot_path_indexes`, all six new indexes confirmed present, no pending migrations. 42/42 public tables have RLS enabled; World Hunters policies, function privileges and realtime publication verified.
+- Connection pool settings in `lib/db/index.ts`: per-process pool max 5 (`DATABASE_POOL_MAX`), idle timeout 20 s, connect timeout 10 s, `prepare: false`; on the Supabase pooler port 6543 also `max_pipeline: 1`, connect timeout 4 s, queue timeout 3 s, query timeout 5 s, cancel timeout 1 s.
+- Not implemented: read replicas, table partitioning, background job queues/batch workers, circuit breakers, dedicated AI/execution fleets. See `docs/capacity-scalability.md`.
 - Anonymous production REST probes with the publishable key returned `[]` for sensitive tables.
 - Security headers, rate limits, session checks, execution isolation and SQL transaction rollback checks passed in this branch's verification.
 - CSP still allows `'unsafe-inline'` and `'unsafe-eval'` for Next.js inline scripts and the local code runner. This is a known hardening item.
@@ -101,7 +149,7 @@ Local build with a mock HTTP email endpoint on `127.0.0.1:3999`:
 2. **Live OAuth completion needs real user consent.** Google start redirects correctly; callback with real Google/GitHub credentials was not completed.
 3. **Compiled-language runner relies on Paiza guest fallback.** No local compilers or `EXECUTION_API_URL`/`EXECUTION_API_KEY`. Public Piston is whitelist-only (checked 2026-12-24), so no anonymous fallback was added.
 4. **Production desktop Lighthouse target is not met on `/learn` (89) and `/dashboard` (89).** Mobile and local desktop meet 95+.
-5. **Production load capacity is untested.** Only local single-process PGlite load results exist; production traffic was not stressed.
+5. **Production load capacity is untested and 10M concurrent users is not verified.** Only local single-process PGlite load results exist (max verified clean concurrency 100 on cached leaderboard reads, 10 on `/learn` under the p95 threshold). Production traffic was not stressed. Read replicas, partitioning, queues, circuit breakers, real Redis testing and multi-region failover are not built or not verified.
 6. **Real Android/iOS devices were not tested.** Chromium responsive checks passed 66/66.
 7. **CSP hardening** (`unsafe-inline`/`unsafe-eval`) needs nonce/hash work.
 8. **Credential rotation** needs the account owner.
@@ -110,6 +158,6 @@ Local build with a mock HTTP email endpoint on `127.0.0.1:3999`:
 
 ## 8. Reports
 
-Key reports: `docs/final-production-report.json`, `docs/remaining-blockers.md`, `docs/deployment-verification.json`, `docs/authentication-performance.json`, `docs/grading-performance.json`, `docs/security-verification.json`, `docs/lighthouse.json`, `docs/lighthouse-mobile.json`, `docs/lighthouse-local.json`, `docs/lighthouse-mobile-local.json`, `docs/task-audit.json`, `docs/runtime-performance-verification.json`, `docs/mobile-verification.json`, `docs/supabase-verification.json`.
+Key reports: `docs/final-production-report.json`, `docs/remaining-blockers.md`, `docs/capacity-scalability.md`, `docs/capacity-scalability.json`, `docs/deployment-verification.json`, `docs/authentication-performance.json`, `docs/grading-performance.json`, `docs/security-verification.json`, `docs/lighthouse.json`, `docs/lighthouse-mobile.json`, `docs/lighthouse-local.json`, `docs/lighthouse-mobile-local.json`, `docs/task-audit.json`, `docs/runtime-performance-verification.json`, `docs/mobile-verification.json`, `docs/supabase-verification.json`.
 
 Final decision: local code fixes and verification are complete. The project cannot be declared FULLY VERIFIED AND PRODUCTION-READY while the external setup items and the production desktop performance gap remain.

@@ -22,7 +22,7 @@ export const POST = route(async (request) => {
     });
   }
 
-  const limit = rateLimit(`rpg-claim:${user.id}`, 30, 60_000);
+  const limit = await rateLimit(`rpg-claim:${user.id}`, 30, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many claims in one minute." });
 
   const body = await readJson<Body>(request);

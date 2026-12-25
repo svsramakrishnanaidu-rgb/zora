@@ -50,6 +50,13 @@
       "when": 1797763132654,
       "tag": "0006_world_hunters",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798156800000,
+      "tag": "0007_hot_path_indexes",
+      "breakpoints": true
     }
   ]
 }

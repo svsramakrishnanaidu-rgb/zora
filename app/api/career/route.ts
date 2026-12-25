@@ -41,7 +41,7 @@ type Body = {
 export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to use the career centre." });
-  const limit = rateLimit(`career:${user.id}`, 30, 60_000);
+  const limit = await rateLimit(`career:${user.id}`, 30, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited" });
   const body = await readJson<Body>(request);
 

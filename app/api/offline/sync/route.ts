@@ -50,7 +50,7 @@ function verifyQuiz(level: number, answers: Record<string, string>): { correct: 
  * client which queued quiz answers are correct so credit is granted once.
  */
 export async function POST(request: Request) {
-  const limit = rateLimit(clientKey(request, "offline-sync"), 12, 60_000);
+  const limit = await rateLimit(clientKey(request, "offline-sync"), 12, 60_000);
   if (!limit.ok) {
     return NextResponse.json({ error: "rate_limited", message: "Too many synchronisations. Try again shortly." }, { status: 429 });
   }

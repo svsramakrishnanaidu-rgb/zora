@@ -34,6 +34,16 @@ check(
   indexNames.includes("xp_events_once_unique"),
 );
 check("session token lookup is indexed", indexNames.includes("sessions_token_hash_unique"));
+for (const name of [
+  "profiles_xp_idx",
+  "profiles_level_idx",
+  "sessions_expires_idx",
+  "oauth_accounts_user_idx",
+  "auth_tokens_expires_idx",
+  "xp_events_created_user_idx",
+]) {
+  check(`hot path index exists: ${name}`, indexNames.includes(name));
+}
 
 // 2. Insert a learner and a profile.
 const user = await db.query<{ id: string }>(

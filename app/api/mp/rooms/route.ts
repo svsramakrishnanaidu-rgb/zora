@@ -20,7 +20,7 @@ type Body = { mode?: string; difficulty?: string; language?: string; visibility?
 export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to host a room." });
-  const limit = rateLimit(`room-create:${user.id}`, 8, 60_000);
+  const limit = await rateLimit(`room-create:${user.id}`, 8, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many rooms in one minute." });
   const body = await readJson<Body>(request);
   const mode = MP_MODES.some((item) => item.id === body.mode) ? body.mode! : "duel";

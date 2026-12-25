@@ -1,10 +1,28 @@
 {
-  "generatedAt": "2026-12-24T02:07:16.386Z",
-  "environment": "Local production build with local PGlite QA database; production checks use Vercel endpoints and Supabase REST with no direct SQL access.",
+  "generatedAt": "2026-12-25T14:00:00.000Z",
+  "environment": "Local production build with local PGlite QA database; production checks use Supabase SQL queries through the connected integration. Local load figures are single-process and not production capacity.",
   "optimization": {
-    "change": "Added currentSessionWithProfile() in lib/auth/session.ts. It loads session, user and profile in one joined query via getTableColumns; /api/me GET uses it instead of separate queries.",
-    "result": "Removed one round trip per authenticated /api/me request. Local staged load on /api/me reached 231-252 rps with 0 errors and p95 1.26-4.00 s across 250/500/750/1000 concurrency (PGlite single connection). An earlier node-http run measured roughly 256-296 rps; figures are local only.",
-    "file": "lib/auth/session.ts, app/api/me/route.ts"
+    "changes": [
+      "currentSessionWithProfile() in lib/auth/session.ts loads session, user and profile in one joined query via getTableColumns; /api/me GET uses it instead of separate queries.",
+      "Shared public read cache (lib/cache.ts) with Redis REST and bounded memory fallback; /api/leaderboard cached 20 seconds per scope.",
+      "Shared rate limiter (lib/rate-limit.ts) with atomic Redis Lua INCR+PEXPIRE and per-process fallback.",
+      "Six hot-path indexes added in migration 0007_hot_path_indexes.sql and applied to production for profiles(xp), profiles(level), sessions(expires_at), oauth_accounts(user_id), auth_tokens(expires_at), xp_events(created_at, user_id).",
+      "Connection pool tuned in lib/db/index.ts: DATABASE_POOL_MAX default 5, idle 20 s, connect timeout 10 s, prepare false; on Supabase pooler port 6543 max_pipeline 1, connect timeout 4 s, queue timeout 3 s, query timeout 5 s, cancel timeout 1 s."
+    ],
+    "result": "Removed one round trip per authenticated /api/me request. Cached leaderboard reads reached 454-787 rps with 0 errors at 10-100 concurrency locally (p95 23-334 ms). Cached leaderboard request logs showed 0-1 ms handler time. Index effect was not measured on production data because production tables are tiny (42 tables, 144 KB total)."
+  },
+  "hotPathIndexes": {
+    "migration": "0007_hot_path_indexes.sql",
+    "productionVersion": "20261225000000",
+    "appliedToProduction": true,
+    "verifiedPresentInProduction": [
+      "profiles_xp_idx",
+      "profiles_level_idx",
+      "sessions_expires_idx",
+      "oauth_accounts_user_idx",
+      "auth_tokens_expires_idx",
+      "xp_events_created_user_idx"
+    ]
   },
   "measuredApiP95Ms": {
     "authSession": 7.8,
@@ -28,20 +46,26 @@
     "curriculumTask": 4.1,
     "rpgState": 8.1
   },
+  "localLoad2026_12_25": {
+    "leaderboard": [
+      { "concurrency": 10, "rps": 559.3, "errors": 0, "p95Ms": 23.2 },
+      { "concurrency": 100, "rps": 453.7, "errors": 0, "p95Ms": 333.7 },
+      { "concurrency": 500, "errors": 168, "note": "client ECONNREFUSED on loopback" }
+    ],
+    "learn": [
+      { "concurrency": 10, "rps": 335.3, "errors": 0, "p95Ms": 41.3 },
+      { "concurrency": 100, "rps": 394.9, "errors": 0, "p95Ms": 517.3, "note": "over 500 ms safety threshold; stopped before 500" }
+    ],
+    "reports": [
+      "docs/load-test-capacity-local.json",
+      "docs/load-test-leaderboard-capacity-local.json",
+      "docs/load-test-learn-capacity-local.json"
+    ]
+  },
   "productionSamples2026_12_24": {
-    "authSession": {
-      "status": 200,
-      "seconds": 0.597
-    },
-    "healthGrading": {
-      "status": 200,
-      "seconds": 9.269,
-      "note": "Cold route import and Chromium/grading health check; not a database latency figure."
-    },
-    "invalidLogin": {
-      "status": 401,
-      "seconds": 1.475
-    },
+    "authSession": { "status": 200, "seconds": 0.597 },
+    "healthGrading": { "status": 200, "seconds": 9.269, "note": "Cold route import and Chromium/grading health check; not a database latency figure." },
+    "invalidLogin": { "status": 401, "seconds": 1.475 },
     "hangsReproduced": false,
     "note": "Production DB connectivity works for session and auth reads. No 12-30s hang was reproduced during this verification pass; intermittent hangs cannot be ruled out without long-term production monitoring."
   },
@@ -58,12 +82,12 @@
   },
   "safety": {
     "destructiveActions": "none",
-    "productionWrites": "none",
-    "migrationsApplied": 0,
-    "rls": "Verified in production: all 42 public tables have RLS enabled; hunter_directory read policy is authenticated + visible + not disabled; realtime.messages presence policies exist; world_hunters_page execute is service_role only; migrations 0000-0006, world_hunters and enable_rls_public_tables are recorded as applied."
+    "productionWrites": "Additive index migration only: six CREATE INDEX IF NOT EXISTS statements plus one migration history row (version 20261225000000, name 0007_hot_path_indexes). No data rows changed.",
+    "migrationsApplied": 1,
+    "rls": "Verified in production: all 42 public tables have RLS enabled; hunter_directory read policy is authenticated + visible + not disabled; realtime.messages presence policies exist; world_hunters_page execute is service_role only; migrations 0000-0007, world_hunters and enable_rls_public_tables are recorded as applied."
   },
   "productionMigrationHistory": {
-    "applied": 9,
+    "applied": 10,
     "pending": [],
     "report": "docs/supabase-verification.json"
   }

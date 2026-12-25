@@ -30,7 +30,7 @@ export async function GET() {
 
 /** Merges the client snapshot into the account state and returns the merged copy. */
 export async function POST(request: Request) {
-  const limit = rateLimit(clientKey(request, "progress-sync"), 120, 60_000);
+  const limit = await rateLimit(clientKey(request, "progress-sync"), 120, 60_000);
   if (!limit.ok) return reply({ ok: false, error: "rate_limited" }, 429);
 
   const user = await currentSession();

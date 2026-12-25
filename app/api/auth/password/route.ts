@@ -26,7 +26,7 @@ export const POST = route(async (request) => {
   const body = await readJson<Body>(request);
 
   if (body.mode === "forgot") {
-    const limit = rateLimit(clientKey(request, "forgot"), 5, 30 * 60 * 1000);
+    const limit = await rateLimit(clientKey(request, "forgot"), 5, 30 * 60 * 1000);
     if (!limit.ok) throw tooMany("Too many reset requests. Try again later.");
 
     const email = normalizeEmail(body.email ?? "");

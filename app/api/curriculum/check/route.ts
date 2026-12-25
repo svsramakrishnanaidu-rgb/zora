@@ -19,7 +19,7 @@ function unavailable(status: number, message: string) {
 }
 
 export async function POST(request: Request) {
-  const limit = rateLimit(clientKey(request, "curriculum-check"), 120, 60_000);
+  const limit = await rateLimit(clientKey(request, "curriculum-check"), 120, 60_000);
   if (!limit.ok) return unavailable(429, "Too many checks in one minute. Wait a moment and press Check Answer again.");
   if (Number(request.headers.get("content-length") ?? 0) > MAX_SOURCE * 2 + 8000) {
     return unavailable(413, "The code is too long to grade. Keep it below 40,000 characters.");
