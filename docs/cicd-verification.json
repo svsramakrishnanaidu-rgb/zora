@@ -1,36 +1,100 @@
 {
-  "generatedAt": "2026-12-25T20:26:00.000Z",
-  "status": "PARTIAL — CI/CD workflows are on main; external Vercel and Supabase secrets are not configured",
+  "generatedAt": "2026-12-25T15:31:00.000Z",
+  "status": "PARTIAL — repository restructuring pushed and verified in CI, Vercel and production smoke; external Vercel/Supabase deployment secrets and staging remain unconfigured",
   "repository": "https://github.com/svsramakrishnanaidu-rgb/zora",
   "productionUrl": "https://zora-snowy.vercel.app",
+  "restructure": {
+    "commit": "05774a4701edbc34aa88d6808533176538edc87a",
+    "shortCommit": "05774a4",
+    "movedFiles": 260,
+    "importSpecifiersRewritten": 941,
+    "filesWithImportRewrites": 259,
+    "filesWithPathStringUpdates": 89,
+    "layout": [
+      "frontend/",
+      "backend/",
+      "services/ai/",
+      "services/execution/",
+      "services/worker/",
+      "packages/shared/",
+      "packages/curriculum/",
+      "packages/analytics/",
+      "database/",
+      "infrastructure/ci/",
+      "tests/unit/",
+      "tests/integration/",
+      "tests/e2e/",
+      "tests/performance/"
+    ],
+    "rootKeptForNextAndVercel": [
+      "app/",
+      "public/",
+      "middleware.ts",
+      "next.config.ts",
+      "tsconfig.json",
+      "package.json"
+    ],
+    "workspaces": [
+      "@zora/shared",
+      "@zora/curriculum",
+      "@zora/analytics",
+      "@zora/ai",
+      "@zora/execution",
+      "@zora/worker"
+    ],
+    "docs": [
+      "README.md",
+      "docs/architecture/README.md",
+      "docs/architecture/dependency-map.md",
+      "docs/restructure-report.md",
+      "per-directory READMEs"
+    ]
+  },
   "github": {
-    "verifiedApplicationCommit": "79de3bf",
+    "verifiedApplicationCommit": "05774a4",
     "pushed": true,
     "workflowRun": {
-      "id": 51802769314,
+      "id": 51806849812,
       "name": "CI/CD",
       "event": "push",
       "status": "completed",
       "conclusion": "success",
-      "url": "https://github.com/svsramakrishnanaidu-rgb/zora/actions/runs/51802769314",
+      "url": "https://github.com/svsramakrishnanaidu-rgb/zora/actions/runs/51806849812",
       "jobs": {
-        "verify": "success (18 steps: npm ci, typecheck, repository safety/secret scan, migration manifest and additive policy, PGlite foundation 22/22, Supabase bundle order/RLS, resilience/cache/jobs/RPG checks, XP idempotency, production dependency audit, production build)",
-        "detect-db-changes": "success",
-        "database-staging": "skipped (missing SUPABASE_STAGING_ENABLED variable and staging DB secret)",
-        "database-production": "skipped (needs staging)",
-        "deploy-preview": "skipped (pull request only and missing Vercel secrets)",
+        "verify": "success (locked npm ci with workspaces, typecheck, repository safety/secret scan, migration manifest/policy, PGlite foundation 22/22, Supabase bundle order/RLS, unit/integration checks, dependency audit, production build)",
+        "deploy-preview": "skipped (pull request only and missing VERCEL_DEPLOY_ENABLED variable/secrets)",
         "deploy-production": "skipped (missing VERCEL_DEPLOY_ENABLED variable and Vercel secrets)"
       }
     },
-    "followUpCleanup": "Removed accidentally tracked supabase/.temp/cli-latest, added supabase/.temp/ to .gitignore, added linting note and this verification report. No application or migration code changed in the cleanup."
+    "databaseWorkflowRun": {
+      "id": 51806849779,
+      "name": "Database sync",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/svsramakrishnanaidu-rgb/zora/actions/runs/51806849779",
+      "triggeredBy": "database/** and migration CI helper paths changed in this push",
+      "jobs": {
+        "validate-migrations": "success (manifest/policy, PGlite foundation 22/22, bundle order/RLS 42 tables)",
+        "database-staging": "skipped (SUPABASE_STAGING_ENABLED variable and staging secret absent)",
+        "database-production": "skipped (staging skipped)"
+      }
+    },
+    "previousCiCdPass": {
+      "commit": "79de3bf",
+      "runId": 51802769314,
+      "conclusion": "success"
+    }
   },
   "vercel": {
     "deploymentStatus": "success",
-    "deploymentUrl": "https://vercel.com/svsramakrishnanaidu-rgb/zora/CjdmFQCEpgh6LqaSfvYkdnFJi43Q",
+    "deploymentUrl": "https://vercel.com/svsramakrishnanaidu-rgb/zora/AExwo33W4TTZsPWrcRqZMq7apvdL",
+    "commit": "05774a4",
     "method": "Existing Vercel Git integration auto-deployed push to main; GitHub Actions Vercel CLI deploy job was skipped because repository variables and secrets are not configured.",
     "liveSmokeAfterDeploy": {
-      "commit": "79de3bf",
+      "commit": "05774a4",
       "result": "7/7 passed",
+      "command": "BASE_URL=https://zora-snowy.vercel.app node infrastructure/ci/smoke-production.mjs",
       "checks": [
         "/ HTTP 200, CSP without unsafe-eval, security headers present",
         "/learn HTTP 200, CSP without unsafe-eval",
@@ -57,13 +121,25 @@
     },
     "productionMigrationApplied": false,
     "stagingApplied": false,
-    "status": "Blocked: no SUPABASE_STAGING_DB_URL, no SUPABASE_PRODUCTION_DB_URL, no staging Supabase project, and no repository variables set. Production schema remains through 0007; 0008 is pending."
+    "productionSchemaVersion": "through 0007_hot_path_indexes; no schema or data changes in restructuring pass",
+    "status": "Blocked: no SUPABASE_STAGING_DB_URL, no SUPABASE_PRODUCTION_DB_URL, no staging Supabase project, and no repository variables set. Migration 0008 remains pending."
   },
   "localChecks": {
     "typecheck": "exit 0",
     "productionBuild": "exit 0 (next build --webpack, Node 24 wrapper)",
-    "repositorySafety": "exit 0 (no forbidden files or high-confidence secret patterns tracked)",
-    "yamlParse": "exit 0 for both workflow files",
+    "repositorySafety": "exit 0 (668 tracked files, no forbidden files or high-confidence secret patterns)",
+    "yamlParse": "exit 0 for ci-cd.yml, database.yml, database-backup.yml",
+    "workspaceLockfile": "npm install --package-lock-only and npm ci --dry-run passed; 6 workspace packages linked",
+    "manifest": "exit 0",
+    "bundle": "exit 0 (42 tables, all RLS enabled)",
+    "foundation": "22/22 passed",
+    "resilience": "13/13 passed",
+    "sharedCache": "18/18 passed",
+    "rpg": "23/23 passed",
+    "jobs": "19/19 passed",
+    "xpIdempotency": "13/13 passed",
+    "verifyV2": "4216/4216 passed",
+    "workerImportCheck": "worker resolved imports from services/worker/worker.ts and exited with expected missing DATABASE_URL message",
     "dependencyAudit": "npm audit --omit=dev --audit-level=critical: 0 vulnerabilities"
   },
   "remainingBlockers": [
@@ -73,6 +149,7 @@
     "Disable Vercel Git automatic production deployments once Actions Vercel secrets are configured to avoid double deployments and ensure the verified workflow gates production.",
     "Migration 0008_background_jobs remains unapplied to production until staging verification runs; worker service is not deployed.",
     "Linting is not configured: Next.js 16 removed next lint and the project has no ESLint dependency/config; typecheck, tests, safety scan, audit and build run instead.",
-    "Supabase CLI staging/production migration path, Vercel CLI deploy, preview deployment, automatic rollback, and backup workflow have not run against real external services yet."
+    "Supabase CLI staging/production migration path, Vercel CLI deploy, preview deployment, automatic rollback, and backup workflow have not run against real external services yet.",
+    "Browser end-to-end checks that need a running local server and multi-host load testing were not part of the restructuring pass."
   ]
 }

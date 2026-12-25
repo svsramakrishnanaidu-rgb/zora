@@ -1,7 +1,7 @@
 # Remaining Blockers and Untested Areas
 
 Generated: 2026-12-24 completion pass; updated 2026-12-25 (database/shared-cache pass, Phase 2 pass and repository restructuring pass)
-Production application: https://zora-snowy.vercel.app — CI/CD pass commit `79de3bf` deployed with Vercel status success and production smoke 7/7 (a docs-only cleanup commit follows the same workflow). Earlier deployed commit was `cc7be6e`.
+Production application: https://zora-snowy.vercel.app — repository restructuring commit `05774a4` passed CI/CD run `51806849812`, database workflow validation run `51806849779`, Vercel deployment status success and production smoke 7/7. Pre-restructure CI/CD pass was `79de3bf` (run `51802769314`).
 Latest code: Phase 2 plus CI/CD workflow on `main`; see `docs/cicd-verification.json`. Production database unchanged (`0007` live; `0008` and `0009` local only).
 
 ## Repository restructuring pass (2026-12-25)
@@ -9,7 +9,8 @@ Latest code: Phase 2 plus CI/CD workflow on `main`; see `docs/cicd-verification.
 - Reorganized the repo into `frontend/`, `backend/`, `services/{ai,execution,worker}`, `packages/{shared,curriculum,analytics}`, `database/`, `infrastructure/ci`, and `tests/{unit,integration,e2e,performance}`, keeping Next.js App Router files in root `app/`, `public/`, `middleware.ts` and Vercel root build unchanged.
 - Rewrote 941 import specifiers in 259 files, updated build/DB/CI path strings, and added per-directory READMEs plus Mermaid architecture diagrams in the root README and `docs/architecture/`.
 - Split database CI into `.github/workflows/database.yml` with path filters; `ci-cd.yml` now handles verification and Vercel deployment only. Details: `docs/cicd.md`, `docs/architecture/dependency-map.md`, and `docs/restructure-report.md`.
-- Local verification: typecheck, migration manifest check, repository safety scan, PGlite foundation 22/22, migration bundle order/RLS (42 tables), unit checks (resilience 13/13, cache 18/18, RPG 23/23), integration checks (jobs 19/19, XP 13/13). Production build, push, GitHub Actions run, Vercel deployment and live smoke are recorded in `docs/restructure-report.md` after verification.
+- Local verification: typecheck, production build, migration manifest check, repository safety scan (668 tracked files), PGlite foundation 22/22, migration bundle order/RLS (42 tables), unit checks (resilience 13/13, cache 18/18, RPG 23/23), integration checks (jobs 19/19, XP 13/13), curriculum `verify-v2` 4216/4216, workspace `npm ci --dry-run` pass.
+- External verification: commit `05774a4` pushed to `main`; CI/CD run `51806849812` verify success; Database sync run `51806849779` validation success (staging/production jobs skipped); Vercel deployment success; production smoke 7/7. Details: `docs/restructure-report.md`, `docs/cicd-verification.json`.
 - Unchanged blockers: no GitHub repository variables/secrets, no staging database, `0008_background_jobs` not applied to production, worker queue off, Vercel CLI deploy/rollback and Supabase CLI sync unexercised, linting gap. No production schema or data changed in this pass.
 
 ## CI/CD synchronization pass (2026-12-25)

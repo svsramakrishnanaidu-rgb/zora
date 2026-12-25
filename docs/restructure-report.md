@@ -1,7 +1,7 @@
 # Repository restructuring report
 
 Date: 2026-12-25
-Status: local restructuring verified; GitHub push, CI run, Vercel deployment and production smoke verification are recorded below after completion.
+Status: restructuring verified locally, in GitHub Actions, on Vercel, and with production smoke checks. A docs-only follow-up commit records the final evidence.
 
 ## 1. Summary
 
@@ -64,7 +64,7 @@ Moves: 260 files moved with `git mv`; 941 import specifiers rewritten across 259
 | --- | --- |
 | TypeScript `tsc --noEmit` | exit 0 |
 | Production build (`next build --webpack`, Node 24 wrapper) | exit 0 |
-| Repository safety/secret scan | pass (639 tracked files before new docs; rerun after staging) |
+| Repository safety/secret scan | pass (668 tracked files after staging; no forbidden files or secret patterns) |
 | Migration manifest/journal/policy | pass: 11 migrations, unique versions, additive policy |
 | Supabase bundle order and RLS | pass: 10 applied, 1 Supabase-only skipped, 42 tables, all RLS enabled |
 | PGlite foundation | 22/22 |
@@ -88,13 +88,12 @@ Moves: 260 files moved with `git mv`; 941 import specifiers rewritten across 259
 
 ## 7. GitHub and deployment verification
 
-To be filled after push and external verification:
-
-- Commit ID: pending.
-- GitHub Actions CI/CD run: pending.
-- GitHub Actions Database sync workflow: pending (path-filtered; validation only when triggered; staging/production jobs skipped without flags/secrets).
-- Vercel deployment: pending.
-- Production smoke check (`infrastructure/ci/smoke-production.mjs`): pending.
+- Restructuring commit: `05774a4701edbc34aa88d6808533176538edc87a` (`05774a4`), pushed to `origin/main`.
+- GitHub Actions CI/CD run `51806849812`: success. Verify job passed all steps (locked `npm ci` with workspaces, typecheck, repository safety scan, migration manifest/policy, PGlite foundation 22/22, migration bundle/RLS, unit/integration checks, dependency audit, production build). `deploy-preview` and `deploy-production` skipped because repository variables/secrets are absent; see `docs/cicd.md`.
+- GitHub Actions Database sync run `51806849779`: success for `validate-migrations` (manifest, foundation, bundle/RLS). `database-staging` and `database-production` skipped because `SUPABASE_STAGING_ENABLED`/`SUPABASE_PRODUCTION_ENABLED` and database secrets are absent. The workflow triggered because this push changed database paths. A docs-only follow-up push does not touch database paths and should not trigger this workflow.
+- Vercel deployment: `Vercel` commit status success for `05774a4`; deployment URL `https://vercel.com/svsramakrishnanaidu-rgb/zora/AExwo33W4TTZsPWrcRqZMq7apvdL`. Deployed by the existing Vercel Git integration; the Actions Vercel CLI job was skipped as configured.
+- Production smoke check (`BASE_URL=https://zora-snowy.vercel.app node infrastructure/ci/smoke-production.mjs`): 7/7 passed — home, learn, login, runner frame CSP split, session API, leaderboard API, grading health.
+- CI runs: [CI/CD](https://github.com/svsramakrishnanaidu-rgb/zora/actions/runs/51806849812), [Database sync](https://github.com/svsramakrishnanaidu-rgb/zora/actions/runs/51806849779).
 
 ## 8. Remaining limitations
 

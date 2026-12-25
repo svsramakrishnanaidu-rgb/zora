@@ -108,4 +108,4 @@ Not configured yet in GitHub because no Vercel or Supabase management token was 
 ## 6. Verification records
 
 - Pre-restructure CI/CD pass: GitHub Actions run `51802769314` on `79de3bf` (verify passed; DB/Vercel jobs skipped due missing variables/secrets); Vercel Git integration deployed; production smoke 7/7 passed.
-- Repository restructuring pass: see [restructure-report.md](restructure-report.md) and [cicd-verification.json](cicd-verification.json) for the current commit, workflow run, smoke result and remaining blockers.
+- Repository restructuring pass on `05774a4`: CI/CD run `51806849812` success (verify passed); Database sync run `51806849779` validation success and staging/production skipped (no variables/secrets); Vercel deployment success; production smoke 7/7 passed. Details: [restructure-report.md](restructure-report.md) and [cicd-verification.json](cicd-verification.json).
