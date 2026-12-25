@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { ArrowRight, BookOpen, Code, Flask, Sparkle } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress, ACHIEVEMENTS } from "@/components/ProgressProvider";
-import { HunterBanner } from "@/components/hunter/HunterBanner";
-import { StatisticsCard } from "@/components/dashboard/StatisticsCard";
-import { ContinueLearningCard } from "@/components/dashboard/ContinueLearningCard";
-import { WeeklyActivityChart } from "@/components/dashboard/WeeklyActivityChart";
-import { LanguageCard } from "@/components/dashboard/LanguageCard";
-import { AchievementCard } from "@/components/AchievementCard";
-import { LanguageIcon } from "@/components/LanguageIcon";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress, ACHIEVEMENTS } from "@/frontend/components/ProgressProvider";
+import { HunterBanner } from "@/frontend/components/hunter/HunterBanner";
+import { StatisticsCard } from "@/frontend/components/dashboard/StatisticsCard";
+import { ContinueLearningCard } from "@/frontend/components/dashboard/ContinueLearningCard";
+import { WeeklyActivityChart } from "@/frontend/components/dashboard/WeeklyActivityChart";
+import { LanguageCard } from "@/frontend/components/dashboard/LanguageCard";
+import { AchievementCard } from "@/frontend/components/AchievementCard";
+import { LanguageIcon } from "@/frontend/components/LanguageIcon";
 import {
   ALL_TRACKS,
   REQUIRED_CORE_TOTAL,
@@ -23,8 +23,8 @@ import {
   taskTrack,
   trackWins,
   xpEarned,
-} from "@/lib/curriculum/v2/engine";
-import { rankDefinitionForLevel, nextRankForLevel } from "@/lib/curriculum/v2/ranks";
+} from "@/packages/curriculum/v2/engine";
+import { rankDefinitionForLevel, nextRankForLevel } from "@/packages/curriculum/v2/ranks";
 
 export default function DashboardPage() {
   const { progress, accountSync } = useProgress();

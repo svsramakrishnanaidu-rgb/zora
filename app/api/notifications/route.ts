@@ -1,7 +1,7 @@
-import { json, readJson, route } from "@/lib/http";
-import { currentSession } from "@/lib/auth/session";
-import { getNotificationPrefs, listNotifications, notifyUser, saveNotificationPrefs } from "@/lib/mp/server";
-import { DEFAULT_NOTIFICATION_PREFS, type NotificationPrefs } from "@/lib/mp";
+import { json, readJson, route } from "@/backend/platform/http";
+import { currentSession } from "@/backend/auth/session";
+import { getNotificationPrefs, listNotifications, notifyUser, saveNotificationPrefs } from "@/backend/mp/server";
+import { DEFAULT_NOTIFICATION_PREFS, type NotificationPrefs } from "@/backend/mp/index";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

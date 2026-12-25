@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuthShell } from "@/components/AuthShell";
-import { Badge, Button, Panel } from "@/components/ui";
+import { AuthShell } from "@/frontend/components/AuthShell";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
 
 function safeNext(value: string | null): string {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/account";
@@ -35,7 +35,7 @@ export function LoginForm() {
     setError(null);
     try {
       // The OAuth client is large. Load it only when a learner chooses a provider.
-      const { getSupabaseBrowserClient } = await import("@/lib/supabase/browser");
+      const { getSupabaseBrowserClient } = await import("@/frontend/lib/supabase-browser");
       const client = getSupabaseBrowserClient();
       if (!client) {
         setError("Supabase is not configured.");

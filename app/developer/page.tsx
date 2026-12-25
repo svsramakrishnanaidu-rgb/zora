@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Panel } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Panel } from "@/frontend/components/ui";
 
 export const metadata = {
   title: "Developer guide · zora",

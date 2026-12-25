@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { currentSession } from "@/lib/auth/session";
-import { dbConfigured, getDb } from "@/lib/db";
-import { projects } from "@/lib/db/schema";
-import { loadAccountV2, recordAccountPass } from "@/lib/curriculum/v2/progress-server";
-import { xpEarned } from "@/lib/curriculum/v2/engine";
+import { currentSession } from "@/backend/auth/session";
+import { dbConfigured, getDb } from "@/backend/db/index";
+import { projects } from "@/database/schema";
+import { loadAccountV2, recordAccountPass } from "@/backend/progress/server";
+import { xpEarned } from "@/packages/curriculum/v2/engine";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

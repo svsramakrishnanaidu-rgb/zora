@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { ZORA_ASSETS } from "@/lib/assets";
-import { getProfileMediaForUser } from "@/lib/profile/server";
-import { getPublicHunterIdentity } from "@/lib/world-hunters/server";
+import { ZORA_ASSETS } from "@/packages/shared/assets";
+import { getProfileMediaForUser } from "@/backend/profile/server";
+import { getPublicHunterIdentity } from "@/backend/world-hunters/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

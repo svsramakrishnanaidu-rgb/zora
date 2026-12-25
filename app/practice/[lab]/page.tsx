@@ -1,5 +1,5 @@
-import { AppShell } from "@/components/AppShell";
-import { LabView } from "@/components/learn/LabView";
+import { AppShell } from "@/frontend/components/AppShell";
+import { LabView } from "@/frontend/components/learn/LabView";
 
 export default function PracticeLabPage() {
   return (

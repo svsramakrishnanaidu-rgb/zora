@@ -44,6 +44,7 @@ playwright/.auth/
 *.log
 tmp/
 temp/
+.tmp-*/
 /preview-*.png
 verify-all.out
 verify-labs.out

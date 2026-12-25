@@ -1,8 +1,8 @@
 // Prints the real curriculum coverage and writes docs/curriculum-coverage.md.
 // Run with: bun scripts/curriculum-report.ts
 import { writeFile } from "node:fs/promises";
-import { curriculumCoverage, LEVELS, QUEST_LEVELS } from "../lib/curriculum";
-import { LESSONS } from "../lib/curriculum/lessons";
+import { curriculumCoverage, LEVELS, QUEST_LEVELS } from "@/packages/curriculum/index";
+import { LESSONS } from "@/packages/curriculum/lessons/index";
 
 const coverage = curriculumCoverage(LESSONS);
 
@@ -14,7 +14,7 @@ const say = (line = "") => {
 
 say("# Curriculum coverage");
 say();
-say(`Generated from the data in lib/curriculum. Levels: ${coverage.levels}. Bands: ${coverage.bands}.`);
+say(`Generated from the data in packages/curriculum. Levels: ${coverage.levels}. Bands: ${coverage.bands}.`);
 say(`Published lessons: ${coverage.lessons}. Playable quests mapped to levels: ${coverage.levelsWithQuest}.`);
 say(`Levels with no published lesson and no quest: ${coverage.levelsWithoutContent}.`);
 say();

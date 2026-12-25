@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { AppShell } from "@/components/AppShell";
-import { PerformanceSettings } from "@/components/settings/PerformanceSettings";
+import { AppShell } from "@/frontend/components/AppShell";
+import { PerformanceSettings } from "@/frontend/components/settings/PerformanceSettings";
 
 export const metadata: Metadata = {
   title: "Performance settings",

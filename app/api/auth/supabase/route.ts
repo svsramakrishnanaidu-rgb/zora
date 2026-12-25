@@ -1,12 +1,12 @@
 import { after } from "next/server";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { profiles, users } from "@/lib/db/schema";
-import { createSession } from "@/lib/auth/session";
-import { syncHunterToDirectory } from "@/lib/world-hunters/server";
-import { verifySupabaseAccessToken } from "@/lib/supabase/auth";
-import { badRequest, json, readJson, route } from "@/lib/http";
-import { log } from "@/lib/log";
+import { getDb } from "@/backend/db/index";
+import { profiles, users } from "@/database/schema";
+import { createSession } from "@/backend/auth/session";
+import { syncHunterToDirectory } from "@/backend/world-hunters/server";
+import { verifySupabaseAccessToken } from "@/backend/auth/supabase";
+import { badRequest, json, readJson, route } from "@/backend/platform/http";
+import { log } from "@/backend/platform/log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getTrackTasks } from "@/lib/curriculum/v2/server";
+import { getTrackTasks } from "@/backend/curriculum/server";
 
 export const runtime = "nodejs";
 

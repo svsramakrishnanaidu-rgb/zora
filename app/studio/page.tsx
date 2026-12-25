@@ -1,12 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { AppShell } from "@/components/AppShell";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { useProgress } from "@/components/ProgressProvider";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Breadcrumbs } from "@/frontend/components/Breadcrumbs";
+import { useProgress } from "@/frontend/components/ProgressProvider";
 
 // The editor, its language modes and the AI panel load after the shell paints.
-const IdeStudio = dynamic(() => import("@/components/studio/IdeStudio").then((mod) => mod.IdeStudio), {
+const IdeStudio = dynamic(() => import("@/frontend/components/studio/IdeStudio").then((mod) => mod.IdeStudio), {
   ssr: false,
   loading: () => <div className="h-[70vh] min-h-[420px] animate-pulse rounded-2xl border border-line bg-panel" aria-busy="true" aria-label="Loading the studio" />,
 });

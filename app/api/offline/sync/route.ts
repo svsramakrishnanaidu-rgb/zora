@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { currentSession } from "@/lib/auth/session";
-import { supplementForLevel } from "@/lib/curriculum/supplement-data";
-import { SUPPLEMENT_KEYS } from "@/lib/curriculum/supplement-keys";
-import { lessonForLevel } from "@/lib/curriculum/lessons";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
+import { currentSession } from "@/backend/auth/session";
+import { supplementForLevel } from "@/packages/curriculum/supplement-data";
+import { SUPPLEMENT_KEYS } from "@/packages/curriculum/supplement-keys";
+import { lessonForLevel } from "@/packages/curriculum/lessons/index";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

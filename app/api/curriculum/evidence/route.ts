@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
-import { currentSession } from "@/lib/auth/session";
-import { dbConfigured, getDb } from "@/lib/db";
-import { projects } from "@/lib/db/schema";
+import { currentSession } from "@/backend/auth/session";
+import { dbConfigured, getDb } from "@/backend/db/index";
+import { projects } from "@/database/schema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

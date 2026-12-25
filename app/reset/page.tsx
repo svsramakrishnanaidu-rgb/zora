@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ResetForm } from "./ResetForm";
+import { ResetForm } from "@/app/reset/ResetForm";
 
 export const metadata: Metadata = {
   title: "Reset your password",

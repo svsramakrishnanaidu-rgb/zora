@@ -1,5 +1,5 @@
-import { currentSession } from "@/lib/auth/session";
-import { roomState } from "@/lib/mp/server";
+import { currentSession } from "@/backend/auth/session";
+import { roomState } from "@/backend/mp/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

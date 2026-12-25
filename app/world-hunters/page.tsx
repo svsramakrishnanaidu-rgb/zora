@@ -1,7 +1,7 @@
-import { currentHunterSession } from "@/lib/auth/session";
-import { ensureHunterProfile, getEarnedBadges, listWorldHunters } from "@/lib/world-hunters/server";
-import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
-import WorldHuntersPage, { type DirectoryResponse, type Prefs } from "@/components/world-hunters/WorldHuntersClient";
+import { currentHunterSession } from "@/backend/auth/session";
+import { ensureHunterProfile, getEarnedBadges, listWorldHunters } from "@/backend/world-hunters/server";
+import { getWorldHuntersHub } from "@/backend/world-hunters/hub";
+import WorldHuntersPage, { type DirectoryResponse, type Prefs } from "@/frontend/components/world-hunters/WorldHuntersClient";
 
 export const dynamic = "force-dynamic";
 

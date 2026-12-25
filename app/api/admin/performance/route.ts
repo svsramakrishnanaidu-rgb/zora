@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { currentSession } from "@/lib/auth/session";
-import { metricsSnapshot, activeStreamCount } from "@/lib/observability/metrics";
-import { cacheStats, zeoStatus } from "@/lib/ai/zeo";
-import { sharedCacheStats } from "@/lib/cache";
-import { rateLimitStats } from "@/lib/rate-limit";
-import { redisCircuitSnapshot } from "@/lib/redis";
-import { resilienceSnapshot } from "@/lib/resilience";
-import { queueSnapshot } from "@/lib/jobs/queue";
+import { currentSession } from "@/backend/auth/session";
+import { metricsSnapshot, activeStreamCount } from "@/backend/platform/observability/metrics";
+import { cacheStats, zeoStatus } from "@/services/ai/zeo";
+import { sharedCacheStats } from "@/backend/platform/cache";
+import { rateLimitStats } from "@/backend/platform/rate-limit";
+import { redisCircuitSnapshot } from "@/backend/platform/redis";
+import { resilienceSnapshot } from "@/backend/platform/resilience";
+import { queueSnapshot } from "@/services/worker/jobs/queue";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -65,7 +65,7 @@ export async function GET() {
         queue,
       },
       audit,
-      note: "Route and web vitals values come from docs/route-audit.json, written by scripts/audit-routes.ts on this machine. They are laboratory samples, not field data.",
+      note: "Route and web vitals values come from docs/route-audit.json, written by tests/integration/audit-routes.ts on this machine. They are laboratory samples, not field data.",
     },
     { headers: { "cache-control": "no-store" } },
   );

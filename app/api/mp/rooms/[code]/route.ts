@@ -1,8 +1,8 @@
-import { json, readJson, route } from "@/lib/http";
-import { currentSession } from "@/lib/auth/session";
-import { joinRoom, leaveRoom, roomState, setReady, startMatch, submitWork } from "@/lib/mp/server";
-import { getDb } from "@/lib/db";
-import { mpEvents, mpRooms } from "@/lib/db/schema";
+import { json, readJson, route } from "@/backend/platform/http";
+import { currentSession } from "@/backend/auth/session";
+import { joinRoom, leaveRoom, roomState, setReady, startMatch, submitWork } from "@/backend/mp/server";
+import { getDb } from "@/backend/db/index";
+import { mpEvents, mpRooms } from "@/database/schema";
 import { eq } from "drizzle-orm";
 
 export const runtime = "nodejs";

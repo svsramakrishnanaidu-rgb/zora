@@ -26,7 +26,7 @@
     "Shared public JSON cache with Redis TTL and bounded memory fallback (lib/cache.ts); /api/leaderboard cached 20 s per scope; private learner data never cached.",
     "Shared cache and rate-limit stats in /api/admin/performance.",
     "Six hot-path indexes in migration 0007_hot_path_indexes.sql, applied to production Supabase and recorded as version 20261225000000 in supabase_migrations.schema_migrations.",
-    "Mock Redis verification 11/11 (scripts/verify-shared-cache.ts) and foundation checks 18/18 (scripts/check-foundation.ts)."
+    "Mock Redis verification 11/11 (tests/unit/verify-shared-cache.ts) and foundation checks 18/18 (tests/integration/check-foundation.ts)."
   ],
   "notImplemented": [
     "Hosted Redis configuration and verification (mock only)",

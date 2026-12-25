@@ -7,12 +7,12 @@ import { PGlite } from "@electric-sql/pglite";
 
 const folder = process.argv[2] ?? "./.localdb-load";
 const users = Math.max(0, Number(process.argv[3] ?? 500));
-const files = (await readdir("migrations")).filter((file) => file.endsWith(".sql")).sort();
+const files = (await readdir("database/migrations")).filter((file) => file.endsWith(".sql")).sort();
 const db = new PGlite(folder);
 await db.waitReady;
 await db.exec("CREATE SCHEMA IF NOT EXISTS drizzle");
 for (const file of files) {
-  await db.exec(await readFile(`migrations/${file}`, "utf8"));
+  await db.exec(await readFile(`database/migrations/${file}`, "utf8"));
 }
 if (users > 0) {
   await db.exec(`

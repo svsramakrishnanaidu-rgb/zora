@@ -13,7 +13,7 @@ if (!target) {
   process.exit(0);
 }
 
-const files = ["migrations/0001_multiplayer.sql", "migrations/0002_company.sql", "migrations/0003_admin.sql"];
+const files = ["database/migrations/0001_multiplayer.sql", "database/migrations/0002_company.sql", "database/migrations/0003_admin.sql"];
 const client = new PGlite(target);
 let applied = 0;
 let skipped = 0;

@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle, Flask, Lock } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
 import {
   REQUIRED_CORE_TOTAL,
   REQUIRED_LAB_TOTAL,
@@ -22,8 +22,8 @@ import {
   practiceUnlocked,
   taskIdFor,
   trackWins,
-} from "@/lib/curriculum/v2/engine";
-import { LanguageIcon } from "@/components/LanguageIcon";
+} from "@/packages/curriculum/v2/engine";
+import { LanguageIcon } from "@/frontend/components/LanguageIcon";
 
 type Summary = {
   projects: {

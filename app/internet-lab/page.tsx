@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowsClockwise, Database, Lightning, LinkSimple, Plus, Trash, Warning } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Button, Panel } from "@/components/ui";
-import { LineChart } from "@/components/charts";
-import { NODE_CATALOG, catalogFor, defaultLab, simulate, trafficSeries, type NodeType, type SimLink, type SimNode } from "@/lib/company/sim";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
+import { LineChart } from "@/frontend/components/charts";
+import { NODE_CATALOG, catalogFor, defaultLab, simulate, trafficSeries, type NodeType, type SimLink, type SimNode } from "@/backend/company/sim";
 
 const PRESETS: { id: string; label: string; detail: string; build: () => { nodes: SimNode[]; links: SimLink[] } }[] = [
   { id: "basic", label: "Basic app", detail: "DNS → balance → backend → database", build: defaultLab },

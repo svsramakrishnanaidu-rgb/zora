@@ -4,13 +4,13 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle, Compass, Sparkle, Sword } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Badge, Button, Panel } from "@/components/ui";
-import { useProgress } from "@/components/ProgressProvider";
-import { toast } from "@/components/Toaster";
-import type { CodeLang, Onboarding } from "@/lib/types";
-import type { LearningMode } from "@/lib/curriculum";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Breadcrumbs } from "@/frontend/components/Breadcrumbs";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { toast } from "@/frontend/components/Toaster";
+import type { CodeLang, Onboarding } from "@/packages/shared/types";
+import type { LearningMode } from "@/packages/curriculum/index";
 
 const LANGUAGES: { id: CodeLang; label: string; ready: boolean }[] = [
   { id: "javascript", label: "JavaScript", ready: true },

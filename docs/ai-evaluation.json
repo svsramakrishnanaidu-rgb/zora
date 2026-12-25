@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-24T01:48:57.626Z",
   "suite": "lib/ai/eval-set.ts",
-  "runner": "scripts/eval-zeo.ts --limit=19",
+  "runner": "tests/unit/eval-zeo.ts --limit=19",
   "baseUrl": "http://127.0.0.1:3003",
   "environment": "Local production build (next start), PGlite QA database, live provider keys from local .env.local; not a production benchmark.",
   "methodology": "19 repeatable smoke cases (16 general learning questions spanning fundamentals, languages, backend, SQL, databases, system design, cloud, debugging, math; one Telugu output; one graded hint). Each answer is checked by the runner for required terms/concepts, minimum depth, forbidden leaked solution text, and Telugu script. Run with ZEO_EVAL_PAUSE_MS=6500 to stay inside provider rate limits. This is a small smoke set, not a general accuracy benchmark.",

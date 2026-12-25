@@ -103,7 +103,7 @@ Notes:
 - **capstones**: 17 capstone projects (one per language) require an independent evidence/review workflow. No automated project reviewer exists.
 - **nativeCompile**: RS-045 and KT-041 are compile-prediction tasks with no callable learner entry point specified, and no local Rust/Kotlin compiler is installed on the QA host (Paiza is the configured remote sandbox).
 - **deployedSql**: PGlite cannot load /pglite.data on Cloudflare Workers; SQL_GRADING_DATABASE_URL is required on the deployed server and was not configured in this environment. Remote SQL path was verified only against a temporary local PostgreSQL socket server.
-- **labs**: All 500 labs have feature-level grading implemented and verified by scripts/verify-labs.ts; full project evidence review is a separate workflow.
+- **labs**: All 500 labs have feature-level grading implemented and verified by tests/integration/verify-labs.ts; full project evidence review is a separate workflow.
 
 ## Verification evidence
 - **typecheck**: npx tsc --noEmit -> exit 0

@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-24T01:48:43.277Z",
   "baseUrl": "http://127.0.0.1:3003",
   "environment": "Single local next start process with local PGlite QA database on the user's Windows host. Not production or staging.",
-  "script": "scripts/load-test-local.mjs",
+  "script": "tests/performance/load-test-local.mjs",
   "levels": [
     250,
     500,

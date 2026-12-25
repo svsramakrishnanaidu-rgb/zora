@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { currentHunterSession } from "@/lib/auth/session";
-import { ensureHunterProfile } from "@/lib/world-hunters/server";
-import { getWorldHuntersHub, type HubEvent } from "@/lib/world-hunters/hub";
+import { currentHunterSession } from "@/backend/auth/session";
+import { ensureHunterProfile } from "@/backend/world-hunters/server";
+import { getWorldHuntersHub, type HubEvent } from "@/backend/world-hunters/hub";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

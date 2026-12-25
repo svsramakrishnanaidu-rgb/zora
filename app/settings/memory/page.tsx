@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Button } from "@/components/ui";
-import { MemorySettings } from "@/components/settings/MemorySettings";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Button } from "@/frontend/components/ui";
+import { MemorySettings } from "@/frontend/components/settings/MemorySettings";
 
 export const metadata: Metadata = {
   title: "Professor Zora memory",

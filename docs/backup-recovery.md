@@ -41,7 +41,7 @@ Do this once per release on a non-production database:
 1. Take a dump.
 2. Create a scratch database.
 3. Restore the dump.
-4. Run the smoke script: `bash scripts/smoke-mp.sh` against a server pointed at the scratch database.
+4. Run the smoke script: `bash tests/e2e/smoke-mp.sh` against a server pointed at the scratch database.
 5. Delete the scratch database.
 
 No restore has been performed for this build, because no production database exists in this environment.

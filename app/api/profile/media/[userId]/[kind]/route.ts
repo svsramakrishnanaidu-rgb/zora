@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getProfileMediaForUser } from "@/lib/profile/server";
+import { getProfileMediaForUser } from "@/backend/profile/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

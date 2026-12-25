@@ -1,13 +1,13 @@
 import { after } from "next/server";
 import { and, eq, gt, isNull } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { authTokens, sessions, users } from "@/lib/db/schema";
-import { checkPassword, hashPassword } from "@/lib/auth/password";
-import { emailIsValid, hashToken, minutesFromNow, newToken, normalizeEmail } from "@/lib/auth/tokens";
-import { badRequest, json, readJson, route, tooMany } from "@/lib/http";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { appOrigin, emailConfigured, sendEmail } from "@/lib/email";
-import { log } from "@/lib/log";
+import { getDb } from "@/backend/db/index";
+import { authTokens, sessions, users } from "@/database/schema";
+import { checkPassword, hashPassword } from "@/backend/auth/password";
+import { emailIsValid, hashToken, minutesFromNow, newToken, normalizeEmail } from "@/backend/auth/tokens";
+import { badRequest, json, readJson, route, tooMany } from "@/backend/platform/http";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
+import { appOrigin, emailConfigured, sendEmail } from "@/backend/auth/email";
+import { log } from "@/backend/platform/log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

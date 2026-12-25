@@ -4,7 +4,7 @@
   "version": "3.0",
   "branch": "upgrade/zora-v3-logic-accuracy",
   "environment": "Local production build (next start) on the user's Windows host, Chromium headless via Playwright, local PGlite QA database, Supabase mirror disabled for QA. Production has different hardware and network, so these numbers are local evidence only.",
-  "measurementTool": "scripts/measure-performance.mjs",
+  "measurementTool": "tests/performance/measure-performance.mjs",
   "pages": {
     "dashboard": {
       "before": {

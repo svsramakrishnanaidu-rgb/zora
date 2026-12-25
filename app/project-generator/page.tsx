@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Copy, Sparkle, Trash } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Button, Panel, SectionTitle, Textarea } from "@/components/ui";
-import { generateProject, type ProjectPlan } from "@/lib/company";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Button, Panel, SectionTitle, Textarea } from "@/frontend/components/ui";
+import { generateProject, type ProjectPlan } from "@/backend/company/index";
 
 const KEY = "zora.projects.v1";
 

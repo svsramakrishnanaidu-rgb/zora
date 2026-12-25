@@ -108,7 +108,7 @@ const CONTRACTS: Record<string, string> = {
   "CS-060": "Define public record Book(int Id, string Title) with Read(string) returning \"Id Title\" or \"handled error\", and RoundTrip() using System.Text.Json.",
 };
 
-const path = "lib/curriculum/v2/data/tracks.json";
+const path = "packages/curriculum/v2/data/tracks.json";
 const tracks = JSON.parse(fs.readFileSync(path, "utf8")) as { id: string; tasks: { id: string; question: string }[] }[];
 let changed = 0;
 for (const track of tracks) {

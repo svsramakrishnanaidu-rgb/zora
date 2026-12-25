@@ -15,7 +15,7 @@ INP, CLS or cross-browser result is claimed, because none was measured.
 | --- | --- | --- |
 | Production JS, shared | 103 kB | `next build` output |
 | Largest route first load | 359 kB (`/studio`) | `next build` output |
-| First ZEO token, "arrays" | 19,172 ms (Z.AI) | `scripts/eval-zeo.ts` against the real route |
+| First ZEO token, "arrays" | 19,172 ms (Z.AI) | `tests/unit/eval-zeo.ts` against the real route |
 | First ZEO token, "strings" | 10,212 ms (NVIDIA NIM) | same |
 | Full "arrays" answer | 39,378 ms | same |
 | ZEO answer shape on `/mentor` | buffered, cut at ~600 tokens, code stripped | request body and reply text |
@@ -57,7 +57,7 @@ INP, CLS or cross-browser result is claimed, because none was measured.
 | `app/globals.css` | `.zeo-*` layout contract, theme-proof chat palette, mobile fullscreen rules, `overflow-x: clip` |
 | `public/sw.js` | Cache version `zora-v2` |
 | `lib/ai/statusClient.ts` | One cached `/api/ai/status` request shared by all panels |
-| `lib/ai/eval-set.ts`, `scripts/eval-zeo.ts`, `package.json` | Repeatable 19-case accuracy run (`bun run eval:zeo`) |
+| `lib/ai/eval-set.ts`, `tests/unit/eval-zeo.ts`, `package.json` | Repeatable 19-case accuracy run (`bun run eval:zeo`) |
 | Deleted `components/zeo/ZeoAssistant.tsx` | Replaced by the shared chat |
 
 ## 04. Dependencies

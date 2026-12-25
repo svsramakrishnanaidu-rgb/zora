@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { ArrowRight, BookOpen, CheckCircle, LockSimple, Sword } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { RoadmapGroup, roadmapLearnerKey } from "@/components/RoadmapGroup";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Badge, Button, Meter, Panel } from "@/components/ui";
-import { useProgress } from "@/components/ProgressProvider";
+import { AppShell } from "@/frontend/components/AppShell";
+import { RoadmapGroup, roadmapLearnerKey } from "@/frontend/components/RoadmapGroup";
+import { Breadcrumbs } from "@/frontend/components/Breadcrumbs";
+import { Badge, Button, Meter, Panel } from "@/frontend/components/ui";
+import { useProgress } from "@/frontend/components/ProgressProvider";
 import {
   bandById,
   bandsForMode,
@@ -15,10 +15,10 @@ import {
   levelsForMode,
   questCodesForLevel,
   type LearningMode,
-} from "@/lib/curriculum";
-import { lessonForLevel } from "@/lib/curriculum/lessons";
-import { supplementForLevel } from "@/lib/curriculum/supplement-data";
-import { questByCode } from "@/lib/quests";
+} from "@/packages/curriculum/index";
+import { lessonForLevel } from "@/packages/curriculum/lessons/index";
+import { supplementForLevel } from "@/packages/curriculum/supplement-data";
+import { questByCode } from "@/packages/curriculum/quests/index";
 
 const MODES: { id: LearningMode; label: string; detail: string }[] = [
   { id: "dsa", label: "DSA", detail: "Levels 0-49" },

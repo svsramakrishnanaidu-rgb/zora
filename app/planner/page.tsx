@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bell, BookmarkSimple, Cards, Check, Clock, Coffee, NotePencil, Play, Plus, Timer, Trash } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Input, Meter, Panel, SectionTitle, Textarea } from "@/components/ui";
-import { dueReviews, revisionCalendar } from "@/lib/intelligence/revision";
-import { QUESTS } from "@/lib/quests";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Input, Meter, Panel, SectionTitle, Textarea } from "@/frontend/components/ui";
+import { dueReviews, revisionCalendar } from "@/packages/analytics/revision";
+import { QUESTS } from "@/packages/curriculum/quests/index";
 
 const FOCUS_MIN = 25;
 const BREAK_MIN = 5;

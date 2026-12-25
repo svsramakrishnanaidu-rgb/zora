@@ -39,10 +39,10 @@ Preview: `http://127.0.0.1:3102` (local production server, running)
 - `lib/curriculum/v2/ranks.ts` — single source for the nine automatic ranks, titles, colours, badges, next rank.
 - `lib/curriculum/v2/engine.ts` — re-exports rank helpers; `RankBand` uses `MAX`.
 - `components/hunter/HunterRankBadge.tsx`, `components/hunter/HunterBanner.tsx`, `components/LevelUpOverlay.tsx`.
-- `scripts/verify-ranks.ts` — new rank boundary test.
+- `tests/unit/verify-ranks.ts` — new rank boundary test.
 
 ### Profile customization backend and UI
-- `migrations/0005_profile_customization.sql`, `migrations/meta/_journal.json`, `lib/db/schema.ts` — `profile_customizations` and `profile_media` tables.
+- `database/migrations/0005_profile_customization.sql`, `database/migrations/meta/_journal.json`, `lib/db/schema.ts` — `profile_customizations` and `profile_media` tables.
 - `scripts/apply-profile-migration.mjs` — applied migration to `.localdb`.
 - `app/api/profile/customization/route.ts`, `app/api/profile/media/route.ts`, `app/api/profile/media/[userId]/[kind]/route.ts`.
 - `lib/profile-config.ts`, `lib/profile/server.ts`.
@@ -58,7 +58,7 @@ Preview: `http://127.0.0.1:3102` (local production server, running)
 - `middleware.ts` — archived track redirect preserved; `/learn` exempt from legacy account gate.
 
 ### Verification scripts and evidence
-- `scripts/capture-redesign.mjs`, `scripts/verify-redesign.mjs`, `scripts/verify-interactions.mjs`, `scripts/verify-assets.mjs`, `scripts/verify-active-grading.ts`.
+- `tests/e2e/capture-redesign.mjs`, `tests/e2e/verify-redesign.mjs`, `tests/e2e/verify-interactions.mjs`, `tests/e2e/verify-assets.mjs`, `tests/integration/verify-active-grading.ts`.
 - `docs/redesign-screens/` — screenshots, JSON results, grading logs.
 
 ## 3. Asset usage mapping (all 16 PNGs + WebP)
@@ -82,7 +82,7 @@ Preview: `http://127.0.0.1:3102` (local production server, running)
 | Badges/Level-100-Rank-MAX.png | Badges/Level-100-Rank-MAX.webp | Rank MAX badge |
 | Bonus/rank-a-crystal.png | Bonus/rank-a-crystal.webp | Rank A celebration / RankUp overlay decoration |
 
-Browser asset check (`scripts/verify-assets.mjs`): all 16 WebP files rendered with `naturalWidth > 0`, HTTP 200, 0 failed requests. Original PNGs are preserved.
+Browser asset check (`tests/e2e/verify-assets.mjs`): all 16 WebP files rendered with `naturalWidth > 0`, HTTP 200, 0 failed requests. Original PNGs are preserved.
 
 ## 4. Screenshots (actual browser captures)
 
@@ -98,8 +98,8 @@ Dashboard comparison: layout order, purple sidebar/active navigation, logo, head
 
 ## 5. Automatic Hunter rank test results
 
-`bun scripts/verify-ranks.ts` → **254 checks passed, 0 failed**
-`bun scripts/verify-v2.ts` → **4,216 checks passed, 0 failed**
+`bun tests/unit/verify-ranks.ts` → **254 checks passed, 0 failed**
+`bun tests/unit/verify-v2.ts` → **4,216 checks passed, 0 failed**
 
 Verified boundaries:
 - E: 1–9 · Beginner Hunter
@@ -123,7 +123,7 @@ Additional checks in `verify-ranks.ts`:
 
 ## 6. Profile customization test results
 
-`node scripts/verify-redesign.mjs` (`docs/redesign-screens/verification-results.json`):
+`node tests/e2e/verify-redesign.mjs` (`docs/redesign-screens/verification-results.json`):
 
 - Twilight preset banner selected and saved → reload shows `/assets/zora/Banners/twilight.webp`: **pass**
 - Banner crop position x=35, zoom=1.4, dark overlay=0.5 saved to account config: **pass**
@@ -137,7 +137,7 @@ Note: the only console network error recorded was the deliberate 415 invalid-upl
 
 ## 7. Functional and interaction tests
 
-`node scripts/verify-interactions.mjs` → **all checks passed**, 0 console errors (`docs/redesign-screens/interaction-results.json`):
+`node tests/e2e/verify-interactions.mjs` → **all checks passed**, 0 console errors (`docs/redesign-screens/interaction-results.json`):
 - Notifications dropdown opens with 3 real account-derived items; unread indicator clears after opening.
 - Account dropdown has Profile, Customize profile, Settings, Account and sign in, Log out.
 - Ctrl+K opens global search; query "Rust" finds language, tasks and labs; Escape closes.
@@ -162,11 +162,11 @@ Navigation: **36 sidebar routes tested, all HTTP 200**.
 - QA learner preserved: 26 completions before and after logout/login; archived history intact.
 
 Verification runs:
-- `bun scripts/verify-v2.ts` → 4,216 passed, 0 failed
-- `bun scripts/verify-all-tasks.ts` → 21,429 assertions, 1,500/1,500 task audits passed, 500 labs checked, 0 failed
-- `bun scripts/verify-progress.ts` → 9 passed, 0 failed
-- `bun scripts/verify-labs.ts` → 1,500 passed, 0 failed (`docs/redesign-screens/verify-labs.log`)
-- `bun scripts/verify-active-grading.ts` → **15/15 active languages passed** through real `POST /api/curriculum/check` with correct, wrong and incomplete submissions (`docs/redesign-screens/active-grading.log`). HTML/CSS use browser grading; SQL uses PGlite; code languages use the existing local/sandbox execution engines.
+- `bun tests/unit/verify-v2.ts` → 4,216 passed, 0 failed
+- `bun tests/integration/verify-all-tasks.ts` → 21,429 assertions, 1,500/1,500 task audits passed, 500 labs checked, 0 failed
+- `bun tests/unit/verify-progress.ts` → 9 passed, 0 failed
+- `bun tests/integration/verify-labs.ts` → 1,500 passed, 0 failed (`docs/redesign-screens/verify-labs.log`)
+- `bun tests/integration/verify-active-grading.ts` → **15/15 active languages passed** through real `POST /api/curriculum/check` with correct, wrong and incomplete submissions (`docs/redesign-screens/active-grading.log`). HTML/CSS use browser grading; SQL uses PGlite; code languages use the existing local/sandbox execution engines.
 - TypeScript: `tsc --noEmit` → exit 0
 - Production build: `next build --webpack` → exit 0
 
@@ -178,5 +178,5 @@ Verification runs:
 4. **AI mentor answer streaming** was not re-exercised with a live model call during this phase; only launcher drag, saved position, chat opening and existing panel code were verified.
 5. **UI auto-advance end-to-end**: the 1.5s timer exists in `TaskWorkspace` and progression/auto-advance rules pass in `verify-v2`; no new QA task was completed through the UI during this report to avoid altering preserved account progress.
 6. **Existing curriculum blockers** preserved from before: 184 HTML/CSS tasks still need authored browser specs; procedural SQL tasks need native database runners; 17 TypeScript compiler-error tasks need a compile-only checker; Final Dungeon independent project evaluation remains a review workflow.
-7. **Stale legacy scripts**: `scripts/verify-grading.ts`, `scripts/verify-languages.ts`, `scripts/verify-ts-native.ts` still assert the old 17-track/pre-rebuild contracts and were not used as passing evidence. The rebuilt contracts are covered by `verify-v2`, `verify-all-tasks`, `verify-ranks`, `verify-progress`, `verify-labs` and `verify-active-grading`.
+7. **Stale legacy scripts**: `tests/integration/verify-grading.ts`, `tests/unit/verify-languages.ts`, `tests/integration/verify-ts-native.ts` still assert the old 17-track/pre-rebuild contracts and were not used as passing evidence. The rebuilt contracts are covered by `verify-v2`, `verify-all-tasks`, `verify-ranks`, `verify-progress`, `verify-labs` and `verify-active-grading`.
 8. **Deployment**: only the local production server was built and verified. No deployment was pushed in this phase; the previous remote preview URL was not updated.

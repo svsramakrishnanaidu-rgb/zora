@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, CheckCircle, Skull, Sword } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Meter, Panel } from "@/components/ui";
-import { Ring } from "@/components/charts";
-import { MISTAKE_KINDS, kindAdvice, kindLabel } from "@/lib/intelligence/mistakes";
-import { QUESTS } from "@/lib/quests";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Meter, Panel } from "@/frontend/components/ui";
+import { Ring } from "@/frontend/components/charts";
+import { MISTAKE_KINDS, kindAdvice, kindLabel } from "@/packages/analytics/mistakes";
+import { QUESTS } from "@/packages/curriculum/quests/index";
 
 export default function MistakeDungeonPage() {
   const { progress, ready, resolveMistake } = useProgress();

@@ -71,7 +71,7 @@ write("docs/performance-before-after.json", {
   version: "3.0",
   branch: "upgrade/zora-v3-logic-accuracy",
   environment: "Local production build (next start) on the user's Windows host, Chromium headless via Playwright, local PGlite QA database, Supabase mirror disabled for QA. Production has different hardware and network, so these numbers are local evidence only.",
-  measurementTool: "scripts/measure-performance.mjs",
+  measurementTool: "tests/performance/measure-performance.mjs",
   pages: pageRows,
   api: {
     beforeP95Ms: Object.fromEntries(Object.entries(baseline.api).map(([k, v]) => [k, v.p95Ms])),
@@ -331,7 +331,7 @@ write("docs/load-test-results.json", {
   generatedAt: load.generatedAt,
   baseUrl: load.baseUrl,
   environment: "Single local next start process with local PGlite QA database on the user's Windows host. Not production or staging.",
-  script: "scripts/load-test-local.mjs",
+  script: "tests/performance/load-test-local.mjs",
   levels: load.levels,
   requestsPerLevel: load.requestsPerLevel,
   results: load.results,

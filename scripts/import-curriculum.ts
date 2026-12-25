@@ -18,7 +18,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 const B64_PATH = path.join(ROOT, ".cloud-attachments/1797383607-e4ea5ccd-32e6-4c89-92db-8ba2b672656e.b64");
 const PDF_TEXT_PATH = path.join(ROOT, ".cloud-attachments/be8f662447c2798cee8e5a092c4f9ad77197c914e6fcc367ee2106a8766aa21f.txt");
-const OUT_DIR = path.join(ROOT, "lib/curriculum/v2/data");
+const OUT_DIR = path.join(ROOT, "packages/curriculum/v2/data");
 
 const REQUIRED_TRACKS = ["HTML", "CSS", "JS", "PY", "SQL"];
 const PROJECT_TITLES = [

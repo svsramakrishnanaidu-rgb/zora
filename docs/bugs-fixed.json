@@ -9,7 +9,7 @@
       "title": "Rebuilt SQL grader ignored the remote grading database",
       "files": [
         "lib/curriculum/v2/rebuilt/grader.ts",
-        "scripts/verify-sql-remote.ts"
+        "tests/e2e/verify-sql-remote.ts"
       ],
       "problem": "gradeSqlRebuilt and runSqlRebuiltPreview always used local PGlite even when SQL_GRADING_DATABASE_URL was set, so remote SQL grading did not run against the configured database. The existing remote SQL verification script also referenced retired worklog fixtures.",
       "rootCause": "SQL grading had only a local PGlite execution path; remote setup helper existed only in the older exec-graders module.",

@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { AppShell } from "@/components/AppShell";
-import { ACHIEVEMENTS, useProgress } from "@/components/ProgressProvider";
-import { Badge } from "@/components/ui";
-import { AchievementCard } from "@/components/AchievementCard";
-import { HunterRankBadge } from "@/components/hunter/HunterRankBadge";
-import { LanguageIcon } from "@/components/LanguageIcon";
+import { AppShell } from "@/frontend/components/AppShell";
+import { ACHIEVEMENTS, useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge } from "@/frontend/components/ui";
+import { AchievementCard } from "@/frontend/components/AchievementCard";
+import { HunterRankBadge } from "@/frontend/components/hunter/HunterRankBadge";
+import { LanguageIcon } from "@/frontend/components/LanguageIcon";
 import {
   ALL_TRACKS,
   TASKS_PER_TRACK,
@@ -16,9 +16,9 @@ import {
   requiredWins,
   trackWins,
   xpEarned,
-} from "@/lib/curriculum/v2/engine";
-import { RANKS, rankDefinitionForLevel } from "@/lib/curriculum/v2/ranks";
-import { ZORA_ASSETS } from "@/lib/assets";
+} from "@/packages/curriculum/v2/engine";
+import { RANKS, rankDefinitionForLevel } from "@/packages/curriculum/v2/ranks";
+import { ZORA_ASSETS } from "@/packages/shared/assets";
 
 export default function AchievementsPage() {
   const { progress, ready } = useProgress();

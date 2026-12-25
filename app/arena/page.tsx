@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Clock, Ghost, Heart, Lightning, Skull, Trophy } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel, SectionTitle } from "@/components/ui";
-import { Fx, useFx } from "@/components/rpg/Fx";
-import { quizBank } from "@/lib/rpg";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel, SectionTitle } from "@/frontend/components/ui";
+import { Fx, useFx } from "@/frontend/components/rpg/Fx";
+import { quizBank } from "@/backend/rpg/index";
 
 type Mode = "survival" | "time" | "predict";
 

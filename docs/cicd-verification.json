@@ -45,10 +45,10 @@
   },
   "supabase": {
     "migrationsAddedOrMapped": [
-      "migrations/0009_enable_rls_public_tables.sql (maps to existing production version 20261220132059 enable_rls_public_tables; adds RLS policy to fresh staging and local checks)",
-      "migrations/0008_background_jobs.sql (maps to pending version 20261226000000; still not applied to production)"
+      "database/migrations/0009_enable_rls_public_tables.sql (maps to existing production version 20261220132059 enable_rls_public_tables; adds RLS policy to fresh staging and local checks)",
+      "database/migrations/0008_background_jobs.sql (maps to pending version 20261226000000; still not applied to production)"
     ],
-    "manifest": "supabase/migrations.manifest.json",
+    "manifest": "database/supabase/migrations.manifest.json",
     "localChecks": {
       "manifest": "PASS: 11 migrations, unique versions, Drizzle journal aligned, additive policy holds",
       "bundleOrderAndRls": "PASS: 10 migrations applied to PGlite in Supabase version order, 1 Supabase-only world_hunters file skipped for staging, 42 tables, all RLS enabled",

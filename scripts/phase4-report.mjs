@@ -2,7 +2,7 @@
 // grading coverage and real QA execution evidence.
 import fs from "node:fs";
 
-const tracks = JSON.parse(fs.readFileSync("lib/curriculum/v2/data/tracks.json", "utf8"));
+const tracks = JSON.parse(fs.readFileSync("packages/curriculum/v2/data/tracks.json", "utf8"));
 const grading = JSON.parse(fs.readFileSync("docs/grading-coverage.json", "utf8"));
 const validation = JSON.parse(fs.readFileSync("docs/reference-validation.json", "utf8"));
 const execution = JSON.parse(fs.readFileSync("docs/reference-execution.json", "utf8"));
@@ -122,7 +122,7 @@ const report = {
     deployedSql:
       "PGlite cannot load /pglite.data on Cloudflare Workers; SQL_GRADING_DATABASE_URL is required on the deployed server and was not configured in this environment. Remote SQL path was verified only against a temporary local PostgreSQL socket server.",
     labs:
-      "All 500 labs have feature-level grading implemented and verified by scripts/verify-labs.ts; full project evidence review is a separate workflow.",
+      "All 500 labs have feature-level grading implemented and verified by tests/integration/verify-labs.ts; full project evidence review is a separate workflow.",
   },
   verificationEvidence: {
     typecheck: "npx tsc --noEmit -> exit 0",

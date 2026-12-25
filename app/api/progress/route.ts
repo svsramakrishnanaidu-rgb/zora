@@ -1,12 +1,12 @@
 import { after, NextResponse } from "next/server";
-import { currentSession, currentSessionWithProgress } from "@/lib/auth/session";
-import { dbConfigured } from "@/lib/db";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { saveAccountV2 } from "@/lib/curriculum/v2/progress-server";
-import { normalizeV2 } from "@/lib/curriculum/v2/engine";
-import { normalizeProfileConfig } from "@/lib/profile-config";
-import { syncHunterToDirectory } from "@/lib/world-hunters/server";
-import { scheduleHunterSync } from "@/lib/jobs/schedule";
+import { currentSession, currentSessionWithProgress } from "@/backend/auth/session";
+import { dbConfigured } from "@/backend/db/index";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
+import { saveAccountV2 } from "@/backend/progress/server";
+import { normalizeV2 } from "@/packages/curriculum/v2/engine";
+import { normalizeProfileConfig } from "@/packages/shared/profile-config";
+import { syncHunterToDirectory } from "@/backend/world-hunters/server";
+import { scheduleHunterSync } from "@/services/worker/jobs/schedule";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

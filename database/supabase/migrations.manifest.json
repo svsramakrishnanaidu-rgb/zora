@@ -1,0 +1,60 @@
+{
+  "note": "Maps the version-controlled Drizzle SQL files to Supabase migration versions recorded in production supabase_migrations.schema_migrations. This lets Supabase CLI db push apply only pending migrations without duplicate history. Versions 1-10 were already applied in production as of 2026-12-25; 0008_background_jobs is pending. 0009 maps to the existing production enable_rls_public_tables version and lets fresh staging apply the policy.",
+  "migrations": [
+    {
+      "version": "20261220131424",
+      "name": "world_hunters",
+      "source": "database/supabase/migrations/20261220000000_world_hunters.sql"
+    },
+    {
+      "version": "20261220131915",
+      "name": "0000_init",
+      "source": "database/migrations/0000_init.sql"
+    },
+    {
+      "version": "20261220131956",
+      "name": "0002_company",
+      "source": "database/migrations/0002_company.sql"
+    },
+    {
+      "version": "20261220131957",
+      "name": "0006_world_hunters",
+      "source": "database/migrations/0006_world_hunters.sql"
+    },
+    {
+      "version": "20261220132023",
+      "name": "0001_multiplayer",
+      "source": "database/migrations/0001_multiplayer.sql"
+    },
+    {
+      "version": "20261220132032",
+      "name": "0003_admin",
+      "source": "database/migrations/0003_admin.sql"
+    },
+    {
+      "version": "20261220132038",
+      "name": "0004_progress",
+      "source": "database/migrations/0004_progress.sql"
+    },
+    {
+      "version": "20261220132044",
+      "name": "0005_profile_customization",
+      "source": "database/migrations/0005_profile_customization.sql"
+    },
+    {
+      "version": "20261220132059",
+      "name": "enable_rls_public_tables",
+      "source": "database/migrations/0009_enable_rls_public_tables.sql"
+    },
+    {
+      "version": "20261225000000",
+      "name": "0007_hot_path_indexes",
+      "source": "database/migrations/0007_hot_path_indexes.sql"
+    },
+    {
+      "version": "20261226000000",
+      "name": "0008_background_jobs",
+      "source": "database/migrations/0008_background_jobs.sql"
+    }
+  ]
+}

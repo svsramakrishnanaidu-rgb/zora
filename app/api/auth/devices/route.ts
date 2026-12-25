@@ -1,8 +1,8 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { sessions } from "@/lib/db/schema";
-import { requireSession, revokeSessionById } from "@/lib/auth/session";
-import { json, route } from "@/lib/http";
+import { getDb } from "@/backend/db/index";
+import { sessions } from "@/database/schema";
+import { requireSession, revokeSessionById } from "@/backend/auth/session";
+import { json, route } from "@/backend/platform/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

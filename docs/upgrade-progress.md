@@ -49,7 +49,7 @@ Date: 15 December 2026.
 - Boss check: 12/12 chapters playable with 6 stages and 4 distinct quiz options.
 - Reference code: 97 JavaScript tests across imported lessons, 0 failed.
 - `npx tsc --noEmit` — exit 0.
-- `bun scripts/verify-quests.ts` — all quest solutions match expectations.
+- `bun tests/unit/verify-quests.ts` — all quest solutions match expectations.
 - `bun run build` — exit 0.
 - Production server on 127.0.0.1:3100 — `/lesson/3`, `/roadmap`, `/curriculum`, `/downloads`,
   `/lab`, `/mentor` returned 200; quiz check API returned correct/incorrect with rationale.

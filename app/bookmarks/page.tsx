@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BookmarkSimple } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Badge, Button, Panel } from "@/components/ui";
-import { useBookmarks } from "@/lib/bookmarks";
-import { QUESTS } from "@/lib/quests";
-import { useProgress } from "@/components/ProgressProvider";
-import { localize } from "@/lib/i18n";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Breadcrumbs } from "@/frontend/components/Breadcrumbs";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
+import { useBookmarks } from "@/frontend/lib/bookmarks";
+import { QUESTS } from "@/packages/curriculum/quests/index";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { localize } from "@/packages/shared/i18n";
 
 type IndexTask = { id: string; title: string; track: string; trackLabel: string; n: number; minutes: number };
 type IndexLab = { id: string; n: number; title: string; projectTitle: string; primaryTrack: string; minutes: number };

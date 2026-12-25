@@ -4,13 +4,13 @@
  *
  * Usage: bun scripts/import-supplement.ts <path-to-Zora-Lesson-Reader.html>
  *
- * The public lesson text and practice inputs go to lib/curriculum/supplement-data.ts.
- * Grading keys, reference code and rationales go to lib/curriculum/supplement-keys.ts,
+ * The public lesson text and practice inputs go to packages/curriculum/supplement-data.ts.
+ * Grading keys, reference code and rationales go to packages/curriculum/supplement-keys.ts,
  * which is imported only by the server-side answer check route.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { LEVELS } from "../lib/curriculum/levels";
+import { LEVELS } from "@/packages/curriculum/levels";
 
 type RawLesson = {
   levelId: number;
@@ -191,7 +191,7 @@ const keysFile = `${header}// Server-only grading keys. Import this file only fr
 export const SUPPLEMENT_KEYS: Record<string, SupplementKey> = ${JSON.stringify(keys, null, 2)};
 `;
 
-writeFileSync(resolve("lib/curriculum/supplement-data.ts"), dataFile);
-writeFileSync(resolve("lib/curriculum/supplement-keys.ts"), keysFile);
+writeFileSync(resolve("packages/curriculum/supplement-data.ts"), dataFile);
+writeFileSync(resolve("packages/curriculum/supplement-keys.ts"), keysFile);
 console.log(`Imported ${publicLessons.length} lessons.`);
 console.log(`Covered levels: ${[...levelsSeen].sort((a, b) => a - b).join(", ")}`);

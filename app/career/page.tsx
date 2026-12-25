@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle, Copy, DownloadSimple, Eye, EyeSlash, SealCheck, Warning } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { pathXp, useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel, SectionTitle, Textarea } from "@/components/ui";
-import { buildProfile } from "@/lib/intelligence/profile";
-import { CERTIFICATE_RULES, resumeFrom, skillGaps, skillPassport, rpgLevelFor, type Evidence } from "@/lib/company/career-helpers";
+import { AppShell } from "@/frontend/components/AppShell";
+import { pathXp, useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel, SectionTitle, Textarea } from "@/frontend/components/ui";
+import { buildProfile } from "@/packages/analytics/profile";
+import { CERTIFICATE_RULES, resumeFrom, skillGaps, skillPassport, rpgLevelFor, type Evidence } from "@/backend/company/career-helpers";
 
 type Certificate = { id: string; ruleId: string; title: string; subject: string; code: string; issuedAt: string };
 type Summary = {

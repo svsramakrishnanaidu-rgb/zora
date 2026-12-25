@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Camera, GearSix, ImageSquare, LockKey, ShieldCheck, SpeakerHigh } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Panel, Toggle } from "@/components/ui";
-import { openProfileCustomizer } from "@/components/profile/openCustomizer";
-import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Panel, Toggle } from "@/frontend/components/ui";
+import { openProfileCustomizer } from "@/frontend/components/profile/openCustomizer";
+import { ProfileAvatar } from "@/frontend/components/profile/ProfileAvatar";
 
 const THEMES = [
   { id: "dark", label: "Dark" },

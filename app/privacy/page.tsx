@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Panel } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Panel } from "@/frontend/components/ui";
 
 export const metadata = { title: "Privacy policy", description: "What zora stores, where it is stored, and how to delete it." };
 

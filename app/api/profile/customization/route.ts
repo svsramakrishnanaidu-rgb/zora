@@ -1,10 +1,10 @@
 import { after, NextResponse } from "next/server";
-import { currentSession } from "@/lib/auth/session";
-import { dbConfigured } from "@/lib/db";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { DEFAULT_PROFILE_CONFIG, normalizeProfileConfig } from "@/lib/profile-config";
-import { getProfileConfigForUser, saveProfileConfigForUser } from "@/lib/profile/server";
-import { syncHunterToDirectory } from "@/lib/world-hunters/server";
+import { currentSession } from "@/backend/auth/session";
+import { dbConfigured } from "@/backend/db/index";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
+import { DEFAULT_PROFILE_CONFIG, normalizeProfileConfig } from "@/packages/shared/profile-config";
+import { getProfileConfigForUser, saveProfileConfigForUser } from "@/backend/profile/server";
+import { syncHunterToDirectory } from "@/backend/world-hunters/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { BookOpen, LockSimple, Sword } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Badge, Panel } from "@/components/ui";
-import { useProgress } from "@/components/ProgressProvider";
-import { bandsForMode, levelsForMode, questCodesForLevel } from "@/lib/curriculum";
-import { lessonForLevel } from "@/lib/curriculum/lessons";
-import { questByCode } from "@/lib/quests";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Breadcrumbs } from "@/frontend/components/Breadcrumbs";
+import { Badge, Panel } from "@/frontend/components/ui";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { bandsForMode, levelsForMode, questCodesForLevel } from "@/packages/curriculum/index";
+import { lessonForLevel } from "@/packages/curriculum/lessons/index";
+import { questByCode } from "@/packages/curriculum/quests/index";
 
 export default function SkillTreePage() {
   const { progress, ready } = useProgress();

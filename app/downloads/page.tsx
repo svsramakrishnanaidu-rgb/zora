@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Button, Panel } from "@/components/ui";
-import { OfflineCenter } from "@/components/offline/OfflineCenter";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Button, Panel } from "@/frontend/components/ui";
+import { OfflineCenter } from "@/frontend/components/offline/OfflineCenter";
 
 export const metadata: Metadata = {
   title: "Offline center",

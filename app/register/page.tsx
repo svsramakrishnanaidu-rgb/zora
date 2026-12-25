@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuthShell } from "@/components/AuthShell";
-import { Badge, Button, Panel } from "@/components/ui";
+import { AuthShell } from "@/frontend/components/AuthShell";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
 
 export default function RegisterPage() {
   const router = useRouter();

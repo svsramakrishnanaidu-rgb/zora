@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Button, Panel } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Button, Panel } from "@/frontend/components/ui";
 
 export const metadata = { title: "Offline" };
 

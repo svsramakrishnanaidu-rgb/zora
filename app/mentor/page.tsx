@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Badge } from "@/components/ui";
-import { ZeoChat } from "@/components/zeo/ZeoChat";
-import { ChatResizeFrame } from "@/components/ChatResize";
-import { useProgress } from "@/components/ProgressProvider";
-import { localize } from "@/lib/i18n";
-import { questById } from "@/lib/quests";
-import { nextQuest } from "@/lib/quests/next";
-import type { ZeoContext } from "@/lib/zeo/store";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge } from "@/frontend/components/ui";
+import { ZeoChat } from "@/frontend/components/zeo/ZeoChat";
+import { ChatResizeFrame } from "@/frontend/components/ChatResize";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { localize } from "@/packages/shared/i18n";
+import { questById } from "@/packages/curriculum/quests/index";
+import { nextQuest } from "@/packages/curriculum/quests/next";
+import type { ZeoContext } from "@/frontend/lib/zeo/store";
 
 export default function MentorPage() {
   const { progress, lang, ready } = useProgress();

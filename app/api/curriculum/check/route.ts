@@ -1,11 +1,11 @@
 import { after, NextResponse } from "next/server";
-import { MAX_SOURCE, gradeCodeTask } from "@/lib/curriculum/v2/exec-graders";
-import { currentSession } from "@/lib/auth/session";
-import { dbConfigured } from "@/lib/db";
-import { recordAccountPass } from "@/lib/curriculum/v2/progress-server";
-import { syncHunterToDirectory } from "@/lib/world-hunters/server";
-import { scheduleHunterSync } from "@/lib/jobs/schedule";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { MAX_SOURCE, gradeCodeTask } from "@/services/execution/exec-graders";
+import { currentSession } from "@/backend/auth/session";
+import { dbConfigured } from "@/backend/db/index";
+import { recordAccountPass } from "@/backend/progress/server";
+import { syncHunterToDirectory } from "@/backend/world-hunters/server";
+import { scheduleHunterSync } from "@/services/worker/jobs/schedule";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

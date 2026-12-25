@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import { getDb } from "@/lib/db";
+import { getDb } from "@/backend/db/index";
 import {
   achievements,
   aiConversations,
@@ -10,10 +10,10 @@ import {
   userAchievements,
   users,
   xpEvents,
-} from "@/lib/db/schema";
-import { requireSession } from "@/lib/auth/session";
-import { json, route } from "@/lib/http";
-import { log } from "@/lib/log";
+} from "@/database/schema";
+import { requireSession } from "@/backend/auth/session";
+import { json, route } from "@/backend/platform/http";
+import { log } from "@/backend/platform/log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

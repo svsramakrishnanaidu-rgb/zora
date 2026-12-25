@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { toast } from "@/components/Toaster";
-import { Badge, Button, Meter, Panel } from "@/components/ui";
-import { REQUIRED_CORE_TOTAL, REQUIRED_LAB_TOTAL, finalDungeonUnlocked, levelInfo, nextStep } from "@/lib/curriculum/v2/engine";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { toast } from "@/frontend/components/Toaster";
+import { Badge, Button, Meter, Panel } from "@/frontend/components/ui";
+import { REQUIRED_CORE_TOTAL, REQUIRED_LAB_TOTAL, finalDungeonUnlocked, levelInfo, nextStep } from "@/packages/curriculum/v2/engine";
 
 const REQUIREMENTS = [
   "Frontend: a working application with a responsive interface",

@@ -33,7 +33,7 @@
       "lib/rate-limit.ts: async shared limiter with one atomic Lua INCR+PEXPIRE script per SHA-256-hashed key; per-process fallback on Redis errors; all 22 rate-limited routes await rateLimit.",
       "lib/cache.ts: shared public JSON cache using Redis TTL with bounded memory fallback (ZORA_MEMORY_CACHE_ENTRIES, default 500); /api/leaderboard cached 20 seconds per scope; private learner data never cached.",
       "app/api/admin/performance: exposes shared cache and rate-limit mode and counters.",
-      "migrations/0007_hot_path_indexes.sql and lib/db/schema.ts: six hot-path indexes.",
+      "database/migrations/0007_hot_path_indexes.sql and lib/db/schema.ts: six hot-path indexes.",
       ".env.example: Redis variables."
     ],
     "verification": {

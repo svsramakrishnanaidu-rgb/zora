@@ -1,16 +1,24 @@
 # Remaining Blockers and Untested Areas
 
-Generated: 2026-12-24 completion pass; updated 2026-12-25 (database/shared-cache pass and Phase 2 pass)
+Generated: 2026-12-24 completion pass; updated 2026-12-25 (database/shared-cache pass, Phase 2 pass and repository restructuring pass)
 Production application: https://zora-snowy.vercel.app — CI/CD pass commit `79de3bf` deployed with Vercel status success and production smoke 7/7 (a docs-only cleanup commit follows the same workflow). Earlier deployed commit was `cc7be6e`.
 Latest code: Phase 2 plus CI/CD workflow on `main`; see `docs/cicd-verification.json`. Production database unchanged (`0007` live; `0008` and `0009` local only).
+
+## Repository restructuring pass (2026-12-25)
+
+- Reorganized the repo into `frontend/`, `backend/`, `services/{ai,execution,worker}`, `packages/{shared,curriculum,analytics}`, `database/`, `infrastructure/ci`, and `tests/{unit,integration,e2e,performance}`, keeping Next.js App Router files in root `app/`, `public/`, `middleware.ts` and Vercel root build unchanged.
+- Rewrote 941 import specifiers in 259 files, updated build/DB/CI path strings, and added per-directory READMEs plus Mermaid architecture diagrams in the root README and `docs/architecture/`.
+- Split database CI into `.github/workflows/database.yml` with path filters; `ci-cd.yml` now handles verification and Vercel deployment only. Details: `docs/cicd.md`, `docs/architecture/dependency-map.md`, and `docs/restructure-report.md`.
+- Local verification: typecheck, migration manifest check, repository safety scan, PGlite foundation 22/22, migration bundle order/RLS (42 tables), unit checks (resilience 13/13, cache 18/18, RPG 23/23), integration checks (jobs 19/19, XP 13/13). Production build, push, GitHub Actions run, Vercel deployment and live smoke are recorded in `docs/restructure-report.md` after verification.
+- Unchanged blockers: no GitHub repository variables/secrets, no staging database, `0008_background_jobs` not applied to production, worker queue off, Vercel CLI deploy/rollback and Supabase CLI sync unexercised, linting gap. No production schema or data changed in this pass.
 
 ## CI/CD synchronization pass (2026-12-25)
 
 - Added `.github/workflows/ci-cd.yml`: verification, security scan, PGlite migration checks, Supabase CLI staging-to-production migration sync on DB changes, Vercel preview deployment, Vercel production deployment, production smoke check and automatic Vercel rollback on failed smoke.
 - Added `.github/workflows/database-backup.yml`: daily public schema and data dump when enabled.
 - Added `scripts/ci/*`: migration manifest preparation, repository safety/secret scan, migration bundle order/RLS check, remote schema/RLS verification, and production smoke check.
-- Added `migrations/0009_enable_rls_public_tables.sql` and journal entry; local foundation checks now verify all public tables have RLS enabled. It maps to the existing production `enable_rls_public_tables` version `20261220132059`.
-- Added `supabase/migrations.manifest.json` so Supabase CLI matches existing production migration versions and only applies pending migrations. Migration policy blocks destructive SQL (`DROP TABLE/COLUMN/SCHEMA/DATABASE/INDEX`, `TRUNCATE`, `DELETE FROM`).
+- Added `database/migrations/0009_enable_rls_public_tables.sql` and journal entry; local foundation checks now verify all public tables have RLS enabled. It maps to the existing production `enable_rls_public_tables` version `20261220132059`.
+- Added `database/supabase/migrations.manifest.json` so Supabase CLI matches existing production migration versions and only applies pending migrations. Migration policy blocks destructive SQL (`DROP TABLE/COLUMN/SCHEMA/DATABASE/INDEX`, `TRUNCATE`, `DELETE FROM`).
 - Details for one-time GitHub variables/secrets/environments: `docs/cicd.md`.
 - Verified: GitHub Actions run `51802769314` completed success on push `79de3bf` (verify job 18 steps passed; database and Vercel CLI jobs skipped because flags/secrets are absent). Existing Vercel Git integration deployed `79de3bf`; live smoke passed 7/7 (home, learn, login, runner frame CSP split, session API, leaderboard API, grading health).
 - Still blocked: no `VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID`, no `SUPABASE_STAGING_DB_URL` or `SUPABASE_PRODUCTION_DB_URL`, no staging Supabase project, and no repository variables set. Workflow Vercel and database jobs skip until those exist; the existing Vercel Git integration still deploys pushes to `main`. Vercel CLI deploy, preview, automatic rollback, staging migration sync and backup workflow have not been exercised against real services. Migration `0008` remains local only because staging-before-production verification is not available.
@@ -22,14 +30,14 @@ Full report: `docs/phase2-report.md` and `docs/phase2-report.json`.
 
 - Added `lib/resilience.ts`: circuit breakers, retries with exponential backoff and jitter, timeouts, and a bounded `ConcurrencyGate` with load shedding. Redis REST calls now fail fast to memory when the circuit opens. Execution adapters use breakers/retries and a bounded local job queue (`ZORA_LOCAL_QUEUE_MAX`).
 - Added cache stampede protection in `lib/cache.ts`: in-flight single-flight plus distributed Redis `SET NX PX` lock with bounded wait and fallback.
-- Added durable background jobs: migration `0008_background_jobs.sql` (table, dedupe unique index, claim index, RLS enabled), `lib/jobs/queue.ts`, `lib/jobs/handlers.ts`, `lib/jobs/schedule.ts`, `scripts/worker.ts` and package script `worker`. Migration `0008` is local only and not applied to production; queue is enabled only with `ZORA_QUEUE_ENABLED=1`.
+- Added durable background jobs: migration `0008_background_jobs.sql` (table, dedupe unique index, claim index, RLS enabled), `lib/jobs/queue.ts`, `lib/jobs/handlers.ts`, `lib/jobs/schedule.ts`, `services/worker/worker.ts` and package script `worker`. Migration `0008` is local only and not applied to production; queue is enabled only with `ZORA_QUEUE_ENABLED=1`.
 - Fixed XP reward writes in `lib/rpg/server.ts`: claims run in a transaction with a profile row lock; duplicate claims skip the profile write; boss prerequisite is checked in the same transaction.
 - Reduced background requests: World Hunters SSE presence now runs only on `/world-hunters`, not on every signed-in page; SSE has a per-instance cap (`ZORA_PRESENCE_MAX_CONNECTIONS`, default 10,000) with 503 backpressure; last-seen writes are queued/throttled. Public forum reads cached 10s; search-index CDN cache extended.
 - CSP hardened: main pages no longer allow `'unsafe-eval'`; `'unsafe-eval'` is limited to the isolated `/runner-frame.html` sandbox (own CSP header, `sandbox="allow-scripts"` opaque origin). `'unsafe-inline'` remains on main pages for Next.js inline scripts/styles. Verified in Chromium 7/7.
 - Verification: typecheck 0, build 0, `verify-resilience.ts` 13/13, `verify-shared-cache.ts` 18/18 (mock Redis), `verify-jobs.ts` 19/19 (PGlite), `verify-xp-idempotency.ts` 13/13 (PGlite), `check-foundation.ts` 21/21, `check-rpg.ts` 23/23, `verify-csp-runner.mjs` 7/7.
 - Synthetic DB volume (20k users, 200k XP events, 20k sessions, 77,632 KB): global leaderboard 0.915 ms with index vs 14.348 ms without (15.68x); weekly leaderboard 14.363 ms vs 68.054 ms (4.74x); 1,000 cached public leaderboard reads caused 1 DB query (99.9% read reduction). See `docs/database-volume-benchmark.json`.
 - Local load (single process, PGlite, same Windows host): strict stage gates (p95 < 200 ms, errors < 0.1%) passed at 10 and 100 concurrency on `/learn` (p95 7.3 / 38.2 ms) and cached leaderboard (5.2 / 36.2 ms); `/learn` at 500 failed (p95 595.6 ms, 0 errors). Cached leaderboard at 500/1,000 had 0 errors (p95 653.5 / 668.7 ms). The earlier 168 `ECONNREFUSED` errors were confirmed as client loopback burst on the shared host and disappeared with connection ramp/retry (0 retries needed in this pass).
-- New distributed load tooling: `scripts/load-generator-worker.mjs` and `scripts/load-test-distributed.mjs`. No multi-host staging was available, so stages above local single-process limits were not run. Live production refused unless `ALLOW_PRODUCTION_LOAD_TEST=true`; remote targets require `ALLOW_REMOTE_LOAD_TEST=true`.
+- New distributed load tooling: `tests/performance/load-generator-worker.mjs` and `tests/performance/load-test-distributed.mjs`. No multi-host staging was available, so stages above local single-process limits were not run. Live production refused unless `ALLOW_PRODUCTION_LOAD_TEST=true`; remote targets require `ALLOW_REMOTE_LOAD_TEST=true`.
 - Security check: only `.env.example` and `.env.production.example` are tracked; no `.env.local` or key files in git.
 
 ## Database and shared-cache pass (2026-12-25)
@@ -119,7 +127,7 @@ Full report: `docs/phase2-report.md` and `docs/phase2-report.json`.
 ## Additional Phase 2 owner/config requirements
 
 - Hosted Redis: set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or Redis-compatible REST) on Vercel. No hosted Redis account/credentials or service provider were available here; only mock Redis was verified.
-- Background queue in production: apply additive migration `0008_background_jobs.sql`, deploy `scripts/worker.ts` as a separate service, then set `ZORA_QUEUE_ENABLED=1`.
+- Background queue in production: apply additive migration `0008_background_jobs.sql`, deploy `services/worker/worker.ts` as a separate service, then set `ZORA_QUEUE_ENABLED=1`.
 - Distributed load test: isolated staging, multiple generator hosts and budget/authorization. Production load is refused by default.
 - Deployment: push and Vercel deploy need explicit owner authorization. Local commit only.
 

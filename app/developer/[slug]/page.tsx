@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Panel } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Panel } from "@/frontend/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ slug
   let profile: { name: string; slug: string; content: unknown; updatedAt: Date } | null = null;
   let unavailable = false;
   try {
-    const { publicProfileBySlug } = await import("@/lib/company/server");
+    const { publicProfileBySlug } = await import("@/backend/company/server");
     profile = await publicProfileBySlug(slug);
   } catch {
     unavailable = true;

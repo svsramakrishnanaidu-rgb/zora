@@ -1,6 +1,6 @@
-import { json, readJson, route } from "@/lib/http";
-import { currentSession } from "@/lib/auth/session";
-import { guildDetail, joinGuild, leaveGuild } from "@/lib/mp/server";
+import { json, readJson, route } from "@/backend/platform/http";
+import { currentSession } from "@/backend/auth/session";
+import { guildDetail, joinGuild, leaveGuild } from "@/backend/mp/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

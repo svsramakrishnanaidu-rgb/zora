@@ -48,7 +48,7 @@
       "checks": [
         "Confirmed defect: rebuilt SQL grader ignored SQL_GRADING_DATABASE_URL and never ran remote SQL cases.",
         "Fixed lib/curriculum/v2/rebuilt/grader.ts to run SQL cases against a temporary schema in a transaction and always roll back.",
-        "Updated stale scripts/verify-sql-remote.ts to current products rebuilt SQL tasks; 8 checks pass.",
+        "Updated stale tests/e2e/verify-sql-remote.ts to current products rebuilt SQL tasks; 8 checks pass.",
         "Existing evidence: 400 rebuilt tasks verified in docs/grading-accuracy.json; verify-ts-native 301 checks pass.",
         "Compiled-language tasks remain blocked on EXECUTION_API_URL or PAIZA_API_KEY."
       ]

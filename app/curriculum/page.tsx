@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Badge, Panel } from "@/components/ui";
-import { curriculumCoverage } from "@/lib/curriculum";
-import { LESSONS } from "@/lib/curriculum/lessons";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Breadcrumbs } from "@/frontend/components/Breadcrumbs";
+import { Badge, Panel } from "@/frontend/components/ui";
+import { curriculumCoverage } from "@/packages/curriculum/index";
+import { LESSONS } from "@/packages/curriculum/lessons/index";
 
 export const metadata = { title: "Curriculum coverage · zora" };
 

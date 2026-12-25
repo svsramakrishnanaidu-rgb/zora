@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Button, Panel } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
 
 type Session = {
   configured: boolean;

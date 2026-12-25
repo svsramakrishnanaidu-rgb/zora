@@ -1,5 +1,5 @@
 {
-  "generatedBy": "scripts/audit-grading.ts",
+  "generatedBy": "tests/integration/audit-grading.ts",
   "definition": {
     "gradable": "A real runner and test contract exist; passes/fails are decided by execution.",
     "runnableNow": "Gradable without adding EXECUTION_API_URL on this server.",

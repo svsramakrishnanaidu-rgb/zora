@@ -1,0 +1,10 @@
+{
+  "name": "@zora/analytics",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure learner analytics for ZORA.",
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  }
+}

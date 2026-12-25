@@ -17,7 +17,7 @@ Date: 13 December 2026. Scope: Tasks 01–10. This audit reports only what was r
 | Feature | Status | Evidence |
 | --- | --- | --- |
 | 126-level curriculum (12 chapters, 6 languages) | IMPLEMENTED AND VERIFIED | Curriculum content, coverage doc, `/curriculum`, `/roadmap` |
-| Quest catalog D01–D27, W01–W27, SQL/API quests | IMPLEMENTED AND VERIFIED | `scripts/verify-quests.ts`: every expectation matches its reference solution |
+| Quest catalog D01–D27, W01–W27, SQL/API quests | IMPLEMENTED AND VERIFIED | `tests/unit/verify-quests.ts`: every expectation matches its reference solution |
 | Coding studio with run, hidden tests, drafts | IMPLEMENTED AND VERIFIED | Studio checks; hidden test runner runs in the browser |
 | Server-side code execution for compiled languages | REQUIRES CONFIGURATION | Needs `EXECUTION_API_URL` |
 | Lesson reading, quizzes, flashcards, revision planner | IMPLEMENTED AND VERIFIED | `check-intelligence` 49/49 |
@@ -55,7 +55,7 @@ Date: 13 December 2026. Scope: Tasks 01–10. This audit reports only what was r
 ### Multiplayer and community
 | Feature | Status | Evidence |
 | --- | --- | --- |
-| Rooms, join, timer, settlement, SSE updates | IMPLEMENTED AND VERIFIED | `scripts/smoke-mp.sh` with two accounts; scores 1000/767 |
+| Rooms, join, timer, settlement, SSE updates | IMPLEMENTED AND VERIFIED | `tests/e2e/smoke-mp.sh` with two accounts; scores 1000/767 |
 | Matchmaking queue | IMPLEMENTED AND VERIFIED | Smoke script pair found each other |
 | Forum, guilds, notifications, quiet hours, leaderboard | IMPLEMENTED AND VERIFIED | `check-mp` 22/22; live posts and leaderboard |
 | Redis-backed scaling, WebSockets | NOT STARTED | Uses Postgres plus SSE polling every 1.5 s |
@@ -195,9 +195,9 @@ No before/after measurement is available, because no performance run was possibl
 
 ## 10. New and modified files (Task 10)
 
-New: `lib/admin/index.ts`, `lib/admin/server.ts`, `app/api/admin/route.ts`, `app/admin/page.tsx`, `app/admin/AdminPanel.tsx`, `app/sitemap.ts`, `app/robots.ts`, `app/offline/page.tsx`, `app/privacy/page.tsx`, `app/terms/page.tsx`, `components/SiteServices.tsx`, `public/manifest.webmanifest`, `public/sw.js`, `public/icons/icon.svg`, `public/icons/icon-maskable.svg`, `scripts/check-admin.ts`, `scripts/set-role.ts`, `scripts/list-users.ts`, `migrations/0003_admin.sql`, this document and the deployment and backup docs.
+New: `lib/admin/index.ts`, `lib/admin/server.ts`, `app/api/admin/route.ts`, `app/admin/page.tsx`, `app/admin/AdminPanel.tsx`, `app/sitemap.ts`, `app/robots.ts`, `app/offline/page.tsx`, `app/privacy/page.tsx`, `app/terms/page.tsx`, `components/SiteServices.tsx`, `public/manifest.webmanifest`, `public/sw.js`, `public/icons/icon.svg`, `public/icons/icon-maskable.svg`, `tests/unit/check-admin.ts`, `scripts/set-role.ts`, `scripts/list-users.ts`, `database/migrations/0003_admin.sql`, this document and the deployment and backup docs.
 
-Modified: `lib/db/schema.ts` (feature flags), `app/layout.tsx` (metadata, PWA, consent, network notice), `scripts/db-rollback.ts` and `scripts/check-foundation.ts` (37 tables), `scripts/db-apply-mp.ts` (0003).
+Modified: `lib/db/schema.ts` (feature flags), `app/layout.tsx` (metadata, PWA, consent, network notice), `scripts/db-rollback.ts` and `tests/integration/check-foundation.ts` (37 tables), `scripts/db-apply-mp.ts` (0003).
 
 ```chart
 {

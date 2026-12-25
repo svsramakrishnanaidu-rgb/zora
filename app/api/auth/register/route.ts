@@ -1,15 +1,15 @@
 import { eq } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { auditLogs, profiles, authTokens, users } from "@/lib/db/schema";
-import { createSession } from "@/lib/auth/session";
+import { getDb } from "@/backend/db/index";
+import { auditLogs, profiles, authTokens, users } from "@/database/schema";
+import { createSession } from "@/backend/auth/session";
 import { after } from "next/server";
-import { syncHunterToDirectory } from "@/lib/world-hunters/server";
-import { checkPassword, hashPassword } from "@/lib/auth/password";
-import { emailIsValid, hashToken, minutesFromNow, newToken, normalizeEmail } from "@/lib/auth/tokens";
-import { badRequest, json, readJson, route, tooMany } from "@/lib/http";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { appOrigin, emailConfigured, sendEmail } from "@/lib/email";
-import { log } from "@/lib/log";
+import { syncHunterToDirectory } from "@/backend/world-hunters/server";
+import { checkPassword, hashPassword } from "@/backend/auth/password";
+import { emailIsValid, hashToken, minutesFromNow, newToken, normalizeEmail } from "@/backend/auth/tokens";
+import { badRequest, json, readJson, route, tooMany } from "@/backend/platform/http";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
+import { appOrigin, emailConfigured, sendEmail } from "@/backend/auth/email";
+import { log } from "@/backend/platform/log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

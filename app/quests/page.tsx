@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { ArrowRight, CheckCircle, LockSimple, ShieldStar } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { questUnlocked, useProgress } from "@/components/ProgressProvider";
-import { Badge, Panel, SectionTitle } from "@/components/ui";
-import { localize, t } from "@/lib/i18n";
-import { QUESTS } from "@/lib/quests";
-import { WORLDS } from "@/lib/worlds";
-import type { Path } from "@/lib/types";
+import { AppShell } from "@/frontend/components/AppShell";
+import { questUnlocked, useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Panel, SectionTitle } from "@/frontend/components/ui";
+import { localize, t } from "@/packages/shared/i18n";
+import { QUESTS } from "@/packages/curriculum/quests/index";
+import { WORLDS } from "@/packages/shared/worlds";
+import type { Path } from "@/packages/shared/types";
 
 export default function QuestsPage() {
   const { progress, lang, ready } = useProgress();

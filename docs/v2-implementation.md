@@ -7,7 +7,7 @@ Updated 2026-12-17.
 - 17 language tracks with 100 Learn tasks each: 1,700 tasks, 5,100 public checks.
 - 10 projects, 50 features and 500 practical labs: 1,500 public feature checks.
 - Total: 2,200 tasks and 6,600 public checks.
-- Task text, concept, hint, checks and starter scaffolds are present for all 1,700 tasks (verified by `scripts/verify-v2.ts`).
+- Task text, concept, hint, checks and starter scaffolds are present for all 1,700 tasks (verified by `tests/unit/verify-v2.ts`).
 - The source PDF reference solutions are not available for all tracks, so full reference-solution verification of every task is still incomplete. First tasks of all 17 languages are verified end to end.
 
 ## Hunter progression (`lib/curriculum/v2/engine.ts`)
@@ -53,11 +53,11 @@ Updated 2026-12-17.
 
 ## Account progress
 
-- `migrations/0004_progress.sql` adds `learner_progress` (JSONB state). Applied to the local `.localdb`.
+- `database/migrations/0004_progress.sql` adds `learner_progress` (JSONB state). Applied to the local `.localdb`.
 - `GET /api/progress` loads the signed-in account state; `POST /api/progress` merges with `mergeV2` inside a database transaction and mirrors XP/level/rank to `profiles`.
 - A verified pass in `/api/curriculum/check` is recorded immediately with `recordAccountPass`; duplicate passes do not add XP.
 - The browser pulls account progress on load and pushes merged changes after local edits. `localStorage` remains the offline copy.
-- Verified by `scripts/verify-progress.ts`: 9 checks passed against a temporary PGlite database.
+- Verified by `tests/unit/verify-progress.ts`: 9 checks passed against a temporary PGlite database.
 
 ## Learn workspace UI
 
@@ -73,13 +73,13 @@ Updated 2026-12-17.
 
 - `npx tsc --noEmit` — exit 0.
 - `bun run build` — exit 0.
-- `bun scripts/verify-v2.ts` — 4,617 passed, 0 failed.
-- `bun scripts/verify-grading.ts` — 159 passed, 0 failed.
-- `bun scripts/verify-progress.ts` — 9 passed, 0 failed.
-- `bun scripts/verify-languages.ts` — 55 passed, 0 failed (all 17 languages: correct, incorrect, incomplete, plus hardcoded detection, Run stdin, compile error, runtime error).
-- `bun scripts/verify-labs.ts` — 1,500 passed, 0 failed (all 500 labs: correct, incorrect, incomplete).
+- `bun tests/unit/verify-v2.ts` — 4,617 passed, 0 failed.
+- `bun tests/integration/verify-grading.ts` — 159 passed, 0 failed.
+- `bun tests/unit/verify-progress.ts` — 9 passed, 0 failed.
+- `bun tests/unit/verify-languages.ts` — 55 passed, 0 failed (all 17 languages: correct, incorrect, incomplete, plus hardcoded detection, Run stdin, compile error, runtime error).
+- `bun tests/integration/verify-labs.ts` — 1,500 passed, 0 failed (all 500 labs: correct, incorrect, incomplete).
 - Browser E2E: PY-001 Run with custom stdin, Check Answer, auto-open PY-002; 0 console errors.
-- `bun scripts/audit-grading.ts` updates `docs/grading-coverage.json` and `.md`.
+- `bun tests/integration/audit-grading.ts` updates `docs/grading-coverage.json` and `.md`.
 - Preview smoke: pages /learn/PY/1, /learn/HTML/1, /dashboard and /final-dungeon return 200; PY-001 Run (`Hi Zora
 `) and C++17 Run (`Hi Zora
 `) succeed; PY-001 Check Answer returns all 5 tests passed. SQL Run on preview returns the PGlite `/pglite.data` error.

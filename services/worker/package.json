@@ -1,0 +1,10 @@
+{
+  "name": "@zora/worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ZORA durable background job worker.",
+  "type": "module",
+  "scripts": {
+    "start": "bun --cwd ../.. services/worker/worker.ts"
+  }
+}

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
-import { currentSession } from "@/lib/auth/session";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { ACCEPTED_IMAGE_TYPES, MAX_DECODED_PIXELS, MAX_IMAGE_BYTES, type CropSettings } from "@/lib/profile-config";
-import { dbConfigured } from "@/lib/db";
-import { saveProfileMediaForUser } from "@/lib/profile/server";
+import { currentSession } from "@/backend/auth/session";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
+import { ACCEPTED_IMAGE_TYPES, MAX_DECODED_PIXELS, MAX_IMAGE_BYTES, type CropSettings } from "@/packages/shared/profile-config";
+import { dbConfigured } from "@/backend/db/index";
+import { saveProfileMediaForUser } from "@/backend/profile/server";
 import { after } from "next/server";
-import { syncHunterToDirectory } from "@/lib/world-hunters/server";
+import { syncHunterToDirectory } from "@/backend/world-hunters/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

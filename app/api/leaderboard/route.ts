@@ -1,6 +1,6 @@
-import { cachedJson } from "@/lib/cache";
-import { json, route } from "@/lib/http";
-import { leaderboard } from "@/lib/mp/server";
+import { cachedJson } from "@/backend/platform/cache";
+import { json, route } from "@/backend/platform/http";
+import { leaderboard } from "@/backend/mp/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

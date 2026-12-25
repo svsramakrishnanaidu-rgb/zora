@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Bell, DoorOpen, Users, WifiHigh, WifiSlash } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Input, Panel, SectionTitle, Select } from "@/components/ui";
-import { Avatar } from "@/components/rpg/Art";
-import { DEFAULT_NOTIFICATION_PREFS, DIFFICULTIES, MP_MODES, inQuietHours, type NotificationPrefs } from "@/lib/mp";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Input, Panel, SectionTitle, Select } from "@/frontend/components/ui";
+import { Avatar } from "@/frontend/components/rpg/Art";
+import { DEFAULT_NOTIFICATION_PREFS, DIFFICULTIES, MP_MODES, inQuietHours, type NotificationPrefs } from "@/backend/mp/index";
 
 type RoomRow = { code: string; mode: string; difficulty: string; language: string; status: string; maxPlayers: number; players: number; host: string };
 

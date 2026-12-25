@@ -4,20 +4,20 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { ArrowLeft, LockSimple } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { BookmarkButton } from "@/components/BookmarkButton";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { AppShell } from "@/frontend/components/AppShell";
+import { BookmarkButton } from "@/frontend/components/BookmarkButton";
+import { Breadcrumbs } from "@/frontend/components/Breadcrumbs";
 // The workspace carries the CodeMirror editor, so it loads as its own chunk.
-const QuestWorkspace = dynamic(() => import("@/components/QuestWorkspace").then((mod) => mod.QuestWorkspace), {
+const QuestWorkspace = dynamic(() => import("@/frontend/components/QuestWorkspace").then((mod) => mod.QuestWorkspace), {
   ssr: false,
   loading: () => (
     <div className="mt-4 h-[70vh] min-h-[420px] animate-pulse rounded-2xl border border-line bg-panel" aria-busy="true" aria-label="Loading the quest workspace" />
   ),
 });
-import { questUnlocked, useProgress } from "@/components/ProgressProvider";
-import { QUESTS, questById } from "@/lib/quests";
-import { Badge, Button, Panel } from "@/components/ui";
-import { localize } from "@/lib/i18n";
+import { questUnlocked, useProgress } from "@/frontend/components/ProgressProvider";
+import { QUESTS, questById } from "@/packages/curriculum/quests/index";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
+import { localize } from "@/packages/shared/i18n";
 
 export default function QuestPage() {
   const params = useParams<{ id: string }>();

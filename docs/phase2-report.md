@@ -20,13 +20,13 @@ This pass implemented every feasible local improvement and tested it. External a
 - Migration `0008_background_jobs.sql` and `backgroundJobs` table in `lib/db/schema.ts`: durable queue with kind, dedupe key, payload, status, attempts, max attempts, run time, lock owner, last error, and RLS enabled.
 - `lib/jobs/queue.ts`: `enqueueJob` (with queued-job dedupe), atomic `claimJobs` using `FOR UPDATE SKIP LOCKED`, `completeJob`, `failJob` with exponential backoff/dead-letter, `recoverStaleJobs`, `runWorkerOnce`, and `queueSnapshot`.
 - `lib/jobs/schedule.ts` and `lib/jobs/handlers.ts`: directory sync and last-seen writes can go through the queue when `ZORA_QUEUE_ENABLED=1`; without the flag the existing `after()` path stays active, and duplicate last-seen writes are throttled to one per user per 10 seconds.
-- `scripts/worker.ts` (package script `worker`): separate worker process with poll interval, batch size, timeout, optional kind filter, stale job recovery and graceful shutdown.
+- `services/worker/worker.ts` (package script `worker`): separate worker process with poll interval, batch size, timeout, optional kind filter, stale job recovery and graceful shutdown.
 - Migration `0008` has **not** been applied to production. The code uses the queue only when explicitly enabled, so deploying before applying the migration is safe.
 
 ### Database protection and XP accuracy
 - `lib/rpg/server.ts`: reward claims now run in a transaction. The learner's profile row is locked (`FOR UPDATE`) so concurrent claims serialize; the unique XP index still blocks duplicates. Duplicate claims read the total and **skip the profile update** (no extra write). Boss prerequisite check is inside the same transaction.
 - `/api/community` public thread list and thread detail are cached 10 seconds through `cachedJson`; `/api/search-index` now sends `s-maxage=3600, stale-while-revalidate=600`.
-- Synthetic database volume benchmark (`scripts/bench-db-volume.ts`, results in `docs/database-volume-benchmark.json`):
+- Synthetic database volume benchmark (`tests/performance/bench-db-volume.ts`, results in `docs/database-volume-benchmark.json`):
   - Dataset: 20,000 users, 20,000 profiles, 200,000 XP events, 20,000 sessions, 20,000 hunter profiles, 10,000 learner progress rows; 77,632 KB total; seeded in 6.5 s; `ANALYZE` run.
   - Global leaderboard: **0.915 ms** median with `profiles_xp_idx` vs **14.348 ms** without = **15.68x** faster (Index Scan Backward confirmed in plan).
   - Weekly leaderboard: **14.363 ms** with `xp_events_created_user_idx` vs **68.054 ms** without = **4.74x** faster (Bitmap Index Scan confirmed after `ANALYZE`).
@@ -56,14 +56,14 @@ This pass implemented every feasible local improvement and tested it. External a
 | --- | --- |
 | `tsc --noEmit` | exit 0 |
 | `next build --webpack` (Node 24 wrapper) | exit 0 |
-| `scripts/verify-resilience.ts` | **13/13**, exit 0 (breaker open/half-open/closed, retry stops/waits, gate bounds and sheds load, cache single-flight) |
-| `scripts/verify-shared-cache.ts` | **18/18**, exit 0 against local mock Redis (atomic EVAL, hashed keys, single-flight, lock waiter uses other instance value, lock timeout fallback, outage fallback, circuit opens and fails fast) |
-| `scripts/verify-jobs.ts` | **19/19**, exit 0 on PGlite (dedupe, concurrent SKIP LOCKED claims, retry backoff, dead-letter, handler success/failure, unknown kind dead-letter, stale recovery, RLS enabled) |
-| `scripts/verify-xp-idempotency.ts` | **13/13**, exit 0 on PGlite (8 concurrent duplicate claims pay once, duplicate skips profile write, concurrent different rewards keep exact total, boss prerequisite and single payment) |
-| `scripts/check-foundation.ts` | **21/21**, exit 0 (42 tables, new job indexes and RLS, rollback covers all tables) |
-| `scripts/check-rpg.ts` | **23/23**, exit 0 |
-| `scripts/verify-csp-runner.mjs` | **7/7**, exit 0 in Chromium against local production build (header split, page blocks eval, zero CSP violations/page errors, sandbox frame still runs learner JS) |
-| `scripts/bench-db-volume.ts` | exit 0, results above |
+| `tests/unit/verify-resilience.ts` | **13/13**, exit 0 (breaker open/half-open/closed, retry stops/waits, gate bounds and sheds load, cache single-flight) |
+| `tests/unit/verify-shared-cache.ts` | **18/18**, exit 0 against local mock Redis (atomic EVAL, hashed keys, single-flight, lock waiter uses other instance value, lock timeout fallback, outage fallback, circuit opens and fails fast) |
+| `tests/integration/verify-jobs.ts` | **19/19**, exit 0 on PGlite (dedupe, concurrent SKIP LOCKED claims, retry backoff, dead-letter, handler success/failure, unknown kind dead-letter, stale recovery, RLS enabled) |
+| `tests/integration/verify-xp-idempotency.ts` | **13/13**, exit 0 on PGlite (8 concurrent duplicate claims pay once, duplicate skips profile write, concurrent different rewards keep exact total, boss prerequisite and single payment) |
+| `tests/integration/check-foundation.ts` | **21/21**, exit 0 (42 tables, new job indexes and RLS, rollback covers all tables) |
+| `tests/unit/check-rpg.ts` | **23/23**, exit 0 |
+| `tests/e2e/verify-csp-runner.mjs` | **7/7**, exit 0 in Chromium against local production build (header split, page blocks eval, zero CSP violations/page errors, sandbox frame still runs learner JS) |
+| `tests/performance/bench-db-volume.ts` | exit 0, results above |
 | `scripts/seed-local-db.ts` | exit 0, 9 migrations + 1,000 synthetic users |
 
 Mock Redis and local PGlite are not substitutes for a hosted Redis service or production Postgres/network measurements.
@@ -72,7 +72,7 @@ Mock Redis and local PGlite are not substitutes for a hosted Redis service or pr
 
 Environment: production build, Node 24, single `next start` process on `127.0.0.1:3004`, local PGlite copy with 1,000 synthetic users. Client and server share one host.
 
-Distributed stage harness (`scripts/load-test-distributed.mjs`, inline generator, gates p95 < 200 ms and error rate < 0.1%, saved to `docs/load-test-distributed.json`):
+Distributed stage harness (`tests/performance/load-test-distributed.mjs`, inline generator, gates p95 < 200 ms and error rate < 0.1%, saved to `docs/load-test-distributed.json`):
 
 | Stage | Endpoint | Requests | RPS | Errors | p95 | Gate |
 | ---: | --- | ---: | ---: | ---: | ---: | --- |
@@ -103,7 +103,7 @@ Distributed stage harness (`scripts/load-test-distributed.mjs`, inline generator
 | --- | --- | --- |
 | Real hosted Redis | **Blocked** | No hosted Redis provider was available through service lookup and no credentials/budget exist. Set `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` (or Redis-compatible REST) in Vercel; then measure hit rate and rate-limit latency in production. Mock Redis only was verified here. |
 | Shared cache/rate limit across instances | Implemented, mock-verified | Needs hosted Redis to verify across real instances. |
-| Background queue in production | Implemented locally, verified on PGlite | Apply migration `0008` to production (additive, RLS enabled), set `ZORA_QUEUE_ENABLED=1`, and run `scripts/worker.ts` as a separate service before removing the `after()` fallback. Worker process not yet run in production. |
+| Background queue in production | Implemented locally, verified on PGlite | Apply migration `0008` to production (additive, RLS enabled), set `ZORA_QUEUE_ENABLED=1`, and run `services/worker/worker.ts` as a separate service before removing the `after()` fallback. Worker process not yet run in production. |
 | Read replicas | Not built | Needs a managed Postgres read replica and read/write query routing. Evaluate when primary read latency or connection count grows; benchmark here is local PGlite (global leaderboard 0.9 ms, weekly 14 ms at 200k events with cache). |
 | Table partitioning | Not built | `xp_events`, `sessions`, logs need time-based partitions + retention/archiving at scale. Queue table itself should also be pruned by status/age. |
 | Connection pooling sizing | Implemented per process (pool max 5) | Needs production-like load test to size pooler and per-instance pools; 10M users needs many instances plus pooler quotas/read replicas. |

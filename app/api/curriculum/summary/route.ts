@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCatalogSummary } from "@/lib/curriculum/v2/server";
+import { getCatalogSummary } from "@/backend/curriculum/server";
 
 export const runtime = "nodejs";
 

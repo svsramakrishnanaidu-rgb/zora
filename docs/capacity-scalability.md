@@ -37,7 +37,7 @@ These figures are not production capacity. No production load test was run.
   - `oauth_accounts_user_idx` (user_id) for account lookup by user.
   - `xp_events_created_user_idx` (created_at, user_id) for XP history and daily XP reads.
 - **Connection pooling** (existing, unchanged): `lib/db/index.ts` uses postgres-js with `DATABASE_POOL_MAX` (default 5), `idle_timeout` 20 s, `connect_timeout` 10 s, `prepare: false`; on the Supabase transaction pooler (port 6543) it sets `max_pipeline: 1`, `connect_timeout` 4 s, `queue_timeout` 3 s, `query_timeout` 5 s, `cancel_timeout` 1 s.
-- **Verification**: `scripts/verify-shared-cache.ts` 11/11 checks against a mock Redis (shared count, over-limit block, hashed keys, single loader run, Redis hit stats, outage fallback and error counters). `scripts/check-foundation.ts` 18/18 checks including the six indexes.
+- **Verification**: `tests/unit/verify-shared-cache.ts` 11/11 checks against a mock Redis (shared count, over-limit block, hashed keys, single loader run, Redis hit stats, outage fallback and error counters). `tests/integration/check-foundation.ts` 18/18 checks including the six indexes.
 
 ## 3. Gaps against the 10M concurrent target
 
@@ -101,7 +101,7 @@ Smaller verified stages cost much less: the current Vercel + Supabase setup is i
 
 Full details: `docs/phase2-report.md`, `docs/phase2-report.json`, `docs/database-volume-benchmark.json`.
 
-- Implemented: circuit breakers, retries with exponential backoff and jitter, timeouts, bounded `ConcurrencyGate` with load shedding; Redis REST circuit breaker fails fast to memory; cache stampede protection (single-flight + Redis `SET NX PX` lock); durable background job queue/worker (`0008_background_jobs.sql` local only, `scripts/worker.ts`); XP claim transaction with row lock and duplicate write skip; presence SSE limited to `/world-hunters` with per-instance cap; CSP eval removal from main pages with isolated sandbox frame.
+- Implemented: circuit breakers, retries with exponential backoff and jitter, timeouts, bounded `ConcurrencyGate` with load shedding; Redis REST circuit breaker fails fast to memory; cache stampede protection (single-flight + Redis `SET NX PX` lock); durable background job queue/worker (`0008_background_jobs.sql` local only, `services/worker/worker.ts`); XP claim transaction with row lock and duplicate write skip; presence SSE limited to `/world-hunters` with per-instance cap; CSP eval removal from main pages with isolated sandbox frame.
 - Synthetic DB volume benchmark (PGlite, 20k users, 200k XP events, 20k sessions, 77,632 KB): global leaderboard 0.915 ms with index vs 14.348 ms without (15.68x); weekly leaderboard 14.363 ms vs 68.054 ms (4.74x); 1,000 cached leaderboard reads caused 1 DB query (99.9% read reduction).
 - Local progressive stage test (`docs/load-test-distributed.json`, strict gates p95 < 200 ms and errors < 0.1%, single process on same host):
   - Passed: 10 and 100 concurrency on `/learn` (p95 7.3 / 38.2 ms) and `/api/leaderboard?scope=global` (p95 5.2 / 36.2 ms), 0 errors.

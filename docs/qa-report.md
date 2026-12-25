@@ -14,7 +14,7 @@
 | `/help` prefetched `/developer` and logged 404 | `app/developer/` had only `[slug]`, no index page, while `/help` linked to `/developer` twice | Added `app/developer/page.tsx` operator guide (env var names only, no values) | QA sweep on local and live: 0 console errors |
 | Direct `/learn/[track]/[n]` URL for the open task was read-only; Check Answer and Hint stayed disabled | `TrackView` set `review = fixedN !== undefined \|\| completed` | `review = completed`; locked tasks still show the lock panel | QA sweep clicks Check Answer on `/learn/HTML/1` and checks the honest "Grading unavailable" text; pass |
 | Live preview logged a CSP error on every page | Freebuff Sites injects the Cloudflare Web Analytics beacon, which the CSP blocked | Added `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src` in `next.config.ts` | QA sweep on live preview: 46 visits, 0 issues |
-| Roadmap groups flickered, self-expanded and changed scroll | Controlled `<details open>` plus one `openBand` state | Native `<details>` in `components/RoadmapGroup.tsx` (earlier pass) | `scripts/test-roadmap.ts`: 36 passed, 0 failed, local and live |
+| Roadmap groups flickered, self-expanded and changed scroll | Controlled `<details open>` plus one `openBand` state | Native `<details>` in `components/RoadmapGroup.tsx` (earlier pass) | `tests/integration/test-roadmap.ts`: 36 passed, 0 failed, local and live |
 
 ## Checks run
 
@@ -24,10 +24,10 @@
 | `bun run build` | pass |
 | `bun run verify:v2` | 4,556 checks passed, 0 failed |
 | `bun run verify:quests` | pass |
-| `bun scripts/qa-sweep.ts --base=http://127.0.0.1:3100` | 46 route visits, 0 issues |
-| `bun scripts/qa-sweep.ts --base=https://zora-ed67zk-preview.freebuff.site` | 46 route visits, 0 issues |
-| `bun scripts/test-roadmap.ts --base=http://127.0.0.1:3100` | 36 passed, 0 failed |
-| `bun scripts/test-roadmap.ts --base=https://zora-ed67zk-preview.freebuff.site` | 36 passed, 0 failed |
+| `bun tests/e2e/qa-sweep.ts --base=http://127.0.0.1:3100` | 46 route visits, 0 issues |
+| `bun tests/e2e/qa-sweep.ts --base=https://zora-ed67zk-preview.freebuff.site` | 46 route visits, 0 issues |
+| `bun tests/integration/test-roadmap.ts --base=http://127.0.0.1:3100` | 36 passed, 0 failed |
+| `bun tests/integration/test-roadmap.ts --base=https://zora-ed67zk-preview.freebuff.site` | 36 passed, 0 failed |
 
 QA sweep covers 23 routes at 1366×900 and 375×812: console errors, page errors, hydration warnings, failed requests, HTTP status, horizontal overflow. It also runs Check Answer on `/learn/HTML/1` and Run on `/learn/JS/1`.
 

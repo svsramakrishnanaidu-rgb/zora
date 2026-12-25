@@ -1,6 +1,6 @@
-import { currentSessionWithProfile } from "@/lib/auth/session";
-import { dbConfigured } from "@/lib/db";
-import { json, route } from "@/lib/http";
+import { currentSessionWithProfile } from "@/backend/auth/session";
+import { dbConfigured } from "@/backend/db/index";
+import { json, route } from "@/backend/platform/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 
-const journalPath = "migrations/meta/_journal.json";
+const journalPath = "database/migrations/meta/_journal.json";
 const journal = JSON.parse(fs.readFileSync(journalPath, "utf8"));
 if (!journal.entries.some((entry) => entry.tag === "0005_profile_customization")) {
   journal.entries.push({
@@ -17,7 +17,7 @@ if (!journal.entries.some((entry) => entry.tag === "0005_profile_customization")
   console.log("journal already has 0005_profile_customization");
 }
 
-const sql = fs.readFileSync("migrations/0005_profile_customization.sql", "utf8");
+const sql = fs.readFileSync("database/migrations/0005_profile_customization.sql", "utf8");
 const client = new PGlite("./.localdb");
 try {
   for (const statement of sql.split("--> statement-breakpoint").map((s) => s.trim()).filter(Boolean)) {

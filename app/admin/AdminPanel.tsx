@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Database, Flag, Gauge, ShieldCheck, Users, Warning } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Button, Panel, Select } from "@/components/ui";
-import { ADMIN_FLAGS, type Role } from "@/lib/admin";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Button, Panel, Select } from "@/frontend/components/ui";
+import { ADMIN_FLAGS, type Role } from "@/backend/admin/index";
 
 type Overview = {
   counts: { users: number; xp: number; rooms: number; threads: number; openReports: number; certificates: number };

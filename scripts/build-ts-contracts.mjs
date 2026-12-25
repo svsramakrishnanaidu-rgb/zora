@@ -1,15 +1,15 @@
 /**
  * Generates public TypeScript input contracts for the rebuilt TS tasks from
  * their private reference signatures. Only parameter names, optional flags and
- * type shapes are written to lib/curriculum/v2/rebuilt/ts-contracts.json.
+ * type shapes are written to services/execution/rebuilt/ts-contracts.json.
  * No reference implementation or hidden test data is copied.
  */
 import fs from "node:fs";
 import ts from "typescript";
 
 const refs = JSON.parse(fs.readFileSync("qa/references/rebuilt-curriculum.json", "utf8")).tasks;
-const specs = JSON.parse(fs.readFileSync("lib/curriculum/v2/rebuilt/specs.json", "utf8"));
-const tracks = JSON.parse(fs.readFileSync("lib/curriculum/v2/data/tracks.json", "utf8"));
+const specs = JSON.parse(fs.readFileSync("services/execution/rebuilt/specs.json", "utf8"));
+const tracks = JSON.parse(fs.readFileSync("packages/curriculum/v2/data/tracks.json", "utf8"));
 const tsTrack = tracks.find((item) => item.id === "TS");
 
 const compilerOptions = {
@@ -154,6 +154,6 @@ for (const item of sourceFiles) {
   contracts[item.id] = { exportName, params, zeroArgsAsEmptyString };
 }
 
-const outPath = "lib/curriculum/v2/rebuilt/ts-contracts.json";
+const outPath = "services/execution/rebuilt/ts-contracts.json";
 fs.writeFileSync(outPath, JSON.stringify(contracts, null, 2));
 console.log(`Wrote ${Object.keys(contracts).length} TS input contracts to ${outPath}`);

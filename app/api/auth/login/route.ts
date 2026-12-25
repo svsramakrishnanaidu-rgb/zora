@@ -1,14 +1,14 @@
 import { after } from "next/server";
 import { and, eq, isNull } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { users } from "@/lib/db/schema";
-import { verifyPassword } from "@/lib/auth/password";
-import { createSession } from "@/lib/auth/session";
-import { syncHunterToDirectory } from "@/lib/world-hunters/server";
-import { emailIsValid, normalizeEmail } from "@/lib/auth/tokens";
-import { badRequest, json, readJson, route, tooMany, unauthorized } from "@/lib/http";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { log } from "@/lib/log";
+import { getDb } from "@/backend/db/index";
+import { users } from "@/database/schema";
+import { verifyPassword } from "@/backend/auth/password";
+import { createSession } from "@/backend/auth/session";
+import { syncHunterToDirectory } from "@/backend/world-hunters/server";
+import { emailIsValid, normalizeEmail } from "@/backend/auth/tokens";
+import { badRequest, json, readJson, route, tooMany, unauthorized } from "@/backend/platform/http";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
+import { log } from "@/backend/platform/log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

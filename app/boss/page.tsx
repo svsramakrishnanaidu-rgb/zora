@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle, ShieldStar, Skull, X } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel, Textarea } from "@/components/ui";
-import { Creature } from "@/components/rpg/Art";
-import { Fx, useFx } from "@/components/rpg/Fx";
-import { buildBoss, chapterFor, CHAPTERS } from "@/lib/rpg";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel, Textarea } from "@/frontend/components/ui";
+import { Creature } from "@/frontend/components/rpg/Art";
+import { Fx, useFx } from "@/frontend/components/rpg/Fx";
+import { buildBoss, chapterFor, CHAPTERS } from "@/backend/rpg/index";
 
 const CREATURE = ["null", "scribe", "knot", "beast", "variant"] as const;
 

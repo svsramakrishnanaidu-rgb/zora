@@ -1,7 +1,7 @@
-import { json, readJson, route } from "@/lib/http";
-import { currentSession } from "@/lib/auth/session";
-import { rateLimit } from "@/lib/rate-limit";
-import { careerSummary, issueCertificate, saveInterview, setPublicProfile, verifyCertificate } from "@/lib/company/server";
+import { json, readJson, route } from "@/backend/platform/http";
+import { currentSession } from "@/backend/auth/session";
+import { rateLimit } from "@/backend/platform/rate-limit";
+import { careerSummary, issueCertificate, saveInterview, setPublicProfile, verifyCertificate } from "@/backend/company/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

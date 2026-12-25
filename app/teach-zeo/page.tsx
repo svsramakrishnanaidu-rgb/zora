@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { CheckCircle, ChatCircleText, PaperPlaneTilt, Question, Sparkle } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel, SectionTitle, Select, Textarea } from "@/components/ui";
-import { QUESTS } from "@/lib/quests";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel, SectionTitle, Select, Textarea } from "@/frontend/components/ui";
+import { QUESTS } from "@/packages/curriculum/quests/index";
 
 type Turn = { role: "learner" | "zeo"; text: string };
 

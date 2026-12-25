@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { providerSnapshot } from "@/lib/ai/gateway";
-import { zeoStatus } from "@/lib/ai/zeo";
+import { providerSnapshot } from "@/services/ai/gateway";
+import { zeoStatus } from "@/services/ai/zeo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

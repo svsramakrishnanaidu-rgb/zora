@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { currentSession } from "@/lib/auth/session";
-import { AppShell } from "@/components/AppShell";
-import { Button, Panel } from "@/components/ui";
-import { PerformanceDashboard } from "@/components/admin/PerformanceDashboard";
+import { currentSession } from "@/backend/auth/session";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Button, Panel } from "@/frontend/components/ui";
+import { PerformanceDashboard } from "@/frontend/components/admin/PerformanceDashboard";
 
 export const dynamic = "force-dynamic";
 

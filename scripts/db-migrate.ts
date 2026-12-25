@@ -1,5 +1,5 @@
 /**
- * Applies every file in ./migrations in order, inside a transaction.
+ * Applies every file in ./database/migrations in order, inside a transaction.
  * Usage: bun scripts/db-migrate.ts
  * Needs DATABASE_URL.
  */
@@ -17,8 +17,8 @@ const client = postgres(url, { max: 1 });
 const db = drizzle(client);
 
 try {
-  console.log("Applying migrations from ./migrations …");
-  await migrate(db, { migrationsFolder: "./migrations" });
+  console.log("Applying migrations from ./database/migrations …");
+  await migrate(db, { migrationsFolder: "./database/migrations" });
   console.log("Migrations applied.");
 } catch (error) {
   console.error("Migration failed:", error instanceof Error ? error.message : error);

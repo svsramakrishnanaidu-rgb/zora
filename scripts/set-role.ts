@@ -3,8 +3,8 @@
  *   bun scripts/set-role.ts you@example.com admin
  */
 import { eq } from "drizzle-orm";
-import { getDb } from "../lib/db";
-import { auditLogs, users } from "../lib/db/schema";
+import { getDb } from "@/backend/db/index";
+import { auditLogs, users } from "@/database/schema";
 
 const email = (process.argv[2] ?? "").toLowerCase().trim();
 const role = process.argv[3];

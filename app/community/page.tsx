@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { ArrowUp, BookmarkSimple, ChatCircle, Flag, PaperPlaneTilt, Plus, ShieldWarning } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Button, Input, Panel, SectionTitle, Select, Textarea } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Button, Input, Panel, SectionTitle, Select, Textarea } from "@/frontend/components/ui";
 
 type Thread = { id: string; title: string; kind: string; tags: unknown; locked: boolean; createdAt: string; author: string; replies: number; votes: number };
 type Reply = { id: string; body: string; accepted: boolean; createdAt: string; author: string };

@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, BookOpen, CheckCircle, FastForward, LockSimple, ShieldStar } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel, SectionTitle } from "@/components/ui";
-import { CHAPTERS, chapterFor } from "@/lib/rpg";
-import { QUESTS } from "@/lib/quests";
-import { StoryScene } from "@/components/rpg/StoryScene";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel, SectionTitle } from "@/frontend/components/ui";
+import { CHAPTERS, chapterFor } from "@/backend/rpg/index";
+import { QUESTS } from "@/packages/curriculum/quests/index";
+import { StoryScene } from "@/frontend/components/rpg/StoryScene";
 
 export default function StoryPage() {
   const { progress, ready, patchRpg } = useProgress();

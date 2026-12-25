@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel } from "@/components/ui";
-import { LanguageIcon } from "@/components/LanguageIcon";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
+import { LanguageIcon } from "@/frontend/components/LanguageIcon";
 import {
   ALL_TRACKS,
   DSA_TRACKS,
@@ -19,7 +19,7 @@ import {
   currentTaskNumber,
   taskTrack,
   trackWins,
-} from "@/lib/curriculum/v2/engine";
+} from "@/packages/curriculum/v2/engine";
 
 const FOCUS: Record<string, string> = {
   C: "Own the memory behind an algorithm.",

@@ -30,10 +30,10 @@
       "lib/cache.ts: in-flight single-flight + Redis SET NX PX lock, bounded wait, fallback on lock timeout or Redis failure"
     ],
     "backgroundJobs": [
-      "migrations/0008_background_jobs.sql: durable table with dedupe, attempts, run_at, lock fields, indexes, RLS enabled",
+      "database/migrations/0008_background_jobs.sql: durable table with dedupe, attempts, run_at, lock fields, indexes, RLS enabled",
       "lib/jobs/queue.ts: enqueue with dedupe, FOR UPDATE SKIP LOCKED claim, complete, fail with backoff/dead-letter, stale recovery, runWorkerOnce",
       "lib/jobs/handlers.ts, lib/jobs/schedule.ts: hunter directory sync and last_seen handlers; queue enabled only with ZORA_QUEUE_ENABLED=1",
-      "scripts/worker.ts and package script worker: separate poller with graceful shutdown",
+      "services/worker/worker.ts and package script worker: separate poller with graceful shutdown",
       "Migration 0008 NOT applied to production"
     ],
     "databaseProtection": [
@@ -96,7 +96,7 @@
   },
   "localLoadTest": {
     "environment": "Single next start process, Node 24, PGlite copy with 1000 synthetic users, client and server on same Windows host",
-    "distributedHarness": "scripts/load-test-distributed.mjs with inline generator; gates p95 < 200ms and error rate < 0.1%",
+    "distributedHarness": "tests/performance/load-test-distributed.mjs with inline generator; gates p95 < 200ms and error rate < 0.1%",
     "stages": [
       { "concurrency": 10, "endpoint": "/learn", "requests": 200, "rps": 147.4, "errors": 0, "p95Ms": 7.3, "passed": true },
       { "concurrency": 10, "endpoint": "/api/leaderboard?scope=global", "requests": 200, "rps": 146.4, "errors": 0, "p95Ms": 5.2, "passed": true },
@@ -170,7 +170,7 @@
     },
     "distributedLoadTesting": {
       "status": "tooling ready, infrastructure blocked",
-      "needed": "isolated staging, multiple generator hosts, production-like staging data, budget/authorization; scripts/load-generator-worker.mjs and scripts/load-test-distributed.mjs added; live production refused unless ALLOW_PRODUCTION_LOAD_TEST=true"
+      "needed": "isolated staging, multiple generator hosts, production-like staging data, budget/authorization; tests/performance/load-generator-worker.mjs and tests/performance/load-test-distributed.mjs added; live production refused unless ALLOW_PRODUCTION_LOAD_TEST=true"
     },
     "lighthouseDesktop": {
       "status": "open",

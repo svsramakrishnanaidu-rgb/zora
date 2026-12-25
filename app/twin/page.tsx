@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Brain, Copy, DownloadSimple, Trash } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Meter, Panel, SectionTitle } from "@/components/ui";
-import { Ring } from "@/components/charts";
-import { buildProfile, predictWeaknesses } from "@/lib/intelligence/profile";
-import { kindLabel } from "@/lib/intelligence/mistakes";
-import { dueReviews } from "@/lib/intelligence/revision";
-import { QUESTS } from "@/lib/quests";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Meter, Panel, SectionTitle } from "@/frontend/components/ui";
+import { Ring } from "@/frontend/components/charts";
+import { buildProfile, predictWeaknesses } from "@/packages/analytics/profile";
+import { kindLabel } from "@/packages/analytics/mistakes";
+import { dueReviews } from "@/packages/analytics/revision";
+import { QUESTS } from "@/packages/curriculum/quests/index";
 
 function percent(value: number): number {
   return Math.round(value * 100);

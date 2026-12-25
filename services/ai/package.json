@@ -1,0 +1,10 @@
+{
+  "name": "@zora/ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Professor Zora AI gateway, providers, tutor and evaluations.",
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  }
+}

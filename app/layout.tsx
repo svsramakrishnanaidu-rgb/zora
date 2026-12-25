@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
-import { ProgressProvider } from "@/components/ProgressProvider";
-import { SiteServices } from "@/components/SiteServices";
+import "../frontend/styles/globals.css";
+import { ProgressProvider } from "@/frontend/components/ProgressProvider";
+import { SiteServices } from "@/frontend/components/SiteServices";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
 

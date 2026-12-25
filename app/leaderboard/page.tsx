@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Panel } from "@/components/ui";
-import { useProgress } from "@/components/ProgressProvider";
-import { buildProfile } from "@/lib/intelligence/profile";
-import { levelInfo, rankForLevel, xpEarned, xpAvailable } from "@/lib/curriculum/v2/engine";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Panel } from "@/frontend/components/ui";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { buildProfile } from "@/packages/analytics/profile";
+import { levelInfo, rankForLevel, xpEarned, xpAvailable } from "@/packages/curriculum/v2/engine";
 
 type Row = { userId: string; name: string; xp: number; level?: number };
 

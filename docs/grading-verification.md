@@ -30,12 +30,12 @@
 | TSQL | 100 | 60 | 40 |
 
 ## Automated checks actually run
-- `bun scripts/verify-all-tasks.ts`: 23811 assertions, 1700/1700 task audits passed, 0 failed; 1284 gradable; 500 labs, 0 failed.
-- `bun scripts/verify-grading.ts`: 160 checks passed, 0 failed.
-- `bun scripts/verify-languages.ts`: 55 checks passed, 0 failed.
-- `bun scripts/verify-ts-native.ts`: 83 checks passed, 0 failed.
-- `bun scripts/verify-progress.ts`: 9 checks passed, 0 failed.
-- `bun scripts/verify-labs.ts`: 1500 checks passed, 0 failed.
+- `bun tests/integration/verify-all-tasks.ts`: 23811 assertions, 1700/1700 task audits passed, 0 failed; 1284 gradable; 500 labs, 0 failed.
+- `bun tests/integration/verify-grading.ts`: 160 checks passed, 0 failed.
+- `bun tests/unit/verify-languages.ts`: 55 checks passed, 0 failed.
+- `bun tests/integration/verify-ts-native.ts`: 83 checks passed, 0 failed.
+- `bun tests/unit/verify-progress.ts`: 9 checks passed, 0 failed.
+- `bun tests/integration/verify-labs.ts`: 1500 checks passed, 0 failed.
 
 ## Negative tests
 - `verify-grading` includes deliberately incorrect submissions and checks they fail.

@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle, GitBranch, GitPullRequest, Rocket, Users, Warning } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Input, Meter, Panel, SectionTitle, Textarea } from "@/components/ui";
-import { buildProfile } from "@/lib/intelligence/profile";
-import { pathXp } from "@/components/ProgressProvider";
-import { CAREER_LADDER, INCIDENTS, SIMULATION_NOTICE, careerFor, reviewCode, sprintFor, type ReviewResult } from "@/lib/company";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Input, Meter, Panel, SectionTitle, Textarea } from "@/frontend/components/ui";
+import { buildProfile } from "@/packages/analytics/profile";
+import { pathXp } from "@/frontend/components/ProgressProvider";
+import { CAREER_LADDER, INCIDENTS, SIMULATION_NOTICE, careerFor, reviewCode, sprintFor, type ReviewResult } from "@/backend/company/index";
 
 type Pull = {
   id: string;

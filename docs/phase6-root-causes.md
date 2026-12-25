@@ -16,8 +16,8 @@
 8. Task text placeholders: CS-049 and PHP-059 fixed; GO-054 empty-output ambiguity resolved.
 
 ## Root causes fixed in this session
-- `scripts/verify-all-tasks.ts`: native tasks now counted as gradable for all code tracks.
-- `scripts/audit-grading.ts`: removed the compiler-pattern block so RS-045 and KT-041 count as gradable programs.
+- `tests/integration/verify-all-tasks.ts`: native tasks now counted as gradable for all code tracks.
+- `tests/integration/audit-grading.ts`: removed the compiler-pattern block so RS-045 and KT-041 count as gradable programs.
 - Generated `docs/phase6-blocker-inventory.json` with all 316 blocked task IDs and root causes.
 
 ## Remaining blockers

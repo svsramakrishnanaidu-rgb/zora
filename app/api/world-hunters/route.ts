@@ -1,13 +1,13 @@
-import { json, route } from "@/lib/http";
-import { currentHunterSession } from "@/lib/auth/session";
-import { ALL_TRACKS } from "@/lib/curriculum/v2/engine";
+import { json, route } from "@/backend/platform/http";
+import { currentHunterSession } from "@/backend/auth/session";
+import { ALL_TRACKS } from "@/packages/curriculum/v2/engine";
 import {
   ensureHunterProfile,
   getWorldHunterCards,
   listWorldHunters,
   type WorldHuntersQuery,
-} from "@/lib/world-hunters/server";
-import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
+} from "@/backend/world-hunters/server";
+import { getWorldHuntersHub } from "@/backend/world-hunters/hub";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

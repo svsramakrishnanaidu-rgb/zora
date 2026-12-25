@@ -1,8 +1,8 @@
-import { json, readJson, route } from "@/lib/http";
-import { currentSession } from "@/lib/auth/session";
-import { rateLimit } from "@/lib/rate-limit";
-import { blockUser, createReply, createThread, listThreads, reportContent, threadDetail, voteThread } from "@/lib/mp/server";
-import { cachedJson } from "@/lib/cache";
+import { json, readJson, route } from "@/backend/platform/http";
+import { currentSession } from "@/backend/auth/session";
+import { rateLimit } from "@/backend/platform/rate-limit";
+import { blockUser, createReply, createThread, listThreads, reportContent, threadDetail, voteThread } from "@/backend/mp/server";
+import { cachedJson } from "@/backend/platform/cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

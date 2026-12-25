@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AuthShell } from "@/components/AuthShell";
-import { Badge, Button, Panel } from "@/components/ui";
+import { AuthShell } from "@/frontend/components/AuthShell";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
 
 export function ResetForm({ token }: { token: string }) {
   const [email, setEmail] = useState("");

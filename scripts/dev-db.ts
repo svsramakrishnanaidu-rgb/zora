@@ -19,9 +19,9 @@ const applied = await db.query<{ exists: boolean }>(
 );
 
 if (!applied.rows[0].exists) {
-  const files = (await readdir("migrations")).filter((file) => file.endsWith(".sql")).sort();
+  const files = (await readdir("database/migrations")).filter((file) => file.endsWith(".sql")).sort();
   for (const file of files) {
-    await db.exec(await readFile(`migrations/${file}`, "utf8"));
+    await db.exec(await readFile(`database/migrations/${file}`, "utf8"));
     console.log("applied", file);
   }
 }

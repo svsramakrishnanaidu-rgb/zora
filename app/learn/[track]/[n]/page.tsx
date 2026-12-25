@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
-import { TrackView } from "@/components/learn/TrackView";
-import { isArchivedTrack } from "@/lib/curriculum/v2/engine";
+import { AppShell } from "@/frontend/components/AppShell";
+import { TrackView } from "@/frontend/components/learn/TrackView";
+import { isArchivedTrack } from "@/packages/curriculum/v2/engine";
 
 export default async function LearnTrackNumberPage({ params }: { params: Promise<{ track: string; n: string }> }) {
   const { track, n } = await params;

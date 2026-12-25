@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { MAX_SOURCE, runSqlTask, runTaskCode } from "@/lib/curriculum/v2/exec-graders";
-import { getLab, getTrackTask } from "@/lib/curriculum/v2/server";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { MAX_SOURCE, runSqlTask, runTaskCode } from "@/services/execution/exec-graders";
+import { getLab, getTrackTask } from "@/backend/curriculum/server";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,13 +1,13 @@
 import { after } from "next/server";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { auditLogs, profiles, users } from "@/lib/db/schema";
-import { verifyPassword } from "@/lib/auth/password";
-import { currentSessionWithProfile, destroyCurrentSession, requireSession } from "@/lib/auth/session";
-import { badRequest, json, readJson, route, unauthorized } from "@/lib/http";
-import { log } from "@/lib/log";
-import { removeHunterFromDirectory, syncHunterToDirectory } from "@/lib/world-hunters/server";
-import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
+import { getDb } from "@/backend/db/index";
+import { auditLogs, profiles, users } from "@/database/schema";
+import { verifyPassword } from "@/backend/auth/password";
+import { currentSessionWithProfile, destroyCurrentSession, requireSession } from "@/backend/auth/session";
+import { badRequest, json, readJson, route, unauthorized } from "@/backend/platform/http";
+import { log } from "@/backend/platform/log";
+import { removeHunterFromDirectory, syncHunterToDirectory } from "@/backend/world-hunters/server";
+import { getWorldHuntersHub } from "@/backend/world-hunters/hub";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

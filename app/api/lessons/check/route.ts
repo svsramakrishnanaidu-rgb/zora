@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { SUPPLEMENT_KEYS } from "@/lib/curriculum/supplement-keys";
+import { SUPPLEMENT_KEYS } from "@/packages/curriculum/supplement-keys";
 
 /**
  * Checks one practice quiz choice. The answer key stays on the server and is

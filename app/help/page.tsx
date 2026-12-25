@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Panel } from "@/components/ui";
-import { CopyButton } from "@/components/CopyButton";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Panel } from "@/frontend/components/ui";
+import { CopyButton } from "@/frontend/components/CopyButton";
 
 export const metadata = {
   title: "Help · zora",

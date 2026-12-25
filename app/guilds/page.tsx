@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, DoorOpen, Users } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Button, Input, Panel, Textarea } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Button, Input, Panel, Textarea } from "@/frontend/components/ui";
 
 type Guild = { id: string; name: string; tag: string; description: string; members: number; createdAt: string };
 type Detail = { guild: Guild; members: { userId: string; role: string; name: string; xp: number }[] };

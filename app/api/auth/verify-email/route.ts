@@ -1,9 +1,9 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
-import { authTokens, users } from "@/lib/db/schema";
-import { hashToken } from "@/lib/auth/tokens";
-import { badRequest, json, readJson, route } from "@/lib/http";
+import { getDb } from "@/backend/db/index";
+import { authTokens, users } from "@/database/schema";
+import { hashToken } from "@/backend/auth/tokens";
+import { badRequest, json, readJson, route } from "@/backend/platform/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

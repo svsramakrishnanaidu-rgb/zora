@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { currentSession } from "@/lib/auth/session";
-import { getWorldHuntersHub, type PresenceStatus } from "@/lib/world-hunters/hub";
+import { currentSession } from "@/backend/auth/session";
+import { getWorldHuntersHub, type PresenceStatus } from "@/backend/world-hunters/hub";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

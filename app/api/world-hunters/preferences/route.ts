@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { currentSession } from "@/lib/auth/session";
-import { ensureHunterProfile, getEarnedBadges, updateHunterPrefs } from "@/lib/world-hunters/server";
+import { currentSession } from "@/backend/auth/session";
+import { ensureHunterProfile, getEarnedBadges, updateHunterPrefs } from "@/backend/world-hunters/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

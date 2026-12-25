@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, ChartBar, ChartLine, Gear, Graph, Trophy } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Meter, Panel, SectionTitle } from "@/components/ui";
-import { BarChart, Heatmap, LineChart, RadarChart, Ring } from "@/components/charts";
-import { buildProfile, weeklyActiveDays } from "@/lib/intelligence/profile";
-import { activityByDay, heatmap, personalRecords, radarData, report } from "@/lib/intelligence/reports";
-import { dueReviews, revisionCalendar } from "@/lib/intelligence/revision";
-import { QUESTS } from "@/lib/quests";
-import { ALL_TRACKS, TOTAL_LEARN_TASKS, TRACK_LABELS, levelInfo, requiredWins, trackWins, xpEarned, xpAvailable } from "@/lib/curriculum/v2/engine";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Meter, Panel, SectionTitle } from "@/frontend/components/ui";
+import { BarChart, Heatmap, LineChart, RadarChart, Ring } from "@/frontend/components/charts";
+import { buildProfile, weeklyActiveDays } from "@/packages/analytics/profile";
+import { activityByDay, heatmap, personalRecords, radarData, report } from "@/packages/analytics/reports";
+import { dueReviews, revisionCalendar } from "@/packages/analytics/revision";
+import { QUESTS } from "@/packages/curriculum/quests/index";
+import { ALL_TRACKS, TOTAL_LEARN_TASKS, TRACK_LABELS, levelInfo, requiredWins, trackWins, xpEarned, xpAvailable } from "@/packages/curriculum/v2/engine";
 
 export default function AnalyticsPage() {
   const { progress, ready, prefs, setPrefs, clearLearningHistory } = useProgress();

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { toast } from "@/components/Toaster";
-import { Badge, Button, Meter, Panel } from "@/components/ui";
-import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
-import { ProfileBanner } from "@/components/profile/ProfileBanner";
-import { HunterRankBadge } from "@/components/hunter/HunterRankBadge";
-import { openProfileCustomizer } from "@/components/profile/openCustomizer";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { toast } from "@/frontend/components/Toaster";
+import { Badge, Button, Meter, Panel } from "@/frontend/components/ui";
+import { ProfileAvatar } from "@/frontend/components/profile/ProfileAvatar";
+import { ProfileBanner } from "@/frontend/components/profile/ProfileBanner";
+import { HunterRankBadge } from "@/frontend/components/hunter/HunterRankBadge";
+import { openProfileCustomizer } from "@/frontend/components/profile/openCustomizer";
 import {
   ALL_TRACKS,
   LEVEL_SIZE,
@@ -27,7 +27,7 @@ import {
   xpEarned,
   xpHistory,
   xpSpent,
-} from "@/lib/curriculum/v2/engine";
+} from "@/packages/curriculum/v2/engine";
 
 function exploredTracks(v2: Parameters<typeof trackWins>[0]): Set<string> {
   const set = new Set<string>();

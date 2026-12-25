@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
-import { Badge, Button, Panel } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
   let certificate: { code: string; title: string; subject: string; issuedAt: Date; evidence: unknown; name: string } | null = null;
   let unavailable = false;
   try {
-    const { verifyCertificate } = await import("@/lib/company/server");
+    const { verifyCertificate } = await import("@/backend/company/server");
     certificate = await verifyCertificate(code);
   } catch {
     unavailable = true;

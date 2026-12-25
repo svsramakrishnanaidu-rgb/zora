@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { Code, Database, Eye, Play, Terminal, Warning } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel } from "@/components/ui";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
 import dynamic from "next/dynamic";
-import { HtmlPreview } from "@/components/HtmlPreview";
+import { HtmlPreview } from "@/frontend/components/HtmlPreview";
 
 // CodeMirror arrives only after the page shell is on screen.
-const CodeEditor = dynamic(() => import("@/components/CodeEditor").then((mod) => mod.CodeEditor), {
+const CodeEditor = dynamic(() => import("@/frontend/components/CodeEditor").then((mod) => mod.CodeEditor), {
   ssr: false,
   loading: () => <div className="min-h-[320px] animate-pulse rounded-xl border border-line bg-abyss" aria-busy="true" aria-label="Loading the editor" />,
 });
-import { checkSql, runInSandbox, runPython, runRemote } from "@/lib/runner";
+import { checkSql, runInSandbox, runPython, runRemote } from "@/frontend/lib/runner";
 
 type Mode =
   | "javascript"

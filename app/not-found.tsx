@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AuthShell } from "@/components/AuthShell";
-import { Button, Panel } from "@/components/ui";
+import { AuthShell } from "@/frontend/components/AuthShell";
+import { Button, Panel } from "@/frontend/components/ui";
 
 export default function NotFound() {
   return (

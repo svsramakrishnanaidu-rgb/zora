@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { buildUserMessage, mentorSystemFor, type MentorContext } from "@/lib/mentorPrompt";
-import { providerSnapshot, streamChat } from "@/lib/ai/gateway";
-import { languageFor } from "@/lib/ai/languages";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { hintInstruction } from "@/lib/ai/hints";
-import { REPLY_RULES, shortReply } from "@/lib/ai/brevity";
-import { computeBudget, isMode, requestedLength, type ResponseMode } from "@/lib/ai/budget";
-import { recordAi, recordError, recordRoute, streamClosed, streamOpened } from "@/lib/observability/metrics";
+import { buildUserMessage, mentorSystemFor, type MentorContext } from "@/services/ai/mentorPrompt";
+import { providerSnapshot, streamChat } from "@/services/ai/gateway";
+import { languageFor } from "@/services/ai/languages";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
+import { hintInstruction } from "@/services/ai/hints";
+import { REPLY_RULES, shortReply } from "@/services/ai/brevity";
+import { computeBudget, isMode, requestedLength, type ResponseMode } from "@/services/ai/budget";
+import { recordAi, recordError, recordRoute, streamClosed, streamOpened } from "@/backend/platform/observability/metrics";
 import {
   budgetCheck,
   cacheGet,
@@ -18,7 +18,7 @@ import {
   summarizeHistory,
   type Turn,
   type ZeoTask,
-} from "@/lib/ai/zeo";
+} from "@/services/ai/zeo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

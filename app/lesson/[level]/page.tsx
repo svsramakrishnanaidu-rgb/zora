@@ -17,16 +17,16 @@ import {
   Target,
   X,
 } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Badge, Button, Panel } from "@/components/ui";
-import { levelStatus, useProgress } from "@/components/ProgressProvider";
-import { toast } from "@/components/Toaster";
-import { LESSONS, lessonForLevel } from "@/lib/curriculum/lessons";
-import { levelById, questCodesForLevel } from "@/lib/curriculum";
-import { questByCode } from "@/lib/quests";
-import { supplementForLevel } from "@/lib/curriculum/supplement-data";
-import { SupplementLessonView } from "@/components/SupplementLesson";
+import { AppShell } from "@/frontend/components/AppShell";
+import { Breadcrumbs } from "@/frontend/components/Breadcrumbs";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
+import { levelStatus, useProgress } from "@/frontend/components/ProgressProvider";
+import { toast } from "@/frontend/components/Toaster";
+import { LESSONS, lessonForLevel } from "@/packages/curriculum/lessons/index";
+import { levelById, questCodesForLevel } from "@/packages/curriculum/index";
+import { questByCode } from "@/packages/curriculum/quests/index";
+import { supplementForLevel } from "@/packages/curriculum/supplement-data";
+import { SupplementLessonView } from "@/frontend/components/SupplementLesson";
 
 export default function LessonPage() {
   const params = useParams<{ level: string }>();

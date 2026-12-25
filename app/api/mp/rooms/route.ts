@@ -1,8 +1,8 @@
-import { json, readJson, route } from "@/lib/http";
-import { currentSession } from "@/lib/auth/session";
-import { rateLimit } from "@/lib/rate-limit";
-import { createRoom, listRooms } from "@/lib/mp/server";
-import { DIFFICULTIES, MP_MODES } from "@/lib/mp";
+import { json, readJson, route } from "@/backend/platform/http";
+import { currentSession } from "@/backend/auth/session";
+import { rateLimit } from "@/backend/platform/rate-limit";
+import { createRoom, listRooms } from "@/backend/mp/server";
+import { DIFFICULTIES, MP_MODES } from "@/backend/mp/index";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 import { after } from "next/server";
-import { currentSession, destroyCurrentSession } from "@/lib/auth/session";
-import { json, route } from "@/lib/http";
-import { getWorldHuntersHub } from "@/lib/world-hunters/hub";
+import { currentSession, destroyCurrentSession } from "@/backend/auth/session";
+import { json, route } from "@/backend/platform/http";
+import { getWorldHuntersHub } from "@/backend/world-hunters/hub";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

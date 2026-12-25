@@ -1,0 +1,158 @@
+name: Database sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "database/**"
+      - "backend/db/**"
+      - "infrastructure/ci/prepare-supabase-migrations.mjs"
+      - "infrastructure/ci/verify-supabase-schema.mjs"
+      - "infrastructure/ci/verify-supabase-bundle.mjs"
+      - "tests/integration/check-foundation.ts"
+      - ".github/workflows/database.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-sync
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  validate-migrations:
+    name: Validate migrations (PGlite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: npm ci
+      - name: Migration manifest and additive policy
+        run: node infrastructure/ci/prepare-supabase-migrations.mjs --check
+      - name: Database foundation and rollback coverage
+        run: bun tests/integration/check-foundation.ts
+      - name: Migration bundle order and RLS
+        run: node infrastructure/ci/verify-supabase-bundle.mjs
+
+  database-staging:
+    name: Sync database (staging)
+    needs: validate-migrations
+    if: ${{ vars.SUPABASE_STAGING_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+    timeout-minutes: 20
+    env:
+      TARGET_DATABASE_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+      - name: Check staging database secret
+        shell: bash
+        run: |
+          if [ -z "${TARGET_DATABASE_URL:-}" ]; then
+            echo "::error::SUPABASE_STAGING_DB_URL secret is not set"
+            exit 1
+          fi
+      - name: Prepare Supabase migration workdir
+        run: node infrastructure/ci/prepare-supabase-migrations.mjs --out "$RUNNER_TEMP/supabase-ci"
+      - name: Show migration history and pending files
+        run: |
+          supabase --version
+          supabase --workdir "$RUNNER_TEMP/supabase-ci" migration list --remote="$TARGET_DATABASE_URL" --output-format json
+      - name: Dry-run migrations on staging
+        run: supabase --workdir "$RUNNER_TEMP/supabase-ci" db push --remote="$TARGET_DATABASE_URL" --dry-run --yes
+      - name: Apply migrations to staging
+        run: supabase --workdir "$RUNNER_TEMP/supabase-ci" db push --remote="$TARGET_DATABASE_URL" --yes
+      - name: Verify staging schema, migration history and RLS
+        run: node infrastructure/ci/verify-supabase-schema.mjs
+      - name: Write summary
+        run: |
+          {
+            echo "### Staging database sync"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Supabase CLI applied pending migrations and schema verification passed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  database-production:
+    name: Sync database (production)
+    needs: database-staging
+    if: ${{ vars.SUPABASE_PRODUCTION_ENABLED == 'true' && needs.database-staging.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    timeout-minutes: 25
+    env:
+      TARGET_DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+      - name: Check production database secret
+        shell: bash
+        run: |
+          if [ -z "${TARGET_DATABASE_URL:-}" ]; then
+            echo "::error::SUPABASE_PRODUCTION_DB_URL secret is not set"
+            exit 1
+          fi
+      - name: Prepare Supabase migration workdir
+        run: node infrastructure/ci/prepare-supabase-migrations.mjs --out "$RUNNER_TEMP/supabase-ci"
+      - name: Show migration history and pending files
+        run: |
+          supabase --version
+          supabase --workdir "$RUNNER_TEMP/supabase-ci" migration list --remote="$TARGET_DATABASE_URL" --output-format json
+      - name: Backup production public schema and data
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/db-backup"
+          supabase --workdir "$RUNNER_TEMP/supabase-ci" db dump --remote="$TARGET_DATABASE_URL" --schema public -f "$RUNNER_TEMP/db-backup/schema.sql"
+          supabase --workdir "$RUNNER_TEMP/supabase-ci" db dump --remote="$TARGET_DATABASE_URL" --schema public --data-only --use-copy -f "$RUNNER_TEMP/db-backup/data.sql"
+          test -s "$RUNNER_TEMP/db-backup/schema.sql"
+          test -s "$RUNNER_TEMP/db-backup/data.sql"
+          ls -lh "$RUNNER_TEMP/db-backup"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pre-migration-backup-${{ github.sha }}
+          path: ${{ runner.temp }}/db-backup
+          retention-days: 14
+          if-no-files-found: error
+      - name: Dry-run migrations on production
+        run: supabase --workdir "$RUNNER_TEMP/supabase-ci" db push --remote="$TARGET_DATABASE_URL" --dry-run --yes
+      - name: Apply migrations to production
+        run: supabase --workdir "$RUNNER_TEMP/supabase-ci" db push --remote="$TARGET_DATABASE_URL" --yes
+      - name: Verify production schema, migration history and RLS
+        run: node infrastructure/ci/verify-supabase-schema.mjs
+      - name: Write summary
+        run: |
+          {
+            echo "### Production database sync"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Pre-migration backup uploaded as artifact \`pre-migration-backup-${{ github.sha }}\` (14 days)."
+            echo "- Supabase CLI applied pending migrations and schema verification passed."
+          } >> "$GITHUB_STEP_SUMMARY"

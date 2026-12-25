@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, CheckCircle, Microphone, PaperPlaneTilt, Timer } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel, SectionTitle, Textarea } from "@/components/ui";
-import { INTERVIEW_TRACKS, SCENARIOS, type TrackId } from "@/lib/company";
-import { quizBank } from "@/lib/rpg";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel, SectionTitle, Textarea } from "@/frontend/components/ui";
+import { INTERVIEW_TRACKS, SCENARIOS, type TrackId } from "@/backend/company/index";
+import { quizBank } from "@/backend/rpg/index";
 
 export default function InterviewPage() {
   const { progress, ready } = useProgress();

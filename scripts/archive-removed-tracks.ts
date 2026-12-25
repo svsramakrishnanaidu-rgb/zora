@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const dataDir = "lib/curriculum/v2/data";
+const dataDir = "packages/curriculum/v2/data";
 const archiveDir = path.join(dataDir, "archive");
 const tracksPath = path.join(dataDir, "tracks.json");
 const tracks = JSON.parse(fs.readFileSync(tracksPath, "utf8")) as { id: string; tasks: unknown[] }[];

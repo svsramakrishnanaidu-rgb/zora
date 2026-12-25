@@ -2,6 +2,10 @@
   "name": "zora",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
   "engines": {
     "node": ">=24.0.0 <25.0.0"
   },
@@ -15,17 +19,19 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "postinstall": "node scripts/patch-next-server.mjs",
-    "verify:quests": "bun scripts/verify-quests.ts",
+    "verify:quests": "bun tests/unit/verify-quests.ts",
     "import:curriculum": "bun scripts/import-curriculum.ts",
-    "verify:v2": "bun scripts/verify-v2.ts",
-    "verify:grading": "bun scripts/verify-grading.ts",
-    "eval:zeo": "bun scripts/eval-zeo.ts",
+    "verify:v2": "bun tests/unit/verify-v2.ts",
+    "verify:grading": "bun tests/integration/verify-grading.ts",
+    "eval:zeo": "bun tests/unit/eval-zeo.ts",
+    "test:unit": "bun tests/unit/verify-resilience.ts && bun tests/unit/verify-shared-cache.ts && bun tests/unit/check-rpg.ts",
+    "test:integration": "bun tests/integration/check-foundation.ts && bun tests/integration/verify-jobs.ts && bun tests/integration/verify-xp-idempotency.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun scripts/db-migrate.ts",
     "db:rollback": "bun scripts/db-rollback.ts",
-    "db:check": "bun scripts/check-foundation.ts",
+    "db:check": "bun tests/integration/check-foundation.ts",
     "dev:db": "bun scripts/dev-db.ts",
-    "worker": "bun scripts/worker.ts"
+    "worker": "bun services/worker/worker.ts"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.2",

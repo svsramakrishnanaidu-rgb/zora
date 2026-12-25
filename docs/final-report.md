@@ -16,14 +16,14 @@ All local checks listed below passed on their code. Phase 2 added resilience, a 
 
 - Added circuit breakers, retries with exponential backoff and jitter, timeouts, and a bounded concurrency gate with load shedding (`lib/resilience.ts`); Redis REST uses a circuit breaker and fails fast to memory.
 - Added cache stampede protection: in-flight single-flight plus distributed Redis `SET NX PX` lock with bounded wait and fallback (`lib/cache.ts`).
-- Added durable background jobs and a separate worker: migration `0008_background_jobs.sql` (local only, not applied to production), `lib/jobs/*`, `scripts/worker.ts`. Queue is off until `ZORA_QUEUE_ENABLED=1`.
+- Added durable background jobs and a separate worker: migration `0008_background_jobs.sql` (local only, not applied to production), `lib/jobs/*`, `services/worker/worker.ts`. Queue is off until `ZORA_QUEUE_ENABLED=1`.
 - Fixed XP reward claims in `lib/rpg/server.ts`: transaction + profile row lock; duplicate claims skip the profile write; boss prerequisite checked in transaction.
 - Reduced requests: World Hunters SSE presence only on `/world-hunters`; per-instance SSE cap; last-seen writes queued/throttled; public forum reads cached 10s.
 - CSP: main pages no longer allow `'unsafe-eval'`; eval is limited to the isolated `/runner-frame.html` sandbox with its own CSP. `'unsafe-inline'` remains for Next.js inline scripts/styles. Chromium check 7/7.
 - Verification: `verify-resilience.ts` 13/13, `verify-shared-cache.ts` 18/18 (mock Redis), `verify-jobs.ts` 19/19 (PGlite), `verify-xp-idempotency.ts` 13/13 (PGlite), `check-foundation.ts` 21/21, `check-rpg.ts` 23/23, `verify-csp-runner.mjs` 7/7, typecheck 0, build 0.
 - Synthetic DB volume benchmark (20k users, 200k XP events, 77,632 KB): global leaderboard 0.915 ms with index vs 14.348 ms without (15.68x), weekly 14.363 ms vs 68.054 ms (4.74x); 1,000 cached leaderboard reads caused 1 DB query (99.9% reduction). Evidence: `docs/database-volume-benchmark.json`.
 - Local load with stage gates (p95 < 200 ms, error rate < 0.1%): passed 10 and 100 concurrency on `/learn` (p95 7.3 / 38.2 ms) and cached leaderboard (5.2 / 36.2 ms); failed at 500 on `/learn` (p95 595.6 ms, 0 errors). High-concurrency cached leaderboard at 500/1,000: 0 errors, p95 653.5 / 668.7 ms. Earlier `ECONNREFUSED` errors were client loopback bursts; ramp/retry removed them (0 retries in this pass). Local single process only, not production capacity.
-- Distributed load tooling added (`scripts/load-generator-worker.mjs`, `scripts/load-test-distributed.mjs`); multi-host staging unavailable and not run.
+- Distributed load tooling added (`tests/performance/load-generator-worker.mjs`, `tests/performance/load-test-distributed.mjs`); multi-host staging unavailable and not run.
 
 ## 0. Database, shared cache and rate-limit pass (2026-12-25)
 
@@ -48,8 +48,8 @@ All local checks listed below passed on their code. Phase 2 added resilience, a 
 
 - TypeScript `tsc --noEmit`: passed (exit 0).
 - Production build `next build --webpack` (Node 24 wrapper): passed (exit 0).
-- `scripts/verify-shared-cache.ts`: **11/11 checks**, exit 0. Checks shared count, over-limit block, hashed keys, bearer auth, one loader run, Redis hit stats, Redis outage fallback for both limiter and cache, and error counters.
-- `scripts/check-foundation.ts`: **18/18 checks**, exit 0, including the six new indexes.
+- `tests/unit/verify-shared-cache.ts`: **11/11 checks**, exit 0. Checks shared count, over-limit block, hashed keys, bearer auth, one loader run, Redis hit stats, Redis outage fallback for both limiter and cache, and error counters.
+- `tests/integration/check-foundation.ts`: **18/18 checks**, exit 0, including the six new indexes.
 - These two scripts used a local mock Redis REST server, not a hosted Redis service.
 
 ### Local load results (single process, PGlite copy, same Windows host)

@@ -49,8 +49,8 @@ PARTIAL — implementation and static verification complete; runtime verificatio
 - docs/phase6-final-report.md
 
 ## Files modified
-- scripts/verify-all-tasks.ts (native tasks counted as gradable)
-- scripts/audit-grading.ts (removed compiler-pattern block)
+- tests/integration/verify-all-tasks.ts (native tasks counted as gradable)
+- tests/integration/audit-grading.ts (removed compiler-pattern block)
 
 ## Verification performed
 - Typecheck: PASS

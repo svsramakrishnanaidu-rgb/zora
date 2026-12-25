@@ -2,7 +2,7 @@
 // reference validation, grading coverage and QA execution evidence.
 import fs from "node:fs";
 
-const tracks = JSON.parse(fs.readFileSync("lib/curriculum/v2/data/tracks.json", "utf8"));
+const tracks = JSON.parse(fs.readFileSync("packages/curriculum/v2/data/tracks.json", "utf8"));
 const grading = JSON.parse(fs.readFileSync("docs/grading-coverage.json", "utf8"));
 const validation = JSON.parse(fs.readFileSync("docs/reference-validation.json", "utf8"));
 const execution = JSON.parse(fs.readFileSync("docs/reference-execution.json", "utf8"));

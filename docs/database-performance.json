@@ -7,7 +7,7 @@
     "globalLeaderboardMedianMs": { "withIndex": 0.915, "withoutIndex": 14.348, "speedup": 15.68 },
     "weeklyLeaderboardMedianMs": { "withIndex": 14.363, "withoutIndex": 68.054, "speedup": 4.74 },
     "cacheWorkloadReduction": "1,000 public leaderboard reads caused 1 DB query (99.9% reduction, memory cache)",
-    "xpWrites": "Duplicate reward claims skip the profile write under a per-user row lock; verified 13/13 in scripts/verify-xp-idempotency.ts"
+    "xpWrites": "Duplicate reward claims skip the profile write under a per-user row lock; verified 13/13 in tests/integration/verify-xp-idempotency.ts"
   },
   "optimization": {
     "changes": [

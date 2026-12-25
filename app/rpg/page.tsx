@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, CheckCircle, Lock, ShieldStar, Sparkle, Trophy } from "@phosphor-icons/react";
-import { AppShell } from "@/components/AppShell";
-import { useProgress } from "@/components/ProgressProvider";
-import { Badge, Button, Panel } from "@/components/ui";
-import { HunterRankBadge } from "@/components/hunter/HunterRankBadge";
-import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
-import { ProfileBanner } from "@/components/profile/ProfileBanner";
-import { openProfileCustomizer } from "@/components/profile/openCustomizer";
-import { LanguageIcon } from "@/components/LanguageIcon";
+import { AppShell } from "@/frontend/components/AppShell";
+import { useProgress } from "@/frontend/components/ProgressProvider";
+import { Badge, Button, Panel } from "@/frontend/components/ui";
+import { HunterRankBadge } from "@/frontend/components/hunter/HunterRankBadge";
+import { ProfileAvatar } from "@/frontend/components/profile/ProfileAvatar";
+import { ProfileBanner } from "@/frontend/components/profile/ProfileBanner";
+import { openProfileCustomizer } from "@/frontend/components/profile/openCustomizer";
+import { LanguageIcon } from "@/frontend/components/LanguageIcon";
 import {
   ALL_TRACKS,
   LEVEL_SIZE,
@@ -24,9 +24,9 @@ import {
   trackWins,
   xpAvailable,
   xpEarned,
-} from "@/lib/curriculum/v2/engine";
-import { RANKS, nextRankForLevel, rankDefinitionForLevel } from "@/lib/curriculum/v2/ranks";
-import { ZORA_ASSETS } from "@/lib/assets";
+} from "@/packages/curriculum/v2/engine";
+import { RANKS, nextRankForLevel, rankDefinitionForLevel } from "@/packages/curriculum/v2/ranks";
+import { ZORA_ASSETS } from "@/packages/shared/assets";
 
 export default function CharacterPage() {
   const { progress, ready } = useProgress();

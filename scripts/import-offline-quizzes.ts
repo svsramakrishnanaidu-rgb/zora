@@ -2,8 +2,8 @@
 // serverOnly keys) into the generated supplement files. Server keys stay in
 // supplement-keys.ts. Run: bun scripts/import-offline-quizzes.ts <json-or-txt>
 import { readFileSync, writeFileSync } from "node:fs";
-import { SUPPLEMENT_LESSONS } from "../lib/curriculum/supplement-data";
-import { SUPPLEMENT_KEYS } from "../lib/curriculum/supplement-keys";
+import { SUPPLEMENT_LESSONS } from "@/packages/curriculum/supplement-data";
+import { SUPPLEMENT_KEYS } from "@/packages/curriculum/supplement-keys";
 
 type Row = {
   levelId: number;
@@ -119,7 +119,7 @@ if (problems > 0) {
 }
 
 writeFileSync(
-  "lib/curriculum/supplement-data.ts",
+  "packages/curriculum/supplement-data.ts",
   PUBLIC_HEADER +
     'export type SupplementExample = { args: unknown[]; expected: unknown };\n\n' +
     'export type SupplementLesson = {\n  level: number;\n  lessonId: string;\n  title: string;\n  module: string;\n  prereqs: number[];\n  concept: string;\n  beginnerView: string;\n  commonMistakes: string[];\n  workedExample: string;\n  challenge: {\n    type: "javascript" | "guided_practice" | "project";\n    instructions: string;\n    hint: string;\n    starterCode: string | null;\n    tests: SupplementExample[];\n  };\n  quiz: { quizId: string; question: string; options: { id: string; text: string }[] };\n  furtherReading: string[];\n  walkthrough: { heading: string; explanation: string; javascript: string; examples: SupplementExample[] } | null;\n};\n\n' +
@@ -129,7 +129,7 @@ writeFileSync(
 );
 
 writeFileSync(
-  "lib/curriculum/supplement-keys.ts",
+  "packages/curriculum/supplement-keys.ts",
   KEY_HEADER +
     'export type SupplementKey = {\n  answerId: string;\n  rationale: string;\n  practiceGuide: string;\n  referenceCode: string | null;\n  complexity: string | null;\n};\n\n' +
     `export const SUPPLEMENT_KEYS: Record<string, SupplementKey> = ${JSON.stringify(keys, null, 2)};\n`,

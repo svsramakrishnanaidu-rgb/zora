@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { aiConversations, aiMessages } from "@/lib/db/schema";
-import { currentSession } from "@/lib/auth/session";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { getDb } from "@/backend/db/index";
+import { aiConversations, aiMessages } from "@/database/schema";
+import { currentSession } from "@/backend/auth/session";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

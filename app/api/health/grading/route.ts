@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { chromiumRuntimeKind, closeGradingBrowser, getGradingBrowser } from "@/lib/curriculum/v2/rebuilt/browser";
+import { chromiumRuntimeKind, closeGradingBrowser, getGradingBrowser } from "@/services/execution/rebuilt/browser";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -8,8 +8,8 @@
  *   qa/authoring/rebuilt/sql/*.ts
  *
  * Outputs:
- *   lib/curriculum/v2/data/tracks.json (public task data for the 4 tracks)
- *   lib/curriculum/v2/rebuilt/specs.json (server-only grader specs + hidden cases)
+ *   packages/curriculum/v2/data/tracks.json (public task data for the 4 tracks)
+ *   services/execution/rebuilt/specs.json (server-only grader specs + hidden cases)
  *   qa/references/rebuilt-curriculum.json (private reference solutions)
  *   docs/rebuilt-curriculum-build.json (counts only, no solutions)
  *
@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
-import { UNITS } from "../qa/authoring/rebuilt/units";
+import { UNITS } from "@/qa/authoring/rebuilt/units";
 import type {
   Assertion,
   CssTaskAuth,
@@ -28,7 +28,7 @@ import type {
   SqlTaskAuth,
   SqlUnitAuth,
   TsTaskAuth,
-} from "../qa/authoring/rebuilt/types";
+} from "@/qa/authoring/rebuilt/types";
 
 const root = process.cwd();
 const rebuiltDir = path.join(root, "qa", "authoring", "rebuilt");

@@ -1,8 +1,8 @@
-import { json, readJson, route } from "@/lib/http";
-import { currentSession } from "@/lib/auth/session";
-import { rateLimit } from "@/lib/rate-limit";
-import { adminOverview, changeRole, databaseHealth, listFlags, listUsers, moderationQueue, resolveReport, setFlag } from "@/lib/admin/server";
-import { ROLES, adminCacheHeaders } from "@/lib/admin";
+import { json, readJson, route } from "@/backend/platform/http";
+import { currentSession } from "@/backend/auth/session";
+import { rateLimit } from "@/backend/platform/rate-limit";
+import { adminOverview, changeRole, databaseHealth, listFlags, listUsers, moderationQueue, resolveReport, setFlag } from "@/backend/admin/server";
+import { ROLES, adminCacheHeaders } from "@/backend/admin/index";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
