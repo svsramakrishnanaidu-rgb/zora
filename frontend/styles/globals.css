@@ -7,28 +7,28 @@
   --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "Cascadia Code", monospace;
   --font-label: "Inter", "IBM Plex Mono", ui-monospace, monospace;
 
-  /* ZORA Hunter design tokens */
-  --color-void: #0d101e;
-  --color-abyss: #101321;
-  --color-panel: #191d30;
-  --color-panel-2: #22263c;
-  --color-line: #454961;
-  --color-line-soft: #2b2f47;
-  --color-electric: #bb86fc;
-  --color-cyan: #45e8f2;
-  --color-violet: #bb86fc;
-  --color-gold: #ff914d;
-  --color-mint: #50e5a8;
-  --color-crimson: #ff647c;
-  --color-ink: #f7f7ff;
-  --color-muted: #b9bdd4;
-  --color-dim: #8b90aa;
-  --color-primary-light: #d9b8ff;
-  --color-active-nav: #463462;
-  --color-orange: #ff914d;
-  --color-success: #50e5a8;
-  --color-error: #ff647c;
-  --color-card-hover: #22263c;
+  /* ZORA Neon design tokens: burgundy, crimson, sky, purple, violet, white. */
+  --color-void: #100810;
+  --color-abyss: #150a18;
+  --color-panel: #211225;
+  --color-panel-2: #2e1837;
+  --color-line: #6b3b86;
+  --color-line-soft: #3c2149;
+  --color-electric: #c026ff;
+  --color-cyan: #38bdf8;
+  --color-violet: #9333ea;
+  --color-gold: #ffd176;
+  --color-mint: #53e6a0;
+  --color-crimson: #ff1744;
+  --color-ink: #ffffff;
+  --color-muted: #d5c7e4;
+  --color-dim: #ab97c0;
+  --color-primary-light: #e6c8ff;
+  --color-active-nav: #7a0c2b;
+  --color-orange: #ffb14e;
+  --color-success: #53e6a0;
+  --color-error: #ff4d6d;
+  --color-card-hover: #35203f;
 }
 
 @font-face {
@@ -392,43 +392,49 @@ html[data-contrast="high"] {
 
 /* ---------- Theme variants ---------- */
 html[data-theme="amoled"] {
-  --color-void: #000000;
-  --color-abyss: #050506;
-  --color-panel: #0a0b0d;
-  --color-panel-2: #101216;
-  --color-line: #23262d;
-  --color-line-soft: #191c21;
+  --color-void: #050206;
+  --color-abyss: #08030a;
+  --color-panel: #120813;
+  --color-panel-2: #1c0e20;
+  --color-line: #6b3b86;
+  --color-line-soft: #2a1430;
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  --color-void: #f6f8fc;
-  --color-abyss: #eef2f9;
+  --color-void: #fff8fc;
+  --color-abyss: #f8efff;
   --color-panel: #ffffff;
-  --color-panel-2: #f3f6fb;
-  --color-line: #c7d2e3;
-  --color-line-soft: #dde5f0;
-  --color-electric: #0369a1;
-  --color-cyan: #0e7490;
+  --color-panel-2: #f3e9ff;
+  --color-line: #9b719e;
+  --color-line-soft: #e2d0ea;
+  --color-electric: #7021b8;
+  --color-cyan: #075985;
   --color-violet: #6d28d9;
-  --color-gold: #a16207;
-  --color-mint: #15803d;
-  --color-crimson: #b91c1c;
-  --color-ink: #0b1220;
-  --color-muted: #3f4a5c;
-  --color-dim: #55607a;
+  --color-gold: #854d0e;
+  --color-mint: #166534;
+  --color-crimson: #b4073a;
+  --color-ink: #211225;
+  --color-muted: #59405f;
+  --color-dim: #6d5573;
+  --color-primary-light: #7021b8;
+  --color-active-nav: #fbe3ec;
+  --color-orange: #a15c00;
+  --color-success: #166534;
+  --color-error: #9f1239;
+  --color-card-hover: #f6e9ff;
 }
 
 html[data-theme="contrast"] {
-  --color-void: #05070d;
-  --color-abyss: #0a0f1a;
-  --color-panel: #101828;
-  --color-panel-2: #182338;
-  --color-line: #4d628f;
-  --color-line-soft: #3d4f75;
+  --color-void: #0b040d;
+  --color-abyss: #120714;
+  --color-panel: #1b0e20;
+  --color-panel-2: #261430;
+  --color-line: #a56bbd;
+  --color-line-soft: #6b3b86;
   --color-ink: #ffffff;
-  --color-muted: #e4ebf7;
-  --color-dim: #cfd9ea;
+  --color-muted: #f1e8f8;
+  --color-dim: #dccce8;
 }
 
 /* Light theme: soften the fixed dark accent blocks and their text. */

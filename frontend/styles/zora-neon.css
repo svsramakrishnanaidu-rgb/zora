@@ -1,0 +1,954 @@
+/* ==========================================================================
+   ZORA Neon redesign layer (visual only).
+   Imported after globals.css. It changes colour, depth and decoration.
+   It does not change layout logic, sizes of controls or behaviour.
+   ========================================================================== */
+
+:root {
+  --zora-burgundy: #800020;
+  --zora-crimson: #ff1744;
+  --zora-sky: #38bdf8;
+  --zora-purple: #9333ea;
+  --zora-violet: #c026ff;
+  --zora-bg: #100810;
+  --zora-surface: #211225;
+  --zora-surface-raised: #301838;
+  --zora-border: #74428c;
+  --zora-grad-primary: linear-gradient(120deg, #800020 0%, #c20838 55%, #ff1744 100%);
+  --zora-grad-primary-hover: linear-gradient(120deg, #9c0628 0%, #e0103f 55%, #ff4060 100%);
+  --zora-grad-purple: linear-gradient(120deg, #4c147c 0%, #7021b8 55%, #9333ea 100%);
+  --zora-grad-sky: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 55%, #8deeff 100%);
+  --zora-grad-surface: linear-gradient(155deg, #2c1637 0%, #211225 48%, #190d20 100%);
+  --zora-shadow: 0 10px 30px -18px rgb(5 0 10 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* ---------- App atmosphere ---------- */
+body {
+  background-color: var(--color-void);
+  background-image:
+    radial-gradient(1100px 520px at 88% -10%, rgb(147 51 234 / 0.18), transparent 62%),
+    radial-gradient(900px 520px at -12% 8%, rgb(128 0 32 / 0.3), transparent 64%),
+    linear-gradient(180deg, #150918 0%, var(--color-void) 460px);
+}
+
+::selection {
+  background: rgb(255 23 68 / 0.35);
+  color: #fff;
+}
+
+.zora-app {
+  background-color: var(--color-void);
+  background-image:
+    radial-gradient(720px 360px at 100% 0%, rgb(147 51 234 / 0.12), transparent 70%),
+    radial-gradient(640px 360px at 0% 100%, rgb(128 0 32 / 0.18), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Route atmosphere: a soft decorative artwork in the top-right corner. */
+.zora-route-art {
+  position: fixed;
+  top: 74px;
+  right: 0;
+  z-index: 0;
+  width: min(54vw, 680px);
+  height: min(40vh, 340px);
+  pointer-events: none;
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0.2;
+  -webkit-mask-image: radial-gradient(ellipse at 100% 0%, #000 0%, rgb(0 0 0 / 0.6) 45%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 100% 0%, #000 0%, rgb(0 0 0 / 0.6) 45%, transparent 78%);
+}
+
+[data-route="learn"] .zora-route-art { background-image: url("/assets/zora/characters/crimson-hunter.webp"); }
+[data-route="practice"] .zora-route-art { background-image: url("/assets/zora/backgrounds/snowy-peaks.webp"); }
+[data-route="roadmap"] .zora-route-art { background-image: url("/assets/zora/backgrounds/floating-citadel.webp"); }
+[data-route="rpg"] .zora-route-art { background-image: url("/assets/zora/characters/crimson-hunter.webp"); opacity: 0.12; }
+[data-route="quests"] .zora-route-art { background-image: url("/assets/zora/backgrounds/crimson-moon-hunter.webp"); }
+[data-route="arena"] .zora-route-art { background-image: url("/assets/zora/backgrounds/crimson-moon-hunter.webp"); }
+[data-route="world-hunters"] .zora-route-art { background-image: url("/assets/zora/backgrounds/moonlit-citadel.webp"); }
+[data-route="final-dungeon"] .zora-route-art { background-image: url("/assets/zora/backgrounds/violet-portal.webp"); }
+[data-route="planner"] .zora-route-art { background-image: url("/assets/zora/backgrounds/cherry-shrine.webp"); }
+[data-route="twin"] .zora-route-art { background-image: url("/assets/zora/characters/silver-haired-mage.webp"); }
+[data-route="mistake-dungeon"] .zora-route-art { background-image: url("/assets/zora/backgrounds/violet-portal.webp"); }
+[data-route="project-generator"] .zora-route-art { background-image: url("/assets/zora/backgrounds/floating-citadel.webp"); }
+[data-route="story"] .zora-route-art { background-image: url("/assets/zora/backgrounds/crimson-moon-hunter.webp"); }
+[data-route="boss"] .zora-route-art { background-image: url("/assets/zora/backgrounds/violet-portal.webp"); }
+[data-route="mentor"] .zora-route-art { background-image: url("/assets/zora/characters/professor-zora.webp"); opacity: 0.14; }
+[data-route="curriculum"] .zora-route-art { background-image: url("/assets/zora/backgrounds/snowy-peaks.webp"); }
+[data-route="skill-tree"] .zora-route-art {
+  background-image: url("/assets/zora/effects/violet-aura.svg"), url("/assets/zora/backgrounds/floating-citadel.webp");
+  background-size: 92% auto, cover;
+  background-position: top right, center top;
+  background-repeat: no-repeat, no-repeat;
+  opacity: 0.5;
+}
+[data-route="analytics"] .zora-route-art { background-image: url("/assets/zora/effects/sky-aura.svg"); background-size: 100% auto; opacity: 0.7; }
+
+html[data-perf="ultra"] .zora-route-art,
+html[data-perf-low-data="on"] .zora-route-art,
+html[data-perf-particles="off"] .zora-route-art {
+  display: none;
+}
+
+/* ---------- Sidebar ---------- */
+.zora-sidebar {
+  isolation: isolate;
+  border-right: 1px solid #5c1d38;
+  background:
+    linear-gradient(178deg, #3a0712 0%, #240a17 36%, #150a1c 68%, #25102f 100%);
+  color: #fff;
+  overflow: hidden;
+}
+
+.zora-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 62%;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/assets/zora/backgrounds/crimson-moon-hunter.webp") center bottom / cover no-repeat;
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 100%);
+}
+
+.zora-sidebar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #800020, #ff1744 45%, #9333ea 80%, #38bdf8);
+  opacity: 0.85;
+}
+
+.zora-sidebar-divider {
+  border-color: rgb(255 255 255 / 0.1) !important;
+}
+
+.zora-sidebar-label {
+  color: rgb(230 200 245 / 0.62) !important;
+}
+
+.zora-nav-item {
+  color: #e9dcf4;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.zora-nav-item:hover {
+  background: rgb(147 51 234 / 0.2);
+  border-color: rgb(192 38 255 / 0.3);
+  color: #fff;
+}
+
+.zora-nav-item[aria-current="page"] {
+  color: #fff;
+  background-color: #b4073a;
+  background-image: var(--zora-grad-primary);
+  border-color: #ff8aa3;
+  box-shadow: 0 0 14px rgb(255 23 68 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+.zora-nav-item[aria-current="page"] .zora-icon,
+.zora-nav-item[aria-current="page"] .zora-nav-phosphor {
+  color: #fff;
+}
+
+.zora-nav-item:hover .zora-nav-phosphor,
+.group:hover .zora-nav-phosphor {
+  color: #fff;
+}
+
+.zora-sidebar-card {
+  border-color: rgb(192 38 255 / 0.28) !important;
+  background: rgb(128 0 32 / 0.22) !important;
+}
+
+.zora-sidebar-card:hover {
+  border-color: #ff6b8b !important;
+  background: rgb(128 0 32 / 0.38) !important;
+}
+
+/* Kit SVG icons, tinted with currentColor through a CSS mask. */
+.zora-icon {
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-image: var(--zora-icon);
+  mask-image: var(--zora-icon);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+[data-zora-icon="achievements"] { --zora-icon: url("/assets/zora/icons/achievements.svg"); }
+[data-zora-icon="analytics"] { --zora-icon: url("/assets/zora/icons/analytics.svg"); }
+[data-zora-icon="arena"] { --zora-icon: url("/assets/zora/icons/arena.svg"); }
+[data-zora-icon="bookmarks"] { --zora-icon: url("/assets/zora/icons/bookmarks.svg"); }
+[data-zora-icon="boss-battles"] { --zora-icon: url("/assets/zora/icons/boss-battles.svg"); }
+[data-zora-icon="character"] { --zora-icon: url("/assets/zora/icons/character.svg"); }
+[data-zora-icon="check"] { --zora-icon: url("/assets/zora/icons/check.svg"); }
+[data-zora-icon="curriculum"] { --zora-icon: url("/assets/zora/icons/curriculum.svg"); }
+[data-zora-icon="dashboard"] { --zora-icon: url("/assets/zora/icons/dashboard.svg"); }
+[data-zora-icon="final-dungeon"] { --zora-icon: url("/assets/zora/icons/final-dungeon.svg"); }
+[data-zora-icon="lab"] { --zora-icon: url("/assets/zora/icons/lab.svg"); }
+[data-zora-icon="learn"] { --zora-icon: url("/assets/zora/icons/learn.svg"); }
+[data-zora-icon="learning-twin"] { --zora-icon: url("/assets/zora/icons/learning-twin.svg"); }
+[data-zora-icon="lock"] { --zora-icon: url("/assets/zora/icons/lock.svg"); }
+[data-zora-icon="mistake-dungeon"] { --zora-icon: url("/assets/zora/icons/mistake-dungeon.svg"); }
+[data-zora-icon="notification"] { --zora-icon: url("/assets/zora/icons/notification.svg"); }
+[data-zora-icon="planner"] { --zora-icon: url("/assets/zora/icons/planner.svg"); }
+[data-zora-icon="playground"] { --zora-icon: url("/assets/zora/icons/playground.svg"); }
+[data-zora-icon="practice"] { --zora-icon: url("/assets/zora/icons/practice.svg"); }
+[data-zora-icon="professor-zora"] { --zora-icon: url("/assets/zora/icons/professor-zora.svg"); }
+[data-zora-icon="profile"] { --zora-icon: url("/assets/zora/icons/profile.svg"); }
+[data-zora-icon="project-generator"] { --zora-icon: url("/assets/zora/icons/project-generator.svg"); }
+[data-zora-icon="quests"] { --zora-icon: url("/assets/zora/icons/quests.svg"); }
+[data-zora-icon="roadmap"] { --zora-icon: url("/assets/zora/icons/roadmap.svg"); }
+[data-zora-icon="search"] { --zora-icon: url("/assets/zora/icons/search.svg"); }
+[data-zora-icon="settings"] { --zora-icon: url("/assets/zora/icons/settings.svg"); }
+[data-zora-icon="skill-tree"] { --zora-icon: url("/assets/zora/icons/skill-tree.svg"); }
+[data-zora-icon="story"] { --zora-icon: url("/assets/zora/icons/story.svg"); }
+[data-zora-icon="world-hunters"] { --zora-icon: url("/assets/zora/icons/world-hunters.svg"); }
+[data-zora-icon="xp"] { --zora-icon: url("/assets/zora/icons/xp.svg"); }
+
+/* ---------- Top bar ---------- */
+.zora-topbar {
+  border-bottom: 1px solid #5c1d38;
+  background: linear-gradient(180deg, rgb(30 11 35 / 0.96), rgb(16 8 16 / 0.92));
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgb(255 23 68 / 0.22), 0 12px 30px -24px #000;
+}
+
+.zora-page-title {
+  color: #fff;
+  text-shadow: 0 0 24px rgb(192 38 255 / 0.35);
+}
+
+.zora-search {
+  background: rgb(27 14 34 / 0.9);
+  border: 1px solid #6b3b86;
+}
+
+.zora-search:hover {
+  border-color: #ff6b8b;
+}
+
+.zora-icon-btn {
+  background: #261231;
+  border: 1px solid #6b3b86;
+  color: #d5c7e4;
+}
+
+.zora-icon-btn:hover {
+  background: #3a1430;
+  border-color: #ff6b8b;
+  color: #fff;
+}
+
+.zora-menu {
+  background: linear-gradient(170deg, #2c1637, #1b0e22);
+  border: 1px solid #7c4a99;
+  box-shadow: 0 24px 60px -24px #000, 0 0 0 1px rgb(192 38 255 / 0.14);
+}
+
+.zora-menu-divider {
+  border-color: #4a2659 !important;
+}
+
+.zora-bell-dot {
+  background: var(--zora-grad-primary) !important;
+  color: #fff !important;
+}
+
+/* ---------- Buttons ---------- */
+.z-btn {
+  border-radius: 12px;
+  font-weight: 700;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.z-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.z-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.z-btn-primary {
+  color: #fff;
+  background-color: #b4073a;
+  background-image: var(--zora-grad-primary);
+  border: 1px solid #ff8aa3;
+  box-shadow: 0 8px 20px -10px rgb(255 23 68 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+.z-btn-primary:hover:not(:disabled) {
+  background-color: #d90c44;
+  background-image: var(--zora-grad-primary-hover);
+  border-color: #ffb3c1;
+  box-shadow: 0 10px 24px -10px rgb(255 23 68 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+.z-btn-secondary {
+  color: #fff;
+  background-color: #7021b8;
+  background-image: var(--zora-grad-purple);
+  border: 1px solid #b06cf0;
+  box-shadow: 0 8px 20px -12px rgb(147 51 234 / 0.65);
+}
+
+.z-btn-secondary:hover:not(:disabled) {
+  background-color: #9333ea;
+  background-image: linear-gradient(120deg, #5c1a96, #8330d8 55%, #a855f7);
+  border-color: #d8b4fe;
+}
+
+.z-btn-ghost {
+  color: var(--color-muted);
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.z-btn-ghost:hover:not(:disabled) {
+  color: #fff;
+  background: rgb(147 51 234 / 0.18);
+  border-color: rgb(192 38 255 / 0.3);
+}
+
+.z-btn-danger {
+  color: #fff;
+  background-color: #d90c3f;
+  background-image: linear-gradient(120deg, #9f1239, #ff1744);
+  border: 1px solid #ff8aa3;
+}
+
+.z-btn-danger:hover:not(:disabled) {
+  background-image: linear-gradient(120deg, #b4143f, #ff3b5c);
+  border-color: #ffc2cf;
+}
+
+.z-btn-gold {
+  color: #2a1404;
+  background-color: #ffb14e;
+  background-image: linear-gradient(120deg, #ff914d, #ffd176);
+  border: 1px solid #ffe0a3;
+}
+
+.z-btn-gold:hover:not(:disabled) {
+  background-image: linear-gradient(120deg, #ffa65c, #ffe09a);
+}
+
+/* ---------- Cards, panels, surfaces ---------- */
+.hunter-card,
+.z-panel {
+  background: var(--zora-grad-surface);
+  border: 1px solid #5c3275;
+  border-radius: 16px;
+  box-shadow: var(--zora-shadow);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.hunter-card:hover {
+  border-color: #a344c9;
+  box-shadow: 0 12px 34px -16px rgb(147 51 234 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+.z-panel {
+  border-color: #6b3b86;
+}
+
+.surface {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+}
+
+.surface-soft {
+  background: var(--color-abyss);
+  border: 1px solid var(--color-line-soft);
+}
+
+.panel-glow {
+  box-shadow: 0 0 0 1px rgb(192 38 255 / 0.28), 0 0 36px -14px rgb(147 51 234 / 0.65);
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #ffffff 0%, #ffb3c1 45%, #c026ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.grid-rune {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgb(128 0 32 / 0.28), transparent 55%),
+    radial-gradient(circle at 85% 60%, rgb(147 51 234 / 0.16), transparent 45%);
+}
+
+.hunter-scroll::-webkit-scrollbar-thumb {
+  background: #6b3b86;
+}
+
+.scrollbar-slim {
+  scrollbar-color: #6b3b86 transparent;
+}
+
+.scrollbar-slim::-webkit-scrollbar-thumb {
+  background: #6b3b86;
+}
+
+/* ---------- Badges ---------- */
+.z-badge {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.z-badge-neutral {
+  border-color: #6b3b86;
+  background: #2c1735;
+  color: #d5c7e4;
+}
+
+.z-badge-electric {
+  border-color: rgb(56 189 248 / 0.5);
+  background: rgb(56 189 248 / 0.12);
+  color: #7dd3fc;
+}
+
+.z-badge-gold {
+  border-color: rgb(255 209 118 / 0.45);
+  background: rgb(255 177 78 / 0.14);
+  color: #ffd176;
+}
+
+.z-badge-mint {
+  border-color: rgb(83 230 160 / 0.45);
+  background: rgb(83 230 160 / 0.12);
+  color: #7ef0b8;
+}
+
+.z-badge-violet {
+  border-color: rgb(192 38 255 / 0.55);
+  background: rgb(147 51 234 / 0.22);
+  color: #e6c8ff;
+}
+
+.z-badge-crimson {
+  border-color: rgb(255 23 68 / 0.55);
+  background: rgb(255 23 68 / 0.14);
+  color: #ff9db0;
+}
+
+/* ---------- Progress meters ---------- */
+.z-meter {
+  background: #140a1b;
+  border: 1px solid #5c3275;
+}
+
+.z-meter-fill {
+  background-image: var(--zora-grad-sky);
+  box-shadow: 0 0 12px rgb(56 189 248 / 0.45);
+}
+
+.z-meter-fill--gold {
+  background-image: linear-gradient(90deg, #f59e0b, #ffd176);
+  box-shadow: 0 0 12px rgb(255 209 118 / 0.35);
+}
+
+.z-meter-fill--mint {
+  background-image: linear-gradient(90deg, #22c55e, #53e6a0);
+  box-shadow: 0 0 12px rgb(83 230 160 / 0.35);
+}
+
+.z-meter-fill--violet {
+  background-image: linear-gradient(90deg, #9333ea, #c026ff 55%, #38bdf8);
+  box-shadow: 0 0 12px rgb(192 38 255 / 0.4);
+}
+
+/* ---------- Modal, form controls, toggle ---------- */
+.z-modal {
+  background: linear-gradient(160deg, #2c1637 0%, #1a0d22 100%);
+  border: 1px solid #7c4a99;
+  box-shadow: 0 32px 90px -32px #000, 0 0 46px -20px rgb(147 51 234 / 0.65);
+}
+
+.z-input {
+  background: #150b1c;
+  border: 1px solid #6b3b86;
+  color: #fff;
+}
+
+.z-input::placeholder {
+  color: #9f8ab3;
+}
+
+.z-input:focus {
+  border-color: #c026ff;
+  box-shadow: 0 0 0 3px rgb(192 38 255 / 0.22);
+  outline: none;
+}
+
+.z-modal-close {
+  border-color: #6b3b86;
+  color: #d5c7e4;
+}
+
+.z-modal-close:hover {
+  border-color: #ff6b8b;
+  color: #fff;
+}
+
+input[type="range"] {
+  accent-color: #c026ff;
+}
+
+/* ---------- Auth shell and error screens ---------- */
+.zora-auth {
+  background-color: #100810;
+  background-image:
+    linear-gradient(180deg, rgb(16 8 16 / 0.55) 0%, rgb(16 8 16 / 0.92) 62%, rgb(16 8 16 / 0.98) 100%),
+    url("/assets/zora/backgrounds/dashboard-hero.webp");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.zora-auth-card {
+  background: linear-gradient(160deg, rgb(48 24 56 / 0.94), rgb(24 12 30 / 0.96));
+  border: 1px solid #7c4a99;
+  box-shadow: 0 28px 70px -30px #000, 0 0 46px -22px rgb(147 51 234 / 0.6);
+}
+
+/* ---------- Dashboard hero ---------- */
+.zora-hero {
+  border-color: #c026ff;
+  box-shadow: 0 18px 50px -24px rgb(128 0 32 / 0.8), 0 0 0 1px rgb(192 38 255 / 0.25);
+  background-color: #150a1c;
+}
+
+.zora-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(16 8 16 / 0.94) 0%, rgb(16 8 16 / 0.72) 42%, rgb(16 8 16 / 0.12) 76%, rgb(16 8 16 / 0) 100%),
+    linear-gradient(0deg, rgb(16 8 16 / 0.82) 0%, transparent 46%),
+    radial-gradient(600px 220px at 0% 100%, rgb(128 0 32 / 0.45), transparent 70%);
+}
+
+.zora-hero-progress {
+  background: rgb(16 8 16 / 0.82);
+  border: 1px solid rgb(192 38 255 / 0.45);
+}
+
+.zora-hero-progress-fill {
+  background-image: var(--zora-grad-sky);
+  box-shadow: 0 0 16px rgb(56 189 248 / 0.65);
+}
+
+.zora-hero-milestone {
+  position: absolute;
+  top: 50%;
+  right: clamp(4.5rem, 13vw, 11rem);
+  z-index: 0;
+  width: clamp(96px, 11vw, 150px);
+  height: clamp(96px, 11vw, 150px);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  transform: translateY(-52%);
+  opacity: 0.42;
+  pointer-events: none;
+  filter: drop-shadow(0 0 18px rgb(147 51 234 / 0.65));
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+.zora-rank-frame {
+  position: absolute;
+  inset: -16%;
+  z-index: 0;
+  width: 132%;
+  height: 132%;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.zora-rank-badge-img {
+  position: relative;
+  z-index: 1;
+}
+
+.zora-hero-edit {
+  background: rgb(16 8 16 / 0.72);
+  border: 1px solid rgb(192 38 255 / 0.55);
+  color: #fff;
+}
+
+.zora-hero-edit:hover {
+  background: rgb(128 0 32 / 0.65);
+  border-color: #ff6b8b;
+}
+
+/* Dashboard stat icon tiles keep their inline accent colour. */
+.zora-stat-tile {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 18px -6px rgb(147 51 234 / 0.45);
+}
+
+[data-zora-bar="neon"] {
+  background-image: linear-gradient(to top, #4c147c 0%, #9333ea 38%, #c026ff 72%, #38bdf8 100%);
+  box-shadow: 0 0 14px -4px rgb(192 38 255 / 0.55);
+}
+
+/* ---------- Code editor and code surfaces ---------- */
+.z-editor-shell {
+  background: #120a1a;
+  border: 1px solid #5c3275;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+.cm-editor {
+  background-color: #120a1a;
+}
+
+/* ---------- Professor Zora chat: same plum palette, same behaviour ---------- */
+.zeo-chat-panel,
+.zeo-chat-page {
+  background: linear-gradient(180deg, #22102b 0%, #150a1b 100%);
+  border-color: #7c4a99;
+  box-shadow: 0 30px 90px -40px #000, 0 0 0 1px rgb(192 38 255 / 0.16);
+}
+
+.zeo-chat-header,
+.zeo-chat-composer {
+  background: #1b0e22;
+  border-color: #5c3275;
+}
+
+.zeo-message pre {
+  background: #0e0713;
+  border: 1px solid #4a2659;
+}
+
+.zeo-launcher__ring {
+  border-color: rgb(255 23 68 / 0.45);
+  box-shadow: 0 0 22px -4px rgb(255 23 68 / 0.7), inset 0 0 18px -6px rgb(147 51 234 / 0.9);
+}
+
+.zeo-launcher__label {
+  border-color: #5c3275;
+  background: #1b0e22;
+  color: #e6c8ff;
+}
+
+.zeo-resize-grip,
+.chat-resize-grip {
+  background: #6b3b86;
+}
+
+.zeo-resize-corner {
+  background: linear-gradient(135deg, transparent 45%, #7c4a99 45%, #7c4a99 55%, transparent 55%);
+}
+
+/* ---------- Light theme: keep the light switch readable ---------- */
+html[data-theme="light"] body {
+  background-image:
+    radial-gradient(900px 420px at 90% -10%, rgb(147 51 234 / 0.1), transparent 62%),
+    radial-gradient(700px 420px at -10% 6%, rgb(255 23 68 / 0.08), transparent 64%);
+}
+
+html[data-theme="light"] .hunter-card,
+html[data-theme="light"] .z-panel {
+  background: #ffffff;
+  border-color: #c4a3d1;
+  box-shadow: 0 6px 22px rgb(128 0 32 / 0.08);
+}
+
+html[data-theme="light"] .hunter-card:hover {
+  border-color: #9333ea;
+}
+
+html[data-theme="light"] .zora-topbar {
+  background: rgb(255 248 252 / 0.94);
+  border-bottom-color: #d3b4dd;
+  box-shadow: 0 1px 0 rgb(255 23 68 / 0.12);
+}
+
+html[data-theme="light"] .zora-page-title {
+  color: #211225;
+  text-shadow: none;
+}
+
+html[data-theme="light"] .zora-search,
+html[data-theme="light"] .zora-icon-btn {
+  background: #fff;
+  border-color: #c4a3d1;
+  color: #59405f;
+}
+
+html[data-theme="light"] .zora-menu {
+  background: #fff;
+  border-color: #c4a3d1;
+}
+
+html[data-theme="light"] .z-modal,
+html[data-theme="light"] .zora-auth-card {
+  background: linear-gradient(160deg, #ffffff, #f8efff);
+  border-color: #b48cc0;
+  box-shadow: 0 20px 50px -26px rgb(128 0 32 / 0.35);
+}
+
+html[data-theme="light"] .z-input {
+  background: #fff;
+  border-color: #b48cc0;
+  color: #211225;
+}
+
+html[data-theme="light"] .zora-auth {
+  background-image:
+    linear-gradient(180deg, rgb(255 248 252 / 0.82) 0%, rgb(255 248 252 / 0.95) 60%, rgb(255 248 252 / 0.99) 100%),
+    url("/assets/zora/backgrounds/dashboard-hero.webp");
+}
+
+/* Phones use the 600px hero file to keep auth pages light. */
+@media (max-width: 640px) {
+  .zora-auth {
+    background-image:
+      linear-gradient(180deg, rgb(16 8 16 / 0.55) 0%, rgb(16 8 16 / 0.92) 62%, rgb(16 8 16 / 0.98) 100%),
+      url("/assets/zora/backgrounds/dashboard-hero-small.webp");
+  }
+
+  html[data-theme="light"] .zora-auth {
+    background-image:
+      linear-gradient(180deg, rgb(255 248 252 / 0.82) 0%, rgb(255 248 252 / 0.95) 60%, rgb(255 248 252 / 0.99) 100%),
+      url("/assets/zora/backgrounds/dashboard-hero-small.webp");
+  }
+}
+
+html[data-theme="light"] .zora-route-art {
+  opacity: 0.12;
+}
+
+html[data-theme="light"] .zora-hero::before {
+  background:
+    linear-gradient(90deg, rgb(16 8 16 / 0.9) 0%, rgb(16 8 16 / 0.62) 44%, rgb(16 8 16 / 0.08) 78%, transparent 100%),
+    linear-gradient(0deg, rgb(16 8 16 / 0.7) 0%, transparent 46%);
+}
+
+/* ==========================================================================
+   Legacy colour bridge.
+   The pages use hard-coded Tailwind colour classes from the old navy theme.
+   These rules map the old colour words to the new palette. They are scoped
+   away from the light theme, which keeps its own light overrides.
+   The selectors match exact class tokens only, so variants such as hover:
+   keep working through their own rules below.
+   ========================================================================== */
+html:not([data-theme="light"]) [class~="text-[#B9BDD4]" i] { color: #d5c7e4; }
+html:not([data-theme="light"]) [class~="text-[#8B90AA]" i] { color: #ab97c0; }
+html:not([data-theme="light"]) [class~="text-[#F7F7FF]" i],
+html:not([data-theme="light"]) [class~="text-[#F8FAFC]" i] { color: #ffffff; }
+html:not([data-theme="light"]) [class~="text-[#C8D6EC]" i] { color: #eadff5; }
+html:not([data-theme="light"]) [class~="text-[#BB86FC]" i] { color: #ff6b8b; }
+html:not([data-theme="light"]) [class~="text-[#D9B8FF]" i] { color: #e6c8ff; }
+html:not([data-theme="light"]) [class~="text-[#45E8F2]" i],
+html:not([data-theme="light"]) [class~="text-[#2BD4E8]" i],
+html:not([data-theme="light"]) [class~="text-[#22D3EE]" i] { color: #38bdf8; }
+html:not([data-theme="light"]) [class~="text-[#50E5A8]" i],
+html:not([data-theme="light"]) [class~="text-[#4EEAB1]" i] { color: #53e6a0; }
+html:not([data-theme="light"]) [class~="text-[#9FE0BD]" i],
+html:not([data-theme="light"]) [class~="text-[#B8F5CF]" i] { color: #a6f4c9; }
+html:not([data-theme="light"]) [class~="text-[#FF914D]" i] { color: #ffb14e; }
+html:not([data-theme="light"]) [class~="text-[#FFB27F]" i] { color: #ffc98a; }
+html:not([data-theme="light"]) [class~="text-[#E8C98A]" i] { color: #ffe0a3; }
+html:not([data-theme="light"]) [class~="text-[#FF647C]" i] { color: #ff5c7a; }
+html:not([data-theme="light"]) [class~="text-[#FF9A9A]" i],
+html:not([data-theme="light"]) [class~="text-[#FFB3B3]" i],
+html:not([data-theme="light"]) [class~="text-[#FFB3BF]" i],
+html:not([data-theme="light"]) [class~="text-[#E09494]" i],
+html:not([data-theme="light"]) [class~="text-[#F0A8A0]" i] { color: #ffb3c1; }
+html:not([data-theme="light"]) [class~="text-[#1B1428]" i],
+html:not([data-theme="light"]) [class~="text-[#17101F]" i] { color: #ffffff; }
+html:not([data-theme="light"]) [class~="text-[#241203]" i] { color: #2a1404; }
+html:not([data-theme="light"]) [class~="text-[#FFD24D]" i],
+html:not([data-theme="light"]) [class~="text-[#FBBF24]" i] { color: #ffd176; }
+html:not([data-theme="light"]) [class~="text-[#61708C]" i],
+html:not([data-theme="light"]) [class~="text-[#8FA3C8]" i],
+html:not([data-theme="light"]) [class~="text-[#4E5F80]" i],
+html:not([data-theme="light"]) [class~="text-[#3F5375]" i] { color: #ab97c0; }
+
+html:not([data-theme="light"]) [class~="bg-[#0D101E]" i] { background-color: #100810; }
+html:not([data-theme="light"]) [class~="bg-[#101321]" i],
+html:not([data-theme="light"]) [class~="bg-[#0A1120]" i],
+html:not([data-theme="light"]) [class~="bg-[#0F172A]" i],
+html:not([data-theme="light"]) [class~="bg-[#151827]" i],
+html:not([data-theme="light"]) [class~="bg-[#151929]" i],
+html:not([data-theme="light"]) [class~="bg-[#070A12]" i],
+html:not([data-theme="light"]) [class~="bg-[#0A0A0F]" i],
+html:not([data-theme="light"]) [class~="bg-[#0B1322]" i],
+html:not([data-theme="light"]) [class~="bg-[#141C2E]" i] { background-color: #160b1b; }
+html:not([data-theme="light"]) [class~="bg-[#191D30]" i] { background-color: #211225; }
+html:not([data-theme="light"]) [class~="bg-[#22263C]" i] { background-color: #2e1837; }
+html:not([data-theme="light"]) [class~="bg-[#2C314B]" i] { background-color: #3a1f45; }
+html:not([data-theme="light"]) [class~="bg-[#463462]" i] { background-color: #5a1740; }
+html:not([data-theme="light"]) [class~="bg-[#2A2142]" i],
+html:not([data-theme="light"]) [class~="bg-[#2C2244]" i],
+html:not([data-theme="light"]) [class~="bg-[#1B1333]" i] { background-color: #2f1738; }
+html:not([data-theme="light"]) [class~="bg-[#BB86FC]" i] {
+  background-color: #b4073a;
+  background-image: var(--zora-grad-primary);
+  color: #ffffff;
+}
+html:not([data-theme="light"]) [class~="bg-[#45E8F2]" i] { background-color: #38bdf8; color: #06121f; }
+html:not([data-theme="light"]) [class~="bg-[#50E5A8]" i] { background-color: #53e6a0; color: #082016; }
+html:not([data-theme="light"]) [class~="bg-[#FF914D]" i] { background-color: #ffb14e; color: #2a1404; }
+html:not([data-theme="light"]) [class~="bg-[#FF647C]" i] { background-color: #ff1744; color: #ffffff; }
+html:not([data-theme="light"]) [class~="bg-[#082417]" i] { background-color: #0f2a20; }
+html:not([data-theme="light"]) [class~="bg-[#2A0D12]" i],
+html:not([data-theme="light"]) [class~="bg-[#1A0A0E]" i] { background-color: #3a0a1c; }
+html:not([data-theme="light"]) [class~="bg-[#2A2208]" i],
+html:not([data-theme="light"]) [class~="bg-[#221B07]" i] { background-color: #2e2410; }
+html:not([data-theme="light"]) [class~="bg-[#072839]" i],
+html:not([data-theme="light"]) [class~="bg-[#0B1424]" i],
+html:not([data-theme="light"]) [class~="bg-[#061A12]" i],
+html:not([data-theme="light"]) [class~="bg-[#152542]" i],
+html:not([data-theme="light"]) [class~="bg-[#0A1222]" i] { background-color: #0d2233; }
+
+html:not([data-theme="light"]) [class~="border-[#24283D]" i],
+html:not([data-theme="light"]) [class~="border-[#2D314A]" i],
+html:not([data-theme="light"]) [class~="border-[#343852]" i],
+html:not([data-theme="light"]) [class~="border-[#223052]" i],
+html:not([data-theme="light"]) [class~="border-[#22375C]" i] { border-color: #4a2659; }
+html:not([data-theme="light"]) [class~="border-[#454961]" i],
+html:not([data-theme="light"]) [class~="border-[#3F5375]" i] { border-color: #6b3b86; }
+html:not([data-theme="light"]) [class~="border-[#BB86FC]" i] { border-color: #c026ff; }
+html:not([data-theme="light"]) [class~="border-[#45E8F2]" i] { border-color: #38bdf8; }
+html:not([data-theme="light"]) [class~="border-[#50E5A8]" i] { border-color: #53e6a0; }
+html:not([data-theme="light"]) [class~="border-[#FF914D]" i] { border-color: #ffb14e; }
+html:not([data-theme="light"]) [class~="border-[#FF647C]" i] { border-color: #ff4d6d; }
+html:not([data-theme="light"]) [class~="border-[#6A2530]" i] { border-color: #7a1f38; }
+html:not([data-theme="light"]) [class~="border-[#1C5C38]" i] { border-color: #1f5c40; }
+html:not([data-theme="light"]) [class~="border-[#6B5620]" i] { border-color: #7a5f22; }
+html:not([data-theme="light"]) [class~="border-[#0B5F79]" i] { border-color: #1b6f8f; }
+html:not([data-theme="light"]) [class~="border-[#43307A]" i] { border-color: #6b3b86; }
+html:not([data-theme="light"]) [class~="border-[#E4CEFF]" i] { border-color: #e6c8ff; }
+html:not([data-theme="light"]) [class~="border-[#3A3352]" i] { border-color: #4a2659; }
+
+/* Opacity variants from the old palette. */
+html:not([data-theme="light"]) [class~="border-[#BB86FC]/60" i],
+html:not([data-theme="light"]) [class~="border-[#BB86FC]/70" i],
+html:not([data-theme="light"]) [class~="border-[#BB86FC]/50" i],
+html:not([data-theme="light"]) [class~="border-[#BB86FC]/45" i] { border-color: rgb(192 38 255 / 0.55); }
+html:not([data-theme="light"]) [class~="border-[#E4CEFF]/60" i] { border-color: rgb(230 200 255 / 0.55); }
+html:not([data-theme="light"]) [class~="border-[#50E5A8]/40" i],
+html:not([data-theme="light"]) [class~="border-[#50E5A8]/35" i],
+html:not([data-theme="light"]) [class~="border-[#50E5A8]/25" i] { border-color: rgb(83 230 160 / 0.4); }
+html:not([data-theme="light"]) [class~="border-[#FF914D]/40" i] { border-color: rgb(255 177 78 / 0.45); }
+html:not([data-theme="light"]) [class~="border-[#FF647C]/50" i],
+html:not([data-theme="light"]) [class~="border-[#FF647C]/45" i],
+html:not([data-theme="light"]) [class~="border-[#FF647C]/35" i] { border-color: rgb(255 77 109 / 0.5); }
+html:not([data-theme="light"]) [class~="border-[#45E8F2]/40" i] { border-color: rgb(56 189 248 / 0.45); }
+html:not([data-theme="light"]) [class~="border-[#454961]/80" i] { border-color: rgb(107 59 134 / 0.8); }
+html:not([data-theme="light"]) [class~="ring-[#BB86FC]/60" i] { --tw-ring-color: rgb(192 38 255 / 0.6); }
+html:not([data-theme="light"]) [class~="bg-[#FF647C]/10" i],
+html:not([data-theme="light"]) [class~="bg-[#FF647C]/5" i] { background-color: rgb(255 23 68 / 0.14); }
+html:not([data-theme="light"]) [class~="bg-[#50E5A8]/5" i],
+html:not([data-theme="light"]) [class~="bg-[#50E5A8]/10" i],
+html:not([data-theme="light"]) [class~="bg-[#50E5A8]/15" i] { background-color: rgb(83 230 160 / 0.14); }
+html:not([data-theme="light"]) [class~="bg-[#463462]/60" i] { background-color: rgb(128 0 32 / 0.5); }
+html:not([data-theme="light"]) [class~="bg-[#45E8F2]/10" i] { background-color: rgb(56 189 248 / 0.14); }
+html:not([data-theme="light"]) [class~="bg-[#0D101E]/80" i],
+html:not([data-theme="light"]) [class~="bg-[#0D101E]/95" i] { background-color: rgb(16 8 16 / 0.88); }
+html:not([data-theme="light"]) [class~="bg-[#FF914D]/15" i],
+html:not([data-theme="light"]) [class~="bg-[#FF914D]/10" i] { background-color: rgb(255 177 78 / 0.16); }
+html:not([data-theme="light"]) [class~="bg-[#BB86FC]/60" i],
+html:not([data-theme="light"]) [class~="bg-[#BB86FC]/12" i],
+html:not([data-theme="light"]) [class~="bg-[#BB86FC]/10" i] { background-color: rgb(192 38 255 / 0.16); }
+html:not([data-theme="light"]) [class~="bg-[#101321]/70" i] { background-color: rgb(16 8 16 / 0.72); }
+
+/* Hover, focus and disabled variants. */
+html:not([data-theme="light"]) [class~="hover:bg-[#22263C]" i]:hover,
+html:not([data-theme="light"]) [class~="hover:bg-[#2C314B]" i]:hover { background-color: #3a1f45; }
+html:not([data-theme="light"]) [class~="hover:bg-[#D9B8FF]" i]:hover {
+  background-color: #d90c44;
+  background-image: var(--zora-grad-primary-hover);
+  color: #ffffff;
+}
+html:not([data-theme="light"]) [class~="hover:border-[#BB86FC]" i]:hover,
+html:not([data-theme="light"]) [class~="hover:border-[#D9B8FF]" i]:hover { border-color: #c026ff; }
+html:not([data-theme="light"]) [class~="hover:border-[#33507F]" i]:hover,
+html:not([data-theme="light"]) [class~="hover:border-[#454961]" i]:hover { border-color: #a344c9; }
+html:not([data-theme="light"]) [class~="hover:bg-[#2A2208]" i]:hover { background-color: #3a2c12; }
+html:not([data-theme="light"]) [class~="hover:bg-[#FFB27F]" i]:hover { background-color: #ffc170; }
+html:not([data-theme="light"]) [class~="hover:bg-[#FF7B90]" i]:hover { background-color: #ff3b5c; }
+html:not([data-theme="light"]) [class~="hover:bg-[#FF647C]" i]:hover { background-color: #e0103f; }
+html:not([data-theme="light"]) [class~="hover:text-[#FF9A9A]" i]:hover { color: #ffc2cf; }
+html:not([data-theme="light"]) [class~="hover:text-[#D9B8FF]" i]:hover { color: #e6c8ff; }
+html:not([data-theme="light"]) [class~="hover:text-[#B9BDD4]" i]:hover,
+html:not([data-theme="light"]) [class~="hover:text-[#F7F7FF]" i]:hover { color: #ffffff; }
+html:not([data-theme="light"]) [class~="group-hover:text-[#F7F7FF]" i],
+html:not([data-theme="light"]) .group:hover [class~="group-hover:text-[#F7F7FF]" i] { color: #ffffff; }
+html:not([data-theme="light"]) .group:hover [class~="group-hover:text-[#D9B8FF]" i] { color: #e6c8ff; }
+html:not([data-theme="light"]) [class~="focus:border-[#BB86FC]" i]:focus { border-color: #c026ff; }
+html:not([data-theme="light"]) [class~="focus:border-[#FFB3B3]" i]:focus { border-color: #ff8aa3; }
+html:not([data-theme="light"]) [class~="focus:bg-[#191D30]" i]:focus { background-color: #211225; }
+html:not([data-theme="light"]) [class~="focus:ring-[#7B5FA8]" i]:focus,
+html:not([data-theme="light"]) [class~="ring-[#7B5FA8]" i] { --tw-ring-color: #c026ff; }
+html:not([data-theme="light"]) [class~="placeholder:text-[#8B90AA]" i]::placeholder { color: #9f8ab3; }
+html:not([data-theme="light"]) [class~="disabled:bg-[#3A3352]" i]:disabled { background-color: #3a2240; }
+html:not([data-theme="light"]) [class~="disabled:bg-[#1B3450]" i]:disabled { background-color: #1b2a3f; }
+html:not([data-theme="light"]) [class~="disabled:text-[#8B84A8]" i]:disabled,
+html:not([data-theme="light"]) [class~="disabled:text-[#6F8099]" i]:disabled { color: #8d7a9e; }
+html:not([data-theme="light"]) [class~="disabled:border-[#3A3352]" i]:disabled { border-color: #4a2659; }
+html:not([data-theme="light"]) [class~="odd:bg-[#0B1322]" i]:nth-child(odd) { background-color: #180d1e; }
+html:not([data-theme="light"]) [class~="accent-[#00BFFF]" i],
+html:not([data-theme="light"]) [class~="accent-[#2BD4E8]" i] { accent-color: #38bdf8; }
+html:not([data-theme="light"]) [class~="accent-[#BB86FC]" i] { accent-color: #c026ff; }
+html:not([data-theme="light"]) [class~="decoration-[#454961]" i] { text-decoration-color: #6b3b86; }
+html:not([data-theme="light"]) [class~="outline-[#45E8F2]" i] { outline-color: #7dd3fc; }
+html:not([data-theme="light"]) [class~="focus-visible:outline-[#45E8F2]" i]:focus-visible { outline-color: #7dd3fc; }
+
+/* Old indigo gradient utility classes become violet-to-sky or sky bars. */
+html:not([data-theme="light"]) [class~="from-[#9B6DFF]" i][class*="bg-gradient" i] { --tw-gradient-from: #0ea5e9; }
+html:not([data-theme="light"]) [class~="to-[#D9B8FF]" i][class*="bg-gradient" i] { --tw-gradient-to: #8deeff; }
+html:not([data-theme="light"]) [class~="from-[#8460D8]" i] { --tw-gradient-from: #9333ea; }
+html:not([data-theme="light"]) [class~="via-[#A67BFA]" i] { --tw-gradient-via: #c026ff; }
+html:not([data-theme="light"]) [class~="to-[#D3B4FF]" i] { --tw-gradient-to: #38bdf8; }
+html:not([data-theme="light"]) [class~="from-[#FF914D]" i] { --tw-gradient-from: #38bdf8; }
+html:not([data-theme="light"]) [class~="to-[#FFC59C]" i] { --tw-gradient-to: #8deeff; }
+html:not([data-theme="light"]) [class~="from-[#50E5A8]" i] { --tw-gradient-from: #38bdf8; }
+html:not([data-theme="light"]) [class~="to-[#62F4D4]" i] { --tw-gradient-to: #8deeff; }
+html:not([data-theme="light"]) [class~="from-[#38D39F]" i] { --tw-gradient-from: #0ea5e9; }
+html:not([data-theme="light"]) [class~="to-[#7BF5CD]" i] { --tw-gradient-to: #8deeff; }
+html:not([data-theme="light"]) [class~="from-[#45E8F2]" i] { --tw-gradient-from: #38bdf8; }
+html:not([data-theme="light"]) [class~="from-[#BB86FC]" i] { --tw-gradient-from: #9333ea; }
+html:not([data-theme="light"]) [class~="via-[#BB86FC]" i] { --tw-gradient-via: #c026ff; }
+
+/* Reduced motion: this theme adds no animation beyond float-slow. */
+@media (prefers-reduced-motion: reduce) {
+  .zora-hero-milestone {
+    animation: none !important;
+  }
+}
+
+html[data-motion="reduced"] .zora-hero-milestone,
+html[data-reduced-motion="on"] .zora-hero-milestone,
+html[data-perf-animations="off"] .zora-hero-milestone {
+  animation: none !important;
+}

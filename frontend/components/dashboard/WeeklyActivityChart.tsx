@@ -114,7 +114,8 @@ export function WeeklyActivityChart() {
                           </span>
                         ) : null}
                         <span
-                          className="w-full max-w-[30px] rounded-t-[8px] bg-gradient-to-t from-[#8460D8] via-[#A67BFA] to-[#D3B4FF] transition-all duration-200 group-hover:brightness-110"
+                          className="w-full max-w-[30px] rounded-t-[8px] transition-all duration-200 group-hover:brightness-110"
+                          data-zora-bar="neon"
                           style={{ height: `${height}%`, minHeight: count > 0 ? 10 : 0 }}
                         />
                       </button>

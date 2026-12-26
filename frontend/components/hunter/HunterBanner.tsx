@@ -16,17 +16,21 @@ export function HunterBanner() {
   const rankDef = rankDefinitionForLevel(info.level);
   const currentXp = info.level >= 100 ? XP_PER_LEVEL : Math.max(0, Math.min(XP_PER_LEVEL, XP_PER_LEVEL - info.nextLevelXp));
   const pct = info.level >= 100 ? 100 : Math.round((currentXp / XP_PER_LEVEL) * 100);
+  // Decorative level milestone art; the real level and XP above stay authoritative.
+  const milestone = Math.min(100, Math.max(10, Math.ceil(info.level / 10) * 10));
+  const milestoneArt = `/assets/zora/Badges/level-${String(milestone).padStart(3, "0")}.svg`;
 
   return (
     <section
-      className="relative isolate min-h-[330px] overflow-hidden rounded-[20px] border border-[#2D314A] bg-[#191D30] sm:min-h-[350px]"
+      className="zora-hero relative isolate min-h-[330px] overflow-hidden rounded-[20px] border sm:min-h-[350px]"
       aria-labelledby="hunter-profile-heading"
     >
       <ProfileBanner />
+      <span aria-hidden="true" className="zora-hero-milestone hidden sm:block" style={{ backgroundImage: `url("${milestoneArt}")` }} />
       <button
         type="button"
         onClick={openProfileCustomizer}
-        className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-xl border border-[#454961]/80 bg-[#101321]/70 px-3 py-2 text-xs font-bold text-[#F7F7FF] opacity-90 backdrop-blur transition hover:bg-[#22263C] hover:opacity-100 focus-visible:opacity-100"
+        className="zora-hero-edit absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold backdrop-blur transition focus-visible:opacity-100"
         aria-label="Edit profile banner and avatar"
       >
         <PencilSimple size={14} /> Edit banner
@@ -59,7 +63,7 @@ export function HunterBanner() {
               </span>
             </div>
             <div
-              className="h-3 w-full overflow-hidden rounded-full bg-[#0D101E]/80 ring-1 ring-white/10"
+              className="zora-hero-progress h-3 w-full overflow-hidden rounded-full ring-1 ring-white/10"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={XP_PER_LEVEL}
@@ -67,7 +71,7 @@ export function HunterBanner() {
               aria-label={`Level ${info.level} progress: ${currentXp} of ${XP_PER_LEVEL} XP`}
             >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#9B6DFF] via-[#BB86FC] to-[#D9B8FF] shadow-[0_0_18px_rgba(187,134,252,0.65)] transition-[width] duration-700 ease-out"
+                className="zora-hero-progress-fill h-full rounded-full transition-[width] duration-700 ease-out"
                 style={{ width: `${Math.max(2, pct)}%` }}
               />
             </div>

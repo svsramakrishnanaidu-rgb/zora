@@ -17,14 +17,14 @@ export function LineChart({ data, height = 120, label }: { data: Point[]; height
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="h-auto w-full">
         <title>{label}</title>
         <polygon points={area} fill="rgba(0,191,255,0.12)" />
-        <polyline points={points.join(" ")} fill="none" stroke="#22d3ee" strokeWidth="2" strokeLinejoin="round" />
+        <polyline points={points.join(" ")} fill="none" stroke="#38bdf8" strokeWidth="2" strokeLinejoin="round" />
         {data.map((item, index) => (
           <circle
             key={`${item.label}-${index}`}
             cx={index * stepX}
             cy={height - (item.value / max) * (height - 16) - 8}
             r={2.5}
-            fill="#22d3ee"
+            fill="#38bdf8"
           >
             <title>{`${item.label}: ${item.value}`}</title>
           </circle>
@@ -38,7 +38,7 @@ export function LineChart({ data, height = 120, label }: { data: Point[]; height
 export function BarChart({ data, height = 120, label, tone = "violet" }: { data: Point[]; height?: number; label: string; tone?: "violet" | "gold" | "mint" }) {
   if (data.length === 0) return <p className="caption-2 text-dim">No data yet.</p>;
   const max = maxOf(data);
-  const colour = tone === "gold" ? "bg-[#ffd166]" : tone === "mint" ? "bg-[#22c55e]" : "bg-[#8b5cf6]";
+  const colour = tone === "gold" ? "bg-[#ffd176]" : tone === "mint" ? "bg-[#53e6a0]" : "bg-[#c026ff]";
   return (
     <figure>
       <div role="img" aria-label={label} className="flex items-end gap-1" style={{ height }}>
@@ -77,17 +77,17 @@ export function RadarChart({ data, size = 200 }: { data: Point[]; size?: number 
       <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Skill radar chart" className="mx-auto h-auto w-full max-w-[240px]">
         <title>Skill radar: {data.map((item) => `${item.label} ${item.value}`).join(", ")}</title>
         {rings.map((points) => (
-          <polygon key={points} points={points} fill="none" stroke="#223052" strokeWidth="1" />
+          <polygon key={points} points={points} fill="none" stroke="#4a2659" strokeWidth="1" />
         ))}
         {data.map((_, index) => {
           const [x, y] = point(index, 100);
-          return <line key={index} x1={centre} y1={centre} x2={x} y2={y} stroke="#223052" strokeWidth="1" />;
+          return <line key={index} x1={centre} y1={centre} x2={x} y2={y} stroke="#4a2659" strokeWidth="1" />;
         })}
-        <polygon points={polygon} fill="rgba(139,92,246,0.3)" stroke="#8b5cf6" strokeWidth="2" />
+        <polygon points={polygon} fill="rgba(192,38,255,0.22)" stroke="#c026ff" strokeWidth="2" />
         {data.map((item, index) => {
           const [x, y] = point(index, 118);
           return (
-            <text key={item.label} x={x} y={y} fill="#7c88a3" fontSize="8" textAnchor="middle">
+            <text key={item.label} x={x} y={y} fill="#ab97c0" fontSize="8" textAnchor="middle">
               {item.label.slice(0, 12)}
             </text>
           );
@@ -101,7 +101,7 @@ export function Heatmap({ cells, label = "Activity heatmap" }: { cells: { day: s
   const weeks: { day: string; value: number }[][] = [];
   for (let index = 0; index < cells.length; index += 7) weeks.push(cells.slice(index, index + 7));
   const tone = (value: number) =>
-    value === 0 ? "bg-[#141c2e]" : value === 1 ? "bg-[#0e4d5e]" : value === 2 ? "bg-[#0d6b80]" : value === 3 ? "bg-[#0a8fa8]" : "bg-[#00d5f0]";
+    value === 0 ? "bg-[#1c0e20]" : value === 1 ? "bg-[#3a1650]" : value === 2 ? "bg-[#5b1e7a]" : value === 3 ? "bg-[#8a2ec2]" : "bg-[#c026ff]";
 
   return (
     <figure>
@@ -127,19 +127,19 @@ export function Ring({ value, label, size = 88 }: { value: number; label: string
     <figure className="flex flex-col items-center gap-1">
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={`${label}: ${clamped}%`}>
         <title>{`${label}: ${clamped}%`}</title>
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#1a2743" strokeWidth="7" />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#3c2149" strokeWidth="7" />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#22d3ee"
+          stroke="#38bdf8"
           strokeWidth="7"
           strokeLinecap="round"
           strokeDasharray={`${(clamped / 100) * circumference} ${circumference}`}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
-        <text x="50%" y="52%" textAnchor="middle" fill="#f8fafc" fontSize="16" fontWeight="600">
+        <text x="50%" y="52%" textAnchor="middle" fill="#ffffff" fontSize="16" fontWeight="600">
           {clamped}
         </text>
       </svg>

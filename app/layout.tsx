@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "../frontend/styles/globals.css";
+import "../frontend/styles/zora-neon.css";
 import { ProgressProvider } from "@/frontend/components/ProgressProvider";
 import { SiteServices } from "@/frontend/components/SiteServices";
 
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070a12",
+  themeColor: "#100810",
   width: "device-width",
   initialScale: 1,
 };

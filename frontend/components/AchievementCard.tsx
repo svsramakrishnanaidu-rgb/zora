@@ -16,16 +16,16 @@ export function AchievementCard({
   rarity?: "Common" | "Rare" | "Epic" | "Legendary";
 }) {
   const rarityColor = {
-    Common: "#A3B5CA",
-    Rare: "#56BCFF",
-    Epic: "#BE83FF",
-    Legendary: "#FFD24D",
+    Common: "#B8A6CC",
+    Rare: "#38BDF8",
+    Epic: "#C026FF",
+    Legendary: "#FFD176",
   }[rarity];
   return (
     <article className={`hunter-card flex items-start gap-3 p-4 ${unlocked ? "" : "opacity-65"}`}>
       <span
         className="grid h-11 w-11 shrink-0 place-items-center rounded-xl"
-        style={{ background: `${rarityColor}1c`, color: unlocked ? rarityColor : "#8B90AA" }}
+        style={{ background: `${rarityColor}1c`, color: unlocked ? rarityColor : "#AB97C0" }}
       >
         <Trophy size={22} weight={unlocked ? "fill" : "regular"} aria-hidden="true" />
       </span>
