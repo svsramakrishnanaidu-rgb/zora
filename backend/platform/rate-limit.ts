@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { redisCommand, redisConfigured } from "@/backend/platform/redis";
 
 type Bucket = { count: number; resetAt: number };
@@ -42,8 +42,10 @@ function localRateLimit(key: string, limit: number, windowMs: number) {
 }
 
 function redisKey(key: string): string {
-  // Keys can hold an email or IP. Store a short hash only.
-  return `zora:rl:${createHash("sha256").update(key).digest("hex").slice(0, 32)}`;
+  // Pseudonymize bucket identifiers with a shared server-side key.
+  const secret = process.env.RATE_LIMIT_KEY_SECRET || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.REDIS_REST_TOKEN;
+  if (!secret) throw new Error("Missing Redis rate limit key");
+  return `zora:rl:${createHmac("sha256", secret).update("zora-rate-limit\0").update(key).digest("hex").slice(0, 32)}`;
 }
 
 // INCR and first-window expiry happen in one atomic script.

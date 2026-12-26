@@ -66,39 +66,32 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" || (body.title != null && typeof body.title !== "string") ||
+      (body.remoteId != null && (typeof body.remoteId !== "string" ||
+       !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(body.remoteId)))) {
+    return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  }
+  const title = (body.title ?? "Professor Zora conversation").slice(0, 120);
   const messages = (Array.isArray(body.messages) ? body.messages : [])
-    .filter((message) => message && (message.role === "user" || message.role === "assistant") && typeof message.content === "string")
     .slice(-60)
+    .filter((message) => message && (message.role === "user" || message.role === "assistant") && typeof message.content === "string")
     .map((message) => ({ role: message.role, content: message.content.slice(0, 6000) }));
   if (messages.length === 0) return NextResponse.json({ skipped: true });
 
   try {
-    let conversationId = body.remoteId ?? null;
-    if (conversationId) {
-      const owned = await db
-        .select({ id: aiConversations.id })
-        .from(aiConversations)
-        .where(and(eq(aiConversations.id, conversationId), eq(aiConversations.userId, user.id)))
-        .limit(1);
-      if (owned.length === 0) conversationId = null;
-    }
-    if (!conversationId) {
-      const created = await db
-        .insert(aiConversations)
-        .values({ userId: user.id, title: (body.title ?? "Professor Zora conversation").slice(0, 120) })
-        .returning({ id: aiConversations.id });
-      conversationId = created[0]?.id ?? null;
-    } else {
-      await db.update(aiConversations).set({ title: (body.title ?? "Professor Zora conversation").slice(0, 120), updatedAt: new Date() }).where(eq(aiConversations.id, conversationId));
-    }
-    if (!conversationId) return NextResponse.json({ skipped: true });
-
-    // Replace the stored messages with the newest local copy so the two
-    // devices converge instead of growing duplicate rows.
-    await db.delete(aiMessages).where(eq(aiMessages.conversationId, conversationId));
-    await db.insert(aiMessages).values(
-      messages.map((message) => ({ conversationId: conversationId as string, role: message.role, content: message.content })),
-    );
+    const conversationId = await db.transaction(async (tx) => {
+      // Use only the ID returned by the owner-scoped write for all child rows.
+      const [row] = body.remoteId
+        ? await tx.update(aiConversations).set({ title, updatedAt: new Date() })
+            .where(and(eq(aiConversations.id, body.remoteId), eq(aiConversations.userId, user.id)))
+            .returning({ id: aiConversations.id })
+        : await tx.insert(aiConversations).values({ userId: user.id, title }).returning({ id: aiConversations.id });
+      if (!row) return null;
+      await tx.delete(aiMessages).where(eq(aiMessages.conversationId, row.id));
+      await tx.insert(aiMessages).values(messages.map((message) => ({ ...message, conversationId: row.id })));
+      return row.id;
+    });
+    if (!conversationId) return NextResponse.json({ skipped: true }, { status: 404 });
     return NextResponse.json({ remoteId: conversationId, skipped: false }, { headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ skipped: true }, { headers: { "cache-control": "no-store" } });

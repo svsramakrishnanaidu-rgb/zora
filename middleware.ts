@@ -21,7 +21,7 @@ const MAIN_CSP = [
 ].join("; ");
 
 // Only the sandbox frame loads Python (Pyodide) and SQL (sql.js) wasm engines
-// and evaluates learner JavaScript. It is embedded with sandbox="allow-scripts"
+// and hosts the learner worker. It is embedded with sandbox="allow-scripts"
 // so it has an opaque origin and no access to app storage or cookies.
 const RUNNER_CSP = [
   "default-src 'self'",
@@ -61,7 +61,11 @@ export function middleware(request: NextRequest) {
   if (pathname === "/runner-frame.html") {
     const response = NextResponse.next();
     response.headers.set("X-Content-Type-Options", "nosniff");
-    return withCsp(response, true);
+    const mode = request.nextUrl.searchParams.get("mode");
+    if (mode === "sql" || mode === "py") return withCsp(response, true);
+    response.headers.set("Content-Security-Policy",
+      "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'");
+    return response;
   }
   if (!isPrivatePath(segments)) return withCsp(NextResponse.next(), false);
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);

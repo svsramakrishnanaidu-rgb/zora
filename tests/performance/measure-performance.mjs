@@ -8,6 +8,9 @@ import { chromium } from "playwright";
 
 const BASE = (process.env.BASE_URL ?? "http://127.0.0.1:3003").replace(/\/$/, "");
 const OUT = process.env.OUT_PATH ?? "docs/performance-baseline.json";
+const target = new URL(BASE);
+if (!["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) || target.username || target.password ||
+    !["http:", "https:"].includes(target.protocol)) throw new Error("Performance fixtures require a local server");
 const refs = JSON.parse(fs.readFileSync("qa/references/rebuilt-curriculum.json", "utf8")).tasks;
 
 function round(n) {
@@ -43,6 +46,7 @@ async function request(path, { method = "GET", cookie = "", body, headers = {} }
   let error = null;
   try {
     const response = await fetch(`${BASE}${path}`, {
+      redirect: "error",
       method,
       headers: {
         ...(body !== undefined ? { "content-type": "application/json" } : {}),
@@ -286,5 +290,7 @@ const report = {
   checkAnswer,
   pages,
 };
-fs.writeFileSync(OUT, `${JSON.stringify(report, null, 2)}\n`);
+const temp = OUT + "." + process.pid + ".tmp";
+fs.writeFileSync(temp, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600, flag: "wx" });
+fs.renameSync(temp, OUT);
 console.log(JSON.stringify({ out: OUT, auth: report.auth, api: Object.fromEntries(Object.entries(api).map(([k, v]) => [k, { p50: v.p50Ms, p95: v.p95Ms, first: v.firstMs, status: v.status }])), profileSave: report.profileSave, runCode, checkAnswer, pages: Object.fromEntries(Object.entries(pages).map(([k, v]) => [k, { cold: v.cold.contentVisibleMs, warm: v.warm.contentVisibleMs, coldJs: v.cold.jsBytes, coldLcp: v.cold.lcpMs }])) }, null, 2));

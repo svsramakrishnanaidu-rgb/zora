@@ -7,78 +7,6 @@ export type JsRun = {
   ms: number;
 };
 
-const BOOTSTRAP = `<!doctype html><html><head><meta charset="utf-8"></head><body>
-<script>
-(function () {
-  var send = function (message) {
-    parent.postMessage(Object.assign({ zoraSandbox: true }, message), "*");
-  };
-  var logs = [];
-  var format = function (value) {
-    if (typeof value === "string") return value;
-    if (value === undefined) return "undefined";
-    if (typeof value === "number" || typeof value === "boolean" || value === null) return String(value);
-    try { return JSON.stringify(value); } catch (error) { return String(value); }
-  };
-  var realLog = console.log;
-  console.log = function () {
-    var args = Array.prototype.slice.call(arguments);
-    logs.push(args.map(format).join(" "));
-    if (logs.length > 200) logs.shift();
-  };
-  window.onerror = function (message) {
-    send({ type: "error", message: String(message) });
-    return true;
-  };
-  window.addEventListener("message", function (event) {
-    var data = event.data || {};
-    if (!data.zoraRun) return;
-    logs = [];
-    var results = [];
-    var started = performance.now();
-    try {
-      if (!data.entry) {
-        new Function(data.code)();
-        send({ type: "done", results: [], logs: logs, error: null, ms: Math.round(performance.now() - started) });
-        return;
-      }
-      var wrapped = data.code + "\\n;return typeof " + data.entry + " === 'function' ? " + data.entry + " : undefined;";
-      var factory = new Function(wrapped);
-      var fn = factory();
-      if (typeof fn !== "function") {
-        send({ type: "done", results: [], logs: logs, error: "No function named " + data.entry + " was found. Keep the function name." });
-        return;
-      }
-      for (var i = 0; i < data.tests.length; i += 1) {
-        var args = data.tests[i];
-        var one = performance.now();
-        var actual;
-        var failure = null;
-        try { actual = fn.apply(null, args); }
-        catch (error) { failure = String((error && error.message) || error); }
-        var serialized;
-        try {
-          serialized = JSON.stringify(actual, function (key, value) {
-            if (typeof value === "undefined") return "__zora_undefined__";
-            if (typeof value === "number" && !isFinite(value)) return "__zora_number__" + String(value);
-            return value;
-          });
-        } catch (error) { serialized = null; }
-        results.push({
-          value: serialized === undefined ? "__zora_undefined__" : serialized,
-          error: failure,
-          ms: Math.round((performance.now() - one) * 100) / 100
-        });
-      }
-      send({ type: "done", results: results, logs: logs, error: null, ms: Math.round(performance.now() - started) });
-    } catch (error) {
-      send({ type: "done", results: [], logs: logs, error: String((error && error.message) || error), ms: Math.round(performance.now() - started) });
-    }
-  });
-  send({ type: "ready" });
-})();
-</script></body></html>`;
-
 function createSandbox(): Promise<HTMLIFrameElement> {
   return new Promise((resolve, reject) => {
     const frame = document.createElement("iframe");
@@ -94,7 +22,7 @@ function createSandbox(): Promise<HTMLIFrameElement> {
     }, 8000);
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { zoraSandbox?: boolean; type?: string };
-      if (event.source !== frame.contentWindow || !data || !data.zoraSandbox) return;
+      if (event.origin !== "null" || event.source !== frame.contentWindow || !data || !data.zoraSandbox) return;
       if (data.type === "ready" && !done) {
         done = true;
         window.clearTimeout(timer);
@@ -134,7 +62,7 @@ export async function runInSandbox(
 
     const onMessage = (event: MessageEvent) => {
       const data = event.data as SandboxReply & { zoraSandbox?: boolean };
-      if (event.source !== frame.contentWindow || !data || !data.zoraSandbox || data.type !== "done") return;
+      if (event.origin !== "null" || event.source !== frame.contentWindow || !data || !data.zoraSandbox || data.type !== "done") return;
       if (settled) return;
       settled = true;
       stop();
@@ -374,67 +302,6 @@ export async function runPython(code: string, tests: unknown[][], entry = "solve
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0";
-  const pyodideUrl = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js";
-  const bootstrap = `<!doctype html><html><body>
-  <script src="${pyodideUrl}"><\/script>
-  <script>
-    var send = function (m) { parent.postMessage(Object.assign({ pySandbox: true }, m), "*"); };
-    var py = null;
-    var started = false;
-    var logs = [];
-    function boot() {
-      if (started) return;
-      started = true;
-      loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/" })
-        .then(function (engine) {
-          py = engine;
-          py.setStdout({ batched: function (line) { logs.push(line); } });
-          py.setStderr({ batched: function (line) { logs.push(line); } });
-          send({ type: "ready" });
-        })
-        .catch(function () { send({ type: "fatal", error: "Python engine failed to load. Check your internet connection." }); });
-    }
-    if (typeof loadPyodide === "function") boot();
-    else window.addEventListener("load", boot);
-    window.addEventListener("message", function (event) {
-      var d = event.data || {}; if (!d.pyRun || !py) return;
-      try {
-        var payload = JSON.stringify({ code: String(d.code ?? ""), entry: d.entry, args: d.tests || [] });
-        var harness =
-          "import json, io, sys, traceback\\n" +
-          "__d = json.loads(" + JSON.stringify(payload) + ")\\n" +
-          "__logs = []\\n" +
-          "__results = []\\n" +
-          "__error = None\\n" +
-          "__buf = io.StringIO()\\n" +
-          "__old = sys.stdout\\n" +
-          "sys.stdout = __buf\\n" +
-          "try:\\n" +
-          "    exec(compile(__d['code'], '<quest>', 'exec'), globals())\\n" +
-          "    for __args in __d['args']:\\n" +
-          "        try:\\n" +
-          "            __value = globals()[__d['entry']](*__args)\\n" +
-          "            try:\\n" +
-          "                __encoded = json.dumps(__value)\\n" +
-          "            except Exception:\\n" +
-          "                __encoded = json.dumps(str(__value))\\n" +
-          "            __results.append({'value': __encoded, 'error': None, 'ms': 0})\\n" +
-          "        except Exception as __exc:\\n" +
-          "            __results.append({'value': '', 'error': str(__exc), 'ms': 0})\\n" +
-          "except Exception:\\n" +
-          "    __error = traceback.format_exc().strip().splitlines()[-1]\\n" +
-          "finally:\\n" +
-          "    sys.stdout = __old\\n" +
-          "__logs = __buf.getvalue().splitlines()\\n" +
-          "json.dumps({'logs': __logs, 'results': __results, 'error': __error})";
-        var parsed = JSON.parse(py.runPython(harness));
-        send({ type: "done", results: parsed.results, logs: parsed.logs, error: parsed.error });
-      } catch (error) {
-        var message = String((error && error.message) || error).replace(/^.*Error: /, "");
-        send({ type: "done", results: [], logs: [], error: message });
-      }
-    });
-  <\/script></body></html>`;
   frame.src = "/runner-frame.html?mode=py";
   document.body.appendChild(frame);
   return new Promise<JsRun>((resolve, reject) => {
@@ -456,7 +323,7 @@ export async function runPython(code: string, tests: unknown[][], entry = "solve
         results?: JsRun["results"];
         logs?: string[];
       };
-      if (event.source !== frame.contentWindow || !data || !data.pySandbox) return;
+      if (event.origin !== "null" || event.source !== frame.contentWindow || !data || !data.pySandbox) return;
       if (data.type === "ready") {
         ready = true;
         frame.contentWindow?.postMessage({ pyRun: true, code, entry, tests }, "*");
@@ -519,34 +386,6 @@ export async function checkSql(code: string): Promise<JsRun> {
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0";
-  const bootstrap = `<!doctype html><html><body>
-  <script src="https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/sql-wasm.js"><\/script>
-  <script>
-    var send = function (m) { parent.postMessage(Object.assign({ sqlSandbox: true }, m), "*"); };
-    var engine = null;
-    var started = false;
-    function boot() {
-      if (started) return;
-      started = true;
-      initSqlJs({ locateFile: function (f) { return "https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/" + f; } })
-        .then(function (SQL) { engine = SQL; send({ type: "ready" }); })
-        .catch(function () { send({ type: "fatal", error: "The SQL engine could not load. Check your connection." }); });
-    }
-    if (typeof initSqlJs === "function") boot();
-    else window.addEventListener("load", boot);
-    window.addEventListener("message", function (event) {
-      var d = event.data || {}; if (!d.sqlRun || !engine) return;
-      try {
-        var db = new engine.Database();
-        db.run("CREATE TABLE players (id INTEGER PRIMARY KEY, name TEXT, xp INTEGER);");
-        db.run("INSERT INTO players VALUES (1,'Asha',320),(2,'Bilal',150),(3,'Chen',0);");
-        var res = db.exec(d.code)[0];
-        send({ type: "done", result: res ? { columns: res.columns, values: res.values } : null, error: null });
-      } catch (error) {
-        send({ type: "done", result: null, error: String((error && error.message) || error) });
-      }
-    });
-  <\/script></body></html>`;
   frame.src = "/runner-frame.html?mode=sql";
   document.body.appendChild(frame);
   return new Promise<JsRun>((resolve, reject) => {
@@ -561,7 +400,7 @@ export async function checkSql(code: string): Promise<JsRun> {
     };
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { sqlSandbox?: boolean; type?: string; error?: string; result?: unknown };
-      if (event.source !== frame.contentWindow || !data || !data.sqlSandbox) return;
+      if (event.origin !== "null" || event.source !== frame.contentWindow || !data || !data.sqlSandbox) return;
       if (data.type === "ready") {
         frame.contentWindow?.postMessage({ sqlRun: true, code }, "*");
       }

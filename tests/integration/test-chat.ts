@@ -71,12 +71,10 @@ function makeAnswer(words: number, index: number): Fixture {
 
 const FIXTURES = [100, 500, 1000, 2000, 5000, 10000].map((words, index) => makeAnswer(words, index));
 
-function seedScript(payload: unknown) {
-  return `(() => { try { localStorage.setItem("zora.zeo.v1", ${JSON.stringify(JSON.stringify(payload))}); } catch (error) {} })();`;
-}
-
 async function seed(page: Page, conversations: unknown[], activeId: string) {
-  await page.addInitScript(seedScript({ conversations, activeId, language: "en", localOnly: false, mode: "normal" }));
+  await page.addInitScript((payload) => {
+    localStorage.setItem("zora.zeo.v1", JSON.stringify(payload));
+  }, { conversations, activeId, language: "en", localOnly: false, mode: "normal" });
 }
 
 type Row = { check: string; pass: boolean; detail: string };

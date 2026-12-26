@@ -60,33 +60,34 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
-  const events = Array.isArray(body.events) ? body.events.slice(0, 100) : [];
+  const events = Array.isArray(body?.events) ? body.events.slice(0, 100) : [];
   const user = await currentSession();
   const accepted: Event[] = [];
   const rejected: { id: string; reason: string }[] = [];
   const verified: Verified[] = [];
 
   for (const event of events) {
-    const id = typeof event.id === "string" ? event.id : "";
+    if (!event || typeof event !== "object" || Array.isArray(event)) continue;
+    const id = typeof event.id === "string" && event.id.length <= 256 ? event.id.trim() : "";
     if (!id) continue;
     if (event.kind !== "lesson" && event.kind !== "quiz" && event.kind !== "note") {
       rejected.push({ id, reason: "unknown kind" });
       continue;
     }
-    if (event.kind === "lesson" && !Number.isInteger(event.payload?.level)) {
+    if (event.kind === "lesson" && (!Number.isSafeInteger(event.payload?.level) || (event.payload?.level ?? 0) < 1)) {
       rejected.push({ id, reason: "invalid level" });
       continue;
     }
     if (event.kind === "quiz") {
-      const level = Number(event.payload?.level);
+      const level = event.payload?.level;
       const answers = event.payload?.answers;
-      if (!Number.isInteger(level) || !answers || typeof answers !== "object" || Array.isArray(answers)) {
+      if (typeof level !== "number" || !Number.isSafeInteger(level) || level < 1 || !answers || typeof answers !== "object" || Array.isArray(answers)) {
         rejected.push({ id, reason: "invalid quiz payload" });
         continue;
       }
-      const clean: Record<string, string> = {};
+      const clean: Record<string, string> = Object.create(null);
       for (const [quizId, choice] of Object.entries(answers).slice(0, 20)) {
-        if (typeof choice === "string") clean[quizId.slice(0, 80)] = choice.slice(0, 8);
+        if (typeof choice === "string" && quizId.length <= 80 && choice.length <= 8) clean[quizId] = choice;
       }
       const result = verifyQuiz(level, clean);
       if (!result) {

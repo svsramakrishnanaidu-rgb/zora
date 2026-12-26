@@ -906,28 +906,35 @@ export function setDraft(state: V2State, taskId: string, code: string): V2State 
 /* ------------------------------------------------------------------ */
 
 /** Joins two copies of v2 progress. Nothing is lost; rewards are unions. */
+// Map keys cannot mutate prototypes. Discard reserved keys from both snapshots.
+function progressEntries<T>(record: Record<string, T>) {
+  return Object.entries(record ?? {}).filter(([key]) =>
+    key !== "__proto__" && key !== "constructor" && key !== "prototype");
+}
+
 export function mergeV2(a: V2State, b: V2State): V2State {
-  const completions: Record<string, Completion> = { ...a.completions };
-  for (const [id, item] of Object.entries(b.completions ?? {})) {
-    const old = completions[id];
-    completions[id] = old ? (old.at <= item.at ? old : item) : item;
+  const completions = new Map(progressEntries(a.completions));
+  for (const [id, item] of progressEntries(b.completions)) {
+    const old = completions.get(id);
+    if (!old || item.at < old.at) completions.set(id, item);
   }
-  const ledger: Record<string, XpEntry> = { ...a.ledger };
-  for (const [id, entry] of Object.entries(b.ledger ?? {})) {
-    if (!ledger[id] || entry.at < ledger[id].at) ledger[id] = entry;
+  const ledger = new Map(progressEntries(a.ledger));
+  for (const [id, entry] of progressEntries(b.ledger)) {
+    const old = ledger.get(id);
+    if (!old || entry.at < old.at) ledger.set(id, entry);
   }
-  const hints: Record<string, number> = { ...a.hints };
-  for (const [id, n] of Object.entries(b.hints ?? {})) hints[id] = Math.max(hints[id] ?? 0, n);
-  const failedChecks: Record<string, number> = { ...a.failedChecks };
-  for (const [id, n] of Object.entries(b.failedChecks ?? {})) failedChecks[id] = Math.max(failedChecks[id] ?? 0, n);
-  const attempts: Record<string, Attempt> = { ...a.attempts };
-  for (const [id, attempt] of Object.entries(b.attempts ?? {})) {
-    const old = attempts[id];
-    if (!old || attempt.startedAt > old.startedAt) attempts[id] = attempt;
+  const hints = new Map(progressEntries(a.hints));
+  for (const [id, n] of progressEntries(b.hints)) hints.set(id, Math.max(hints.get(id) ?? 0, n));
+  const failedChecks = new Map(progressEntries(a.failedChecks));
+  for (const [id, n] of progressEntries(b.failedChecks)) failedChecks.set(id, Math.max(failedChecks.get(id) ?? 0, n));
+  const attempts = new Map(progressEntries(a.attempts));
+  for (const [id, attempt] of progressEntries(b.attempts)) {
+    const old = attempts.get(id);
+    if (!old || attempt.startedAt > old.startedAt) attempts.set(id, attempt);
   }
-  const drafts: Record<string, string> = { ...a.drafts };
-  for (const [id, code] of Object.entries(b.drafts ?? {})) {
-    if (code !== undefined && code !== null) drafts[id] = code;
+  const drafts = new Map(progressEntries(a.drafts));
+  for (const [id, code] of progressEntries(b.drafts)) {
+    if (code != null) drafts.set(id, code);
   }
   const dungeonAttempts = new Map<string, DungeonAttempt>();
   for (const item of [...(a.finalDungeon?.attempts ?? []), ...(b.finalDungeon?.attempts ?? [])]) {
@@ -941,13 +948,13 @@ export function mergeV2(a: V2State, b: V2State): V2State {
     activeTrack: b.activeTrack ?? a.activeTrack,
     lastTask: b.lastTask ?? a.lastTask,
     onboardingDone: a.onboardingDone || b.onboardingDone,
-    completions,
-    ledger,
-    hints,
-    failedChecks,
-    attempts,
+    completions: Object.fromEntries(completions),
+    ledger: Object.fromEntries(ledger),
+    hints: Object.fromEntries(hints),
+    failedChecks: Object.fromEntries(failedChecks),
+    attempts: Object.fromEntries(attempts),
     activeTask: b.activeTask ?? a.activeTask,
-    drafts,
+    drafts: Object.fromEntries(drafts),
     finalDungeon: {
       attempts: [...dungeonAttempts.values()].sort((x, y) => x.at.localeCompare(y.at)),
       unlockedAt: dungeonTimes.length ? dungeonTimes.sort()[0] : undefined,

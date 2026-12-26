@@ -188,7 +188,7 @@ function localAdapterFor(track: string): LocalAdapter | null {
  *  1. EXECUTION_API_URL -> self-hosted Piston-compatible service.
  *  2. EXECUTION_PROVIDER=local -> local Python/JS/TS only.
  *  3. Local Python/JS/TS when installed (fast, no network).
- *  4. Paiza.IO isolated sandbox for the remaining languages.
+ *  4. Paiza.IO only when explicitly configured with EXECUTION_PROVIDER=paiza.
  */
 function adapterFor(track: string): { adapter: Adapter | null; reason?: string } {
   const provider = (process.env.EXECUTION_PROVIDER ?? "").toLowerCase();
@@ -204,7 +204,7 @@ function adapterFor(track: string): { adapter: Adapter | null; reason?: string }
     const local = localAdapterFor(track);
     if (local) return { adapter: local };
   }
-  if (PAIZA[track]) {
+  if (provider === "paiza" && PAIZA[track]) {
     return { adapter: { kind: "paiza", language: PAIZA[track] } };
   }
   if (remote) {
@@ -263,7 +263,12 @@ async function runLocal(adapter: LocalAdapter, code: string, stdin: string): Pro
 function runLocalProcess(adapter: LocalAdapter, code: string, stdin: string): Promise<RunResult> {
   const dir = mkdtempSync(join(tmpdir(), "zora-grade-"));
   const file = join(dir, adapter.file);
-  writeFileSync(file, code, "utf8");
+  try {
+    writeFileSync(file, code, { encoding: "utf8", flag: "wx", mode: 0o600 });
+  } catch (error) {
+    rmSync(dir, { recursive: true, force: true });
+    throw error;
+  }
   return new Promise<RunResult>((resolve) => {
     let stdout = "";
     let stderr = "";
@@ -331,6 +336,11 @@ function runLocalProcess(adapter: LocalAdapter, code: string, stdin: string): Pr
 async function runRemote(adapter: RemoteAdapter, code: string, stdin: string): Promise<RunResult> {
   const base = process.env.EXECUTION_API_URL;
   if (!base) throw new InfraError("EXECUTION_API_URL is not configured.");
+  const endpoint = new URL(base);
+  const local = endpoint.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(endpoint.hostname);
+  if ((!local && endpoint.protocol !== "https:") || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+    throw new InfraError("Use a trusted HTTPS execution endpoint or a local runner.");
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
@@ -340,6 +350,7 @@ async function runRemote(adapter: RemoteAdapter, code: string, stdin: string): P
       () =>
         pistonBreaker.execute(() =>
           fetch(`${base.replace(/\/$/, "")}/execute`, {
+            redirect: "error",
             method: "POST",
             headers,
             signal: controller.signal,
@@ -413,6 +424,7 @@ async function runPaiza(adapter: PaizaAdapter, code: string, stdin: string): Pro
   try {
     const create = await paizaBreaker.execute(() =>
       fetch(`${base}/runners/create`, {
+        redirect: "error",
         method: "POST",
         headers: { "content-type": "application/json" },
         signal: controller.signal,
@@ -432,6 +444,7 @@ async function runPaiza(adapter: PaizaAdapter, code: string, stdin: string): Pro
         () =>
           paizaBreaker.execute(() =>
             fetch(`${base}/runners/get_status?id=${encodeURIComponent(jobId)}&api_key=${encodeURIComponent(key)}`, {
+              redirect: "error",
               signal: controller.signal,
             }),
           ),
@@ -453,6 +466,7 @@ async function runPaiza(adapter: PaizaAdapter, code: string, stdin: string): Pro
       () =>
         paizaBreaker.execute(() =>
           fetch(`${base}/runners/get_details?id=${encodeURIComponent(jobId)}&api_key=${encodeURIComponent(key)}`, {
+            redirect: "error",
             signal: controller.signal,
           }),
         ),
@@ -1030,8 +1044,7 @@ async function gradeWebTask(taskId: string, code: string): Promise<GradeResult> 
     if (spec.kind === "html") {
       // Scripts are disabled in the browser context. Markup and title checks
       // need no execution.
-      const safe = code.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
-      await page.setContent(safe, { waitUntil: "load" });
+      await page.setContent(code, { waitUntil: "load" });
     } else {
       const safeCss = code.replace(/<\/style/gi, "<\\/style");
       const html = `<!doctype html><html><head><meta charset="utf-8"><style>${safeCss}</style></head><body>${spec.markup ?? ""}</body></html>`;

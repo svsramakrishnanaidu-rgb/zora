@@ -50,19 +50,18 @@ for (const file of tracked) {
   const extension = path.extname(file).toLowerCase();
   if (BINARY_EXTENSIONS.has(extension)) continue;
   const full = path.join(root, file);
-  let stat;
-  try {
-    stat = fs.statSync(full);
-  } catch {
-    failures.push(`${file}: tracked file is missing on disk`);
-    continue;
-  }
-  if (stat.size > 2 * 1024 * 1024) continue;
+  let fd;
   let content;
   try {
-    content = fs.readFileSync(full, "utf8");
+    fd = fs.openSync(full, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.size > 2 * 1024 * 1024) continue;
+    content = fs.readFileSync(fd, "utf8");
   } catch {
+    failures.push(`${file}: tracked file could not be safely read`);
     continue;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
   }
   for (const rule of SECRET_PATTERNS) {
     if (rule.pattern.test(content)) failures.push(`${file}: looks like a ${rule.label}`);
