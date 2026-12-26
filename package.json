@@ -17,7 +17,7 @@
     "start": "next start --port 3000",
     "start:node24": "node scripts/run-with-node24.mjs node_modules/next/dist/bin/next start --port 3000",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run check --workspace @zora/typecheck",
     "postinstall": "node scripts/patch-next-server.mjs",
     "verify:quests": "bun tests/unit/verify-quests.ts",
     "import:curriculum": "bun scripts/import-curriculum.ts",
@@ -59,7 +59,7 @@
     "quickjs-emscripten": "^0.32.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "typescript": "^7.1.2"
+    "typescript": "^5.7.0"
   },
   "devDependencies": {
     "@electric-sql/pglite-socket": "^0.3.3",

@@ -7,6 +7,10 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     groups:
+      # The socket and its extensions require the same PGlite release.
+      pglite:
+        patterns: ["@electric-sql/pglite*"]
+        update-types: [minor, patch]
       production-minor-patch:
         dependency-type: production
         update-types: [minor, patch]
@@ -22,10 +26,3 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     labels: [dependencies, github-actions]
-
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: monthly
-    open-pull-requests-limit: 2
-    labels: [dependencies]

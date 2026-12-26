@@ -14,8 +14,9 @@ Date: 2026-12-26. Scope: OWASP Top 10 (2021) and OWASP ASVS review plus fixes on
 - Supply chain: CodeQL workflow, dependency review audit workflow, Dependabot config, and all GitHub Actions pinned to commit SHAs.
 - Privacy and operations docs added: privacy policy, retention schedule, incident response plan.
 - Local checks: typecheck, lint (0 errors), SQL guard unit test 17/17, MFA unit test 6/6, legacy grading suite 152/152, production build. Full results are in the final reply and `docs/security-verification.json`.
+- Deployed and verified on commit `4478277`: GitHub CI/CD run `51889921865` success, Security run `51889921864` success (CodeQL and secret scan passed), Vercel production deployment success, production smoke 7/7. Live probes: `/api/auth/mfa` returns 401 without a session, cross-origin login POST returns 403, same-origin wrong login returns 401.
 
-Not done or not verified: live production testing of MFA and new routes, CodeQL run results, staging/production DB migration sync, hosted Redis, live email/OAuth/MFA delivery, credential rotation, distributed load test, ZAP/staging penetration test.
+Not done or not verified: live production sign-in with an authenticator app, staging/production DB migration sync, hosted Redis, live email/OAuth delivery, credential rotation, distributed load test, ZAP/staging penetration test, review of CodeQL findings.
 
 ## 2. Authentication, MFA and sessions
 
