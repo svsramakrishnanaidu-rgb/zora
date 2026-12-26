@@ -5,7 +5,7 @@
  * Writes docs/native-grading-qa.json (no solution source).
  */
 import fs from "node:fs";
-import { gradeCodeTask } from "@/services/execution/exec-graders";
+import { gradePrivateReference } from "@/services/execution/exec-graders";
 import { allNativeSpecs } from "@/services/execution/native/grader";
 
 const args = process.argv.slice(2);
@@ -39,7 +39,7 @@ async function main() {
     let hiddenPassed = 0;
     if (!ref) failures.push("missing reference");
     else {
-      const good = await gradeCodeTask(id, ref);
+      const good = await gradePrivateReference(id, ref);
       passed = good.status === "passed";
       if (!passed) {
         failures.push(`reference: ${good.status} ${good.message}`);
@@ -48,7 +48,7 @@ async function main() {
         publicPassed = spec.cases.length;
         hiddenPassed = spec.hidden.length;
       }
-      const bad = await gradeCodeTask(id, wrong[spec.lang] ?? "wrong");
+      const bad = await gradePrivateReference(id, wrong[spec.lang] ?? "wrong");
       const wrongRejected = bad.status === "failed";
       if (!wrongRejected) failures.push(`wrong submission not rejected: ${bad.status}`);
       const row: Result = { id, lang: spec.lang, passed, wrongRejected, publicPassed, hiddenPassed, failures };

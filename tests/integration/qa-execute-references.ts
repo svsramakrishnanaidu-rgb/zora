@@ -2,7 +2,7 @@
  * Private QA executor for archived reference solutions.
  *
  * It adapts function-style archived references into the standard-input program
- * contract, then runs them through the real server grader (gradeCodeTask).
+ * contract, then runs them through the real server grader (gradePrivateReference).
  * It also checks that a deliberately wrong program and an incomplete program
  * fail. Results are written to docs/reference-execution.json. No solution
  * source is stored in the report.
@@ -14,7 +14,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { gradeCodeTask } from "@/services/execution/exec-graders";
+import { gradePrivateReference } from "@/services/execution/exec-graders";
 
 const workspace = JSON.parse(fs.readFileSync("qa/references/references-workspace.json", "utf8")) as {
   tasks: Record<string, { code: string; examples?: { input: string; expected: string }[] }>;
@@ -231,7 +231,7 @@ async function main() {
     generatedAt: string;
     note: string;
     tracks: Record<string, { total: number; executed: number; passed: number; failed: number; blocked: number; untested: number; ids: Record<string, Row> }>;
-  } = { generatedAt: new Date().toISOString(), note: "Real executions of adapted archived reference solutions through gradeCodeTask.", tracks: {} };
+  } = { generatedAt: new Date().toISOString(), note: "Real executions of adapted archived reference solutions through gradePrivateReference.", tracks: {} };
   try {
     report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
   } catch (error) {
@@ -273,7 +273,7 @@ async function main() {
       if (task.kind === "project") return { id: task.id, status: "blocked", rows: 0, passedRows: 0, detail: "capstone project needs project review" };
       if (trackId === "TS" && task.kind === "native") {
         // Grade native tasks directly from their typed module reference.
-        const graded = await gradeCodeTask(task.id, ref);
+        const graded = await gradePrivateReference(task.id, ref);
         return {
           id: task.id,
           status: graded.status === "passed" ? "passed" : graded.status === "failed" ? "failed" : "blocked",
@@ -324,7 +324,7 @@ async function main() {
       }
       const program = adapt(trackId, ref, task.checks);
       if (!program) return { id: task.id, status: "blocked", rows: 0, passedRows: 0, detail: "reference has no stdin adapter" };
-      const good = await gradeCodeTask(task.id, program);
+      const good = await gradePrivateReference(task.id, program);
       const rowsTotal = good.results.length;
       const passedRows = good.results.filter((r) => r.pass).length;
       if (good.status !== "passed") {
@@ -332,11 +332,11 @@ async function main() {
         const detail = `${good.status}: ${good.results.length ? `row ${firstBad?.label ?? "?"} expected ${firstBad?.expected ?? "?"} got ${firstBad?.actual ?? "?"}` : good.message}`;
         return { id: task.id, status: good.status === "failed" ? "failed" : "blocked", rows: rowsTotal, passedRows, detail: detail.slice(0, 240) };
       }
-      const wrong = await gradeCodeTask(task.id, wrongProgram(trackId));
+      const wrong = await gradePrivateReference(task.id, wrongProgram(trackId));
       if (wrong.status !== "failed") {
         return { id: task.id, status: "failed", rows: rowsTotal, passedRows, detail: `wrong program was not rejected (${wrong.status})` };
       }
-      const incomplete = await gradeCodeTask(task.id, incompleteProgram(trackId));
+      const incomplete = await gradePrivateReference(task.id, incompleteProgram(trackId));
       if (incomplete.status !== "failed") {
         return { id: task.id, status: "failed", rows: rowsTotal, passedRows, detail: `incomplete program was not rejected (${incomplete.status})` };
       }

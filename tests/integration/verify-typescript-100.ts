@@ -1,3 +1,4 @@
+import { previewPrivateTs } from "./private-preview";
 /**
  * TypeScript 100-task verification.
  *
@@ -6,7 +7,7 @@
  * and local graders; no production data is touched.
  */
 import fs from "node:fs";
-import { gradeCodeTask, runTaskCode } from "@/services/execution/exec-graders";
+import { gradePrivateReference } from "@/services/execution/exec-graders";
 import { applyCheckOutcome, defaultV2, levelInfo } from "@/packages/curriculum/v2/engine";
 import type { GradeResult } from "@/packages/curriculum/v2/grading";
 
@@ -51,7 +52,7 @@ for (const task of tsTrack.tasks) {
     continue;
   }
   report.referencesPresent += 1;
-  const result: GradeResult = await gradeCodeTask(task.id, ref);
+  const result: GradeResult = await gradePrivateReference(task.id, ref);
   if (result.status === "unavailable") report.infrastructureFailures += 1;
   if (result.status !== "passed") {
     correctFailures.push(`${task.id}: ${result.status} ${result.message} ${result.results[0]?.actual ?? ""}`);
@@ -70,7 +71,7 @@ for (const task of tsTrack.tasks) {
 report.failures.push(...correctFailures);
 
 for (const task of tsTrack.tasks) {
-  const result = await gradeCodeTask(task.id, task.starterCode);
+  const result = await gradePrivateReference(task.id, task.starterCode);
   if (result.status === "unavailable") report.infrastructureFailures += 1;
   if (result.status === "failed") report.incorrectRejected += 1;
   else report.failures.push(`${task.id}: starter code was not rejected (${result.status})`);
@@ -82,7 +83,7 @@ for (const task of tsTrack.tasks) {
   let taskVerified = false;
   for (const check of task.checks) {
     report.customChecksTotal += 1;
-    const run = await runTaskCode(task.id, ref, check.input);
+    const run = await previewPrivateTs(task.id, ref, check.input);
     if (!run.validationError && run.inputSource === "custom" && run.ok && run.actual !== undefined) {
       const expected = normalizeExpected(check.expected);
       if (run.actual === expected) {
@@ -106,25 +107,25 @@ const acceptance = [
 ];
 const acceptanceResults = [];
 for (const item of acceptance) {
-  const run = await runTaskCode(item.task, refs[item.task].code, item.input);
+  const run = await previewPrivateTs(item.task, refs[item.task].code, item.input);
   const pass = run.ok && run.actual === item.expected && run.inputSource === "custom";
   acceptanceResults.push({ ...item, pass, actual: run.actual, executedInput: run.executedInput, inputSource: run.inputSource });
   if (!pass) report.failures.push(`acceptance ${item.task} ${item.input}: ${JSON.stringify(run)}`);
 }
 
-const invalid = await runTaskCode("TS-002", refs["TS-002"].code, "areaRectangle(5.5, )");
+const invalid = await previewPrivateTs("TS-002", refs["TS-002"].code, "areaRectangle(5.5, )");
 const invalidPass = !invalid.ok && Boolean(invalid.validationError) && invalid.validationError?.includes("cannot be empty");
 if (!invalidPass) report.failures.push(`invalid input validation failed: ${JSON.stringify(invalid)}`);
-const missing = await runTaskCode("TS-002", refs["TS-002"].code, "areaRectangle(1)");
+const missing = await previewPrivateTs("TS-002", refs["TS-002"].code, "areaRectangle(1)");
 if (missing.ok || !missing.validationError) report.failures.push(`missing argument validation failed: ${JSON.stringify(missing)}`);
-const sample = await runTaskCode("TS-001", refs["TS-001"].code, "");
+const sample = await previewPrivateTs("TS-001", refs["TS-001"].code, "");
 if (!sample.ok || sample.inputSource !== "first-sample") report.failures.push(`first-sample default failed: ${JSON.stringify(sample)}`);
 
-const compile = await gradeCodeTask("TS-001", 'export function formatTicket(name: number): string { return name; }');
+const compile = await gradePrivateReference("TS-001", 'export function formatTicket(name: number): string { return name; }');
 if (compile.status !== "failed" || !JSON.stringify(compile).includes("TypeScript compile error")) {
   report.failures.push(`compiler diagnostic check failed: ${JSON.stringify(compile)}`);
 }
-const runtime = await gradeCodeTask("TS-001", 'export function formatTicket(name: string): string { throw new Error("boom"); }');
+const runtime = await gradePrivateReference("TS-001", 'export function formatTicket(name: string): string { throw new Error("boom"); }');
 if (runtime.status !== "failed" || !JSON.stringify(runtime).includes("Runtime error: boom")) {
   report.failures.push(`runtime diagnostic check failed: ${JSON.stringify(runtime)}`);
 }

@@ -2,7 +2,7 @@
  * Runtime QA for the rebuilt 400-task HTML/CSS/TS/SQL curriculum.
  *
  * For every task this executes the private reference through the real
- * server-side grader (the same gradeCodeTask path used by Check Answer):
+ * server-side grader (local graders without external provider fallback):
  *   - reference must pass all 3 public + 2 hidden cases
  *   - a deliberately wrong submission must be rejected as failed
  * It writes counts and failure messages only (never reference source) to
@@ -12,7 +12,7 @@
  * Usage: bun tests/integration/qa-rebuilt-curriculum.ts [--track=HTML|CSS|TS|SQL]
  */
 import fs from "node:fs";
-import { gradeCodeTask } from "@/services/execution/exec-graders";
+import { gradePrivateReference } from "@/services/execution/exec-graders";
 
 type RefMap = Record<string, { code: string; starter: string }>;
 
@@ -73,7 +73,7 @@ async function runOne(id: string): Promise<TaskOutcome> {
   }
 
   try {
-    const result = await gradeCodeTask(id, ref.code);
+    const result = await gradePrivateReference(id, ref.code);
     referencePassed = result.status === "passed";
     if (!referencePassed) {
       const failed = result.results.filter((row) => !row.pass);
@@ -97,7 +97,7 @@ async function runOne(id: string): Promise<TaskOutcome> {
 
   try {
     const wrongCode = track === "TS" ? ref.starter : (WRONG[track] ?? "SELECT 1;");
-    const result = await gradeCodeTask(id, wrongCode);
+    const result = await gradePrivateReference(id, wrongCode);
     wrongRejected = result.status === "failed";
     if (result.status === "passed") errors.push("wrong submission passed");
     if (result.status === "unavailable") errors.push(`wrong submission unavailable: ${result.message}`);

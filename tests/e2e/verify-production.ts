@@ -1,27 +1,28 @@
 /**
- * Live production verification for the 400 rebuilt HTML/CSS/TS/SQL tasks.
- *
- * Sends private reference submissions and incorrect submissions to the real
- * production Check Answer endpoint (no session cookie, so no XP or account
- * data is touched). Also verifies the grading health endpoint and Run Code on
- * sample tasks. Writes docs/production-verification-report.json.
- *
- * Usage: ALLOW_PRODUCTION_REFERENCES=yes bun tests/e2e/verify-production.ts [--concurrency=4]
+ * Production smoke check with public examples only. Run the complete private
+ * suite locally with bun tests/integration/verify-grading-400.ts.
+ * Usage: bun tests/e2e/verify-production.ts [--concurrency=4]
  */
-import fs from "node:fs";
+import { saveArtifact } from "../../scripts/save-artifact.mjs";
 import { performance } from "node:perf_hooks";
 
 const BASE = "https://zora-snowy.vercel.app";
 const args = process.argv.slice(2);
 const concurrency = Math.max(1, Number(args.find((a) => a.startsWith("--concurrency="))?.split("=")[1] ?? "4"));
 
-if (process.env.ALLOW_PRODUCTION_REFERENCES !== "yes") {
-  throw new Error("This test sends reference answers to " + BASE + ". Set ALLOW_PRODUCTION_REFERENCES=yes to opt in.");
-}
-const refs = JSON.parse(fs.readFileSync("qa/references/rebuilt-curriculum.json", "utf8")).tasks as Record<
-  string,
-  { code: string; starter: string }
->;
+// Public examples from tests/integration/verify-grading.ts.
+const refs: Record<string, {code: string; starter: string}> = {
+  "HTML-001": {
+    code: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Study log</title></head><body><p>Seven notes from this week.</p></body></html>',
+    starter: "<!doctype html><title>Other</title><body>My desk</body>",
+  },
+  "CSS-001": { code: "p { color: blue; }", starter: "h1 { color: blue; }" },
+  "TS-001": {
+    code: 'export function formatTicket(name: string): string { return "Ticket - " + name; }',
+    starter: 'export function formatTicket(name: string): string { return name; }',
+  },
+  "SQL-001": { code: "SELECT id FROM products ORDER BY id;", starter: "SELECT name FROM products ORDER BY id;" },
+};
 const ids = Object.keys(refs).sort();
 
 type CheckOutcome = {
@@ -134,7 +135,7 @@ async function main() {
   outcomes.sort((a, b) => a.id.localeCompare(b.id));
 
   const runSamples: Record<string, unknown> = {};
-  for (const id of ["HTML-001", "CSS-001", "TS-001", "TS-081", "SQL-001"]) {
+  for (const id of ids) {
     const run = await post("/api/curriculum/run", { taskId: id, code: refs[id].code });
     runSamples[id] = { status: run.status, ok: run.body.ok === true };
   }
@@ -189,10 +190,10 @@ async function main() {
     failures,
     notes: {
       noSession: "Requests had no session cookie, so no XP, levels or account history were changed.",
-      references: "Private references came from qa/references (gitignored, never shipped).",
+      references: "Public smoke fixtures only. This report does not represent the 400-task local suite.",
     },
   };
-  fs.writeFileSync("docs/production-verification-report.json", JSON.stringify(report, null, 2));
+  await saveArtifact("docs/production-verification-report.json", JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report.totals));
   console.log(JSON.stringify(tracks));
   console.log(`health=${healthStatus} runCode=${JSON.stringify(runSamples)} failures=${failures.length}`);

@@ -19,7 +19,6 @@ const EMAIL_B = required("QA2_EMAIL");
 const PASSWORD = required("QA_PASSWORD");
 const NAME_A = process.env.QA1_NAME ?? "QA Local One";
 const NAME_B = process.env.QA2_NAME ?? "QA Local Two";
-const refs = JSON.parse(fs.readFileSync("qa/references/rebuilt-curriculum.json", "utf8")).tasks as Record<string, { code: string }>;
 
 type Result = {
   generatedAt: string;
@@ -116,7 +115,7 @@ async function main() {
 
     // Verified progress updates the public card without a reload.
     const pass = await contextB.request.post(`${BASE}/api/curriculum/check`, {
-      data: { taskId: "TS-001", code: refs["TS-001"].code },
+      data: { taskId: "TS-001", code: 'export function formatTicket(name: string): string { return "Ticket - " + name; }' },
     });
     check("progress_submission_passed", pass.status() === 200 && (await pass.json()).status === "passed", `HTTP ${pass.status()}`);
     await pageA.waitForFunction(
