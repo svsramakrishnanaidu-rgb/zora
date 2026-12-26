@@ -5,7 +5,7 @@
  * Writes docs/web-spec-execution.json (no solution source).
  */
 import fs from "node:fs";
-import { gradeCodeTask } from "@/services/execution/exec-graders";
+import { gradePrivateReference } from "@/services/execution/exec-graders";
 import { WEB_SPECS } from "@/services/execution/web-specs";
 
 const refs = JSON.parse(fs.readFileSync("qa/references/references-workspace.json", "utf8")) as {
@@ -21,12 +21,12 @@ async function main() {
       rows[id] = { status: "failed", detail: "reference missing" };
       continue;
     }
-    const correct = await gradeCodeTask(id, ref);
+    const correct = await gradePrivateReference(id, ref);
     const wrongCode = id.startsWith("HTML")
       ? '<!doctype html><html lang="en"><head><title>Wrong</title></head><body><p>Wrong</p></body></html>'
       : "body { color: red; }";
-    const wrong = await gradeCodeTask(id, wrongCode);
-    const incomplete = await gradeCodeTask(id, "   \n");
+    const wrong = await gradePrivateReference(id, wrongCode);
+    const incomplete = await gradePrivateReference(id, "   \n");
     const ok = correct.status === "passed" && wrong.status === "failed" && incomplete.status === "failed";
     if (ok) passed += 1;
     rows[id] = {

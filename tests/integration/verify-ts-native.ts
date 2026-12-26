@@ -1,7 +1,7 @@
 // Real compiler-grader regression for the current TypeScript rebuilt tasks.
 // Uses the private QA reference workspace; never prints reference code.
 import fs from "node:fs";
-import { gradeCodeTask } from "@/services/execution/exec-graders";
+import { gradePrivateReference } from "@/services/execution/exec-graders";
 
 const refs = JSON.parse(fs.readFileSync("qa/references/rebuilt-curriculum.json", "utf8")) as {
   tasks: Record<string, { code: string; starter: string }>;
@@ -23,16 +23,16 @@ async function main() {
       failures.push(`${id} reference missing`);
       continue;
     }
-    const good = await gradeCodeTask(id, ref.code);
+    const good = await gradePrivateReference(id, ref.code);
     check(`${id} reference passes`, good.status === "passed", good);
     check(`${id} returns 5 rows`, good.results.length === 5, good.results.length);
 
-    const starter = await gradeCodeTask(id, ref.starter);
+    const starter = await gradePrivateReference(id, ref.starter);
     check(`${id} starter fails`, starter.status === "failed", starter.status);
   }
 
   // Weakly typed solution must fail the type contract.
-  const weak = await gradeCodeTask("TS-041", "export const ticketLabel = (id: any, title: any) => String(id) + title;\n");
+  const weak = await gradePrivateReference("TS-041", "export const ticketLabel = (id: any, title: any) => String(id) + title;\n");
   check("TS-041 weak solution fails", weak.status === "failed", weak);
 
   console.log(`verify-ts-native: ${passed} checks passed, ${failures.length} failed`);

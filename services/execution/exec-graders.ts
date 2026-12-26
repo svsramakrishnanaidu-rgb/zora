@@ -596,9 +596,16 @@ function hiddenRow(index: number, pass: boolean): GradeRow {
 /* Standard-input program tasks (languages and labs)                   */
 /* ------------------------------------------------------------------ */
 
+type CaseRunner = (input: string) => Promise<RunResult>;
+
+function programRunner(adapter: Adapter, code: string): CaseRunner {
+  if (adapter.kind === "local") return (input) => runLocal(adapter, code, input);
+  if (adapter.kind === "paiza") return (input) => runPaiza(adapter, code, input);
+  return (input) => runRemote(adapter, code, input);
+}
+
 async function runProgramCheck(
-  adapter: Adapter,
-  code: string,
+  execute: CaseRunner,
   check: CheckRecord,
 ): Promise<{ pass: boolean; expected: string; actual: string } | { infra: string }> {
   const expected = String(check.expected);
@@ -607,12 +614,7 @@ async function runProgramCheck(
   let lastInfra: string | null = null;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      run =
-        adapter.kind === "local"
-          ? await runLocal(adapter, code, stdin)
-          : adapter.kind === "paiza"
-            ? await runPaiza(adapter, code, stdin)
-            : await runRemote(adapter, code, stdin);
+      run = await execute(stdin);
       lastInfra = null;
       break;
     } catch (error) {
@@ -659,11 +661,9 @@ async function runProgramCheck(
 }
 
 async function gradeProgramTask(
-  taskId: string,
   checks: CheckRecord[],
   hidden: CheckRecord[],
-  adapter: Adapter,
-  code: string,
+  execute: CaseRunner,
 ): Promise<GradeResult> {
   const all = [...checks, ...hidden];
   const outcomes: Array<{ pass: boolean; expected: string; actual: string } | { infra: string } | null> = new Array(all.length).fill(null);
@@ -671,7 +671,7 @@ async function gradeProgramTask(
   // sandbox concurrency or the Workers subrequest budget.
   for (let start = 0; start < all.length; start += 2) {
     const batch = all.slice(start, start + 2);
-    const results = await Promise.all(batch.map((check) => runProgramCheck(adapter, code, check)));
+    const results = await Promise.all(batch.map((check) => runProgramCheck(execute, check)));
     for (let j = 0; j < results.length; j += 1) outcomes[start + j] = results[j];
   }
   const rows: GradeRow[] = [];
@@ -721,7 +721,7 @@ async function gradeLab(taskId: string, code: string): Promise<GradeResult> {
     return unavailable(`${reason ?? "The JavaScript runner is not available."} Your draft is kept and no XP is lost.`);
   }
   const hidden = labHiddenCases(lab.featureId);
-  return gradeProgramTask(taskId, checks, hidden, adapter, code);
+  return gradeProgramTask(checks, hidden, programRunner(adapter, code));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1379,5 +1379,26 @@ export async function gradeCodeTask(taskId: string, code: string): Promise<Grade
   }
 
   const hidden = HIDDEN_CODE_CASES[taskId] ?? [];
-  return gradeProgramTask(taskId, checks, hidden, adapter, safeCode);
+  return gradeProgramTask(checks, hidden, programRunner(adapter, safeCode));
+}
+
+/** Private QA references must never fall back to hosted execution providers. */
+export async function gradePrivateReference(taskId: string, code: string): Promise<GradeResult> {
+  if (typeof code !== "string" || !code.trim() || code.length > MAX_SOURCE) {
+    return { status: "failed", results: [], message: "Invalid reference source." };
+  }
+  const track = taskId.split("-")[0];
+  if (track === "SQL" && process.env.SQL_GRADING_DATABASE_URL) {
+    return unavailable("Unset SQL_GRADING_DATABASE_URL to run private SQL references locally.");
+  }
+  if (hasRebuiltSpec(taskId)) return gradeRebuiltTask(taskId, code);
+  if (hasNativeSpec(taskId)) return gradeNativeTask(taskId, code);
+  if (track === "HTML" || track === "CSS") return gradeWebTask(taskId, code);
+  if (track === "SQL") return gradeSqlTask(taskId, code);
+  const task = findTask(taskId);
+  const local = localAdapterFor(track);
+  if (!task?.checks?.length || task.kind === "project" || !local) {
+    return unavailable("No local reference runner available for " + taskId);
+  }
+  return gradeProgramTask(task.checks, HIDDEN_CODE_CASES[taskId] ?? [], (input) => runLocal(local, code, input));
 }

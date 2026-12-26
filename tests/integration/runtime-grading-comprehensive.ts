@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { gradeCodeTask } from "@/services/execution/exec-graders";
+import { gradePrivateReference } from "@/services/execution/exec-graders";
 import { HIDDEN_CODE_CASES } from "@/services/execution/hidden";
 
 type FullRef = {
@@ -62,10 +62,10 @@ async function main() {
     const ref = refs.tasks[id];
     let result: TaskResult;
     try {
-      const good = await gradeCodeTask(id, ref.code);
+      const good = await gradePrivateReference(id, ref.code);
       const wrongCode =
         track === "SQL" ? "SELECT 0;" : 'console.log("wrong");\n';
-      const bad = await gradeCodeTask(id, wrongCode);
+      const bad = await gradePrivateReference(id, wrongCode);
       result = {
         id,
         track,

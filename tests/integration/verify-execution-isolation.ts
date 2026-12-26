@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import { performance } from "node:perf_hooks";
-import { gradeCodeTask } from "@/services/execution/exec-graders";
+import { gradePrivateReference } from "@/services/execution/exec-graders";
 import { getGradingBrowser, closeGradingBrowser, chromiumRuntimeKind } from "@/services/execution/rebuilt/browser";
 import { runInSandbox } from "@/services/execution/rebuilt/ts-sandbox";
 
@@ -56,7 +56,7 @@ async function main() {
     const g = globalThis as unknown as { process?: { env?: Record<string, string> } };
     return g.process?.env?.ZORA_SYNTHETIC_SECRET ?? "blocked-" + name;
   }`;
-  const envGrade = await gradeCodeTask("TS-001", envProbe);
+  const envGrade = await gradePrivateReference("TS-001", envProbe);
   const envText = JSON.stringify(envGrade);
   add(
     "typescript_sandbox_env_secret_hidden",
@@ -70,7 +70,7 @@ export function formatTicket(name: string): string {
   fs.writeFileSync("pwn.txt", "x");
   return "Ticket - " + name;
 }`;
-  const fsGrade = await gradeCodeTask("TS-001", fsProbe);
+  const fsGrade = await gradePrivateReference("TS-001", fsProbe);
   add(
     "typescript_sandbox_no_filesystem_import",
     fsGrade.status === "failed" && fsGrade.results.length > 0,
@@ -79,7 +79,7 @@ export function formatTicket(name: string): string {
 
   // 4. Infinite loop terminates within the execution deadline.
   const loopStart = performance.now();
-  const loopGrade = await gradeCodeTask(
+  const loopGrade = await gradePrivateReference(
     "TS-001",
     `export function formatTicket(name: string): string { while (true) {} return name; }`,
   );
@@ -92,7 +92,7 @@ export function formatTicket(name: string): string {
 
   // 5. Memory quota stops runaway allocation.
   const memStart = performance.now();
-  const memGrade = await gradeCodeTask(
+  const memGrade = await gradePrivateReference(
     "TS-001",
     `export function formatTicket(name: string): string {
       const big = new ArrayBuffer(128 * 1024 * 1024);
@@ -107,7 +107,7 @@ export function formatTicket(name: string): string {
   );
 
   // 6. Output size limit.
-  const outGrade = await gradeCodeTask(
+  const outGrade = await gradePrivateReference(
     "TS-001",
     `export function formatTicket(name: string): string { return "x".repeat(2000000); }`,
   );
@@ -119,11 +119,11 @@ export function formatTicket(name: string): string {
 
   // 7. Concurrent TypeScript and SQL submissions keep independent results.
   const concurrent = await Promise.all([
-    gradeCodeTask("TS-001", refs["TS-001"].code),
-    gradeCodeTask("TS-002", `export function areaRectangle(w: number, h: number): number { return 0; }`),
-    gradeCodeTask("TS-081", refs["TS-081"].code),
-    gradeCodeTask("SQL-001", refs["SQL-001"].code),
-    gradeCodeTask("SQL-002", refs["SQL-002"].code),
+    gradePrivateReference("TS-001", refs["TS-001"].code),
+    gradePrivateReference("TS-002", `export function areaRectangle(w: number, h: number): number { return 0; }`),
+    gradePrivateReference("TS-081", refs["TS-081"].code),
+    gradePrivateReference("SQL-001", refs["SQL-001"].code),
+    gradePrivateReference("SQL-002", refs["SQL-002"].code),
   ]);
   add(
     "concurrent_submissions_isolated",
@@ -137,9 +137,9 @@ export function formatTicket(name: string): string {
 
   // 8. SQL grading uses fresh in-memory state per submission.
   const sqlRef = refs["SQL-001"].code;
-  const destructive = await gradeCodeTask("SQL-001", "DROP SCHEMA public CASCADE;");
-  const afterDestructive = await gradeCodeTask("SQL-001", sqlRef);
-  const sqlAgain = await gradeCodeTask("SQL-001", sqlRef);
+  const destructive = await gradePrivateReference("SQL-001", "DROP SCHEMA public CASCADE;");
+  const afterDestructive = await gradePrivateReference("SQL-001", sqlRef);
+  const sqlAgain = await gradePrivateReference("SQL-001", sqlRef);
   add(
     "sql_fresh_schema_per_submission",
     destructive.status === "failed" && afterDestructive.status === "passed" && sqlAgain.status === "passed",
@@ -150,7 +150,7 @@ export function formatTicket(name: string): string {
     // Do not print the value. This only records that SQL grading never read it.
     const dbUrl = process.env.DATABASE_URL;
     process.env.DATABASE_URL = "postgres://synthetic.invalid/zora_prod_probe";
-    const sqlGrade = await gradeCodeTask("SQL-001", sqlRef);
+    const sqlGrade = await gradePrivateReference("SQL-001", sqlRef);
     process.env.DATABASE_URL = dbUrl;
     add(
       "sql_does_not_use_application_database",

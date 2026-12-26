@@ -1,3 +1,4 @@
+import { previewPrivateTs, previewPrivateSql } from "./private-preview";
 /**
  * Full grading-accuracy regression for the 400 rebuilt HTML/CSS/TS/SQL tasks.
  *
@@ -13,7 +14,7 @@
  */
 import fs from "node:fs";
 import { performance } from "node:perf_hooks";
-import { gradeCodeTask, runSqlTask, runTaskCode } from "@/services/execution/exec-graders";
+import { gradePrivateReference } from "@/services/execution/exec-graders";
 import { closeGradingBrowser } from "@/services/execution/rebuilt/browser";
 
 type TaskRef = { code: string; starter: string };
@@ -124,7 +125,7 @@ async function runOne(id: string): Promise<TaskOutcome> {
   // Correct reference submission.
   try {
     const started = performance.now();
-    const grade = (await gradeCodeTask(id, ref.code)) as GradeLike;
+    const grade = (await gradePrivateReference(id, ref.code)) as GradeLike;
     outcome.latencyMs = Number((performance.now() - started).toFixed(1));
     const summary = summarize(grade);
     outcome.publicPassed = summary.publicPassed;
@@ -146,7 +147,7 @@ async function runOne(id: string): Promise<TaskOutcome> {
   // Incorrect submissions must be rejected as failed (not passed, not unavailable).
   for (const probe of incorrectProbes(id, track, ref)) {
     try {
-      const grade = (await gradeCodeTask(id, probe.code)) as GradeLike;
+      const grade = (await gradePrivateReference(id, probe.code)) as GradeLike;
       const rejected = grade.status === "failed";
       outcome.probes.push({ name: probe.name, status: grade.status, rejected });
       if (!rejected) {
@@ -163,7 +164,7 @@ async function runOne(id: string): Promise<TaskOutcome> {
   // Run Code preview for TypeScript and SQL (HTML/CSS use the client preview).
   if (track === "TS") {
     try {
-      const preview = await runTaskCode(id, ref.code);
+      const preview = await previewPrivateTs(id, ref.code);
       const ok = preview.ok === true && !preview.timedOut;
       outcome.preview = { checked: true, ok, detail: ok ? undefined : preview.stderr || preview.message };
       if (!ok) errors.push(`preview failed: ${preview.stderr || preview.message || "unknown"}`);
@@ -173,7 +174,7 @@ async function runOne(id: string): Promise<TaskOutcome> {
     }
   } else if (track === "SQL") {
     try {
-      const preview = await runSqlTask(id, ref.code, "Dataset A");
+      const preview = await previewPrivateSql(id, ref.code);
       const ok = preview.ok === true;
       outcome.preview = { checked: true, ok, detail: ok ? undefined : preview.error };
       if (!ok) errors.push(`preview failed: ${preview.error || "unknown"}`);
