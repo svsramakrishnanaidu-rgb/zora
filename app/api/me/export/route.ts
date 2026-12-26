@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/backend/db/index";
 import {
   achievements,
+  auditLogs,
   aiConversations,
   aiMessages,
   drafts,
@@ -14,6 +15,8 @@ import {
 import { requireSession } from "@/backend/auth/session";
 import { json, route } from "@/backend/platform/http";
 import { log } from "@/backend/platform/log";
+import { rateLimit } from "@/backend/platform/rate-limit";
+import { withoutMfaFields } from "@/backend/auth/mfa";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +26,8 @@ export const GET = route(async () => {
   const user = await requireSession();
   const db = getDb();
   if (!db) return json(503, { error: "db_not_configured", message: "Data export needs a database." });
+  const limit = await rateLimit(`me-export:${user.id}`, 5, 60 * 60 * 1000);
+  if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many exports. Try again later." });
 
   const [account] = await db
     .select({ id: users.id, email: users.email, name: users.name, role: users.role, createdAt: users.createdAt })
@@ -59,12 +64,17 @@ export const GET = route(async () => {
   );
 
   log("info", "data_export", { userId: user.id });
+  try {
+    await db.insert(auditLogs).values({ actorId: user.id, action: "data_export", target: user.id, meta: {} });
+  } catch {
+    // Audit logging must not block a user's own data export.
+  }
   return json(
     200,
     {
       exportedAt: new Date().toISOString(),
       account,
-      profile: profile ?? null,
+      profile: profile ? withoutMfaFields(profile) : null,
       submissions: mySubmissions,
       drafts: myDrafts,
       xpEvents: myXp,

@@ -30,7 +30,7 @@ import {
   settleAttempt,
   startAttempt,
   taskIdFor,
-  useHint,
+  applyHint,
   xpAvailable,
   xpEarned,
   xpHistory,
@@ -161,22 +161,22 @@ function withXp(n: number): V2State {
   return s;
 }
 let s = withXp(30); // 30 XP
-check("ENGINE", "hint 1 free", useHint(s, "PY-001", AT, 1).ok && useHint(s, "PY-001", AT, 1).charged === 0);
+check("ENGINE", "hint 1 free", applyHint(s, "PY-001", AT, 1).ok && applyHint(s, "PY-001", AT, 1).charged === 0);
 for (let n = 1; n <= 3; n += 1) {
-  const r = useHint(s, "PY-001", AT, n);
+  const r = applyHint(s, "PY-001", AT, n);
   check("ENGINE", `free hint ${n}`, r.ok && r.charged === 0 && r.hintNumber === n);
   s = r.state;
 }
 check("ENGINE", "3 free hints spent 0", xpSpent(s) === 0 && xpAvailable(s) === 30);
-const h4 = useHint(s, "PY-001", AT, 4);
+const h4 = applyHint(s, "PY-001", AT, 4);
 check("ENGINE", "hint 4 costs 2", h4.ok && h4.charged === HINT_COST && xpAvailable(h4.state) === 28);
 s = h4.state;
-const h4repeat = useHint(s, "PY-001", AT, 4);
+const h4repeat = applyHint(s, "PY-001", AT, 4);
 check("ENGINE", "duplicate hint 4 does not charge", h4repeat.ok && h4repeat.charged === 0 && xpAvailable(h4repeat.state) === 28);
-const h5 = useHint(h4repeat.state, "PY-001", AT, 5);
+const h5 = applyHint(h4repeat.state, "PY-001", AT, 5);
 check("ENGINE", "hint 5 costs 2", h5.ok && h5.charged === HINT_COST && xpAvailable(h5.state) === 26);
 s = h5.state;
-const again = useHint(s, "PY-001", AT, 5);
+const again = applyHint(s, "PY-001", AT, 5);
 check("ENGINE", "repeat view is free", again.charged === 0 && xpAvailable(again.state) === 26);
 check("ENGINE", "ledger history keeps all hint charges", xpHistory(s).filter((e) => e.kind === "hint").length === 2);
 check("ENGINE", "lifetime XP ignores spending", xpEarned(s) === 30 && xpAvailable(s) === 26);
@@ -191,30 +191,30 @@ check("ENGINE", "refund is idempotent", refundHint(refunded.state, "PY-001", 5, 
 // Low balance disables paid hints and never goes negative.
 let low = defaultV2();
 low = awardCompletion(low, "PY-001", AT).state;
-low = useHint(useHint(useHint(low, "PY-001", AT).state, "PY-001", AT).state, "PY-001", AT).state;
-low = useHint(low, "PY-001", AT, 4).state; // 8 XP left
+low = applyHint(applyHint(applyHint(low, "PY-001", AT).state, "PY-001", AT).state, "PY-001", AT).state;
+low = applyHint(low, "PY-001", AT, 4).state; // 8 XP left
 check("ENGINE", "enough XP for hint 5", nextHintCost(low, "PY-001") === 2 && xpAvailable(low) === 8);
-const h5low = useHint(low, "PY-001", AT, 5); // 6 XP left
+const h5low = applyHint(low, "PY-001", AT, 5); // 6 XP left
 let drained = h5low.state;
 for (let n = 1; n <= 5; n += 1) drained = recordFailedCheck(drained, "PY-002", AT).state; // 1 XP left
-const denied = useHint(drained, "PY-001", AT, 6);
+const denied = applyHint(drained, "PY-001", AT, 6);
 check("ENGINE", "paid hint disabled below 2 XP", !denied.ok && denied.reason === "insufficient_xp");
 check("ENGINE", "balance never negative", xpAvailable(denied.state) >= 0 && xpAvailable(denied.state) === xpAvailable(drained));
 check("ENGINE", "denied hint does not change count", (denied.state.hints["PY-001"] ?? 0) === 5);
 let poor = defaultV2();
-poor = useHint(useHint(useHint(poor, "PY-001", AT).state, "PY-001", AT).state, "PY-001", AT).state;
-const poorDenied = useHint(poor, "PY-001", AT, 4);
+poor = applyHint(applyHint(applyHint(poor, "PY-001", AT).state, "PY-001", AT).state, "PY-001", AT).state;
+const poorDenied = applyHint(poor, "PY-001", AT, 4);
 check("ENGINE", "zero XP denies hint 4", !poorDenied.ok && poorDenied.state === poor);
 
 // Spending never lowers earned level.
 let spent = withXp(30);
-for (let n = 4; n <= 5; n += 1) spent = useHint(spent, "PY-001", AT, n).state;
+for (let n = 4; n <= 5; n += 1) spent = applyHint(spent, "PY-001", AT, n).state;
 check("ENGINE", "spending does not lower earned XP", xpEarned(spent) === 30);
 let levelState = defaultV2();
 for (let n = 1; n <= LEVEL_SIZE; n += 1) levelState = awardCompletion(levelState, taskIdFor(ALL_TRACKS[n % ALL_TRACKS.length], Math.floor(n / ALL_TRACKS.length) + 1), AT).state;
 check("ENGINE", "LEVEL_SIZE Learn tasks give level 1", requiredWins(levelState).core === LEVEL_SIZE && levelInfo(levelState).level === 1 && xpEarned(levelState) === XP_PER_LEVEL);
 let spentLevel = levelState;
-for (let n = 1; n <= 5; n += 1) spentLevel = useHint(spentLevel, "PY-001", AT, n).state;
+for (let n = 1; n <= 5; n += 1) spentLevel = applyHint(spentLevel, "PY-001", AT, n).state;
 check("ENGINE", "spending 4 XP keeps level 1", levelInfo(spentLevel).level === 1 && xpAvailable(spentLevel) === XP_PER_LEVEL - 4);
 
 // Unique reward only once.

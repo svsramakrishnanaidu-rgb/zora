@@ -596,7 +596,7 @@ export type HintResult = {
  * hint after it costs 2 XP, charged once. Passing the expected hint number
  * makes repeated delivery idempotent, so a double click cannot buy hint 5 too.
  */
-export function useHint(
+export function applyHint(
   state: V2State,
   taskId: string,
   at: string = new Date().toISOString(),

@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/frontend/components/AppShell";
 import { Badge, Button, Panel } from "@/frontend/components/ui";
+import { MfaPanel } from "@/frontend/components/MfaPanel";
 
 type Session = {
   configured: boolean;
   user: { id: string; email: string; name: string; role: string; emailVerified: boolean } | null;
   profile: { xp: number; level: number; rank: string; streakCount: number; displayName: string } | null;
+  mfaEnabled?: boolean;
+  hasPassword?: boolean;
 };
 
 type Device = { id: string; userAgent: string | null; createdAt: string; current: boolean };
@@ -21,6 +24,7 @@ export default function AccountPage() {
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [password, setPassword] = useState("");
+  const [deleteConfirm, setDeleteConfirm] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -51,12 +55,27 @@ export default function AccountPage() {
     router.push("/login");
   };
 
+  const revokeSessions = async (all: boolean) => {
+    setError(null);
+    setMessage(null);
+    const url = all ? "/api/auth/devices?all=1" : "/api/auth/devices";
+    const response = await fetch(url, { method: "DELETE" });
+    const data = (await response.json().catch(() => ({}))) as { message?: string; revoked?: number };
+    if (!response.ok) {
+      setError(data.message ?? "Could not sign out the other devices.");
+      return;
+    }
+    setMessage("Other devices are signed out.");
+    void load();
+  };
+
   const removeAccount = async () => {
     setError(null);
+    const body = session?.hasPassword ? { password } : { confirm: deleteConfirm };
     const response = await fetch("/api/me", {
       method: "DELETE",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify(body),
     });
     const data = (await response.json()) as { message?: string };
     if (!response.ok) {
@@ -128,8 +147,15 @@ export default function AccountPage() {
               </div>
             </Panel>
 
+            <MfaPanel hasPassword={Boolean(session.hasPassword)} onChanged={() => void load()} />
+
             <Panel className="p-5">
               <p className="title-1">Devices and sessions</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={() => void revokeSessions(true)}>
+                  Sign out other devices
+                </Button>
+              </div>
               <ul className="mt-2 divide-y divide-line-soft">
                 {devices.map((device) => (
                   <li key={device.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -164,16 +190,34 @@ export default function AccountPage() {
               </p>
               {confirmDelete ? (
                 <div className="mt-3 space-y-2">
-                  <label htmlFor="confirm-password" className="caption-4 block text-[#e09494]">
-                    Enter your password to confirm
-                  </label>
-                  <input
-                    id="confirm-password"
-                    type="password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    className="w-full rounded-lg border border-[#6a2530] bg-[#2a0d12] px-3 py-2 text-base text-ink outline-none focus:border-[#ffb3b3]"
-                  />
+                  {session.hasPassword ? (
+                    <>
+                      <label htmlFor="confirm-password" className="caption-4 block text-[#e09494]">
+                        Enter your password to confirm
+                      </label>
+                      <input
+                        id="confirm-password"
+                        type="password"
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        className="w-full rounded-lg border border-[#6a2530] bg-[#2a0d12] px-3 py-2 text-base text-ink outline-none focus:border-[#ffb3b3]"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <label htmlFor="confirm-delete" className="caption-4 block text-[#e09494]">
+                        Type DELETE to confirm
+                      </label>
+                      <input
+                        id="confirm-delete"
+                        autoComplete="off"
+                        value={deleteConfirm}
+                        onChange={(event) => setDeleteConfirm(event.target.value)}
+                        className="w-full rounded-lg border border-[#6a2530] bg-[#2a0d12] px-3 py-2 text-base text-ink outline-none focus:border-[#ffb3b3]"
+                      />
+                    </>
+                  )}
                   <div className="flex gap-2">
                     <Button size="sm" variant="danger" onClick={() => void removeAccount()}>
                       Delete for good

@@ -9,7 +9,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 
 const PORT = Number(process.env.LOCAL_DB_PORT ?? 5432);
-const db = new PGlite("./.localdb");
+const DIR = process.env.LOCAL_DB_DIR ?? "./.localdb";
+const db = new PGlite(DIR);
 
 await db.waitReady;
 await db.exec("CREATE SCHEMA IF NOT EXISTS drizzle");
@@ -28,7 +29,7 @@ if (!applied.rows[0].exists) {
 
 const server = new PGLiteSocketServer({ db, port: PORT, host: "127.0.0.1" });
 await server.start();
-console.log(`PGlite listening on 127.0.0.1:${PORT}`);
+console.log(`PGlite listening on 127.0.0.1:${PORT} (data ${DIR})`);
 
 const stop = async () => {
   await server.stop();

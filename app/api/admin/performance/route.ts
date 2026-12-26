@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { currentSession } from "@/backend/auth/session";
+import { isMfaEnabled } from "@/backend/auth/mfa";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 import { metricsSnapshot, activeStreamCount } from "@/backend/platform/observability/metrics";
 import { cacheStats, zeoStatus } from "@/services/ai/zeo";
 import { sharedCacheStats } from "@/backend/platform/cache";
@@ -29,10 +31,15 @@ async function readAudit(): Promise<RouteAudit | null> {
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await currentSession();
   if (!user) return NextResponse.json({ error: "sign_in_required" }, { status: 401 });
   if (user.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!(await isMfaEnabled(user.id))) {
+    return NextResponse.json({ error: "mfa_required", message: "Turn on two-step verification before using admin tools." }, { status: 403 });
+  }
+  const limit = await rateLimit(clientKey(request, `admin-perf:${user.id}`), 60, 60_000);
+  if (!limit.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "retry-after": "60" } });
 
   const zeo = zeoStatus();
   const [audit, queue] = await Promise.all([readAudit(), queueSnapshot()]);

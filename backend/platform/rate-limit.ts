@@ -89,8 +89,16 @@ export function rateLimitStats() {
   };
 }
 
+/** Prefer platform-set headers; fall back to the first forwarded address. */
+export function clientIp(request: Request): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const vercel = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercel) return vercel;
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || "unknown";
+}
+
 export function clientKey(request: Request, scope: string) {
-  const forwarded = request.headers.get("x-forwarded-for") ?? "";
-  const ip = forwarded.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
-  return `${scope}:${ip}`;
+  return `${scope}:${clientIp(request)}`;
 }

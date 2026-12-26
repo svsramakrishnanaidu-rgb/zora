@@ -4,7 +4,9 @@ import { getDb } from "@/backend/db/index";
 import { auditLogs, profiles, users } from "@/database/schema";
 import { verifyPassword } from "@/backend/auth/password";
 import { currentSessionWithProfile, destroyCurrentSession, requireSession } from "@/backend/auth/session";
-import { badRequest, json, readJson, route, unauthorized } from "@/backend/platform/http";
+import { withoutMfaFields } from "@/backend/auth/mfa";
+import { badRequest, json, readJson, route, tooMany, unauthorized } from "@/backend/platform/http";
+import { rateLimit } from "@/backend/platform/rate-limit";
 import { log } from "@/backend/platform/log";
 import { removeHunterFromDirectory, syncHunterToDirectory } from "@/backend/world-hunters/server";
 import { getWorldHuntersHub } from "@/backend/world-hunters/hub";
@@ -21,6 +23,8 @@ export const GET = route(async () => {
 /** Updates the signed-in user's display name and syncs the World Hunters directory. */
 export const PATCH = route(async (request) => {
   const user = await requireSession();
+  const limit = await rateLimit(`me-patch:${user.id}`, 30, 60_000);
+  if (!limit.ok) throw tooMany("Too many changes. Try again in a moment.");
   const db = getDb();
   if (!db) return json(503, { error: "db_not_configured", message: "Accounts need a database." });
 
@@ -46,21 +50,25 @@ export const PATCH = route(async (request) => {
       // The directory mirror is best effort.
     }
   });
-  return json(200, { ok: true, user: { ...user, name: displayName }, profile: saved[0] ?? null });
+  return json(200, { ok: true, user: { ...user, name: displayName }, profile: saved[0] ? withoutMfaFields(saved[0]) : null });
 });
 
-/** Deletes the account and its rows. Requires the password to confirm. */
+/** Deletes the account and its rows. Password accounts need the password; OAuth accounts type DELETE. */
 export const DELETE = route(async (request) => {
   const user = await requireSession();
+  const limit = await rateLimit(`me-delete:${user.id}`, 5, 60 * 60 * 1000);
+  if (!limit.ok) throw tooMany("Too many attempts. Try again later.");
   const db = getDb();
   if (!db) return json(503, { error: "db_not_configured", message: "Account deletion needs a database." });
 
-  const body = await readJson<{ password?: string }>(request);
+  const body = await readJson<{ password?: string; confirm?: string }>(request);
   const rows = await db.select({ hash: users.passwordHash }).from(users).where(eq(users.id, user.id)).limit(1);
   const hash = rows[0]?.hash ?? null;
   if (hash) {
     const ok = await verifyPassword(body.password ?? "", hash);
     if (!ok) throw badRequest("The password is not correct.", "bad_password");
+  } else if (String(body.confirm ?? "").trim() !== "DELETE") {
+    throw badRequest("Type DELETE to confirm account deletion.", "confirm_required");
   }
 
   await removeHunterFromDirectory(user.id);

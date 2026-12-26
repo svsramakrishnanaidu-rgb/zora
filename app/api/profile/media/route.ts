@@ -60,6 +60,12 @@ export async function POST(request: Request) {
   if (!user) return reply({ ok: false, message: "Sign in to upload a custom profile picture or banner." }, 401);
   if (!dbConfigured()) return reply({ ok: false, message: "Image uploads need the account database." }, 503);
 
+  // Reject a declared oversized upload before buffering the multipart body.
+  const declaredLength = Number(request.headers.get("content-length") ?? "");
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_IMAGE_BYTES + 64 * 1024) {
+    return reply({ ok: false, message: "The image is larger than 8 MB." }, 413);
+  }
+
   let form: FormData;
   try {
     form = await request.formData();

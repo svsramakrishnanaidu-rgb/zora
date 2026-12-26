@@ -37,6 +37,7 @@ import { gradeRebuiltTask, hasRebuiltSpec, runSqlRebuiltPreview, runTsRebuiltPre
 import { getGradingBrowser } from "@/services/execution/rebuilt/browser";
 import { gradeNativeTask, hasNativeSpec } from "@/services/execution/native/grader";
 import { ConcurrencyGate, getBreaker, sleep as backoffSleep, withRetry } from "@/backend/platform/resilience";
+import { assertSafeSqlQuery } from "@/services/execution/sql-safety";
 
 /**
  * Load a Node-only package at run time. The specifier name is passed as a
@@ -791,8 +792,8 @@ async function runRemoteSqlQuery(
   if (!data) return { ok: false, error: `Unknown fixture dataset "${dataset}".` };
   let postgres: typeof import("postgres").default;
   try {
-    const module = await import("postgres");
-    postgres = module.default;
+    const pgModule = await import("postgres");
+    postgres = pgModule.default;
   } catch {
     return { ok: false, error: "The remote PostgreSQL driver (postgres) is not installed on this server." };
   }
@@ -816,6 +817,7 @@ async function runRemoteSqlQuery(
       const worklog = data.map((row) => `(${row.map(sqlLiteral).join(",")})`).join(",");
       await tx.unsafe(`INSERT INTO teams (team, label) VALUES ${teams};`);
       if (worklog) await tx.unsafe(`INSERT INTO worklog (id, who, team, pts) VALUES ${worklog};`);
+      assertSafeSqlQuery(sql);
       const result = await tx.unsafe(sql);
       const rows = Array.from(result as unknown as Record<string, unknown>[]);
       const columns = (result as unknown as { columns?: { name?: string }[] }).columns;
@@ -944,6 +946,7 @@ async function gradeSqlTask(taskId: string, code: string): Promise<GradeResult> 
       timeout.catch(() => undefined);
       try {
         const sql = normalizeSqlForEngine(code, trackId);
+        assertSafeSqlQuery(sql);
         const result = await Promise.race([db.query<Record<string, unknown>>(sql), timeout]);
         const fields = result.fields.map((field) => field.name);
         if (i === 0) firstFields = fields;
@@ -1264,7 +1267,9 @@ export async function runSqlTask(taskId: string, code: string, input?: string): 
       INSERT INTO teams (team, label) VALUES ${teams};
       ${worklog ? `INSERT INTO worklog (id, who, team, pts) VALUES ${worklog};` : ""}
     `);
-    const result = await db.query<Record<string, unknown>>(normalizeSqlForEngine(code, trackId));
+    const safeSql = normalizeSqlForEngine(code, trackId);
+    assertSafeSqlQuery(safeSql);
+    const result = await db.query<Record<string, unknown>>(safeSql);
     const fields = result.fields.map((field) => field.name);
     return {
       ok: true,

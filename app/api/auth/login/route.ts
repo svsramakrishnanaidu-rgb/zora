@@ -9,6 +9,8 @@ import { emailIsValid, normalizeEmail } from "@/backend/auth/tokens";
 import { badRequest, json, readJson, route, tooMany, unauthorized } from "@/backend/platform/http";
 import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 import { log } from "@/backend/platform/log";
+import { createMfaChallenge, loginLimits, loginLockedOut, noteSuspiciousLogin, recordLoginFailure } from "@/backend/auth/login";
+import { isMfaEnabled } from "@/backend/auth/mfa";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,11 +29,18 @@ export const POST = route(async (request) => {
   const password = body.password ?? "";
   if (!emailIsValid(email) || !password) throw badRequest("Enter your email and password.", "missing_fields");
 
+  const limits = loginLimits();
   const [ipLimit, emailLimit] = await Promise.all([
-    rateLimit(clientKey(request, "login-ip"), 20, 15 * 60 * 1000),
-    rateLimit(`login-email:${email}`, 8, 15 * 60 * 1000),
+    rateLimit(clientKey(request, "login-ip"), limits.ipLimit, limits.windowMs),
+    rateLimit(`login-email:${email}`, limits.emailLimit, limits.windowMs),
   ]);
   if (!ipLimit.ok || !emailLimit.ok) throw tooMany("Too many attempts. Wait a few minutes.");
+
+  // When a rate-limit store falls back to per-process memory, add a shared
+  // database-backed lockout so an outage cannot expose uncontrolled guessing.
+  if ((ipLimit.store === "memory" || emailLimit.store === "memory") && (await loginLockedOut(email, request))) {
+    throw tooMany("Too many attempts. Wait a few minutes.");
+  }
 
   const started = Date.now();
   const rows = await db
@@ -47,10 +56,18 @@ export const POST = route(async (request) => {
   const verifiedAt = Date.now();
   const verifyMs = verifiedAt - started - lookupMs;
   if (!user || !ok) {
+    await recordLoginFailure(email, request);
     log("warn", "login_failed", { lookupMs, verifyMs });
     throw unauthorized("Email or password is not correct.");
   }
 
+  if (await isMfaEnabled(user.id)) {
+    const mfaToken = await createMfaChallenge(user.id);
+    log("info", "login_mfa_challenge", { lookupMs, verifyMs });
+    return json(200, { mfaRequired: true, mfaToken, message: "Enter the code from your authenticator app." });
+  }
+
+  await noteSuspiciousLogin(user.id, request);
   await createSession(user.id, request);
   // Mirror sync runs after the response so sign-in is not held by Supabase.
   after(async () => {

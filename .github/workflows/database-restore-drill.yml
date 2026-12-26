@@ -1,0 +1,90 @@
+name: Database restore drill
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_run_id:
+        description: "Database backup workflow run ID (leave empty for the latest successful backup)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: database-restore-drill
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  restore-staging:
+    name: Restore latest production backup into staging
+    if: ${{ vars.SUPABASE_RESTORE_DRILL_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+    timeout-minutes: 30
+    env:
+      TARGET_DATABASE_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check staging restore target secret
+        shell: bash
+        run: |
+          if [ -z "${TARGET_DATABASE_URL:-}" ]; then
+            echo "::error::SUPABASE_STAGING_DB_URL secret is not set"
+            exit 1
+          fi
+      - name: Resolve backup run and artifact
+        id: backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id="${{ inputs.backup_run_id }}"
+          if [ -z "$run_id" ]; then
+            run_id=$(gh run list --repo "${{ github.repository }}" --workflow database-backup.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
+            echo "::error::No successful Database backup run found. Run the backup workflow first."
+            exit 1
+          fi
+          run_number=$(gh run view "$run_id" --repo "${{ github.repository }}" --json runNumber --jq '.runNumber')
+          artifact="zora-db-backup-${run_number}"
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
+          echo "Using backup run $run_id artifact $artifact"
+      - name: Download backup artifact
+        run: gh run download "${{ steps.backup.outputs.run_id }}" --repo "${{ github.repository }}" --name "${{ steps.backup.outputs.artifact }}" --dir backup
+      - name: Verify backup files and checksum manifest
+        run: node infrastructure/ci/verify-backup-files.mjs backup --verify-manifest
+      - name: Ensure PostgreSQL client is available
+        run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Restore schema and data into staging (overwrites staging public schema)
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$TARGET_DATABASE_URL" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;'
+          psql "$TARGET_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f backup/schema.sql
+          psql "$TARGET_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f backup/data.sql
+      - name: Verify restored tables, RLS and row counts
+        run: node infrastructure/ci/verify-restored-database.mjs
+      - name: Write summary
+        run: |
+          {
+            echo "### Staging restore drill"
+            echo "- Backup artifact: \`${{ steps.backup.outputs.artifact }}\` from run \`${{ steps.backup.outputs.run_id }}\`"
+            echo "- Restored the production public schema and data into staging and verified tables, RLS and key row counts."
+            echo "- Staging was overwritten by design. Re-run Database sync before using staging for migration verification."
+          } >> "$GITHUB_STEP_SUMMARY"

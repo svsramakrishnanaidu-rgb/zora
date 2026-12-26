@@ -22,20 +22,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.2
       - name: Install locked dependencies
         run: npm ci
       - name: Type check
         run: npm run typecheck
+      - name: Lint (ESLint)
+        run: npm run lint
       - name: Repository safety and secret scan
         run: node infrastructure/ci/check-repository-safety.mjs
       - name: Validate migration manifest and additive policy
@@ -49,8 +51,11 @@ jobs:
           bun tests/unit/verify-resilience.ts
           bun tests/unit/verify-shared-cache.ts
           bun tests/unit/check-rpg.ts
+          bun tests/unit/verify-mfa.ts
+          bun tests/unit/verify-sql-safety.ts
           bun tests/integration/verify-jobs.ts
           bun tests/integration/verify-xp-idempotency.ts
+          bun tests/integration/verify-worker-process.ts
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=critical
       - name: Production build
@@ -67,10 +72,10 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -114,10 +119,10 @@ jobs:
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://zora-snowy.vercel.app' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm

@@ -50,7 +50,7 @@ import {
   startAttempt,
   taskDeducted,
   taskIdFor,
-  useHint,
+  applyHint,
   xpAvailable,
   xpEarned,
   xpSpent,
@@ -239,26 +239,26 @@ for (const [wins, level, rank] of levelCases) {
 /* ---------------- XP spend, hints ---------------- */
 {
   let s = withWins(1); // 10 XP
-  check("hint 1 free", nextHintCost(s, "HTML-001") === 0 && useHint(s, "HTML-001").charged === 0);
-  s = useHint(s, "HTML-001").state;
-  s = useHint(s, "HTML-001").state;
-  s = useHint(s, "HTML-001").state;
+  check("hint 1 free", nextHintCost(s, "HTML-001") === 0 && applyHint(s, "HTML-001").charged === 0);
+  s = applyHint(s, "HTML-001").state;
+  s = applyHint(s, "HTML-001").state;
+  s = applyHint(s, "HTML-001").state;
   check("3 hints free", s.hints["HTML-001"] === 3 && xpSpent(s) === 0);
   check("hint 4 costs 2", nextHintCost(s, "HTML-001") === HINT_COST);
-  const h4 = useHint(s, "HTML-001");
+  const h4 = applyHint(s, "HTML-001");
   check("hint 4 charged 2", h4.ok && h4.charged === 2, h4);
   s = h4.state;
   check("balance after hint 4", xpAvailable(s) === 8, xpAvailable(s));
   // Zero balance cannot buy a hint, and nothing changes.
   let zero = defaultV2();
-  zero = useHint(useHint(useHint(zero, "C-001").state, "C-001").state, "C-001").state;
-  const denied = useHint(zero, "C-001");
+  zero = applyHint(applyHint(applyHint(zero, "C-001").state, "C-001").state, "C-001").state;
+  const denied = applyHint(zero, "C-001");
   check("hint denied at 0 XP", !denied.ok && denied.reason === "insufficient_xp" && xpAvailable(denied.state) === 0);
   check("denied hint keeps hint count", (denied.state.hints["C-001"] ?? 0) === 3);
 
   // A canceled purchase leaves the state unchanged.
   const before = JSON.stringify(zero);
-  const again = useHint(zero, "C-001");
+  const again = applyHint(zero, "C-001");
   check("canceled purchase is a no-op", !again.ok && JSON.stringify(again.state) === before);
 }
 
@@ -403,7 +403,7 @@ for (const [wins, level, rank] of levelCases) {
 {
   let a = defaultV2();
   a = awardCompletion(a, "HTML-001", "2026-01-01T00:00:00.000Z").state;
-  a = useHint(useHint(useHint(useHint(a, "HTML-002").state, "HTML-002").state, "HTML-002").state, "HTML-002").state;
+  a = applyHint(applyHint(applyHint(applyHint(a, "HTML-002").state, "HTML-002").state, "HTML-002").state, "HTML-002").state;
   let b = defaultV2();
   b = awardCompletion(b, "HTML-002", "2026-01-01T00:00:01.000Z").state;
   b = { ...b, drafts: { "HTML-003": "code b" } };

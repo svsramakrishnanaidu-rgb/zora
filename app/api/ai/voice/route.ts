@@ -1,37 +1,29 @@
-import { NextResponse } from "next/server";
+import { json, readJson, route } from "@/backend/platform/http";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const VOICE_ID = process.env.ELEVENLABS_VOICE_ID || "21m00Tcm4TlvDq8ikWAM";
 
-export async function GET() {
-  return NextResponse.json(
-    { configured: Boolean(process.env.ELEVENLABS_API_KEY) },
-    { headers: { "cache-control": "no-store" } },
-  );
-}
+export const GET = route(async () => {
+  return json(200, { configured: Boolean(process.env.ELEVENLABS_API_KEY) });
+});
 
 /** Turns a short mentor answer into speech. Nothing is stored. */
-export async function POST(request: Request) {
+export const POST = route(async (request) => {
+  const limit = await rateLimit(clientKey(request, "ai-voice"), 10, 60_000);
+  if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many voice requests. Try again in a moment." });
+
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) {
-    return NextResponse.json(
-      { error: "not_configured", message: "Voice is not connected. Set ELEVENLABS_API_KEY on the server." },
-      { status: 503, headers: { "cache-control": "no-store" } },
-    );
+    return json(503, { error: "not_configured", message: "Voice is not connected. Set ELEVENLABS_API_KEY on the server." });
   }
 
-  let body: { text?: string };
-  try {
-    body = (await request.json()) as { text?: string };
-  } catch {
-    return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  }
-
+  const body = await readJson<{ text?: string }>(request, 4_000);
   const text = (body.text ?? "").trim();
   if (!text || text.length > 1200) {
-    return NextResponse.json({ error: "bad_text", message: "Send 1 to 1200 characters." }, { status: 400 });
+    return json(400, { error: "bad_text", message: "Send 1 to 1200 characters." });
   }
 
   const controller = new AbortController();
@@ -58,14 +50,14 @@ export async function POST(request: Request) {
           : response.status === 401
             ? "The voice key was refused (401)."
             : "The voice provider did not answer as expected.";
-      return NextResponse.json({ error: "upstream_error", status: response.status, message: reason }, { status: 502 });
+      return json(502, { error: "upstream_error", status: response.status, message: reason });
     }
     return new Response(response.body, {
       headers: { "content-type": "audio/mpeg", "cache-control": "no-store" },
     });
   } catch {
-    return NextResponse.json({ error: "timeout" }, { status: 504 });
+    return json(504, { error: "timeout" });
   } finally {
     clearTimeout(timer);
   }
-}
+});

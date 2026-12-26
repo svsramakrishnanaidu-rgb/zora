@@ -1,11 +1,16 @@
 type Level = "info" | "warn" | "error";
 
-const SECRET_KEY = /(key|secret|token|password|authorization|cookie)/i;
+const SECRET_KEY = /(key|secret|token|password|authorization|cookie|email|recovery|otp|mfa|credential|session)/i;
+const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const BEARER_PATTERN = /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi;
 
 function clean(value: unknown, depth = 0): unknown {
   if (depth > 3) return "[deep]";
   if (value === null || value === undefined) return value;
-  if (typeof value === "string") return value.length > 300 ? `${value.slice(0, 300)}…` : value;
+  if (typeof value === "string") {
+    const safe = value.replace(EMAIL_PATTERN, "[email]").replace(BEARER_PATTERN, "Bearer [redacted]");
+    return safe.length > 300 ? `${safe.slice(0, 300)}…` : safe;
+  }
   if (typeof value !== "object") return value;
   if (Array.isArray(value)) return value.slice(0, 10).map((item) => clean(item, depth + 1));
   const out: Record<string, unknown> = {};

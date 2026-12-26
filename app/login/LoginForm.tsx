@@ -23,6 +23,8 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [oauthBusy, setOauthBusy] = useState<string | null>(null);
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("error") === "state") {
@@ -67,9 +69,40 @@ export function LoginForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data = (await response.json()) as { message?: string };
+      const data = (await response.json()) as { message?: string; mfaRequired?: boolean; mfaToken?: string };
       if (!response.ok) {
         setError(data.message ?? "Could not sign in.");
+        return;
+      }
+      if (data.mfaRequired && data.mfaToken) {
+        setMfaToken(data.mfaToken);
+        setMfaCode("");
+        setError(null);
+        return;
+      }
+      window.dispatchEvent(new Event("zora:account-changed"));
+      router.push(nextDestination());
+    } catch {
+      setError("The network did not answer. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyMfa = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!mfaToken) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/auth/mfa/verify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mfaToken, code: mfaCode }),
+      });
+      const data = (await response.json()) as { message?: string };
+      if (!response.ok) {
+        setError(data.message ?? "Could not verify the code.");
         return;
       }
       window.dispatchEvent(new Event("zora:account-changed"));
@@ -95,6 +128,38 @@ export function LoginForm() {
             </p>
           ) : null}
 
+          {mfaToken ? (
+            <form onSubmit={verifyMfa} className="mt-4 space-y-3">
+              <p className="caption-2 text-muted">Enter the six-digit code from your authenticator app, or one recovery code.</p>
+              <div>
+                <label htmlFor="mfa-code" className="caption-4 block text-muted">
+                  Verification code
+                </label>
+                <input
+                  id="mfa-code"
+                  autoComplete="one-time-code"
+                  required
+                  value={mfaCode}
+                  onChange={(event) => setMfaCode(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-line bg-abyss px-3 py-2 text-base text-ink outline-none focus:border-cyan"
+                />
+              </div>
+              <Button type="submit" size="md" disabled={busy} className="w-full">
+                {busy ? "Checking…" : "Verify and sign in"}
+              </Button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMfaToken(null);
+                  setMfaCode("");
+                  setError(null);
+                }}
+                className="w-full text-center text-xs text-muted hover:text-ink"
+              >
+                Use another account
+              </button>
+            </form>
+          ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
             <div>
               <label htmlFor="email" className="caption-4 block text-muted">
@@ -138,7 +203,10 @@ export function LoginForm() {
               {busy ? "Signing in…" : "Sign in"}
             </Button>
           </form>
+          )}
 
+          {mfaToken ? null : (
+          <>
           <div className="mt-4 flex items-center gap-2 text-xs text-dim">
             <span className="h-px flex-1 bg-line-soft" /> or <span className="h-px flex-1 bg-line-soft" />
           </div>
@@ -161,6 +229,9 @@ export function LoginForm() {
               {oauthBusy === "github" ? "Redirecting…" : "Continue with GitHub"}
             </button>
           </div>
+
+          </>
+          )}
 
           <p className="caption-5 mt-4 text-dim">
             New here?{" "}

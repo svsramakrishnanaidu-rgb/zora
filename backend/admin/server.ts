@@ -151,7 +151,7 @@ export async function databaseHealth() {
     profiles: Number(profileRows[0]?.n ?? 0),
     backup: {
       supported: false,
-      note: "No scheduled backup runs in this app. Use the database provider's snapshot tool, or run pg_dump with the DATABASE_URL on a schedule.",
+      note: "Scheduled backup and restore-drill workflows live in .github/workflows/database-backup.yml and database-restore-drill.yml. They run only when the repository secrets and variables are configured.",
     },
   };
 }

@@ -15,6 +15,7 @@ import rebuiltSpecs from "./specs.json";
 import { withIsolatedPage } from "@/services/execution/rebuilt/browser";
 import { runInSandbox } from "@/services/execution/rebuilt/ts-sandbox";
 import { formatCallInput, formatReturnedValue, parseTsCustomInput } from "@/services/execution/rebuilt/ts-input";
+import { assertSafeSqlQuery, assertSafeSqlScript } from "@/services/execution/sql-safety";
 
 declare global {
   interface Window {
@@ -855,9 +856,11 @@ async function runSqlCase(
   timer.catch(() => undefined);
   try {
     if (spec.mode === "query") {
+      assertSafeSqlQuery(code);
       const result = await Promise.race([db.query<Record<string, unknown>>(code), timer]);
       return { ok: true, fields: result.fields.map((field) => field.name), rows: result.rows };
     }
+    assertSafeSqlScript(code);
     await Promise.race([db.exec(code), timer]);
     if (!spec.verify) return { ok: false, error: "This task has no state check." };
     const result = await Promise.race([db.query<Record<string, unknown>>(spec.verify), timer]);
@@ -922,8 +925,8 @@ async function runSqlCaseRemote(
   if (!seed) return { ok: false, error: `Unknown dataset ${seedKey}.` };
   let postgres: typeof import("postgres").default;
   try {
-    const module = await import("postgres");
-    postgres = module.default;
+    const pgModule = await import("postgres");
+    postgres = pgModule.default;
   } catch {
     return { ok: false, error: "The remote PostgreSQL driver (postgres) is not installed on this server." };
   }
@@ -950,9 +953,11 @@ async function runSqlCaseRemote(
         return { fields, rows };
       };
       if (spec.mode === "query") {
+        assertSafeSqlQuery(code);
         const result = await tx.unsafe(code);
         outcome = { ok: true, ...collect(result) };
       } else {
+        assertSafeSqlScript(code);
         for (const statement of splitSqlStatements(code)) await tx.unsafe(statement);
         if (!spec.verify) {
           outcome = { ok: false, error: "This task has no state check." };

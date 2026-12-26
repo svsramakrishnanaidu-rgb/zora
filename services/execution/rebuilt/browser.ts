@@ -50,8 +50,8 @@ export function chromiumRuntimeKind(): "sparticuz" | "playwright" {
 async function createBrowser(): Promise<Browser> {
   if (isServerlessBrowserHost()) {
     const playwright = await dynamicImport<typeof import("playwright-core")>("playwright-core");
-    const module = await dynamicImport<{ default?: unknown; executablePath?: unknown; args?: unknown }>("@sparticuz/chromium");
-    const chromium = (module.default ?? module) as {
+    const chromiumModule = await dynamicImport<{ default?: unknown; executablePath?: unknown; args?: unknown }>("@sparticuz/chromium");
+    const chromium = (chromiumModule.default ?? chromiumModule) as {
       executablePath: () => Promise<string>;
       args: string[];
     };

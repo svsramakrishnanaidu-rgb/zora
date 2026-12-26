@@ -21,7 +21,10 @@ jobs:
     env:
       TARGET_DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
     steps:
-      - uses: supabase/setup-cli@v3
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
       - name: Check production database secret
         shell: bash
         run: |
@@ -38,7 +41,9 @@ jobs:
           test -s backup/schema.sql
           test -s backup/data.sql
           ls -lh backup
-      - uses: actions/upload-artifact@v7
+      - name: Verify backup files and write checksum manifest
+        run: node infrastructure/ci/verify-backup-files.mjs backup --write-manifest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: zora-db-backup-${{ github.run_number }}
           path: backup

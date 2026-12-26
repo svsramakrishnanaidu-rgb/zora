@@ -29,14 +29,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.2
       - run: npm ci
@@ -58,15 +58,15 @@ jobs:
     env:
       TARGET_DATABASE_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - uses: supabase/setup-cli@v3
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
       - name: Check staging database secret
         shell: bash
         run: |
@@ -105,15 +105,15 @@ jobs:
     env:
       TARGET_DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - uses: supabase/setup-cli@v3
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
       - name: Check production database secret
         shell: bash
         run: |
@@ -136,7 +136,9 @@ jobs:
           test -s "$RUNNER_TEMP/db-backup/schema.sql"
           test -s "$RUNNER_TEMP/db-backup/data.sql"
           ls -lh "$RUNNER_TEMP/db-backup"
-      - uses: actions/upload-artifact@v7
+      - name: Verify pre-migration backup files
+        run: node infrastructure/ci/verify-backup-files.mjs "$RUNNER_TEMP/db-backup" --write-manifest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pre-migration-backup-${{ github.sha }}
           path: ${{ runner.temp }}/db-backup

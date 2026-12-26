@@ -135,3 +135,17 @@ Full report: `docs/phase2-report.md` and `docs/phase2-report.json`.
 ## Status rule
 
 The project stays **PARTIAL** until the owner resolves the external items above and the production desktop performance target is met. Local fixes, builds, and verification suites are complete.
+
+## Enterprise security pass (2026-12-26)
+
+Full report: `docs/security-report.md`, evidence: `docs/security-verification.json`.
+
+- Added MFA (TOTP), encrypted secret, hashed single-use recovery codes, 10-minute single-use sign-in challenge, MFA routes (`/api/auth/mfa`, `/api/auth/mfa/verify`), login lockout fallback, configurable limits, suspicious-login audit, session revoke-other/all, hardened profile update and deletion, rate-limited export with MFA fields removed.
+- Added CSRF Origin check and baseline API rate limit in `route()`, streamed JSON body cap, client IP order, log redaction, upload Content-Length pre-check, AI search/voice wrappers and URL filtering.
+- Added SQL safety guard used by legacy and rebuilt graders for PGlite and remote PostgreSQL paths. Unit test 17/17; legacy grading suite 152/152.
+- Admin API routes now require MFA on the admin account (403 `mfa_required` until enabled in `/account`).
+- Added MFA UI in login, OAuth callback and account page, plus "Sign out other devices" and typed confirmation for OAuth-only account deletion.
+- Added `.github/workflows/security.yml` (secret scan, dependency audits, security tests, CodeQL), `.github/dependabot.yml`, and pinned all workflow actions to commit SHAs.
+- Added draft privacy policy, data retention schedule and incident response plan. Owner must fill contact and retention values and get legal review.
+- Local verification: typecheck, lint 0 errors, build, verify-sql-safety 17/17, verify-mfa 6/6, verify-grading 152/152. `verify-grading-400.ts` was started but timed out at 295 s in this pass and was not completed.
+- Still blocked: live production check of MFA/new routes, CodeQL results, GitHub branch protection, repo vars/secrets for staging DB/Vercel/backups, hosted Redis, live email/OAuth, credential rotation, staging DAST/ZAP, `wrangler` dev dependency upgrade (16 dev-only audit findings).

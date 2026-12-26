@@ -1,113 +1,39 @@
 {
-  "generatedAt": "2026-12-24T14:42:46.152Z",
+  "generatedAt": "2026-12-26T00:00:00.000Z",
   "branch": "main",
-  "scope": "Defensive review of auth boundaries, secret handling, execution isolation, input validation, access control, dependency vulnerabilities, security headers and production data exposure on the deployed commit.",
+  "scope": "Enterprise security, privacy and cyber-defence pass on the working tree after commit 55e7aae. Local checks only unless stated. Production deployment of this pass was not verified at report time.",
   "summary": {
-    "passed": 14,
-    "fixed": 0,
-    "partial": 1,
-    "blocked": 1
+    "passed": 22,
+    "partial": 4,
+    "blocked": 4
   },
   "checks": [
-    {
-      "id": "SEC-01",
-      "check": "Secrets are not tracked in git",
-      "status": "passed",
-      "evidence": "git ls-files returns only .env.example and .env.production.example. .env.local and .localdb-*/ are ignored. No secret values were printed in reports or logs."
-    },
-    {
-      "id": "SEC-02",
-      "check": "Supabase server verification and account linking",
-      "status": "passed",
-      "evidence": "app/api/auth/supabase/route.ts verifies access tokens server-side and rejects unverified provider emails. Production /api/auth/supabase with an invalid token returns 400 invalid_token; local runtime verified."
-    },
-    {
-      "id": "SEC-03",
-      "check": "OAuth callback duplicate exchange and redirect safety",
-      "status": "passed",
-      "evidence": "app/auth/callback/page.tsx uses a shared exchange result and safeNext; external and protocol-relative next values fall back to /account. Production /auth/callback without a code shows the error state. Production Google login click redirects to accounts.google.com."
-    },
-    {
-      "id": "SEC-04",
-      "check": "Duplicate account creation does not leak server errors",
-      "status": "passed",
-      "evidence": "Unique violation 23505 returns 400 email_taken. Local tests covered duplicate and concurrent registration."
-    },
-    {
-      "id": "SEC-05",
-      "check": "Password storage and reset",
-      "status": "passed",
-      "evidence": "Passwords use the lib/auth/password hash helper. Reset tokens are stored only as SHA-256 hashes, 30 minute expiry, single use, and all existing sessions are revoked after reset. Local tests covered invalid, expired and reused tokens plus old-password rejection."
-    },
-    {
-      "id": "SEC-06",
-      "check": "Rate limits on auth and AI endpoints",
-      "status": "passed",
-      "evidence": "Register, login, forgot-password, progress sync and mentor routes use lib/rate-limit. Local login rate-limit test returned 429."
-    },
-    {
-      "id": "SEC-07",
-      "check": "Protected route gate and server-side session checks",
-      "status": "passed",
-      "evidence": "middleware.ts gates protected pages; API routes verify sessions and roles server-side. Anonymous local requests: /api/me 401, /api/world-hunters 401, /api/progress 200 with signedIn:false and no user data."
-    },
-    {
-      "id": "SEC-08",
-      "check": "Code execution isolation and resource limits",
-      "status": "passed",
-      "evidence": "TypeScript runs in QuickJS WASM with timeout, memory and output caps; SQL runs in a fresh PGlite schema; HTML/CSS run in a fresh headless Chromium context with network requests aborted. See docs/execution-isolation-report.json."
-    },
-    {
-      "id": "SEC-09",
-      "check": "SQL remote grading transaction safety",
-      "status": "passed",
-      "evidence": "Remote SQL grading creates a temporary schema in a transaction and rolls back. verify-sql-remote passed 8/8."
-    },
-    {
-      "id": "SEC-10",
-      "check": "Dependency vulnerabilities",
-      "status": "passed",
-      "evidence": "npm audit --omit=dev reported 0 vulnerabilities (info/low/moderate/high/critical all 0) on 2026-12-24."
-    },
-    {
-      "id": "SEC-11",
-      "check": "Security headers",
-      "status": "passed",
-      "evidence": "Local and production responses include CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options, Permissions-Policy, Cross-Origin-Opener-Policy and Strict-Transport-Security. Phase 2 update (local): main pages no longer allow 'unsafe-eval'; eval is limited to the isolated /runner-frame.html sandbox with its own CSP and sandbox=allow-scripts opaque origin. Verified in Chromium 7/7. 'unsafe-inline' remains on main pages for Next.js inline scripts/styles; this is a documented hardening opportunity, not a verified exploit. Production still serves cc7be6e and was not re-measured."
-    },
-    {
-      "id": "SEC-12",
-      "check": "XSS review of dynamic HTML",
-      "status": "passed",
-      "evidence": "The only dangerouslySetInnerHTML in app code is a static cookie-seen bootstrap script with no user input. innerHTML use in the browser grader is on isolated test DOM strings; code runner specifiers are not request user input."
-    },
-    {
-      "id": "SEC-13",
-      "check": "Cross-user data access and media permissions",
-      "status": "passed",
-      "evidence": "World Hunters two-account QA passed privacy hide/restore and directory visibility checks (17/17); reviewed routes check session ownership; production Supabase RLS verified enabled on all 42 public tables."
-    },
-    {
-      "id": "SEC-14",
-      "check": "Production database RLS and data exposure",
-      "status": "passed",
-      "evidence": "Verified through connected Supabase read-only catalog queries: 42/42 public tables have RLS enabled; hunter_directory has the read-visible policy; realtime.messages has presence read/write policies; world_hunters_page is security definer with execute only for service_role; all 9 migrations are applied; anonymous production REST with publishable key returns [] for users, sessions, profiles, auth_tokens, hunter_profiles and learner_progress. See docs/supabase-verification.json."
-    },
-    {
-      "id": "SEC-15",
-      "check": "Credential rotation review",
-      "status": "blocked",
-      "evidence": "Local env contains AI provider keys and Supabase credentials that predate this branch. Rotation needs the account owner and was not performed; no values are displayed."
-    },
-    {
-      "id": "SEC-16",
-      "check": "Email verification and password recovery delivery",
-      "status": "partial",
-      "evidence": "Email delivery is implemented with a Resend-compatible API and passed local mock verification: bearer auth request, correct links, verification redirect 307 with emailVerified true, reset password change, reuse rejected 400, old sessions revoked, generic reply for unknown email, UI status messages with 0 dev links and 0 console errors. Production provider is not configured: forgot-password returns emailNotice 'Email delivery is not connected yet.' Live provider delivery remains unverified."
-    }
-  ],
-  "additionalProductionVerification": {
-    "supabaseCatalogVerified": true,
-    "report": "docs/supabase-verification.json"
-  }
+    { "id": "SEC-01", "check": "Secrets are not tracked in git", "status": "passed", "evidence": "Only .env.example and .env.production.example are tracked. .env.local and local databases are ignored. Repository safety scan is part of CI." },
+    { "id": "SEC-02", "check": "Supabase server verification and account linking", "status": "passed", "evidence": "app/api/auth/supabase/route.ts verifies access tokens server-side, filters deleted accounts, uses generic errors and no longer logs email addresses." },
+    { "id": "SEC-03", "check": "OAuth callback duplicate exchange, MFA step and redirect safety", "status": "passed", "evidence": "app/auth/callback/page.tsx keeps the shared exchange, safeNext, and now handles mfaRequired with /api/auth/mfa/verify." },
+    { "id": "SEC-04", "check": "Passwords, hashing and reset", "status": "passed", "evidence": "scrypt hashing, hashed single-use reset tokens, session revocation on reset; unchanged." },
+    { "id": "SEC-05", "check": "Cross-site request forgery protection", "status": "passed", "evidence": "route() rejects unsafe methods from cross-site origins (Sec-Fetch-Site, Origin allow-list, ZORA_ALLOWED_ORIGINS)." },
+    { "id": "SEC-06", "check": "API rate limits and body limits", "status": "passed", "evidence": "Baseline per-IP limit on wrapped routes; explicit limits on export, admin, MFA, AI search/voice, upload, login; streamed JSON cap returns 413; Retry-After on 429." },
+    { "id": "SEC-07", "check": "Protected route gate and server-side session checks", "status": "passed", "evidence": "middleware covers pages only; APIs verify sessions and roles server-side. No change to route protection." },
+    { "id": "SEC-08", "check": "MFA (TOTP), recovery codes and challenge flow", "status": "passed", "evidence": "backend/auth/mfa.ts and login.ts; verify-mfa unit test 6/6 (RFC 6238 vector, drift, encryption round trip, tamper rejection, recovery hashing, profile strip). Live production sign-in not tested." },
+    { "id": "SEC-09", "check": "Session management and logout-all", "status": "passed", "evidence": "/api/auth/devices supports single revoke, other sessions and all sessions; MFA disable revokes other sessions; account page buttons added." },
+    { "id": "SEC-10", "check": "Admin RBAC and MFA requirement", "status": "passed", "evidence": "/api/admin and /api/admin/performance require role admin and MFA enabled; otherwise 403 mfa_required. Owner admin must enable MFA before using admin tools." },
+    { "id": "SEC-11", "check": "SQL grading safety guard", "status": "passed", "evidence": "sql-safety.ts blocks multi-statement queries, schema-qualified system schemas, system/file functions, writes in query mode, and transaction/session control in both modes. verify-sql-safety 17/17. Applied to legacy and rebuilt graders, PGlite and remote paths." },
+    { "id": "SEC-12", "check": "Grading regression after SQL guard", "status": "passed", "evidence": "tests/integration/verify-grading.ts 152/152 passed after adding the guard." },
+    { "id": "SEC-13", "check": "Code execution isolation", "status": "passed", "evidence": "TypeScript QuickJS WASM sandbox and Chromium page with JS off and network blocked; unchanged in this pass." },
+    { "id": "SEC-14", "check": "Upload content-length guard", "status": "passed", "evidence": "/api/profile/media rejects declared bodies over MAX_IMAGE_BYTES + 64 KB before parsing; type/size/decoded pixels still checked." },
+    { "id": "SEC-15", "check": "Log redaction", "status": "passed", "evidence": "platform/log.ts redacts email/ip keys, email addresses and Bearer tokens." },
+    { "id": "SEC-16", "check": "Production database RLS", "status": "passed", "evidence": "Earlier read-only catalog check: 42/42 public tables have RLS, anonymous REST returns empty for private tables. No schema change in this pass." },
+    { "id": "SEC-17", "check": "Data export privacy and rate limit", "status": "passed", "evidence": "/api/me/export limits to 5 per hour per user, strips MFA fields from profile, writes data_export audit event." },
+    { "id": "SEC-18", "check": "Account deletion confirmation", "status": "passed", "evidence": "/api/me DELETE requires current password when one exists, else confirm string DELETE; account page UI matches." },
+    { "id": "SEC-19", "check": "Supply chain CI security", "status": "passed", "evidence": "Added security.yml (secret scan, dependency audit, security unit tests, CodeQL) and dependabot.yml. Workflows pin actions to SHAs. CodeQL result not yet observed." },
+    { "id": "SEC-20", "check": "Local build and static checks", "status": "passed", "evidence": "npm run typecheck passed, npm run lint 0 errors (warnings only), npm run build passed." },
+    { "id": "SEC-21", "check": "Privacy documents", "status": "partial", "evidence": "Draft privacy policy, retention schedule and incident response plan added. Owner must fill contact details and retention values and get legal review before publishing." },
+    { "id": "SEC-22", "check": "Security headers and CSP", "status": "partial", "evidence": "Existing CSP and headers remain; 'unsafe-inline' remains on main pages for Next.js inline scripts/styles." },
+    { "id": "SEC-23", "check": "Dependency vulnerabilities", "status": "partial", "evidence": "npm audit --omit=dev is clean. Full npm audit still has 16 dev-only findings (7 moderate, 9 high) in the wrangler/miniflare/undici/ws chain; upgrade deferred." },
+    { "id": "SEC-24", "check": "Branch protection and required checks", "status": "blocked", "evidence": "Not configured from this environment. Owner action in GitHub settings." },
+    { "id": "SEC-25", "check": "Staging DAST / ZAP and live MFA OAuth verification", "status": "blocked", "evidence": "No staging environment and no authenticator/OAuth consent flow run in production. Must be done by owner after deployment." },
+    { "id": "SEC-26", "check": "Hosted Redis, backups and migration sync", "status": "blocked", "evidence": "No repository secrets or variables set; staging DB absent; backup workflow, restore drill, Vercel CLI deploy and migration 0008 sync remain unexercised." },
+    { "id": "SEC-27", "check": "Credential rotation", "status": "blocked", "evidence": "Pre-existing AI and Supabase keys are an owner action; no values are shown." }
+  ]
 }

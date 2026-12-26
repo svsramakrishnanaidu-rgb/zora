@@ -40,7 +40,7 @@ import {
   setDraft,
   settleAttempt,
   startAttempt,
-  useHint as applyHint,
+  applyHint,
   type AwardResult,
   type CheckOutcome,
   type CheckStatus,
@@ -346,7 +346,7 @@ type Ctx = {
   saveAppearance: (config: ProfileConfig, options?: { signal?: AbortSignal }) => Promise<{ ok: boolean; localOnly?: boolean; message?: string; timedOut?: boolean }>;
   saveReflection: (id: string, text: string) => void;
   countAttempt: (id: string) => number;
-  useHint: (id: string) => void;
+  claimHint: (id: string) => void;
   award: (id: string) => { firstWin: boolean; xp: number };
   reset: () => void;
   addTime: (sec: number) => void;
@@ -883,7 +883,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     return next;
   }, []);
 
-  const useHint = useCallback((id: string) => {
+  const claimHint = useCallback((id: string) => {
     setProgress((p) => ({ ...p, hints: { ...p.hints, [id]: (p.hints[id] ?? 0) + 1 } }));
   }, []);
 
@@ -989,14 +989,14 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       saveAppearance,
       saveReflection,
       countAttempt,
-      useHint,
+      claimHint,
       award,
       reset,
       addTime,
       lang: progress.settings.lang,
       prefs: progress.prefs,
     }),
-    [progress, ready, setPath, setLearningMode, markLevelDone, unmarkLevelDone, completeLevel, recordMistake, resolveMistake, gradeReviewFor, setPlan, addFocus, addNote, deleteNote, addFlashcard, reviewFlashcard, deleteFlashcard, setPrefs, patchRpg, setAvatar, clearLearningHistory, completeOnboarding, setSettings, setName, setConsent, saveDraft, v2SetGoal, v2SetActiveTrack, v2SetLastTask, v2SaveDraft, v2Award, v2UseHint, v2RecordFailure, v2ApplyCheckOutcome, v2StartAttempt, v2PauseAttempt, v2ResumeAttempt, v2SettleAttempt, v2RecordDungeonAttempt, appearance, appearanceUserId, saveAppearance, saveReflection, countAttempt, useHint, award, reset, addTime, accountSync],
+    [progress, ready, setPath, setLearningMode, markLevelDone, unmarkLevelDone, completeLevel, recordMistake, resolveMistake, gradeReviewFor, setPlan, addFocus, addNote, deleteNote, addFlashcard, reviewFlashcard, deleteFlashcard, setPrefs, patchRpg, setAvatar, clearLearningHistory, completeOnboarding, setSettings, setName, setConsent, saveDraft, v2SetGoal, v2SetActiveTrack, v2SetLastTask, v2SaveDraft, v2Award, v2UseHint, v2RecordFailure, v2ApplyCheckOutcome, v2StartAttempt, v2PauseAttempt, v2ResumeAttempt, v2SettleAttempt, v2RecordDungeonAttempt, appearance, appearanceUserId, saveAppearance, saveReflection, countAttempt, claimHint, award, reset, addTime, accountSync],
   );
 
   return (

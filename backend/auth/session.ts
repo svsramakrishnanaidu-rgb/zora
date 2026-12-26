@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
-import { and, eq, getTableColumns, gt, isNull } from "drizzle-orm";
+import { and, eq, getTableColumns, gt, isNull, ne } from "drizzle-orm";
 import { getDb } from "@/backend/db/index";
 import { hunterProfiles, learnerProgress, profileCustomizations, profiles, sessions, users } from "@/database/schema";
 import { ApiError } from "@/backend/platform/http";
 import { daysFromNow, hashToken, newToken } from "@/backend/auth/tokens";
+import { withoutMfaFields } from "@/backend/auth/mfa";
 
 export const SESSION_COOKIE = "zora_session";
 const SESSION_DAYS = 30;
@@ -134,7 +135,7 @@ export async function currentSessionWithProfile(): Promise<{ user: SessionUser; 
     .limit(1);
   const row = rows[0];
   if (!row) return null;
-  const profile = row.profile?.userId ? (row.profile as typeof profiles.$inferSelect) : null;
+  const profile = row.profile?.userId ? withoutMfaFields(row.profile as typeof profiles.$inferSelect) : null;
   return {
     user: {
       id: row.id,
@@ -224,6 +225,30 @@ export async function revokeSessionById(userId: string, sessionId: string) {
     .where(and(eq(sessions.id, sessionId), eq(sessions.userId, userId)))
     .returning({ id: sessions.id });
   return result.length > 0;
+}
+
+/** Revokes every active session for the user except the current one. */
+export async function revokeOtherSessions(userId: string, keepSessionId: string): Promise<number> {
+  const db = getDb();
+  if (!db) return 0;
+  const rows = await db
+    .update(sessions)
+    .set({ revokedAt: new Date() })
+    .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt), ne(sessions.id, keepSessionId)))
+    .returning({ id: sessions.id });
+  return rows.length;
+}
+
+/** Revokes every active session for the user, including the current one. */
+export async function revokeAllSessions(userId: string): Promise<number> {
+  const db = getDb();
+  if (!db) return 0;
+  const rows = await db
+    .update(sessions)
+    .set({ revokedAt: new Date() })
+    .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+    .returning({ id: sessions.id });
+  return rows.length;
 }
 
 export async function profileOf(userId: string) {

@@ -33,7 +33,7 @@ type Tab = "output" | "tests" | "mentor";
 const HINTS_PER_LEVEL = 3;
 
 export function QuestWorkspace({ quest }: { quest: Quest }) {
-  const { progress, lang, ready, saveDraft, saveReflection, award, countAttempt, useHint, recordMistake } = useProgress();
+  const { progress, lang, ready, saveDraft, saveReflection, award, countAttempt, claimHint, recordMistake } = useProgress();
   const [code, setCode] = useState(quest.starter);
   const [tab, setTab] = useState<Tab>("output");
   const [busy, setBusy] = useState(false);
@@ -188,7 +188,7 @@ export function QuestWorkspace({ quest }: { quest: Quest }) {
   const revealHint = () => {
     if (hintLevel >= HINTS_PER_LEVEL) return;
     setHintLevel((value) => value + 1);
-    useHint(quest.id);
+    claimHint(quest.id);
   };
 
   const hints = [

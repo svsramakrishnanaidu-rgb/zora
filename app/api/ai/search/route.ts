@@ -1,40 +1,44 @@
-import { NextResponse } from "next/server";
+import { json, readJson, route } from "@/backend/platform/http";
+import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type TavilyResult = { title?: string; url?: string; content?: string };
 
-export async function GET() {
-  return NextResponse.json(
-    { configured: Boolean(process.env.TAVILY_API_KEY) },
-    { headers: { "cache-control": "no-store" } },
-  );
+/** Only plain web links are returned to the browser. */
+function safeWebUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
 }
+
+export const GET = route(async () => {
+  return json(200, { configured: Boolean(process.env.TAVILY_API_KEY) });
+});
 
 /**
  * Server-side Tavily search for documentation lookups. Results are returned
  * as plain data, never as instructions, and only the short snippet is used.
  */
-export async function POST(request: Request) {
+export const POST = route(async (request) => {
+  const limit = await rateLimit(clientKey(request, "ai-search"), 20, 60_000);
+  if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many searches. Try again in a moment." });
+
   const key = process.env.TAVILY_API_KEY;
   if (!key) {
-    return NextResponse.json(
-      { error: "not_configured", message: "Web search is not connected. Set TAVILY_API_KEY on the server." },
-      { status: 503, headers: { "cache-control": "no-store" } },
-    );
+    return json(503, { error: "not_configured", message: "Web search is not connected. Set TAVILY_API_KEY on the server." });
   }
 
-  let body: { query?: string };
-  try {
-    body = (await request.json()) as { query?: string };
-  } catch {
-    return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  }
-
+  const body = await readJson<{ query?: string }>(request, 2_000);
   const query = (body.query ?? "").trim();
   if (!query || query.length > 200) {
-    return NextResponse.json({ error: "bad_query" }, { status: 400 });
+    return json(400, { error: "bad_query" });
   }
 
   const controller = new AbortController();
@@ -53,26 +57,24 @@ export async function POST(request: Request) {
       }),
     });
     if (!response.ok) {
-      return NextResponse.json({ error: "upstream_error", status: response.status }, { status: 502 });
+      return json(502, { error: "upstream_error", status: response.status });
     }
     const data = (await response.json()) as { answer?: string | null; results?: TavilyResult[] };
-    return NextResponse.json(
-      {
-        answer: typeof data.answer === "string" ? data.answer.slice(0, 600) : null,
-        results: (data.results ?? [])
-          .filter((item) => item.url)
-          .slice(0, 3)
-          .map((item) => ({
-            title: (item.title ?? item.url ?? "").slice(0, 120),
-            url: item.url,
-            snippet: (item.content ?? "").replace(/\s+/g, " ").slice(0, 300),
-          })),
-      },
-      { headers: { "cache-control": "no-store" } },
-    );
+    return json(200, {
+      answer: typeof data.answer === "string" ? data.answer.slice(0, 600) : null,
+      results: (data.results ?? [])
+        .map((item) => ({ item, url: safeWebUrl(item.url) }))
+        .filter((entry): entry is { item: TavilyResult; url: string } => entry.url !== null)
+        .slice(0, 3)
+        .map(({ item, url }) => ({
+          title: (item.title ?? url).slice(0, 120),
+          url,
+          snippet: (item.content ?? "").replace(/\s+/g, " ").slice(0, 300),
+        })),
+    });
   } catch {
-    return NextResponse.json({ error: "timeout", message: "Search did not answer in time." }, { status: 504 });
+    return json(504, { error: "timeout", message: "Search did not answer in time." });
   } finally {
     clearTimeout(timer);
   }
-}
+});

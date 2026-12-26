@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { RANKS, nextRankForLevel, rankDefinitionForLevel, rankForLevel, rankTitleForLevel } from "@/packages/curriculum/v2/ranks";
-import { awardCompletion, defaultV2, finalDungeonUnlocked, levelInfo, xpEarned, xpAvailable, applyCheckOutcome, taskIdFor, useHint } from "@/packages/curriculum/v2/engine";
+import { awardCompletion, defaultV2, finalDungeonUnlocked, levelInfo, xpEarned, xpAvailable, applyCheckOutcome, taskIdFor, applyHint } from "@/packages/curriculum/v2/engine";
 
 let passed = 0;
 const failures: string[] = [];
@@ -73,7 +73,7 @@ check("rank definitions strictly contiguous", RANKS.every((r, i) => i === 0 || r
   check("repeat pass awards 0 and does not advance", (pass.award?.awarded ?? 0) === 0 && !pass.advanced, pass);
   // Spendable XP changes never lower earned level or rank.
   let spent = state;
-  for (let i = 0; i < 4; i++) spent = useHint(spent, "C-016").state;
+  for (let i = 0; i < 4; i++) spent = applyHint(spent, "C-016").state;
   check("hint spending lowers balance only", xpEarned(spent) === 150 && xpAvailable(spent) === 148, { earned: xpEarned(spent), available: xpAvailable(spent) });
   check("spending never lowers earned level/rank", levelInfo(spent).level === before.level && levelInfo(spent).rank === before.rank, levelInfo(spent));
 }

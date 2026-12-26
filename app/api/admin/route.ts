@@ -3,6 +3,7 @@ import { currentSession } from "@/backend/auth/session";
 import { rateLimit } from "@/backend/platform/rate-limit";
 import { adminOverview, changeRole, databaseHealth, listFlags, listUsers, moderationQueue, resolveReport, setFlag } from "@/backend/admin/server";
 import { ROLES, adminCacheHeaders } from "@/backend/admin/index";
+import { isMfaEnabled } from "@/backend/auth/mfa";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +16,9 @@ export const GET = route(async (request) => {
   const user = await currentSession();
   if (!user) return gate(401, { error: "sign_in_required", message: "Sign in as an admin." });
   if (user.role !== "admin") return gate(403, { error: "forbidden", message: "This page needs an admin account." });
+  if (!(await isMfaEnabled(user.id))) {
+    return gate(403, { error: "mfa_required", message: "Turn on two-step verification in your account before using admin tools." });
+  }
   const section = new URL(request.url).searchParams.get("section") ?? "overview";
   try {
     if (section === "users") return gate(200, { users: await listUsers() });
@@ -31,6 +35,9 @@ export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return gate(401, { error: "sign_in_required" });
   if (user.role !== "admin") return gate(403, { error: "forbidden", message: "This action needs an admin account." });
+  if (!(await isMfaEnabled(user.id))) {
+    return gate(403, { error: "mfa_required", message: "Turn on two-step verification in your account before using admin tools." });
+  }
   const limit = await rateLimit(`admin:${user.id}`, 40, 60_000);
   if (!limit.ok) return gate(429, { error: "rate_limited" });
 
