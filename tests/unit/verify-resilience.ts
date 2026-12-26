@@ -37,14 +37,22 @@ async function main() {
 
   let attempts = 0;
   const started = Date.now();
-  const retried = await withRetry(
-    async () => {
-      attempts += 1;
-      if (attempts < 3) throw new Error("transient");
-      return "done";
-    },
-    { attempts: 4, baseDelayMs: 5, maxDelayMs: 20 },
-  );
+  // Retry delay uses full jitter, so pin the random source to make the wait assertion deterministic.
+  const originalRandom = Math.random;
+  Math.random = () => 0.99;
+  let retried: string;
+  try {
+    retried = await withRetry(
+      async () => {
+        attempts += 1;
+        if (attempts < 3) throw new Error("transient");
+        return "done";
+      },
+      { attempts: 4, baseDelayMs: 5, maxDelayMs: 20 },
+    );
+  } finally {
+    Math.random = originalRandom;
+  }
   const elapsed = Date.now() - started;
   check("retry succeeds after transient failures", retried === "done" && attempts === 3, { attempts });
   check("retry waits between attempts", elapsed >= 5, elapsed);
