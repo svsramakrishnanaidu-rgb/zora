@@ -10,7 +10,8 @@
  * Writes docs/route-audit.json and docs/route-audit.md.
  */
 import { chromium, type Page } from "playwright";
-import { readFile, writeFile } from "node:fs/promises";
+import { saveArtifact } from "../../scripts/save-artifact.mjs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 const args = new Map(process.argv.slice(2).map((item) => {
@@ -230,7 +231,7 @@ async function main() {
     routes: results,
     vitals,
   };
-  await writeFile(path.join(process.cwd(), "docs", "route-audit.json"), JSON.stringify(payload, null, 2));
+  await saveArtifact(path.join(process.cwd(), "docs", "route-audit.json"), JSON.stringify(payload, null, 2));
 
   const lines = [
     "# ZORA route audit",
@@ -257,7 +258,7 @@ async function main() {
   ];
   // Only static labels, local routes and numeric metrics belong in Markdown.
   const markdown = lines.join("\n").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  await writeFile(path.join(process.cwd(), "docs", "route-audit.md"), markdown);
+  await saveArtifact(path.join(process.cwd(), "docs", "route-audit.md"), markdown);
 
   const bad = results.filter((row) => row.status >= 400 || row.consoleErrors > 0);
   console.log(`\n${results.length} routes checked. Problems: ${bad.length}`);

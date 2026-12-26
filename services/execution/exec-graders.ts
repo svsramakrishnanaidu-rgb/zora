@@ -23,7 +23,8 @@
  *    check, and the draft stays intact.
  */
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { createSource } from "@/services/execution/private-file";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { GradeResult, GradeRow } from "@/packages/curriculum/v2/grading";
@@ -264,7 +265,7 @@ function runLocalProcess(adapter: LocalAdapter, code: string, stdin: string): Pr
   const dir = mkdtempSync(join(tmpdir(), "zora-grade-"));
   const file = join(dir, adapter.file);
   try {
-    writeFileSync(file, code, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    createSource(dir, adapter.file, code);
   } catch (error) {
     rmSync(dir, { recursive: true, force: true });
     throw error;

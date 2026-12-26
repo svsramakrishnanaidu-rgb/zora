@@ -20,11 +20,11 @@ type Verified = { id: string; level: number; correct: number; total: number; all
 const LETTERS = "ABCDEFGH";
 
 /** Checks offline quiz choices against the private keys. Keys never leave the server. */
-function verifyQuiz(level: number, answers: Record<string, string>): { correct: number; total: number } | null {
+function scoreOfflineQuiz(level: number, answers: ReadonlyMap<string, string>): { correct: number; total: number } | null {
   const supplement = supplementForLevel(level);
   if (supplement) {
     const quiz = supplement.quiz;
-    const choice = answers[quiz.quizId];
+    const choice = answers.get(quiz.quizId);
     if (typeof choice !== "string" || !quiz.options.some((option) => option.id === choice)) return null;
     const key = SUPPLEMENT_KEYS[supplement.lessonId];
     if (!key) return null;
@@ -35,12 +35,12 @@ function verifyQuiz(level: number, answers: Record<string, string>): { correct: 
   let correct = 0;
   for (let index = 0; index < lesson.mcq.length; index += 1) {
     const quizId = `level-${level}-q${index + 1}`;
-    const choice = answers[quizId];
+    const choice = answers.get(quizId);
     if (choice === undefined) continue;
     if (!lesson.mcq[index].options.some((_, optionIndex) => (LETTERS[optionIndex] ?? String(optionIndex)) === choice)) return null;
     if ((LETTERS[lesson.mcq[index].answer] ?? String(lesson.mcq[index].answer)) === choice) correct += 1;
   }
-  if (!lesson.mcq.some((_, index) => answers[`level-${level}-q${index + 1}`] !== undefined)) return null;
+  if (!lesson.mcq.some((_, index) => answers.has(`level-${level}-q${index + 1}`))) return null;
   return { correct, total: lesson.mcq.length };
 }
 
@@ -85,11 +85,11 @@ export async function POST(request: Request) {
         rejected.push({ id, reason: "invalid quiz payload" });
         continue;
       }
-      const clean: Record<string, string> = Object.create(null);
+      const clean = new Map<string, string>();
       for (const [quizId, choice] of Object.entries(answers).slice(0, 20)) {
-        if (typeof choice === "string" && quizId.length <= 80 && choice.length <= 8) clean[quizId] = choice;
+        if (typeof choice === "string" && quizId.length <= 80 && choice.length <= 8) clean.set(quizId, choice);
       }
-      const result = verifyQuiz(level, clean);
+      const result = scoreOfflineQuiz(level, clean);
       if (!result) {
         rejected.push({ id, reason: "quiz answer could not be verified" });
         continue;
@@ -98,7 +98,9 @@ export async function POST(request: Request) {
       accepted.push({ id, kind: "quiz", payload: { level, correct: result.correct, total: result.total } });
       continue;
     }
-    accepted.push({ id, kind: event.kind, payload: event.payload });
+    // Never echo client-provided scores or completion flags on non-quiz events.
+    if (event.kind === "lesson") accepted.push({ id, kind: "lesson", payload: { level: event.payload?.level } });
+    else accepted.push({ id, kind: "note" });
   }
 
   return NextResponse.json(

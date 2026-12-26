@@ -1,6 +1,7 @@
 // Downloads the latin woff2 files used by the design system into public/fonts.
 // Run once with: bun scripts/fetch-fonts.ts
-import { mkdir, rename, writeFile } from "node:fs/promises";
+import { saveArtifact } from "./save-artifact.mjs";
+import { mkdir } from "node:fs/promises";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -36,9 +37,7 @@ for (const family of families) {
       const bytes = new Uint8Array(await response.arrayBuffer());
       if (bytes.length < 48 || bytes.length > 2_000_000 || new DataView(bytes.buffer).getUint32(0) !== 0x774f4632 ||
           new DataView(bytes.buffer).getUint32(8) !== bytes.length) throw new Error("Invalid WOFF2 header");
-      const temporary = new URL(name + "." + process.pid + ".tmp", outDir);
-      await writeFile(temporary, bytes, { flag: "wx" });
-      await rename(temporary, new URL(name, outDir));
+      await saveArtifact(new URL(name, outDir), bytes, 2_000_000);
       console.log(`${name} ${bytes.byteLength} bytes`);
     }
   }

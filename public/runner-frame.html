@@ -17,6 +17,8 @@
     function execute(program) {
       var send = self.postMessage.bind(self);
       self.onmessage = function (event) {
+        // Dedicated worker messages have no window origin or window source.
+        if (event.origin !== "" || event.source !== null || !event.isTrusted) return;
         var data = event.data;
         var logs = [];
         var format = function (value) {

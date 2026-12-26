@@ -3,6 +3,7 @@
  * Usage: BASE_URL=http://127.0.0.1:3003 OUT_PATH=docs/performance-baseline.json bun tests/performance/measure-performance.mjs
  * The local server must run with Supabase mirror variables disabled to avoid remote writes.
  */
+import { saveArtifact } from "../../scripts/save-artifact.mjs";
 import fs from "node:fs";
 import { chromium } from "playwright";
 
@@ -290,7 +291,5 @@ const report = {
   checkAnswer,
   pages,
 };
-const temp = OUT + "." + process.pid + ".tmp";
-fs.writeFileSync(temp, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600, flag: "wx" });
-fs.renameSync(temp, OUT);
+await saveArtifact(OUT, JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify({ out: OUT, auth: report.auth, api: Object.fromEntries(Object.entries(api).map(([k, v]) => [k, { p50: v.p50Ms, p95: v.p95Ms, first: v.firstMs, status: v.status }])), profileSave: report.profileSave, runCode, checkAnswer, pages: Object.fromEntries(Object.entries(pages).map(([k, v]) => [k, { cold: v.cold.contentVisibleMs, warm: v.warm.contentVisibleMs, coldJs: v.cold.jsBytes, coldLcp: v.cold.lcpMs }])) }, null, 2));
