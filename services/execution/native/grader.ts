@@ -142,8 +142,8 @@ async function runJsNode(code: string, spec: NativeSpec): Promise<{ results: Cas
   const bun = process.env.FREEBUFF_BUN || "bun";
   const dir = mkdtempSync(join(tmpdir(), "zora-native-js-"));
   try {
-    createSource(dir, "learner.mjs", code);
-    createSource(dir, "harness.mjs", JS_HARNESS);
+    await createSource(dir, "learner.mjs", code);
+    await createSource(dir, "harness.mjs", JS_HARNESS);
     const all = [...spec.cases, ...spec.hidden];
     const result = await runProcess(bun, [join(dir, "harness.mjs"), spec.op], dir, JSON.stringify(all));
     if (!result.ok) return result.infra ? { infra: "The JavaScript runtime could not start." } : { error: result.error };
@@ -281,9 +281,9 @@ async function runCs(code: string, spec: NativeSpec): Promise<{ results: CaseRun
   <ItemGroup><Compile Include="Program.cs" /></ItemGroup>
 </Project>
 `;
-    createSource(dir, "zora.csproj", csproj);
+    await createSource(dir, "zora.csproj", csproj);
     const source = csHarness(spec.op).replace(LEARNER_MARKER, code);
-    createSource(dir, "Program.cs", source);
+    await createSource(dir, "Program.cs", source);
     const env: Record<string, string> = {
       DOTNET_ROOT: toolRoot(".tools/dotnet") ?? "",
       DOTNET_CLI_HOME: join(dir, "_home"),
@@ -316,9 +316,9 @@ async function runGo(code: string, spec: NativeSpec): Promise<{ results: CaseRun
   const dir = mkdtempSync(join(workBase, "go-"));
   try {
     const learner = code.replace(/^\s*package\s+\w+/m, "package main");
-    createSource(dir, "learner.go", learner);
-    createSource(dir, "harness.go", goHarness(spec.op));
-    createSource(dir, "go.mod", "module zora\n\ngo 1.23\n");
+    await createSource(dir, "learner.go", learner);
+    await createSource(dir, "harness.go", goHarness(spec.op));
+    await createSource(dir, "go.mod", "module zora\n\ngo 1.23\n");
     const all = [...spec.cases, ...spec.hidden];
     const env: Record<string, string> = {
       GOCACHE: toolRoot(".tools/gocache") ?? join(dir, "gocache"),
@@ -345,8 +345,8 @@ async function runRuby(code: string, spec: NativeSpec): Promise<{ results: CaseR
   const ruby = process.env.ZORA_RUBY_BIN || toolRoot(".tools/ruby/bin/ruby.exe") || "ruby";
   const dir = mkdtempSync(join(tmpdir(), "zora-native-rb-"));
   try {
-    createSource(dir, "learner.rb", code);
-    createSource(dir, "harness.rb", RB_HARNESS);
+    await createSource(dir, "learner.rb", code);
+    await createSource(dir, "harness.rb", RB_HARNESS);
     const all = [...spec.cases, ...spec.hidden];
     const result = await runProcess(ruby, [join(dir, "harness.rb"), spec.op], dir, JSON.stringify(all));
     if (!result.ok) return result.infra ? { infra: "The Ruby runtime could not start." } : { error: result.error };
@@ -368,8 +368,8 @@ async function runPhp(code: string, spec: NativeSpec): Promise<{ results: CaseRu
   const extDir = toolRoot(".tools/php/ext");
   const dir = mkdtempSync(join(tmpdir(), "zora-native-php-"));
   try {
-    createSource(dir, "learner.php", code);
-    createSource(dir, "harness.php", PHP_HARNESS);
+    await createSource(dir, "learner.php", code);
+    await createSource(dir, "harness.php", PHP_HARNESS);
     const all = [...spec.cases, ...spec.hidden];
     const args = ["-d", "display_errors=stderr", "-d", "log_errors=0", "-d", "html_errors=0"];
     if (extDir) args.push("-d", `extension_dir=${extDir}`, "-d", "extension=pdo_sqlite", "-d", "extension=sqlite3");

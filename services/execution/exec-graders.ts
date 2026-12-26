@@ -261,11 +261,11 @@ async function runLocal(adapter: LocalAdapter, code: string, stdin: string): Pro
   }
 }
 
-function runLocalProcess(adapter: LocalAdapter, code: string, stdin: string): Promise<RunResult> {
+async function runLocalProcess(adapter: LocalAdapter, code: string, stdin: string): Promise<RunResult> {
   const dir = mkdtempSync(join(tmpdir(), "zora-grade-"));
   const file = join(dir, adapter.file);
   try {
-    createSource(dir, adapter.file, code);
+    await createSource(dir, adapter.file, code);
   } catch (error) {
     rmSync(dir, { recursive: true, force: true });
     throw error;
