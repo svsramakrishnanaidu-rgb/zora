@@ -4,72 +4,103 @@
 <body>
 <script>
 (function () {
+  // The frame must be opaque and embedded by the application.
+  if (parent === window || self.origin !== "null") return;
   var params = new URLSearchParams(location.search);
   var mode = params.get("mode") || "js";
   var send = function (message) {
-    parent.postMessage(Object.assign({ zoraSandbox: true, pySandbox: true, sqlSandbox: true }, message), "*");
+    parent.postMessage(Object.assign({ zoraSandbox: true, pySandbox: true, sqlSandbox: true }, message), location.origin);
   };
 
   if (mode === "js") {
-    var logs = [];
-    var format = function (value) {
-      if (typeof value === "string") return value;
-      if (value === undefined) return "undefined";
-      if (typeof value === "number" || typeof value === "boolean" || value === null) return String(value);
-      try { return JSON.stringify(value); } catch (error) { return String(value); }
-    };
-    console.log = function () {
-      var args = Array.prototype.slice.call(arguments);
-      logs.push(args.map(format).join(" "));
-      if (logs.length > 200) logs.shift();
-    };
-    window.onerror = function (message) {
-      send({ type: "error", message: String(message) });
-      return true;
-    };
-    window.addEventListener("message", function (event) {
-      var data = event.data || {};
-      if (!data.zoraRun) return;
-      logs = [];
-      var results = [];
-      var started = performance.now();
-      try {
-        if (!data.entry) {
-          new Function(data.code)();
-          send({ type: "done", results: [], logs: logs, error: null, ms: Math.round(performance.now() - started) });
-          return;
-        }
-        var wrapped = data.code + "\n;return typeof " + data.entry + " === 'function' ? " + data.entry + " : undefined;";
-        var factory = new Function(wrapped);
-        var fn = factory();
-        if (typeof fn !== "function") {
-          send({ type: "done", results: [], logs: logs, error: "No function named " + data.entry + " was found. Keep the function name.", ms: Math.round(performance.now() - started) });
-          return;
-        }
-        for (var i = 0; i < data.tests.length; i += 1) {
-          var args = data.tests[i];
-          var one = performance.now();
-          var actual;
-          var failure = null;
-          try { actual = fn.apply(null, args); }
-          catch (error) { failure = String((error && error.message) || error); }
-          var serialized;
-          try {
-            serialized = JSON.stringify(actual, function (key, value) {
-              if (typeof value === "undefined") return "__zora_undefined__";
-              if (typeof value === "number" && !isFinite(value)) return "__zora_number__" + String(value);
-              return value;
+    // Learner code lives in a disposable worker, never in the frame DOM.
+    function execute(program) {
+      var send = self.postMessage.bind(self);
+      self.onmessage = function (event) {
+        // Dedicated worker messages have no window origin or window source.
+        if (event.origin !== "" || event.source !== null || !event.isTrusted) return;
+        var data = event.data;
+        var logs = [];
+        var format = function (value) {
+          if (typeof value === "string") return value;
+          if (value === undefined) return "undefined";
+          if (typeof value === "number" || typeof value === "boolean" || value === null) return String(value);
+          try { return JSON.stringify(value); } catch (error) { return String(value); }
+        };
+        console.log = function () {
+          var args = Array.prototype.slice.call(arguments);
+          logs.push(args.map(format).join(" "));
+          if (logs.length > 200) logs.shift();
+        };
+        var results = [];
+        var started = performance.now();
+        try {
+          if (!data.entry) {
+            program();
+            send({ type: "done", results: [], logs: logs, error: null, ms: Math.round(performance.now() - started) });
+            return;
+          }
+          var fn = program();
+          if (typeof fn !== "function") {
+            send({ type: "done", results: [], logs: logs, error: "No function named " + data.entry + " was found. Keep the function name.", ms: Math.round(performance.now() - started) });
+            return;
+          }
+          for (var i = 0; i < data.tests.length; i += 1) {
+            var args = data.tests[i];
+            var one = performance.now();
+            var actual;
+            var failure = null;
+            try { actual = fn.apply(null, args); }
+            catch (error) { failure = String((error && error.message) || error); }
+            var serialized;
+            try {
+              serialized = JSON.stringify(actual, function (key, value) {
+                if (typeof value === "undefined") return "__zora_undefined__";
+                if (typeof value === "number" && !isFinite(value)) return "__zora_number__" + String(value);
+                return value;
+              });
+            } catch (error) { serialized = null; }
+            results.push({
+              value: serialized === undefined ? "__zora_undefined__" : serialized,
+              error: failure,
+              ms: Math.round((performance.now() - one) * 100) / 100
             });
-          } catch (error) { serialized = null; }
-          results.push({
-            value: serialized === undefined ? "__zora_undefined__" : serialized,
-            error: failure,
-            ms: Math.round((performance.now() - one) * 100) / 100
-          });
+          }
+          send({ type: "done", results: results, logs: logs, error: null, ms: Math.round(performance.now() - started) });
+        } catch (error) {
+          send({ type: "done", results: [], logs: logs, error: String((error && error.message) || error), ms: Math.round(performance.now() - started) });
         }
-        send({ type: "done", results: results, logs: logs, error: null, ms: Math.round(performance.now() - started) });
+      };
+    }
+    window.addEventListener("message", function (event) {
+      if (event.origin !== location.origin || event.source !== parent) return;
+      var data = event.data;
+      if (!data || data.zoraRun !== true || typeof data.code !== "string" || !Array.isArray(data.tests)) return;
+      if (data.entry && (typeof data.entry !== "string" || !/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(data.entry))) {
+        send({ type: "done", results: [], logs: [], error: "Invalid function name." });
+        return;
+      }
+      var lookup = data.entry ? "\n;return typeof " + data.entry + " === 'function' ? " + data.entry + " : undefined;" : "";
+      var source = ["(", execute.toString(), ")(function () {\n", data.code, lookup, "\n});"];
+      var url = URL.createObjectURL(new Blob(source, { type: "text/javascript" }));
+      var worker;
+      function finish(reply) {
+        if (worker) worker.terminate();
+        URL.revokeObjectURL(url);
+        send(reply);
+      }
+      try {
+        worker = new Worker(url);
+        worker.onmessage = function (reply) {
+          if (reply.data && reply.data.type === "done") finish(reply.data);
+        };
+        worker.onerror = function (error) {
+          error.preventDefault();
+          finish({ type: "done", results: [], logs: [], error: error.message || "JavaScript error" });
+        };
+        worker.postMessage({ entry: data.entry, tests: data.tests });
       } catch (error) {
-        send({ type: "done", results: [], logs: logs, error: String((error && error.message) || error), ms: Math.round(performance.now() - started) });
+        finish({ type: "done", results: [], logs: [], error: String(error) });
       }
     });
     send({ type: "ready" });
@@ -98,6 +129,7 @@
     pyScript.onerror = function () { send({ type: "fatal", error: "Python engine failed to load. Check your internet connection." }); };
     document.head.appendChild(pyScript);
     window.addEventListener("message", function (event) {
+      if (event.origin !== location.origin || event.source !== parent) return;
       var d = event.data || {};
       if (!d.pyRun || !py) return;
       try {
@@ -156,6 +188,7 @@
     sqlScript.onerror = function () { send({ type: "fatal", error: "The SQL engine could not load. Check your connection." }); };
     document.head.appendChild(sqlScript);
     window.addEventListener("message", function (event) {
+      if (event.origin !== location.origin || event.source !== parent) return;
       var d = event.data || {};
       if (!d.sqlRun || !engine) return;
       try {

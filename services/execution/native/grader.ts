@@ -6,7 +6,8 @@
  * values and behaviour. Source text is never compared with a reference.
  */
 import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { createSource } from "@/services/execution/private-file";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { GradeResult, GradeRow } from "@/packages/curriculum/v2/grading";
@@ -141,8 +142,8 @@ async function runJsNode(code: string, spec: NativeSpec): Promise<{ results: Cas
   const bun = process.env.FREEBUFF_BUN || "bun";
   const dir = mkdtempSync(join(tmpdir(), "zora-native-js-"));
   try {
-    writeFileSync(join(dir, "learner.mjs"), code, "utf8");
-    writeFileSync(join(dir, "harness.mjs"), JS_HARNESS, "utf8");
+    await createSource(dir, "learner.mjs", code);
+    await createSource(dir, "harness.mjs", JS_HARNESS);
     const all = [...spec.cases, ...spec.hidden];
     const result = await runProcess(bun, [join(dir, "harness.mjs"), spec.op], dir, JSON.stringify(all));
     if (!result.ok) return result.infra ? { infra: "The JavaScript runtime could not start." } : { error: result.error };
@@ -280,9 +281,9 @@ async function runCs(code: string, spec: NativeSpec): Promise<{ results: CaseRun
   <ItemGroup><Compile Include="Program.cs" /></ItemGroup>
 </Project>
 `;
-    writeFileSync(join(dir, "zora.csproj"), csproj, "utf8");
+    await createSource(dir, "zora.csproj", csproj);
     const source = csHarness(spec.op).replace(LEARNER_MARKER, code);
-    writeFileSync(join(dir, "Program.cs"), source, "utf8");
+    await createSource(dir, "Program.cs", source);
     const env: Record<string, string> = {
       DOTNET_ROOT: toolRoot(".tools/dotnet") ?? "",
       DOTNET_CLI_HOME: join(dir, "_home"),
@@ -315,9 +316,9 @@ async function runGo(code: string, spec: NativeSpec): Promise<{ results: CaseRun
   const dir = mkdtempSync(join(workBase, "go-"));
   try {
     const learner = code.replace(/^\s*package\s+\w+/m, "package main");
-    writeFileSync(join(dir, "learner.go"), learner, "utf8");
-    writeFileSync(join(dir, "harness.go"), goHarness(spec.op), "utf8");
-    writeFileSync(join(dir, "go.mod"), "module zora\n\ngo 1.23\n", "utf8");
+    await createSource(dir, "learner.go", learner);
+    await createSource(dir, "harness.go", goHarness(spec.op));
+    await createSource(dir, "go.mod", "module zora\n\ngo 1.23\n");
     const all = [...spec.cases, ...spec.hidden];
     const env: Record<string, string> = {
       GOCACHE: toolRoot(".tools/gocache") ?? join(dir, "gocache"),
@@ -344,8 +345,8 @@ async function runRuby(code: string, spec: NativeSpec): Promise<{ results: CaseR
   const ruby = process.env.ZORA_RUBY_BIN || toolRoot(".tools/ruby/bin/ruby.exe") || "ruby";
   const dir = mkdtempSync(join(tmpdir(), "zora-native-rb-"));
   try {
-    writeFileSync(join(dir, "learner.rb"), code, "utf8");
-    writeFileSync(join(dir, "harness.rb"), RB_HARNESS, "utf8");
+    await createSource(dir, "learner.rb", code);
+    await createSource(dir, "harness.rb", RB_HARNESS);
     const all = [...spec.cases, ...spec.hidden];
     const result = await runProcess(ruby, [join(dir, "harness.rb"), spec.op], dir, JSON.stringify(all));
     if (!result.ok) return result.infra ? { infra: "The Ruby runtime could not start." } : { error: result.error };
@@ -367,8 +368,8 @@ async function runPhp(code: string, spec: NativeSpec): Promise<{ results: CaseRu
   const extDir = toolRoot(".tools/php/ext");
   const dir = mkdtempSync(join(tmpdir(), "zora-native-php-"));
   try {
-    writeFileSync(join(dir, "learner.php"), code, "utf8");
-    writeFileSync(join(dir, "harness.php"), PHP_HARNESS, "utf8");
+    await createSource(dir, "learner.php", code);
+    await createSource(dir, "harness.php", PHP_HARNESS);
     const all = [...spec.cases, ...spec.hidden];
     const args = ["-d", "display_errors=stderr", "-d", "log_errors=0", "-d", "html_errors=0"];
     if (extDir) args.push("-d", `extension_dir=${extDir}`, "-d", "extension=pdo_sqlite", "-d", "extension=sqlite3");

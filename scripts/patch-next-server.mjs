@@ -8,7 +8,7 @@
 //
 // Safe to run many times. Does nothing if the pattern is not found.
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 const target = join(
@@ -20,12 +20,16 @@ const target = join(
   "next-server.js",
 );
 
-if (!existsSync(target)) {
+let source;
+try {
+  source = readFileSync(target, "utf8");
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
   console.log("[patch-next-server] next-server.js not found, skip");
   process.exit(0);
 }
 
-const source = readFileSync(target, "utf8");
+
 const pattern =
   /[ \t]*getMiddlewareConfig\(\) \{[\s\S]*?\n    \}(?=\n    async loadNodeMiddleware)/;
 
@@ -44,5 +48,11 @@ const patched = source.replace(
   pattern,
   "    getMiddlewareConfig() {\n        return;\n    }",
 );
-writeFileSync(target, patched);
+const temporary = target + "." + process.pid + ".tmp";
+writeFileSync(temporary, patched, { flag: "wx" });
+try {
+  renameSync(temporary, target);
+} finally {
+  rmSync(temporary, { force: true });
+}
 console.log("[patch-next-server] patched getMiddlewareConfig()");

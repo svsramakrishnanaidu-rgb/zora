@@ -232,11 +232,18 @@ async function main() {
     note: string;
     tracks: Record<string, { total: number; executed: number; passed: number; failed: number; blocked: number; untested: number; ids: Record<string, Row> }>;
   } = { generatedAt: new Date().toISOString(), note: "Real executions of adapted archived reference solutions through gradeCodeTask.", tracks: {} };
-  if (fs.existsSync(reportPath)) {
+  try {
+    report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  function saveReport() {
+    const temp = reportPath + "." + process.pid + ".tmp";
+    fs.writeFileSync(temp, JSON.stringify(report, null, 2), { flag: "wx", mode: 0o600 });
     try {
-      report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
-    } catch {
-      /* start fresh */
+      fs.renameSync(temp, reportPath);
+    } finally {
+      fs.rmSync(temp, { force: true });
     }
   }
 
@@ -356,13 +363,13 @@ async function main() {
     rmSync(tmpDir, { recursive: true, force: true });
     report.generatedAt = new Date().toISOString();
     fs.mkdirSync("docs", { recursive: true });
-    fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
+    saveReport();
     console.log(`${trackId}: executed=${executed} passed=${passed} failed=${failed} blocked=${blocked} untested=${report.tracks[trackId].untested}`);
     for (const row of rows.filter((r) => r.status !== "passed").slice(0, 15)) {
       console.log(`  ${row.id} ${row.status}: ${row.detail ?? ""}`);
     }
   }
-  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
+  saveReport();
 }
 
 main().catch((error) => {

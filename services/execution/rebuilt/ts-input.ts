@@ -211,8 +211,8 @@ function parseObject(raw: string, type: ContractType, context: string, depth: nu
     throw new InputError(`${context}: expected an object with { } around its properties.`);
   }
   const inner = text.slice(1, -1).trim();
-  const result: Record<string, unknown> = {};
-  if (!inner) return result;
+  const result = new Map<string, unknown>();
+  if (!inner) return Object.fromEntries(result);
   if (type.kind === "object") {
     const propMap = new Map(type.props.map((prop) => [prop.name, prop]));
     const seen = new Set<string>();
@@ -223,34 +223,34 @@ function parseObject(raw: string, type: ContractType, context: string, depth: nu
       seen.add(key);
       const prop = propMap.get(key);
       if (!prop) {
-        if (type.allowsExtra) result[key] = parseValue(rawValue, { kind: "any" }, `${context}.${key}`, depth + 1);
+        if (type.allowsExtra) result.set(key, parseValue(rawValue, { kind: "any" }, `${context}.${key}`, depth + 1));
         else throw new InputError(`${context}: unexpected property "${key}".`);
         continue;
       }
-      result[key] = parseValue(rawValue, prop.type, `${context}.${key}`, depth + 1);
+      result.set(key, parseValue(rawValue, prop.type, `${context}.${key}`, depth + 1));
     }
     for (const prop of type.props) {
       if (!prop.optional && !seen.has(prop.name)) {
         throw new InputError(`${context}: missing required property "${prop.name}".`);
       }
     }
-    return result;
+    return Object.fromEntries(result);
   }
   if (type.kind === "record") {
     for (const [rawKey, rawValue] of splitObjectPairs(inner, context)) {
       const key = parsePropertyName(rawKey, context);
       if (FORBIDDEN_KEYS.has(key)) throw new InputError(`${context}: property "${key}" is not allowed.`);
-      result[key] = parseValue(rawValue, type.value, `${context}.${key}`, depth + 1);
+      result.set(key, parseValue(rawValue, type.value, `${context}.${key}`, depth + 1));
     }
-    return result;
+    return Object.fromEntries(result);
   }
   // Generic object for unknown/any values.
   for (const [rawKey, rawValue] of splitObjectPairs(inner, context)) {
     const key = parsePropertyName(rawKey, context);
     if (FORBIDDEN_KEYS.has(key)) throw new InputError(`${context}: property "${key}" is not allowed.`);
-    result[key] = parseValue(rawValue, { kind: "any" }, `${context}.${key}`, depth + 1);
+    result.set(key, parseValue(rawValue, { kind: "any" }, `${context}.${key}`, depth + 1));
   }
-  return result;
+  return Object.fromEntries(result);
 }
 
 function parseArray(raw: string, elementType: ContractType, context: string, depth: number): unknown[] {

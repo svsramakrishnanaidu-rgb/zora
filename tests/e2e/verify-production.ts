@@ -6,7 +6,7 @@
  * data is touched). Also verifies the grading health endpoint and Run Code on
  * sample tasks. Writes docs/production-verification-report.json.
  *
- * Usage: bun tests/e2e/verify-production.ts [--concurrency=4]
+ * Usage: ALLOW_PRODUCTION_REFERENCES=yes bun tests/e2e/verify-production.ts [--concurrency=4]
  */
 import fs from "node:fs";
 import { performance } from "node:perf_hooks";
@@ -15,6 +15,9 @@ const BASE = "https://zora-snowy.vercel.app";
 const args = process.argv.slice(2);
 const concurrency = Math.max(1, Number(args.find((a) => a.startsWith("--concurrency="))?.split("=")[1] ?? "4"));
 
+if (process.env.ALLOW_PRODUCTION_REFERENCES !== "yes") {
+  throw new Error("This test sends reference answers to " + BASE + ". Set ALLOW_PRODUCTION_REFERENCES=yes to opt in.");
+}
 const refs = JSON.parse(fs.readFileSync("qa/references/rebuilt-curriculum.json", "utf8")).tasks as Record<
   string,
   { code: string; starter: string }
@@ -36,6 +39,7 @@ async function post(path: string, payload: unknown): Promise<CheckOutcome> {
       const timer = setTimeout(() => controller.abort(), 55000);
       const response = await fetch(`${BASE}${path}`, {
         method: "POST",
+        redirect: "error",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
         signal: controller.signal,
@@ -79,7 +83,7 @@ async function main() {
   const healthStatus = healthResponse.status;
   let health: unknown = null;
   try {
-    health = JSON.parse(await (healthResponse as Response).text());
+    health = { ok: JSON.parse(await healthResponse.text())?.ok === true };
   } catch {
     health = { ok: false };
   }
@@ -103,7 +107,7 @@ async function main() {
         const good = await post("/api/curriculum/check", { taskId: id, code: ref.code });
         ms = good.ms;
         correctPassed = good.status === 200 && good.body.status === "passed";
-        if (!correctPassed) errors.push(`reference: HTTP ${good.status} ${good.body.status} ${good.body.message ?? ""}`.slice(0, 240));
+        if (!correctPassed) errors.push(`reference: HTTP ${good.status}`.slice(0, 240));
         const probes: { name: string; code: string }[] = [{ name: "starter", code: ref.starter }];
         if (track === "TS") probes.push({ name: "syntax-error", code: "export function ( {\n" });
         for (const probe of probes) {
@@ -113,7 +117,7 @@ async function main() {
             probesRejected += 1;
           } else {
             incorrectRejected = false;
-            errors.push(`${probe.name}: HTTP ${bad.status} ${bad.body.status} ${bad.body.message ?? ""}`.slice(0, 240));
+            errors.push(`${probe.name}: HTTP ${bad.status}`.slice(0, 240));
           }
         }
       } catch (error) {
@@ -132,7 +136,7 @@ async function main() {
   const runSamples: Record<string, unknown> = {};
   for (const id of ["HTML-001", "CSS-001", "TS-001", "TS-081", "SQL-001"]) {
     const run = await post("/api/curriculum/run", { taskId: id, code: refs[id].code });
-    runSamples[id] = { status: run.status, ok: run.body.ok, kind: run.body.kind, runner: run.body.runner };
+    runSamples[id] = { status: run.status, ok: run.body.ok === true };
   }
 
   const trackNames = ["HTML", "CSS", "TS", "SQL"];
@@ -168,7 +172,7 @@ async function main() {
   const report = {
     generatedAt: new Date().toISOString(),
     productionUrl: BASE,
-    verifiedCommit: "b8834c2a3359bfc2bc6d6888f3532cf9a09ea255",
+    verifiedCommit: process.env.VERIFIED_DEPLOYMENT_SHA ?? null,
     health: { httpStatus: healthStatus, body: health },
     runCode: runSamples,
     totals: {
@@ -186,8 +190,6 @@ async function main() {
     notes: {
       noSession: "Requests had no session cookie, so no XP, levels or account history were changed.",
       references: "Private references came from qa/references (gitignored, never shipped).",
-      previewDeployment:
-        "Preview deployment built successfully. Anonymous runtime checks were blocked by Vercel Authentication; production runtime checks passed.",
     },
   };
   fs.writeFileSync("docs/production-verification-report.json", JSON.stringify(report, null, 2));
