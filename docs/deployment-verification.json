@@ -4,6 +4,23 @@
   "repository": "https://github.com/svsramakrishnanaidu-rgb/zora",
   "productionUrl": "https://zora-snowy.vercel.app",
   "branch": "main",
+  "latestDeployment": {
+    "observedAt": "2026-12-26T03:55:00.000Z",
+    "commit": "b59f9a7b4df9c6ab6979ec2a40ec847411a4d2b7",
+    "includesSecurityCommit": "4478277",
+    "vercelStatus": "success",
+    "vercelDeploymentUrl": "https://vercel.com/svsramakrishnanaidu-rgb/zora/APoKZahb8SbRvkESMXFYfn4J9iZ9",
+    "githubRuns": { "ciCd": "51892427344 success", "security": "51892427360 success" },
+    "productionSmoke": "7/7 passed",
+    "liveProbes": {
+      "/api/auth/mfa without session": "401",
+      "/api/auth/mfa/verify GET": "405",
+      "/api/auth/login cross-origin POST": "403",
+      "/api/auth/session": "200 with mfaEnabled field, Cache-Control no-store, X-Frame-Options DENY",
+      "/account without session": "307 redirect"
+    },
+    "productionWrites": "none"
+  },
   "deployedApplicationCommit": "cc7be6ef209dc4e926b9f47224a75d0878139edd",
   "githubCommitUrl": "https://github.com/svsramakrishnananaidu-rgb/zora/commit/cc7be6ef209dc4e926b9f47224a75d0878139edd",
   "vercelDeploymentUrl": "https://vercel.com/svsramakrishnananaidu-rgb/zora/FHuFFxmrm155pRmyjUKz1Q1v7sdo",

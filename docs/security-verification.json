@@ -1,11 +1,35 @@
 {
-  "generatedAt": "2026-12-26T00:00:00.000Z",
+  "generatedAt": "2026-12-26T03:55:00.000Z",
   "branch": "main",
-  "scope": "Enterprise security, privacy and cyber-defence pass on the working tree after commit 55e7aae. Local checks only unless stated. Production deployment of this pass was not verified at report time.",
+  "scope": "Enterprise security, privacy and cyber-defence pass on the working tree after commit 55e7aae. Local checks, CI runs and production verification on the deployed commit are listed below.",
   "summary": {
     "passed": 22,
     "partial": 4,
     "blocked": 4
+  },
+  "deployment": {
+    "branch": "main",
+    "commit": "b59f9a7b4df9c6ab6979ec2a40ec847411a4d2b7",
+    "securityCommitIncluded": "4478277",
+    "productionUrl": "https://zora-snowy.vercel.app",
+    "vercelDeploymentUrl": "https://vercel.com/svsramakrishnanaidu-rgb/zora/APoKZahb8SbRvkESMXFYfn4J9iZ9",
+    "vercelStatus": "success (Git integration deployed main after push)",
+    "githubRuns": {
+      "ciCd": "51892427344 success (verify job success; Vercel CLI deploy jobs skipped because repo variables/secrets are not set)",
+      "security": "51892427360 success (secret scan, dependency audit, security tests, CodeQL)"
+    },
+    "productionSmoke": "7/7 passed (home, learn, login, runner frame, session API, leaderboard API, grading health)",
+    "liveProbes": {
+      "GET /api/auth/mfa without session": "401 unauthorized",
+      "POST /api/auth/mfa same-origin without session": "401 unauthorized",
+      "GET /api/auth/mfa/verify": "405",
+      "POST /api/auth/login cross-origin": "403",
+      "GET /api/auth/session": "200; fields configured, user, profile, mfaEnabled, hasPassword; Cache-Control no-store; X-Frame-Options DENY",
+      "GET /login": "200",
+      "GET /account without session": "307 redirect"
+    },
+    "headers": "CSP header present without unsafe-eval on main pages; Strict-Transport-Security, X-Content-Type-Options and X-Frame-Options present",
+    "productionWrites": "none"
   },
   "checks": [
     { "id": "SEC-01", "check": "Secrets are not tracked in git", "status": "passed", "evidence": "Only .env.example and .env.production.example are tracked. .env.local and local databases are ignored. Repository safety scan is part of CI." },
@@ -26,7 +50,7 @@
     { "id": "SEC-16", "check": "Production database RLS", "status": "passed", "evidence": "Earlier read-only catalog check: 42/42 public tables have RLS, anonymous REST returns empty for private tables. No schema change in this pass." },
     { "id": "SEC-17", "check": "Data export privacy and rate limit", "status": "passed", "evidence": "/api/me/export limits to 5 per hour per user, strips MFA fields from profile, writes data_export audit event." },
     { "id": "SEC-18", "check": "Account deletion confirmation", "status": "passed", "evidence": "/api/me DELETE requires current password when one exists, else confirm string DELETE; account page UI matches." },
-    { "id": "SEC-19", "check": "Supply chain CI security", "status": "passed", "evidence": "Added security.yml (secret scan, dependency audit, security unit tests, CodeQL) and dependabot.yml. Workflows pin actions to SHAs. CodeQL result not yet observed." },
+    { "id": "SEC-19", "check": "Supply chain CI security", "status": "passed", "evidence": "Added security.yml (secret scan, dependency audit, security unit tests, CodeQL) and dependabot.yml. Workflows pin actions to SHAs. Security run 51892427360 and CI/CD run 51892427344 passed on main commit b59f9a7, including CodeQL analysis." },
     { "id": "SEC-20", "check": "Local build and static checks", "status": "passed", "evidence": "npm run typecheck passed, npm run lint 0 errors (warnings only), npm run build passed." },
     { "id": "SEC-21", "check": "Privacy documents", "status": "partial", "evidence": "Draft privacy policy, retention schedule and incident response plan added. Owner must fill contact details and retention values and get legal review before publishing." },
     { "id": "SEC-22", "check": "Security headers and CSP", "status": "partial", "evidence": "Existing CSP and headers remain; 'unsafe-inline' remains on main pages for Next.js inline scripts/styles." },
