@@ -1,0 +1,12 @@
+{
+  "name": "@zora/typecheck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript 7 CLI for project checks. The grading service and ESLint use the root TypeScript compiler API.",
+  "scripts": {
+    "check": "tsc --noEmit --project ../../tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
