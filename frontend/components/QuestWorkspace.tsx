@@ -25,7 +25,7 @@ import { Badge, Button, Panel } from "@/frontend/components/ui";
 import { localize, t } from "@/packages/shared/i18n";
 import type { Quest, TestResult } from "@/packages/shared/types";
 import { QUESTS } from "@/packages/curriculum/quests/index";
-import { STYLE_MARKUP, checkMarkup, checkStyles, gradeJs, normalizeText, runInSandbox } from "@/frontend/lib/runner";
+import { STYLE_MARKUP, checkMarkup, checkStyles, gradeJs, normalizeConsoleOutput, runInSandbox } from "@/frontend/lib/runner";
 import { classifyMistake } from "@/packages/analytics/mistakes";
 
 type Tab = "output" | "tests" | "mentor";
@@ -123,8 +123,8 @@ export function QuestWorkspace({ quest }: { quest: Quest }) {
         const runResult = await runInSandbox(code, null, [], 2500);
         const lines = runResult.logs.length > 0 ? runResult.logs : ["(no console output)"];
         setOutput(lines);
-        const actual = normalizeText(runResult.logs.join("\n"));
-        const expected = normalizeText(quest.expectedOutput);
+        const actual = normalizeConsoleOutput(runResult.logs.join("\n"));
+        const expected = normalizeConsoleOutput(quest.expectedOutput);
         const single: TestResult = {
           index: 0,
           hidden: false,

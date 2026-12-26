@@ -65,8 +65,17 @@ export default function DashboardPage() {
         rel="preload"
         as="image"
         type="image/webp"
-        href="/assets/zora/backgrounds/dashboard-hero.webp"
-        imageSizes="(min-width: 1024px) 900px, 100vw"
+        href="/assets/zora/backgrounds/dashboard-hero-small.webp"
+        media="(max-width: 640px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        type="image/webp"
+        imageSrcSet="/assets/zora/backgrounds/dashboard-hero-960.webp 960w, /assets/zora/backgrounds/dashboard-hero.webp 1440w"
+        imageSizes="(min-width: 641px) calc(100vw - 320px), 100vw"
+        media="(min-width: 641px)"
         fetchPriority="high"
       />
       <div className="space-y-5">

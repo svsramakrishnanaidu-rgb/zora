@@ -512,7 +512,8 @@ async function runPaiza(adapter: PaizaAdapter, code: string, stdin: string): Pro
 
 function normalizeOutput(text: string): string {
   return text
-    .replace(/\r\n/g, "\n")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00a0/g, " ")
     .split("\n")
     .map((line) => line.replace(/[ \t]+$/g, ""))
     .join("\n")
@@ -521,6 +522,7 @@ function normalizeOutput(text: string): string {
 
 function deepEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true;
+  if (typeof a === "number" && typeof b === "number" && Number.isNaN(a) && Number.isNaN(b)) return true;
   if (typeof a !== typeof b || a === null || b === null) return false;
   if (Array.isArray(a) || Array.isArray(b)) {
     if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;

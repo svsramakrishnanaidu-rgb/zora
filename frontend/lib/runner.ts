@@ -220,6 +220,17 @@ export function normalizeText(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
+/** Console output comparison keeps line breaks, so two lines never match one line. */
+export function normalizeConsoleOutput(text: string): string {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .join("\n")
+    .trim();
+}
+
 /** Turns raw JavaScript errors into a sentence a beginner can act on. */
 export function explainError(message: string): string {
   if (/is not defined/.test(message)) return "A name is used before it is defined. Check the spelling and the scope.";

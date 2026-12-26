@@ -12,17 +12,18 @@ export function ProfileBanner({ className, preview }: { className?: string; prev
   const { appearance, appearanceUserId } = useProgress();
   const isHunter = appearance.bannerSource === "hunter";
   const src = isHunter ? DEFAULT_HUNTER_BANNER : resolveBannerSrc(appearance, appearanceUserId);
-  const srcSet = undefined;
+  const srcSet = isHunter ? "/assets/zora/backgrounds/dashboard-hero-960.webp 960w, /assets/zora/backgrounds/dashboard-hero.webp 1440w" : undefined;
   const isCustom = appearance.bannerSource === "custom" && appearanceUserId;
   const crop = appearance.bannerCrop;
   const overlay = appearance.bannerOverlay;
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className ?? ""}`} aria-hidden="true">
       <picture>
+        {isHunter ? <source media="(max-width: 640px)" srcSet="/assets/zora/backgrounds/dashboard-hero-small.webp" /> : null}
         <img
           src={src}
           srcSet={srcSet}
-          sizes={isHunter ? "(min-width: 1024px) 900px, 100vw" : undefined}
+          sizes={isHunter ? "(min-width: 641px) calc(100vw - 320px), 100vw" : undefined}
           width={isHunter ? 1440 : ZORA_ASSETS.hunterBanner.width}
           height={isHunter ? 480 : ZORA_ASSETS.hunterBanner.height}
           alt={preview ? "Banner preview" : "Hunter profile banner"}

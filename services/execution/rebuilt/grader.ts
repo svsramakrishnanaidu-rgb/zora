@@ -152,7 +152,8 @@ function formatValue(value: unknown): string {
 
 function normalizeOutput(text: string): string {
   return text
-    .replace(/\r\n/g, "\n")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00a0/g, " ")
     .split("\n")
     .map((line) => line.replace(/[ \t]+$/g, ""))
     .join("\n")

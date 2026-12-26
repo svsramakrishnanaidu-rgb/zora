@@ -23,6 +23,27 @@ const ProfileCustomizer = dynamic(() => import("@/frontend/components/profile/Pr
 import { hydratePrefs } from "@/frontend/lib/prefs/performance";
 
 const ZEO_LAUNCHER_ART = "/assets/zora/Mascot/professor-zora-224.avif";
+// Same route art as the [data-route] rules in zora-neon.css. Preloading it lets
+// the browser start the fetch with the HTML instead of waiting for the CSS.
+const ROUTE_ART: Record<string, string> = {
+  learn: "/assets/zora/characters/crimson-hunter.webp",
+  practice: "/assets/zora/backgrounds/snowy-peaks.webp",
+  roadmap: "/assets/zora/backgrounds/floating-citadel.webp",
+  rpg: "/assets/zora/characters/crimson-hunter.webp",
+  quests: "/assets/zora/backgrounds/crimson-moon-hunter.webp",
+  arena: "/assets/zora/backgrounds/crimson-moon-hunter.webp",
+  "world-hunters": "/assets/zora/backgrounds/moonlit-citadel.webp",
+  "final-dungeon": "/assets/zora/backgrounds/violet-portal.webp",
+  planner: "/assets/zora/backgrounds/cherry-shrine.webp",
+  twin: "/assets/zora/characters/silver-haired-mage.webp",
+  "mistake-dungeon": "/assets/zora/backgrounds/violet-portal.webp",
+  "project-generator": "/assets/zora/backgrounds/floating-citadel.webp",
+  story: "/assets/zora/backgrounds/crimson-moon-hunter.webp",
+  boss: "/assets/zora/backgrounds/violet-portal.webp",
+  mentor: "/assets/zora/characters/professor-zora.webp",
+  curriculum: "/assets/zora/backgrounds/snowy-peaks.webp",
+  "skill-tree": "/assets/zora/backgrounds/floating-citadel.webp",
+};
 import { t, LANGS } from "@/packages/shared/i18n";
 import { LEVEL_SIZE, levelInfo, xpAvailable } from "@/packages/curriculum/v2/engine";
 import { rankTitleForLevel } from "@/packages/curriculum/v2/ranks";
@@ -58,6 +79,7 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
 
   const v2Info = levelInfo(progress.v2);
   const routeKey = pathname.split("/").filter(Boolean)[0] ?? "dashboard";
+  const routeArt = ROUTE_ART[routeKey];
   const theme = progress.settings.theme ?? "dark";
   // On the dashboard the banner is the largest paint; elsewhere the launcher
   // art is the largest paint, so it loads with high priority there.
@@ -165,6 +187,7 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
 
   return (
     <div className="zora-app min-h-dvh" data-route={routeKey}>
+      {routeArt ? <link rel="preload" href={routeArt} as="image" type="image/webp" fetchPriority="high" /> : null}
       {pathname.startsWith("/mentor") ? null : (
         <link rel="preload" href={ZEO_LAUNCHER_ART} as="image" type="image/avif" fetchPriority={launcherPriority} />
       )}
