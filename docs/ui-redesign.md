@@ -114,9 +114,16 @@ What changed: JS is about 15–20 KB lighter per page; CSS is about +6 KB (gzip)
 
 Full data: `docs/ui-redesign/before-after/perf.json`.
 
-## 7. Unresolved problems / notes
+## 7. Deployment and preview
 
-- Preview deployment: pending push of `ui/zora-neon-redesign` and Vercel preview build (see final message for the URL when ready).
+- Branch `ui/zora-neon-redesign` committed (`e6fbe43`) and pushed to `origin`.
+- Vercel Git integration created a preview deployment. The `Vercel` commit status is `success` ("Deployment has completed").
+- Preview URL: https://zora-git-ui-zora-neon-redesign-svsramakrishnanaidu-rgb.vercel.app
+- The preview URL is protected by Vercel Deployment Protection (SSO). An anonymous request gets a 302 to Vercel login, so the preview could not be smoke-tested from here. Open it while signed in to Vercel to check it.
+- Local preview runs at http://127.0.0.1:3000 (Node 24, `scripts/run-with-node24.mjs`).
+- CI/CD workflow triggers on `main` pushes and pull requests, so a branch push does not run it. A pull request to `main` (https://github.com/svsramakrishnanaidu-rgb/zora/pull/new/ui/zora-neon-redesign) will run CI before any merge.
+
+## 8. Unresolved problems / notes
 - Merge to `main` and production deploy: not done, waiting for owner approval.
 - `/dashboard` "before" on production cannot be compared directly for authenticated data; the comparison list above uses public pages.
 - Page weight is about 6–12% higher on public pages due to art assets; phone auth pages now use the 16 KB small hero. Desktop sidebar art is 32 KB.
