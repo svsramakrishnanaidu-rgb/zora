@@ -57,6 +57,7 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
   } | null>(null);
 
   const v2Info = levelInfo(progress.v2);
+  const routeKey = pathname.split("/").filter(Boolean)[0] ?? "dashboard";
   const theme = progress.settings.theme ?? "dark";
   // On the dashboard the banner is the largest paint; elsewhere the launcher
   // art is the largest paint, so it loads with high priority there.
@@ -163,7 +164,7 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
   }, []);
 
   return (
-    <div className="min-h-dvh bg-[#0D101E]">
+    <div className="zora-app min-h-dvh" data-route={routeKey}>
       {pathname.startsWith("/mentor") ? null : (
         <link rel="preload" href={ZEO_LAUNCHER_ART} as="image" type="image/avif" fetchPriority={launcherPriority} />
       )}
@@ -189,14 +190,15 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
           onOpenSettings={() => setSettingsOpen(true)}
         />
 
+        <div className="zora-route-art" aria-hidden="true" />
         <main
           id="main"
-          className={`mx-auto w-full flex-1 px-4 py-5 pb-24 sm:px-6 sm:py-6 lg:px-7 lg:pb-10 ${wide ? "max-w-[1400px]" : "max-w-[1180px]"}`}
+          className={`relative z-10 mx-auto w-full flex-1 px-4 py-5 pb-24 sm:px-6 sm:py-6 lg:px-7 lg:pb-10 ${wide ? "max-w-[1400px]" : "max-w-[1180px]"}`}
         >
           {children}
         </main>
 
-        <footer className="mx-auto w-full max-w-[1180px] px-4 pb-20 sm:px-6 lg:pb-6">
+        <footer className="relative z-10 mx-auto w-full max-w-[1180px] px-4 pb-20 sm:px-6 lg:pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#24283D] py-4 text-[11px] font-medium text-[#8B90AA]">
             <p>ZORA · learn by writing real code. {accountSync === "enabled" ? "Progress syncs to your account." : "Progress is saved in this browser."}</p>
             <div className="flex items-center gap-3">

@@ -6,14 +6,14 @@ import { ZORA_ASSETS } from "@/packages/shared/assets";
  *  progress store or AI widgets, so those pages paint and respond quickly. */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#0D101E]">
+    <div className="zora-auth min-h-dvh">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:rounded-xl focus:border focus:border-[#BB86FC] focus:bg-[#191D30] focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
       >
         Skip to content
       </a>
-      <header className="border-b border-[#24283D]">
+      <header className="relative border-b border-white/10">
         <div className="mx-auto flex h-[74px] w-full max-w-[1180px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="ZORA home">
             <img src={ZORA_ASSETS.logo.webp} alt="ZORA" className="h-auto w-[132px] object-contain" width={132} height={46} />

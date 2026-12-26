@@ -64,10 +64,9 @@ export default function DashboardPage() {
       <link
         rel="preload"
         as="image"
-        type="image/avif"
-        href="/assets/zora/Banners/hunter-banner-768.avif"
-        imageSrcSet="/assets/zora/Banners/hunter-banner-768.avif 768w, /assets/zora/Banners/hunter-banner-1440.avif 1440w"
-        imageSizes="(min-width: 1024px) 700px, 100vw"
+        type="image/webp"
+        href="/assets/zora/backgrounds/dashboard-hero.webp"
+        imageSizes="(min-width: 1024px) 900px, 100vw"
         fetchPriority="high"
       />
       <div className="space-y-5">
@@ -77,25 +76,25 @@ export default function DashboardPage() {
           <StatisticsCard
             title="Learn tasks"
             icon={BookOpen}
-            color="#62F4D4"
+            color="#38BDF8"
             value={`${info.core.toLocaleString()} / ${REQUIRED_CORE_TOTAL.toLocaleString()}`}
           />
           <StatisticsCard
             title="Languages mastered"
             icon={Code}
-            color="#45E8F2"
+            color="#C026FF"
             value={`${mastered} / ${ALL_TRACKS.length}`}
           />
           <StatisticsCard
             title="Practice labs"
             icon={Flask}
-            color="#BB86FC"
+            color="#FF5C7A"
             value={`${info.labs} / ${REQUIRED_LAB_TOTAL}`}
           />
           <StatisticsCard
             title="XP earned"
             icon={Sparkle}
-            color="#45E8F2"
+            color="#38BDF8"
             value={xpEarned(v2).toLocaleString()}
           />
         </div>

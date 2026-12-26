@@ -5,6 +5,7 @@ import { Camera, Check, ImageSquare, SpinnerGap, Trash, X } from "@phosphor-icon
 import { useProgress } from "@/frontend/components/ProgressProvider";
 import { toast } from "@/frontend/components/Toaster";
 import { ZORA_ASSETS } from "@/packages/shared/assets";
+import { DEFAULT_HUNTER_BANNER } from "@/frontend/components/profile/ProfileBanner";
 import {
   ACCEPTED_IMAGE_TYPES,
   DEFAULT_PROFILE_CONFIG,
@@ -29,9 +30,9 @@ function sourceFor(kind: Kind, draft: ProfileConfig, previewUrl: string | null, 
   if (draft.bannerSource === "custom") {
     if (previewUrl) return previewUrl;
     if (userId) return `/api/profile/media/${userId}/banner?v=${draft.bannerVersion ?? "1"}`;
-    return ZORA_ASSETS.hunterBanner.webp;
+    return DEFAULT_HUNTER_BANNER;
   }
-  return draft.bannerSource === "twilight" ? ZORA_ASSETS.twilightBanner.webp : ZORA_ASSETS.hunterBanner.webp;
+  return draft.bannerSource === "twilight" ? ZORA_ASSETS.twilightBanner.webp : DEFAULT_HUNTER_BANNER;
 }
 
 function CropPreview({
@@ -104,7 +105,7 @@ function CropPreview({
       <div
         className="pointer-events-none absolute inset-0"
         style={{
-          background: `linear-gradient(90deg, rgba(13,16,30,${Math.min(0.98, overlay + 0.12)}) 0%, rgba(13,16,30,${overlay}) 38%, rgba(13,16,30,${Math.max(0, overlay - 0.42)}) 72%, rgba(13,16,30,0.12) 100%)`,
+          background: `linear-gradient(90deg, rgba(16,8,16,${Math.min(0.98, overlay + 0.12)}) 0%, rgba(16,8,16,${overlay}) 38%, rgba(16,8,16,${Math.max(0, overlay - 0.42)}) 72%, rgba(16,8,16,0.12) 100%)`,
         }}
       />
     </div>
@@ -495,7 +496,7 @@ export function ProfileCustomizer({ open, onClose }: { open: boolean; onClose: (
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
-                    { id: "hunter", label: "Hunter", src: ZORA_ASSETS.hunterBanner.webp },
+                    { id: "hunter", label: "Hunter", src: DEFAULT_HUNTER_BANNER },
                     { id: "twilight", label: "Twilight", src: ZORA_ASSETS.twilightBanner.webp },
                   ] as const
                 ).map((item) => (

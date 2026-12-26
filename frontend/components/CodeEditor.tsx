@@ -9,32 +9,32 @@ import { indentWithTab } from "@codemirror/commands";
 const theme = EditorView.theme(
   {
     "&": {
-      backgroundColor: "#0a1120",
-      color: "#e6edf9",
+      backgroundColor: "#120a1a",
+      color: "#f3e8ff",
       fontSize: "var(--editor-size, 14px)",
       height: "100%",
     },
     ".cm-content": {
       fontFamily: "var(--font-jetbrains), ui-monospace, monospace",
       padding: "12px 0",
-      caretColor: "#00f5ff",
+      caretColor: "#38bdf8",
     },
     ".cm-line": { padding: "0 12px 0 8px" },
     ".cm-gutters": {
-      backgroundColor: "#0a1120",
-      color: "#4e5f80",
+      backgroundColor: "#120a1a",
+      color: "#8a6ba3",
       border: "none",
       fontFamily: "var(--font-jetbrains), ui-monospace, monospace",
     },
-    ".cm-activeLine": { backgroundColor: "#101c31" },
-    ".cm-activeLineGutter": { backgroundColor: "#101c31", color: "#8fa3c8" },
+    ".cm-activeLine": { backgroundColor: "#1e1029" },
+    ".cm-activeLineGutter": { backgroundColor: "#1e1029", color: "#c9b4dc" },
     "&.cm-focused": { outline: "none" },
     ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection": {
-      backgroundColor: "#1d3a5c",
+      backgroundColor: "#4a1d63",
     },
-    ".cm-cursor": { borderLeftColor: "#00f5ff" },
+    ".cm-cursor": { borderLeftColor: "#38bdf8" },
     ".cm-scroller": { overflow: "auto" },
-    ".cm-tooltip": { backgroundColor: "#121b30", border: "1px solid #223052" },
+    ".cm-tooltip": { backgroundColor: "#1b0e22", border: "1px solid #6b3b86" },
   },
   { dark: true },
 );

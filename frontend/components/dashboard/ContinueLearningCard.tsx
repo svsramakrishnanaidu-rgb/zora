@@ -136,9 +136,9 @@ export function ContinueLearningCard() {
             <h3 className="mt-1 truncate text-[21px] leading-snug font-extrabold text-ink">{displayTitle}</h3>
             {target.kind !== "lab" ? (
               <div className="mt-3 max-w-[360px]">
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0D101E]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${TRACK_LABELS[target.track]} ${pct}% complete`}>
+                <div className="z-meter h-2.5 w-full overflow-hidden rounded-full" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${TRACK_LABELS[target.track]} ${pct}% complete`}>
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#FF914D] to-[#FFC59C] transition-[width] duration-500"
+                    className="z-meter-fill h-full rounded-full transition-[width] duration-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>

@@ -3,6 +3,10 @@
 import { rankDefinitionForLevel } from "@/packages/curriculum/v2/ranks";
 import { ZORA_ASSETS } from "@/packages/shared/assets";
 
+// Decorative Neon kit shields exist for ranks E to SS. The earned rank badge
+// image from RANK_BADGES stays on top and remains the single source of truth.
+const NEON_RANK_SHIELDS = new Set(["E", "D", "C", "B", "A", "S", "SS"]);
+
 export function HunterRankBadge({
   level,
   rank,
@@ -28,12 +32,19 @@ export function HunterRankBadge({
           filter: `drop-shadow(0 8px 18px ${selected.color}55)`,
         }}
       >
+        {NEON_RANK_SHIELDS.has(selected.rank) ? (
+          <span
+            aria-hidden="true"
+            className="zora-rank-frame"
+            style={{ backgroundImage: `url("/assets/zora/Badges/rank-${selected.rank.toLowerCase()}.svg")` }}
+          />
+        ) : null}
         <img
           src={selected.badgeWebp}
           alt={`Rank ${selected.rank} badge: ${selected.title}`}
           width={size}
           height={size}
-          className="h-full w-full object-contain"
+          className="zora-rank-badge-img h-full w-full object-contain"
           loading="eager"
           fetchPriority="low"
           decoding="async"

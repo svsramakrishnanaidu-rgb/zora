@@ -4,39 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  ArrowSquareOut,
-  Bell,
-  BookOpen,
   Brain,
   Buildings,
   CaretLeft,
   CaretRight,
   Certificate,
-  ChartLine,
   ChatCircle,
   CloudArrowDown,
-  Code,
-  Compass,
   Flag,
-  Flask,
-  Globe,
   Gauge,
   GearSix,
   Graph,
-  House,
-  Lightning,
-  ListChecks,
   Medal,
   Question,
   ShieldStar,
-  Skull,
-  Sparkle,
-  Sword,
-  TerminalWindow,
-  Timer,
-  TreeStructure,
-  Trophy,
-  UserCircle,
   Users,
   X,
 } from "@phosphor-icons/react";
@@ -47,40 +28,41 @@ import { levelInfo } from "@/packages/curriculum/v2/engine";
 import { rankDefinitionForLevel } from "@/packages/curriculum/v2/ranks";
 import { ZORA_ASSETS } from "@/packages/shared/assets";
 
-type NavItem = { href: string; label: string; icon: React.ComponentType<{ size?: number; weight?: "regular" | "fill" | "bold" | "duotone"; className?: string }> };
+type NavIcon = React.ComponentType<{ size?: number; weight?: "regular" | "fill" | "bold" | "duotone"; className?: string }>;
+type NavItem = { href: string; label: string; icon?: NavIcon; neonIcon?: string };
 
 const MAIN: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: House },
-  { href: "/learn", label: "Learn", icon: BookOpen },
-  { href: "/practice", label: "Practice", icon: Code },
-  { href: "/studio", label: "Playground", icon: TerminalWindow },
-  { href: "/roadmap", label: "Roadmap", icon: TreeStructure },
+  { href: "/dashboard", label: "Dashboard", neonIcon: "dashboard" },
+  { href: "/learn", label: "Learn", neonIcon: "learn" },
+  { href: "/practice", label: "Practice", neonIcon: "practice" },
+  { href: "/studio", label: "Playground", neonIcon: "playground" },
+  { href: "/roadmap", label: "Roadmap", neonIcon: "roadmap" },
 ];
 
 const HUNTER: NavItem[] = [
-  { href: "/rpg", label: "Character", icon: UserCircle },
-  { href: "/quests", label: "Quests", icon: ListChecks },
-  { href: "/arena", label: "Arena", icon: Sword },
-  { href: "/world-hunters", label: "World Hunters", icon: Globe },
-  { href: "/achievements", label: "Achievements", icon: Trophy },
+  { href: "/rpg", label: "Character", neonIcon: "character" },
+  { href: "/quests", label: "Quests", neonIcon: "quests" },
+  { href: "/arena", label: "Arena", neonIcon: "arena" },
+  { href: "/world-hunters", label: "World Hunters", neonIcon: "world-hunters" },
+  { href: "/achievements", label: "Achievements", neonIcon: "achievements" },
 ];
 
 const MORE_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Learning",
     items: [
-      { href: "/final-dungeon", label: "Final Dungeon", icon: Skull },
-      { href: "/skill-tree", label: "Skill tree", icon: TreeStructure },
-      { href: "/analytics", label: "Analytics", icon: ChartLine },
-      { href: "/planner", label: "Planner", icon: Timer },
-      { href: "/twin", label: "Learning twin", icon: Brain },
-      { href: "/mistake-dungeon", label: "Mistake dungeon", icon: Skull },
-      { href: "/project-generator", label: "Project generator", icon: Sparkle },
-      { href: "/story", label: "Story", icon: BookOpen },
-      { href: "/boss", label: "Boss battles", icon: Lightning },
-      { href: "/mentor", label: "Professor Zora", icon: Sparkle },
-      { href: "/curriculum", label: "Curriculum", icon: ListChecks },
-      { href: "/bookmarks", label: "Bookmarks", icon: Flag },
+      { href: "/final-dungeon", label: "Final Dungeon", neonIcon: "final-dungeon" },
+      { href: "/skill-tree", label: "Skill tree", neonIcon: "skill-tree" },
+      { href: "/analytics", label: "Analytics", neonIcon: "analytics" },
+      { href: "/planner", label: "Planner", neonIcon: "planner" },
+      { href: "/twin", label: "Learning twin", neonIcon: "learning-twin" },
+      { href: "/mistake-dungeon", label: "Mistake dungeon", neonIcon: "mistake-dungeon" },
+      { href: "/project-generator", label: "Project generator", neonIcon: "project-generator" },
+      { href: "/story", label: "Story", neonIcon: "story" },
+      { href: "/boss", label: "Boss battles", neonIcon: "boss-battles" },
+      { href: "/mentor", label: "Professor Zora", neonIcon: "professor-zora" },
+      { href: "/curriculum", label: "Curriculum", neonIcon: "curriculum" },
+      { href: "/bookmarks", label: "Bookmarks", neonIcon: "bookmarks" },
     ],
   },
   {
@@ -100,7 +82,7 @@ const MORE_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Account",
     items: [
-      { href: "/profile", label: "Profile", icon: UserCircle },
+      { href: "/profile", label: "Profile", neonIcon: "profile" },
       { href: "/account", label: "Account", icon: ShieldStar },
       { href: "/downloads", label: "Offline center", icon: CloudArrowDown },
       { href: "/settings/performance", label: "Performance", icon: Gauge },
@@ -125,11 +107,13 @@ function NavRow({ item, active, collapsed, onNavigate }: { item: NavItem; active
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       title={collapsed ? item.label : undefined}
-      className={`group flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-bold transition-colors duration-150 ${
-        active ? "bg-[#463462] text-[#F7F7FF]" : "text-[#B9BDD4] hover:bg-[#22263C] hover:text-[#F7F7FF]"
-      } ${collapsed ? "justify-center px-0" : ""}`}
+      className={`zora-nav-item group flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-bold ${collapsed ? "justify-center px-0" : ""}`}
     >
-      <Icon size={19} weight={active ? "fill" : "regular"} className={active ? "text-[#D9B8FF]" : "text-[#B9BDD4] group-hover:text-[#F7F7FF]"} aria-hidden="true" />
+      {item.neonIcon ? (
+        <span className="zora-icon" data-zora-icon={item.neonIcon} aria-hidden="true" />
+      ) : Icon ? (
+        <Icon size={19} weight={active ? "fill" : "regular"} className="zora-nav-phosphor" aria-hidden="true" />
+      ) : null}
       {collapsed ? null : <span className="truncate">{item.label}</span>}
     </Link>
   );
@@ -163,7 +147,7 @@ function SidebarBody({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#101321]">
+    <div className="zora-sidebar-body flex h-full min-h-0 flex-col">
       <div className={`flex h-[74px] shrink-0 items-center gap-2 border-b border-[#24283D] px-4 ${collapsed ? "justify-center px-2" : ""}`}>
         <Link href="/dashboard" prefetch={false} onClick={onNavigate} className="flex min-w-0 items-center gap-2" aria-label="ZORA dashboard">
           {collapsed ? (
@@ -177,7 +161,7 @@ function SidebarBody({
             type="button"
             onClick={onNavigate}
             aria-label="Close navigation"
-            className="ml-auto grid h-9 w-9 place-items-center rounded-xl border border-[#454961] text-[#B9BDD4] hover:bg-[#22263C] hover:text-ink"
+            className="zora-icon-btn ml-auto grid h-9 w-9 place-items-center rounded-xl border"
           >
             <X size={18} />
           </button>
@@ -193,8 +177,8 @@ function SidebarBody({
           ))}
         </ul>
 
-        <div className="my-4 border-t border-[#24283D]" aria-hidden="true" />
-        {!collapsed ? <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.2em] text-[#8B90AA] uppercase">Hunter</p> : <div className="mb-2 h-1" />}
+        <div className="zora-sidebar-divider my-4 border-t" aria-hidden="true" />
+        {!collapsed ? <p className="zora-sidebar-label mb-2 px-3 text-[10px] font-bold tracking-[0.2em] uppercase">Hunter</p> : <div className="mb-2 h-1" />}
         <ul className="space-y-1">
           {HUNTER.map((item) => (
             <li key={item.href}>
@@ -203,8 +187,8 @@ function SidebarBody({
           ))}
         </ul>
 
-        <div className="my-4 border-t border-[#24283D]" aria-hidden="true" />
-        {!collapsed ? <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.2em] text-[#8B90AA] uppercase">More</p> : <div className="mb-2 h-1" />}
+        <div className="zora-sidebar-divider my-4 border-t" aria-hidden="true" />
+        {!collapsed ? <p className="zora-sidebar-label mb-2 px-3 text-[10px] font-bold tracking-[0.2em] uppercase">More</p> : <div className="mb-2 h-1" />}
         <div className="space-y-1">
           {MORE_GROUPS.map((group) => {
             const isOpen = collapsed ? false : openGroups.includes(group.title);
@@ -239,11 +223,11 @@ function SidebarBody({
         </div>
       </nav>
 
-      <div className="shrink-0 border-t border-[#24283D] p-3">
+      <div className="zora-sidebar-divider shrink-0 border-t p-3">
         <button
           type="button"
           onClick={onOpenSettings}
-          className={`flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-bold text-[#B9BDD4] transition-colors hover:bg-[#22263C] hover:text-ink ${collapsed ? "justify-center px-0" : ""}`}
+          className={`zora-sidebar-card flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-bold text-[#e9dcf4] transition-colors hover:text-white ${collapsed ? "justify-center px-0" : ""}`}
           aria-label="Open settings"
           title={collapsed ? "Settings" : undefined}
         >
@@ -255,7 +239,7 @@ function SidebarBody({
           href="/profile"
           prefetch={false}
           onClick={onNavigate}
-          className={`mt-1 flex items-center gap-3 rounded-xl border border-transparent p-2 transition-colors hover:border-[#454961] hover:bg-[#22263C] ${collapsed ? "justify-center" : ""}`}
+          className={`zora-sidebar-card mt-1 flex items-center gap-3 rounded-xl border p-2 transition-colors ${collapsed ? "justify-center" : ""}`}
           title={collapsed ? `${progress.name} · Rank ${info.rank}` : undefined}
         >
           <ProfileAvatar size={38} />
@@ -277,7 +261,7 @@ function SidebarBody({
             onClick={onToggleCollapse}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!collapsed}
-            className={`mt-1 flex h-9 w-full items-center gap-3 rounded-xl px-3 text-xs font-semibold text-[#8B90AA] transition-colors hover:bg-[#22263C] hover:text-ink ${collapsed ? "justify-center px-0" : ""}`}
+            className={`mt-1 flex h-9 w-full items-center gap-3 rounded-xl px-3 text-xs font-semibold text-[#c9b4dc] transition-colors hover:bg-white/10 hover:text-white ${collapsed ? "justify-center px-0" : ""}`}
           >
             {collapsed ? <CaretRight size={15} aria-hidden="true" /> : <CaretLeft size={15} aria-hidden="true" />}
             {collapsed ? null : <span>Collapse sidebar</span>}
@@ -304,7 +288,7 @@ export function AppSidebar({
   return (
     <>
       <aside
-        className={`fixed inset-y-0 left-0 z-50 hidden shrink-0 border-r border-[#24283D] transition-[width] duration-200 lg:block ${
+        className={`zora-sidebar fixed inset-y-0 left-0 z-50 hidden shrink-0 border-r transition-[width] duration-200 lg:block ${
           collapsed ? "w-[76px]" : "w-[255px]"
         }`}
         aria-label="Sidebar"
@@ -315,7 +299,7 @@ export function AppSidebar({
       {mobileOpen ? (
         <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <button type="button" className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={onCloseMobile} aria-label="Close navigation" />
-          <div className="absolute inset-y-0 left-0 w-[280px] max-w-[86vw] border-r border-[#24283D] shadow-2xl">
+          <div className="zora-sidebar absolute inset-y-0 left-0 w-[280px] max-w-[86vw] border-r shadow-2xl">
             <SidebarBody collapsed={false} onOpenSettings={onOpenSettings} onNavigate={onCloseMobile} mobile />
           </div>
         </div>

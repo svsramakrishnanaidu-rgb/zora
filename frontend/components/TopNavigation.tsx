@@ -159,13 +159,13 @@ export function TopNavigation({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#24283D] bg-[#0D101E]/95 backdrop-blur-md">
+    <header className="zora-topbar sticky top-0 z-40 border-b backdrop-blur-md">
       <div className="flex h-[64px] items-center gap-2 px-4 sm:h-[74px] sm:gap-3 sm:px-6 lg:px-7">
         <button
           type="button"
           onClick={onOpenMobile}
           aria-label="Open navigation menu"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#454961] bg-[#191D30] text-[#B9BDD4] hover:text-ink lg:hidden"
+          className="zora-icon-btn grid h-10 w-10 shrink-0 place-items-center rounded-xl border lg:hidden"
         >
           <List size={20} />
         </button>
@@ -173,7 +173,7 @@ export function TopNavigation({
           <img src={ZORA_ASSETS.mark.webp} alt="" className="h-9 w-9 object-contain" width={36} height={36} />
         </Link>
 
-        <h1 className="min-w-0 flex-1 truncate font-display text-[23px] leading-none font-extrabold tracking-tight text-ink sm:text-[32px] lg:text-[38px]">
+        <h1 className="zora-page-title min-w-0 flex-1 truncate font-display text-[23px] leading-none font-extrabold tracking-tight sm:text-[32px] lg:text-[38px]">
           {title}
         </h1>
 
@@ -182,7 +182,7 @@ export function TopNavigation({
             type="button"
             onClick={onOpenSearch}
             aria-label="Search languages, tasks, labs and pages (Control K)"
-            className="hidden h-11 w-[200px] items-center gap-2 rounded-xl border border-[#454961] bg-[#151929] px-3.5 text-left text-sm font-medium text-[#B9BDD4] transition-colors hover:border-[#BB86FC]/70 hover:text-ink xl:flex"
+            className="zora-search hidden h-11 w-[200px] items-center gap-2 rounded-xl border px-3.5 text-left text-sm font-medium text-[#D5C7E4] transition-colors hover:text-white xl:flex"
           >
             <MagnifyingGlass size={18} aria-hidden="true" />
             <span className="flex-1 truncate">Search Zora</span>
@@ -192,7 +192,7 @@ export function TopNavigation({
             type="button"
             onClick={onOpenSearch}
             aria-label="Search Zora"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-[#454961] bg-[#191D30] text-[#B9BDD4] hover:text-ink xl:hidden"
+            className="zora-icon-btn grid h-10 w-10 place-items-center rounded-xl border xl:hidden"
           >
             <MagnifyingGlass size={19} />
           </button>
@@ -203,17 +203,17 @@ export function TopNavigation({
               onClick={toggleBell}
               aria-label={`Notifications${unread > 0 ? `, ${unread} unread` : ""}`}
               aria-expanded={bellOpen}
-              className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#454961] bg-[#191D30] text-[#B9BDD4] transition-colors hover:text-ink sm:h-11 sm:w-11"
+              className="zora-icon-btn relative grid h-10 w-10 place-items-center rounded-xl border transition-colors sm:h-11 sm:w-11"
             >
               <Bell size={20} />
               {unread > 0 ? (
-                <span className="absolute top-1.5 right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#BB86FC] px-1 text-[9px] font-extrabold text-[#1B1428]" aria-hidden="true">
+                <span className="zora-bell-dot absolute top-1.5 right-1.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-extrabold" aria-hidden="true">
                   {unread > 9 ? "9+" : unread}
                 </span>
               ) : null}
             </button>
             {bellOpen ? (
-              <div className="absolute right-0 z-50 mt-2 w-[320px] max-w-[88vw] overflow-hidden rounded-2xl border border-[#454961] bg-[#191D30] shadow-2xl">
+              <div className="zora-menu absolute right-0 z-50 mt-2 w-[320px] max-w-[88vw] overflow-hidden rounded-2xl border shadow-2xl">
                 <div className="flex items-center justify-between border-b border-[#2D314A] px-4 py-3">
                   <p className="text-sm font-extrabold text-ink">Notifications</p>
                   <span className="text-xs font-semibold text-[#8B90AA]">{unread} unread</span>
@@ -267,7 +267,7 @@ export function TopNavigation({
               <CaretDown size={12} className="hidden text-[#8B90AA] sm:block" aria-hidden="true" />
             </button>
             {menuOpen ? (
-              <div className="absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-[#454961] bg-[#191D30] shadow-2xl">
+              <div className="zora-menu absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border shadow-2xl">
                 <div className="border-b border-[#2D314A] px-4 py-3">
                   <p className="truncate text-sm font-extrabold text-ink">{progress.name || "Hunter"}</p>
                   <p className="text-xs font-medium text-[#B9BDD4]">Profile and account</p>

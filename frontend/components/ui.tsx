@@ -12,13 +12,11 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
-  primary:
-    "bg-[#BB86FC] text-[#1B1428] border border-[#BB86FC] hover:bg-[#D9B8FF] hover:border-[#D9B8FF] active:translate-y-px disabled:bg-[#3A3352] disabled:text-[#8B84A8] disabled:border-[#3A3352]",
-  secondary:
-    "bg-[#22263C] text-ink border border-[#454961] hover:bg-[#2C314B] hover:border-[#BB86FC]/60 active:translate-y-px disabled:text-dim",
-  ghost: "bg-transparent text-muted border border-transparent hover:text-ink hover:bg-[#22263C]",
-  danger: "bg-[#FF647C] text-white border border-[#FF647C] hover:bg-[#ff7b90] active:translate-y-px",
-  gold: "bg-[#FF914D] text-[#241203] border border-[#FF914D] hover:bg-[#FFB27F] active:translate-y-px",
+  primary: "z-btn z-btn-primary",
+  secondary: "z-btn z-btn-secondary",
+  ghost: "z-btn z-btn-ghost",
+  danger: "z-btn z-btn-danger",
+  gold: "z-btn z-btn-gold",
 };
 
 const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {
@@ -33,7 +31,7 @@ export function Button({ variant = "primary", size = "md", className, ...props }
       type="button"
       {...props}
       className={cn(
-        "inline-flex items-center justify-center gap-2 font-bold transition-all duration-200 ease-out disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 font-bold disabled:cursor-not-allowed",
         variants[variant],
         sizes[size],
         className,
@@ -49,7 +47,7 @@ export function Panel({
   ...props
 }: React.HTMLAttributes<HTMLElement> & { as?: "section" | "div" | "article" | "aside" }) {
   return (
-    <Tag {...props} className={cn("rounded-2xl border border-[#2D314A] bg-[#191D30] shadow-[0_10px_30px_-24px_rgba(0,0,0,0.8)]", className)}>
+    <Tag {...props} className={cn("z-panel rounded-2xl", className)}>
       {children}
     </Tag>
   );
@@ -65,17 +63,17 @@ export function Badge({
   className?: string;
 }) {
   const tones = {
-    neutral: "border-[#454961] text-[#B9BDD4] bg-[#22263C]",
-    electric: "border-[#45E8F2]/40 text-[#45E8F2] bg-[#45E8F2]/10",
-    gold: "border-[#FF914D]/40 text-[#FFB27F] bg-[#FF914D]/10",
-    mint: "border-[#50E5A8]/40 text-[#50E5A8] bg-[#50E5A8]/10",
-    violet: "border-[#BB86FC]/45 text-[#D9B8FF] bg-[#463462]/60",
-    crimson: "border-[#FF647C]/45 text-[#FF9AA9] bg-[#FF647C]/10",
+    neutral: "z-badge-neutral",
+    electric: "z-badge-electric",
+    gold: "z-badge-gold",
+    mint: "z-badge-mint",
+    violet: "z-badge-violet",
+    crimson: "z-badge-crimson",
   } as const;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium",
+        "z-badge inline-flex items-center gap-1 border px-2 py-0.5 text-xs",
         tones[tone],
         className,
       )}
@@ -98,16 +96,16 @@ export function Meter({
 }) {
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   const colors = {
-    electric: "bg-gradient-to-r from-[#9B6DFF] to-[#D9B8FF]",
-    gold: "bg-gradient-to-r from-[#FF914D] to-[#FFC59C]",
-    mint: "bg-gradient-to-r from-[#38D39F] to-[#7BF5CD]",
-    violet: "bg-gradient-to-r from-[#9B6DFF] to-[#D9B8FF]",
+    electric: "z-meter-fill",
+    gold: "z-meter-fill z-meter-fill--gold",
+    mint: "z-meter-fill z-meter-fill--mint",
+    violet: "z-meter-fill z-meter-fill--violet",
   } as const;
   return (
     <div className="w-full">
       {label ? <div className="mb-1 flex justify-between text-xs text-dim">{label}</div> : null}
       <div
-        className="h-2.5 w-full overflow-hidden rounded-full bg-[#0D101E]"
+        className="z-meter h-2.5 w-full overflow-hidden rounded-full"
         role="progressbar"
         aria-valuenow={Math.round(pct)}
         aria-valuemin={0}
@@ -175,14 +173,14 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={cn("relative z-10 w-full rounded-t-2xl border border-[#454961] bg-[#191D30] p-6 shadow-2xl sm:rounded-2xl", width)}
+        className={cn("z-modal relative z-10 w-full rounded-t-2xl border p-6 shadow-2xl sm:rounded-2xl", width)}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="heading-6">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-line px-2 py-1 text-sm text-muted transition-colors duration-300 hover:border-[#33507f] hover:text-ink"
+            className="z-modal-close rounded-lg border px-2 py-1 text-sm text-muted transition-colors duration-300 hover:text-ink"
             aria-label="Close dialog"
           >
             Esc
@@ -253,7 +251,7 @@ export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInp
     <input
       {...props}
       className={cn(
-        "w-full rounded-xl border border-[#454961] bg-[#0D101E] px-3 py-2.5 text-sm text-ink placeholder:text-[#8B90AA] focus:border-[#BB86FC] focus:outline-none",
+        "z-input w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none",
         className,
       )}
     />
@@ -265,7 +263,7 @@ export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<H
     <textarea
       {...props}
       className={cn(
-        "w-full rounded-xl border border-[#454961] bg-[#0D101E] px-3 py-2.5 text-sm text-ink placeholder:text-[#8B90AA] focus:border-[#BB86FC] focus:outline-none",
+        "z-input w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none",
         className,
       )}
     />
@@ -276,7 +274,7 @@ export function Select({ className, children, ...props }: React.SelectHTMLAttrib
   return (
     <select
       {...props}
-      className={cn("rounded-lg border border-line bg-abyss px-2 py-1.5 text-sm text-ink focus:border-cyan focus:outline-none", className)}
+      className={cn("z-input rounded-lg px-2 py-1.5 text-sm focus:outline-none", className)}
     >
       {children}
     </select>
