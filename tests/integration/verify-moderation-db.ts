@@ -37,7 +37,7 @@ async function failOf(query: string, params: unknown[] = []): Promise<string> {
 
 /* ---------- Schema, RLS, policies, triggers ---------- */
 const tables = await db.query<{ table_name: string }>("select table_name from information_schema.tables where table_schema='public'");
-check("48 public tables exist", tables.rows.length === 48, tables.rows.length);
+check("49 public tables exist", tables.rows.length === 49, tables.rows.length);
 const moderationTables = [
   "user_moderation_status",
   "anti_cheat_events",
