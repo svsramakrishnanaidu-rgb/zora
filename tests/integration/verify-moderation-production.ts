@@ -126,11 +126,19 @@ async function submitLogin(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
+async function dismissCookieBanner(page: Page) {
+  const close = page.getByRole("button", { name: "Close cookie notice" });
+  if ((await close.count()) > 0) {
+    await close.first().click({ timeout: 5000 }).catch(() => undefined);
+  }
+}
+
 async function login(page: Page, email: string, password: string, next?: string) {
   const target = `${BASE}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`;
   await page.goto(target, { waitUntil: "domcontentloaded" });
   await submitLogin(page, email, password);
   await waitSignedIn(page, email);
+  await dismissCookieBanner(page);
   if (next) await page.goto(`${BASE}${next}`, { waitUntil: "domcontentloaded" });
 }
 
@@ -191,7 +199,8 @@ async function waitBravoStanding(page: Page, predicate: (data: any) => boolean, 
 async function openStanding(page: Page) {
   await page.goto(`${BASE}/suspended`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Warnings, suspension and appeals" }).waitFor({ state: "visible", timeout: 30000 });
-  await page.locator("text=/Active warnings:|Account suspended|Sign in to see your standing/").first().waitFor({ state: "visible", timeout: 30000 });
+  // Wait for the standing panel itself, not only the top banner.
+  await page.locator("text=/Active warnings: \\d+ of \\d+|Sign in to see your standing/").first().waitFor({ state: "visible", timeout: 30000 });
   await sleep(250);
 }
 
@@ -229,6 +238,9 @@ async function main() {
       contexts.push(adminCtx);
       const admin = await adminCtx.newPage();
       admin.setDefaultTimeout(30000);
+      admin.on("framenavigated", (frame) => {
+        if (frame === admin.mainFrame()) console.log("ADMIN_NAV", frame.url());
+      });
 
       // 1. Admin blocked before MFA, with the server message shown in the UI.
       await login(admin, ADMIN_EMAIL, PASSWORD, "/admin");
@@ -260,7 +272,7 @@ async function main() {
       await admin.getByRole("button", { name: "Turn on", exact: true }).click();
       await admin.getByText("Save these recovery codes now. They are shown only once.").waitFor({ state: "visible", timeout: 20000 });
       await admin.goto(`${BASE}/account`, { waitUntil: "domcontentloaded" });
-      await admin.getByText("Two-step verification").waitFor({ state: "visible", timeout: 30000 });
+      await admin.getByText("Two-step verification", { exact: true }).first().waitFor({ state: "visible", timeout: 30000 });
       await admin.getByRole("button", { name: "Turn off two-step verification" }).waitFor({ state: "visible", timeout: 20000 });
       check("admin_mfa_enabled_via_ui", true, "MFA enabled with TOTP code from /account panel; recovery codes shown");
       await shot(admin, "prod-02-admin-mfa-enabled");
@@ -277,6 +289,7 @@ async function main() {
       await mfaPage.fill("#mfa-code", hotp(secret, Math.floor(Date.now() / 30000)));
       await mfaPage.getByRole("button", { name: "Verify and sign in" }).click();
       await waitSignedIn(mfaPage, ADMIN_EMAIL);
+      await dismissCookieBanner(mfaPage);
       await mfaPage.goto(`${BASE}/admin`, { waitUntil: "domcontentloaded" });
       await mfaPage.getByRole("heading", { name: "System control" }).waitFor({ state: "visible", timeout: 30000 });
       await mfaPage.getByRole("button", { name: "Moderation", exact: true }).click();
@@ -284,7 +297,7 @@ async function main() {
       const mfaAdminText = await mfaPage.locator("body").innerText();
       check(
         "admin_mfa_login_challenge_ui",
-        !mfaAdminText.includes("Access is closed") && mfaAdminText.includes("Moderation controls"),
+        !mfaAdminText.includes("Access is closed") && /moderation controls/i.test(mfaAdminText),
         "password + TOTP code screen accepted; admin panel loaded",
       );
       await mfaCtx.close();
@@ -352,6 +365,12 @@ async function main() {
       );
 
       // 8. Admin sees report + evidence, marks under review, dismisses; no automatic warning.
+      if ((await admin.getByRole("button", { name: "Search", exact: true }).count()) === 0) {
+        console.error("ADMIN_DEBUG_URL", admin.url());
+        console.error("ADMIN_DEBUG_TEXT", (await admin.locator("body").innerText()).slice(0, 600).replace(/\n/g, " | "));
+      }
+      await admin.getByRole("button", { name: "Search", exact: true }).click({ timeout: 10000 });
+      await waitAdmin(admin, (data) => data.reports?.some((report: any) => report.description === REPORT_TEXT), "report visible in admin panel");
       const reportLi = admin.locator("li").filter({ hasText: "QA production report 6309" }).first();
       await reportLi.waitFor({ state: "visible", timeout: 30000 });
       const reportText = await reportLi.innerText();
@@ -375,6 +394,7 @@ async function main() {
       await reportLi.getByRole("button", { name: "Under review" }).click();
       await waitNotice(admin, "Report marked under review.");
       await waitAdmin(admin, (data) => data.reports?.some((r: any) => r.status === "under_review"), "report under review");
+      await fillReason(admin, "Dismissing report as invalid after review.");
       await reportLi.getByRole("button", { name: "Dismiss" }).click();
       await waitNotice(admin, "Report dismissed as invalid.");
       const afterDismiss = await waitAdmin(admin, (data) => data.reports?.some((r: any) => r.status === "dismissed"), "report dismissed");
@@ -538,6 +558,7 @@ async function main() {
       await appeal1Li.getByRole("button", { name: "Under review" }).click();
       await waitNotice(admin, "Appeal marked under review.");
       await waitAdmin(admin, (data) => data.appeals?.some((a: any) => a.status === "under_review"), "appeal under review");
+      await fillReason(admin, rejectNote);
       await appeal1Li.getByRole("button", { name: "Reject" }).click();
       await waitNotice(admin, "Appeal rejected.");
       await waitAdmin(admin, (data) => data.appeals?.some((a: any) => a.status === "rejected" && a.decisionNote === rejectNote), "appeal rejected");
@@ -577,6 +598,7 @@ async function main() {
       await appeal2Li.getByRole("button", { name: "Under review" }).click();
       await waitNotice(admin, "Appeal marked under review.");
       await waitAdmin(admin, (data) => data.appeals?.some((a: any) => a.explanation === appeal2 && a.status === "under_review"), "appeal 2 under review");
+      await fillReason(admin, approveNote);
       await appeal2Li.getByRole("button", { name: "Approve" }).click();
       await waitNotice(admin, "Appeal approved and account restored.");
       const approvedCenter = await waitAdmin(
@@ -598,7 +620,7 @@ async function main() {
       const restoredClaim = await callApi(bravo, "POST", "/api/rpg/claim", { kind: "quest", code: "D01" });
       check(
         "appeal_approved_restores_account_and_apis",
-        !bravoText.includes("Account suspended") &&
+        !bravoText.includes("Suspended on") &&
           bravoText.includes("Active warnings: 3 of 3") &&
           restoredStanding?.status === "warned" &&
           restoredStanding?.suspension === null &&
@@ -688,7 +710,7 @@ async function main() {
       const standing = await bravoStanding(bravo);
       check(
         "supabase_manual_unsuspension_restores_account_ui",
-        !bodyText.includes("Account suspended") &&
+        !bodyText.includes("Suspended on") &&
           bodyText.includes("Active warnings: 3 of 3") &&
           standing?.status === "warned" &&
           standing?.suspension === null &&
