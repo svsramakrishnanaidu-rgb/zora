@@ -146,12 +146,14 @@ Regression and build checks:
 - Auto suspension is limited to the fourth confirmed strike or strong/critical server evidence; normal test accounts remained active through the full flow.
 
 ## GitHub and deployment
-- Branch: `feature/anti-cheat-moderation` (base `main`).
-- Pull request: see the PR linked to this branch (created after push; check status and merge state on GitHub).
-- Vercel production URL: https://zora-snowy.vercel.app (deployment status verified after merge; see the final delivery message and PR checks).
-- CI: `.github/workflows/ci-cd.yml` runs typecheck, lint, repository safety, manifest check, foundation check, bundle verification, unit/security checks, integration checks (now including `verify-moderation.ts` and `verify-moderation-db.ts`), worker check, audit and production build.
+- Branch: `feature/anti-cheat-moderation` (base `main`), commit `85ac688`.
+- Pull request: https://github.com/svsramakrishnanaidu-rgb/zora/pull/11
+- Vercel preview deployment (Git integration): https://zora-git-feature-anti-cheat-moderation-svsramakrishnanaidu-rgb.vercel.app — deployment is `DEPLOYED`, but the preview is protected by Vercel Authentication (302 to SSO login for anonymous requests), so it cannot be smoke-tested without a Vercel account.
+- Vercel production URL: https://zora-snowy.vercel.app
+- CI on commit `85ac688`: Verify, test, security scan and build = success; Dependency audit and repository secret scan = success; CodeQL analysis = success; CodeQL = success; Vercel Preview Comments = success; combined commit status = success. The workflow Vercel CLI jobs (`Deploy preview (Vercel)`, `Deploy production (Vercel)`) are skipped because `VERCEL_DEPLOY_ENABLED` and Vercel secrets are not set; the Vercel Git integration performs the preview and production deployments.
+- CI workflow `.github/workflows/ci-cd.yml` runs typecheck, lint, repository safety, manifest check, foundation check, bundle verification, unit/security checks, integration checks (now including `verify-moderation.ts` and `verify-moderation-db.ts`), worker check, audit and production build.
 
 ## Remaining blockers
 - None in code, database or tests.
-- Deployment note: GitHub Actions Vercel CLI deploy jobs depend on repository secrets/variables that are not configured in the local environment; production deployment uses the existing Vercel Git integration on `main`. Merge status and Vercel preview/production results are reported in the final message and PR checks.
+- Preview deployment is SSO-protected, so only the deployment status (not anonymous page content) can be checked on Vercel.
 - `0008_background_jobs` was already recorded in the repository manifest but not applied in production before this work; this change does not touch it.
