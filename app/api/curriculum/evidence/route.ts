@@ -30,6 +30,9 @@ export async function POST(request: Request) {
   if (!dbConfigured()) return json(503, { error: "db_not_configured", message: "Accounts need a database. Set DATABASE_URL on the server." });
   const user = await currentSession();
   if (!user) return json(401, { error: "unauthorized" });
+  if (user.moderationStatus === "suspended") {
+    return json(403, { error: "account_suspended", message: "Your account is suspended. Evidence submission is paused while the suspension is active." });
+  }
   let body: { taskId?: unknown; title?: unknown; repoUrl?: unknown; notes?: unknown; evidence?: unknown };
   try {
     body = (await request.json()) as typeof body;

@@ -22,6 +22,7 @@ import { useWorldHuntersPresence } from "@/frontend/components/world-hunters/Pre
 import { ALL_TRACKS, TRACK_LABELS } from "@/packages/curriculum/v2/engine";
 import { RANKS, rankDefinitionForLevel } from "@/packages/curriculum/v2/ranks";
 import { ZORA_ASSETS } from "@/packages/shared/assets";
+import { ReportUserButton } from "@/frontend/components/moderation/ReportUserButton";
 
 type HunterStatus = "online" | "idle" | "offline";
 
@@ -1187,6 +1188,11 @@ const HunterCard = memo(function HunterCard({
           )}
           {hunter.activeTrackLabel ? (
             <p className="mt-2 truncate text-[10px] font-semibold text-[#8B90AA]">Current focus: {hunter.activeTrackLabel}</p>
+          ) : null}
+          {!hunter.isSelf ? (
+            <div className="mt-2 flex justify-end">
+              <ReportUserButton targetPublicId={hunter.hunterKey} targetName={hunter.displayName} />
+            </div>
           ) : null}
         </div>
       </div>

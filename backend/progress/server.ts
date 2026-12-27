@@ -6,6 +6,8 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/backend/db/index";
 import { learnerProgress, profiles } from "@/database/schema";
+
+export type V2SaveOutcome = { state: V2State; previousCompletions: string[]; receivedCompletions: string[] };
 import {
   applyCheckOutcome,
   defaultV2,
@@ -26,6 +28,11 @@ export async function loadAccountV2(userId: string): Promise<V2State | null> {
 
 /** Saves the merged v2 state and mirrors XP/level in one database transaction. */
 export async function saveAccountV2(userId: string, incoming: V2State): Promise<V2State> {
+  return (await saveAccountV2WithDiff(userId, incoming)).state;
+}
+
+/** Same as saveAccountV2 but also reports which completions changed, for anti-cheat review. */
+export async function saveAccountV2WithDiff(userId: string, incoming: V2State): Promise<V2SaveOutcome> {
   const db = getDb();
   if (!db) throw new Error("db_not_configured");
   return db.transaction(async (tx) => {
@@ -35,7 +42,8 @@ export async function saveAccountV2(userId: string, incoming: V2State): Promise<
       .where(eq(learnerProgress.userId, userId))
       .limit(1);
     const existing = rows.length > 0 ? normalizeV2(rows[0].state) : null;
-    const merged = existing ? mergeV2(existing, normalizeV2(incoming)) : normalizeV2(incoming);
+    const received = normalizeV2(incoming);
+    const merged = existing ? mergeV2(existing, received) : received;
     const now = new Date();
     if (existing) {
       await tx.update(learnerProgress).set({ state: merged, updatedAt: now }).where(eq(learnerProgress.userId, userId));
@@ -47,7 +55,11 @@ export async function saveAccountV2(userId: string, incoming: V2State): Promise<
       .update(profiles)
       .set({ xp: xpAvailable(merged), level: info.level, rank: info.rank, lastActiveAt: now, updatedAt: now })
       .where(eq(profiles.userId, userId));
-    return merged;
+    return {
+      state: merged,
+      previousCompletions: existing ? Object.keys(existing.completions ?? {}) : [],
+      receivedCompletions: Object.keys(received.completions ?? {}),
+    };
   });
 }
 

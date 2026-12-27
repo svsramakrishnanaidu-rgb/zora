@@ -299,6 +299,9 @@ export function TopNavigation({
                   <Link href="/account" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#B9BDD4] hover:bg-[#22263C] hover:text-ink">
                     <UserCircle size={17} /> Account and sign in
                   </Link>
+                  <Link href="/suspended" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#B9BDD4] hover:bg-[#22263C] hover:text-ink">
+                    <UserCircle size={17} /> Account standing
+                  </Link>
                   <button
                     type="button"
                     onClick={logout}

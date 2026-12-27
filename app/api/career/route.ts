@@ -41,6 +41,9 @@ type Body = {
 export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to use the career centre." });
+  if (user.moderationStatus === "suspended") {
+    return json(403, { error: "account_suspended", message: "Your account is suspended. Career actions are paused while the suspension is active." });
+  }
   const limit = await rateLimit(`career:${user.id}`, 30, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited" });
   const body = await readJson<Body>(request);

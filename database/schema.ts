@@ -521,9 +521,26 @@ export const userReports = pgTable(
     targetId: text("target_id").notNull(),
     reason: text("reason").notNull(),
     status: text("status").notNull().default("open"),
+    /** Target ZORA user for profile reports. Legacy forum reports leave this null. */
+    targetUserId: uuid("target_user_id").references(() => users.id, { onDelete: "set null" }),
+    category: text("category"),
+    description: text("description"),
+    evidence: jsonb("evidence").notNull().default({}),
+    severity: text("severity").notNull().default("normal"),
+    verified: boolean("verified").notNull().default(false),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    resolutionNote: text("resolution_note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("user_reports_status_idx").on(table.status, table.createdAt)],
+  (table) => [
+    index("user_reports_status_idx").on(table.status, table.createdAt),
+    index("user_reports_target_user_idx").on(table.targetUserId, table.createdAt),
+    index("user_reports_reporter_created_idx").on(table.reporterId, table.createdAt),
+    uniqueIndex("user_reports_open_unique")
+      .on(table.reporterId, table.targetUserId, table.category)
+      .where(sql`${table.status} = 'open' AND ${table.targetUserId} IS NOT NULL AND ${table.category} IS NOT NULL`),
+  ],
 );
 
 export const notifications = pgTable(
@@ -669,5 +686,150 @@ export const backgroundJobs = pgTable(
     uniqueIndex("background_jobs_dedupe_unique")
       .on(table.kind, table.dedupeKey)
       .where(sql`${table.status} = 'queued' AND ${table.dedupeKey} IS NOT NULL`),
+  ],
+);
+
+/* ------------------------------------------------------------------ */
+/* Anti-cheat, warnings, suspensions, appeals and moderation audit      */
+/* ------------------------------------------------------------------ */
+
+/** Moderation standing for one account. Risk score is admin-only. */
+export const userModerationStatus = pgTable(
+  "user_moderation_status",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("active"),
+    warningCount: integer("warning_count").notNull().default(0),
+    riskScore: integer("risk_score").notNull().default(0),
+    lastSignal: text("last_signal"),
+    suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+    suspensionReason: text("suspension_reason"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("user_moderation_status_status_idx").on(table.status)],
+);
+
+/** Server-observed anti-cheat signals. Dedupe key stops repeat scoring of one event. */
+export const antiCheatEvents = pgTable(
+  "anti_cheat_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    severity: text("severity").notNull().default("low"),
+    weight: integer("weight").notNull().default(0),
+    dedupeKey: text("dedupe_key"),
+    signals: jsonb("signals").notNull().default({}),
+    path: text("path"),
+    ipHash: text("ip_hash"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("anti_cheat_events_dedupe_unique")
+      .on(table.userId, table.dedupeKey)
+      .where(sql`${table.dedupeKey} IS NOT NULL`),
+    index("anti_cheat_events_user_created_idx").on(table.userId, table.createdAt),
+    index("anti_cheat_events_kind_created_idx").on(table.kind, table.createdAt),
+  ],
+);
+
+/** Permanent warning history. One row per user and incident key. */
+export const userWarnings = pgTable(
+  "user_warnings",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    incidentKey: text("incident_key").notNull(),
+    strikeNumber: integer("strike_number").notNull(),
+    severity: text("severity").notNull().default("warning"),
+    reason: text("reason").notNull(),
+    evidence: jsonb("evidence").notNull().default({}),
+    status: text("status").notNull().default("active"),
+    issuedBy: uuid("issued_by").references(() => users.id, { onDelete: "set null" }),
+    revokedBy: uuid("revoked_by").references(() => users.id, { onDelete: "set null" }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokeReason: text("revoke_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("user_warnings_incident_unique").on(table.userId, table.incidentKey),
+    index("user_warnings_user_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+export const accountSuspensions = pgTable(
+  "account_suspensions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    category: text("category").notNull().default("other"),
+    reason: text("reason").notNull(),
+    evidence: jsonb("evidence").notNull().default({}),
+    source: text("source").notNull().default("system"),
+    suspendedBy: uuid("suspended_by").references(() => users.id, { onDelete: "set null" }),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull().defaultNow(),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    status: text("status").notNull().default("active"),
+    liftedBy: uuid("lifted_by").references(() => users.id, { onDelete: "set null" }),
+    liftedAt: timestamp("lifted_at", { withTimezone: true }),
+    liftReason: text("lift_reason"),
+  },
+  (table) => [
+    uniqueIndex("account_suspensions_active_unique")
+      .on(table.userId)
+      .where(sql`${table.status} = 'active'`),
+    index("account_suspensions_user_idx").on(table.userId, table.startsAt),
+  ],
+);
+
+export const suspensionAppeals = pgTable(
+  "suspension_appeals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    suspensionId: uuid("suspension_id")
+      .notNull()
+      .references(() => accountSuspensions.id, { onDelete: "cascade" }),
+    explanation: text("explanation").notNull(),
+    evidence: jsonb("evidence").notNull().default({}),
+    status: text("status").notNull().default("pending"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    decisionNote: text("decision_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("suspension_appeals_open_unique")
+      .on(table.suspensionId)
+      .where(sql`${table.status} in ('pending', 'under_review')`),
+    index("suspension_appeals_user_idx").on(table.userId, table.createdAt),
+    index("suspension_appeals_status_idx").on(table.status, table.createdAt),
+  ],
+);
+
+export const moderationAuditLogs = pgTable(
+  "moderation_audit_logs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    adminId: uuid("admin_id").references(() => users.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    targetUserId: uuid("target_user_id").references(() => users.id, { onDelete: "set null" }),
+    reason: text("reason").notNull().default(""),
+    previousState: jsonb("previous_state").notNull().default({}),
+    newState: jsonb("new_state").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("moderation_audit_logs_created_idx").on(table.createdAt),
+    index("moderation_audit_logs_target_idx").on(table.targetUserId, table.createdAt),
   ],
 );

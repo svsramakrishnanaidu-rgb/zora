@@ -55,6 +55,11 @@
       "version": "20261226000000",
       "name": "0008_background_jobs",
       "source": "database/migrations/0008_background_jobs.sql"
+    },
+    {
+      "version": "20261227000000",
+      "name": "0010_moderation",
+      "source": "database/migrations/0010_moderation.sql"
     }
   ]
 }

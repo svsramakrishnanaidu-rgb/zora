@@ -13,6 +13,7 @@ import { Toaster, toast } from "@/frontend/components/Toaster";
 import { AppSidebar } from "@/frontend/components/AppSidebar";
 import { TopNavigation } from "@/frontend/components/TopNavigation";
 import { LevelUpOverlay } from "@/frontend/components/LevelUpOverlay";
+import { ModerationNotice } from "@/frontend/components/moderation/ModerationNotice";
 
 const ZeoChat = dynamic(() => import("@/frontend/components/zeo/ZeoChat").then((mod) => mod.ZeoChat), { ssr: false, loading: () => null });
 const CommandPalette = dynamic(() => import("@/frontend/components/CommandPalette").then((mod) => mod.CommandPalette), { ssr: false, loading: () => null });
@@ -213,6 +214,7 @@ export function AppShell({ children, wide = false }: { children: React.ReactNode
           onOpenSettings={() => setSettingsOpen(true)}
         />
 
+        <ModerationNotice />
         <div className="zora-route-art" aria-hidden="true" />
         <main
           id="main"

@@ -17,6 +17,12 @@ if (!url) {
 }
 
 const TABLES = [
+  "moderation_audit_logs",
+  "suspension_appeals",
+  "account_suspensions",
+  "user_warnings",
+  "anti_cheat_events",
+  "user_moderation_status",
   "background_jobs",
   "hunter_profiles",
   "learner_progress",
@@ -68,6 +74,7 @@ try {
     await tx.unsafe(`DROP TABLE IF EXISTS "drizzle"."__drizzle_migrations" CASCADE`);
   });
   await client.unsafe(`DROP TYPE IF EXISTS "user_role" CASCADE`);
+  await client.unsafe(`DROP FUNCTION IF EXISTS public.zora_issue_warning(uuid, text, text, text, jsonb, uuid, boolean), public.zora_revoke_warning(uuid, uuid, text), public.zora_reset_warnings(uuid, uuid, text), public.zora_suspend_user(uuid, text, text, uuid, text, jsonb), public.zora_restore_user(uuid, uuid, text), public.zora_review_appeal(uuid, uuid, text, text), public.zora_ensure_moderation(uuid), public.zora_require_admin(uuid), public.zora_is_admin(uuid), public.zora_auth_uid(), public.zora_notify(uuid, text, text, text), public.zora_audit(uuid, text, uuid, text, jsonb, jsonb), public.zora_block_suspended_progress(), public.zora_guard_profile_progress(), public.zora_guard_user_role() CASCADE`);
   console.log(`Rolled back ${TABLES.length} tables.`);
 } catch (error) {
   console.error("Rollback failed:", error instanceof Error ? error.message : error);

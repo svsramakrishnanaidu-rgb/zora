@@ -13,6 +13,7 @@ import {
   notifications,
   profiles,
   userBlocks,
+  userModerationStatus,
   userReports,
   users,
   xpEvents,
@@ -497,6 +498,8 @@ export async function leaderboard(scope: "global" | "weekly" | "monthly") {
       })
       .from(profiles)
       .innerJoin(users, eq(users.id, profiles.userId))
+      .leftJoin(userModerationStatus, eq(userModerationStatus.userId, profiles.userId))
+      .where(sql`coalesce(${userModerationStatus.status}, 'active') <> 'suspended'`)
       .orderBy(desc(profiles.xp))
       .limit(20);
     return rows.map((row) => ({ ...row, xp: Number(row.xp ?? 0), level: row.level ?? 1 }));
@@ -512,7 +515,8 @@ export async function leaderboard(scope: "global" | "weekly" | "monthly") {
     .from(xpEvents)
     .innerJoin(users, eq(users.id, xpEvents.userId))
     .leftJoin(profiles, eq(profiles.userId, xpEvents.userId))
-    .where(gte(xpEvents.createdAt, since))
+    .leftJoin(userModerationStatus, eq(userModerationStatus.userId, xpEvents.userId))
+    .where(and(gte(xpEvents.createdAt, since), sql`coalesce(${userModerationStatus.status}, 'active') <> 'suspended'`))
     .groupBy(xpEvents.userId, users.name, profiles.level)
     .orderBy(desc(sql`sum(${xpEvents.xp})`))
     .limit(20);

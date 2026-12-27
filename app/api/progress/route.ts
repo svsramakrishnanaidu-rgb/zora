@@ -2,11 +2,13 @@ import { after, NextResponse } from "next/server";
 import { currentSession, currentSessionWithProgress } from "@/backend/auth/session";
 import { dbConfigured } from "@/backend/db/index";
 import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
-import { saveAccountV2 } from "@/backend/progress/server";
+import { saveAccountV2WithDiff } from "@/backend/progress/server";
 import { normalizeV2 } from "@/packages/curriculum/v2/engine";
 import { normalizeProfileConfig } from "@/packages/shared/profile-config";
 import { syncHunterToDirectory } from "@/backend/world-hunters/server";
 import { scheduleHunterSync } from "@/services/worker/jobs/schedule";
+import { flagPayloadManipulation, observeProgressSync } from "@/backend/moderation/guard";
+import { accountAgeMsFor, verifiedPassCount } from "@/backend/moderation/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,13 +38,16 @@ export async function POST(request: Request) {
 
   const user = await currentSession();
   if (!user) return reply({ ok: false, signedIn: false, skipped: true });
+  if (user.moderationStatus === "suspended") {
+    return reply({ ok: false, error: "account_suspended", signedIn: true, message: "Your account is suspended. Progress is frozen while the suspension is active." }, 403);
+  }
 
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > MAX_STATE_BYTES) return reply({ ok: false, error: "too_large" }, 413);
 
-  let body: { v2?: unknown };
+  let body: { v2?: unknown } & Record<string, unknown>;
   try {
-    body = (await request.json()) as { v2?: unknown };
+    body = (await request.json()) as { v2?: unknown } & Record<string, unknown>;
   } catch {
     return reply({ ok: false, error: "bad_request" }, 400);
   }
@@ -52,7 +57,31 @@ export async function POST(request: Request) {
   if (JSON.stringify(body.v2).length > MAX_STATE_BYTES) return reply({ ok: false, error: "too_large" }, 413);
 
   try {
-    const merged = await saveAccountV2(user.id, normalizeV2(body.v2));
+    const { v2: _state, ...rest } = body;
+    const manipulation = await flagPayloadManipulation({ userId: user.id, request, path: "/api/progress", body: rest }).catch(() => null);
+    if (manipulation?.recorded) {
+      return reply({ ok: false, error: "unexpected_fields", message: "Only the progress snapshot is accepted." }, 400);
+    }
+
+    const outcome = await saveAccountV2WithDiff(user.id, normalizeV2(body.v2));
+    const merged = outcome.state;
+    // Review the sync for impossible completion jumps. Never blocks a legitimate sync.
+    try {
+      const [serverVerifiedPasses, accountAgeMs] = await Promise.all([
+        verifiedPassCount(user.id),
+        accountAgeMsFor(user.id),
+      ]);
+      await observeProgressSync({
+        userId: user.id,
+        request,
+        previousCompletions: outcome.previousCompletions,
+        mergedCompletions: Object.keys(merged.completions ?? {}),
+        accountAgeMs,
+        serverVerifiedPasses,
+      });
+    } catch {
+      /* monitoring is best effort */
+    }
     const queued = await scheduleHunterSync(user.id).catch(() => false);
     if (!queued) {
       after(async () => {
@@ -64,7 +93,10 @@ export async function POST(request: Request) {
       });
     }
     return reply({ ok: true, signedIn: true, v2: merged });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && /account_suspended/.test(error.message)) {
+      return reply({ ok: false, error: "account_suspended", signedIn: true, message: "Your account is suspended. Progress is frozen while the suspension is active." }, 403);
+    }
     return reply({ ok: false, error: "save_failed", message: "Progress could not be saved on the account. Local progress is kept." }, 503);
   }
 }

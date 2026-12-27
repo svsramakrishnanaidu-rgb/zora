@@ -6,6 +6,7 @@ import {
   profileCustomizations,
   profileMedia,
   profiles,
+  userModerationStatus,
   users,
 } from "@/database/schema";
 import { loadAccountV2 } from "@/backend/progress/server";
@@ -344,6 +345,20 @@ export async function syncHunterToDirectory(userId: string, options: { notify?: 
     await removeHunterFromDirectory(userId);
     return;
   }
+  // Suspended accounts are not mirrored to the public directory.
+  try {
+    const modRows = await handle
+      .select({ status: userModerationStatus.status })
+      .from(userModerationStatus)
+      .where(eq(userModerationStatus.userId, userId))
+      .limit(1);
+    if (modRows[0]?.status === "suspended") {
+      await removeHunterFromDirectory(userId);
+      return;
+    }
+  } catch {
+    /* moderation table may not exist before migration 0010 */
+  }
 
   const state = options.state ?? (await loadAccountV2(userId)) ?? defaultV2();
   const info = levelInfo(state);
@@ -587,6 +602,7 @@ const eligible = and(
   sql`${hunterProfiles.publicId} <> ''`,
   sql`${users.email} !~* '^[[:space:]]*(guest|fake)'`,
   sql`lower(${nameForDirectory}) not in ('guest', 'guest user', 'fake user')`,
+  sql`not exists (select 1 from public.user_moderation_status m where m.user_id = ${users.id} and m.status = 'suspended')`,
 );
 
 function cardQuery() {

@@ -25,7 +25,7 @@ const tables = await db.query<{ table_name: string }>(
   "select table_name from information_schema.tables where table_schema = 'public' order by table_name",
 );
 const names = tables.rows.map((row) => row.table_name);
-check("migration creates all 42 tables", names.length === 42, names.join(", "));
+check("migration creates all 48 tables", names.length === 48, names.join(", "));
 
 const indexes = await db.query<{ indexname: string }>("select indexname from pg_indexes where schemaname = 'public'");
 const indexNames = indexes.rows.map((row) => row.indexname);
@@ -37,6 +37,26 @@ check("session token lookup is indexed", indexNames.includes("sessions_token_has
 check("background job queue table exists", names.includes("background_jobs"));
 check("background job claim index exists", indexNames.includes("background_jobs_status_run_idx"));
 check("background job dedupe index exists", indexNames.includes("background_jobs_dedupe_unique"));
+for (const name of [
+  "user_warnings_incident_unique",
+  "account_suspensions_active_unique",
+  "suspension_appeals_open_unique",
+  "anti_cheat_events_dedupe_unique",
+  "user_reports_open_unique",
+  "moderation_audit_logs_created_idx",
+]) {
+  check(`moderation index exists: ${name}`, indexNames.includes(name));
+}
+for (const name of [
+  "user_moderation_status",
+  "anti_cheat_events",
+  "user_warnings",
+  "account_suspensions",
+  "suspension_appeals",
+  "moderation_audit_logs",
+]) {
+  check(`moderation table exists: ${name}`, names.includes(name));
+}
 for (const name of [
   "profiles_xp_idx",
   "profiles_level_idx",
@@ -125,6 +145,7 @@ check("rollback covers every table", drop.length === names.length && names.every
 
 await db.exec(`DROP TABLE IF EXISTS ${drop.map((name) => `"${name}"`).join(", ")} CASCADE`);
 await db.exec(`DROP TYPE IF EXISTS "user_role" CASCADE`);
+await db.exec(`DROP FUNCTION IF EXISTS public.zora_issue_warning(uuid, text, text, text, jsonb, uuid, boolean), public.zora_revoke_warning(uuid, uuid, text), public.zora_reset_warnings(uuid, uuid, text), public.zora_suspend_user(uuid, text, text, uuid, text, jsonb), public.zora_restore_user(uuid, uuid, text), public.zora_review_appeal(uuid, uuid, text, text), public.zora_ensure_moderation(uuid), public.zora_require_admin(uuid), public.zora_is_admin(uuid), public.zora_auth_uid(), public.zora_notify(uuid, text, text, text), public.zora_audit(uuid, text, uuid, text, jsonb, jsonb), public.zora_block_suspended_progress(), public.zora_guard_profile_progress(), public.zora_guard_user_role() CASCADE`);
 const after = await db.query<{ count: string }>(
   "select count(*)::text as count from information_schema.tables where table_schema = 'public'",
 );

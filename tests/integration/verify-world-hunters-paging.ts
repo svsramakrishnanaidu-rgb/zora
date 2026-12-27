@@ -33,6 +33,7 @@ async function run() {
     "create table learner_progress (user_id uuid primary key, state jsonb)",
     "create table profile_customizations (user_id uuid primary key, config jsonb, updated_at timestamptz)",
     "create table profile_media (user_id uuid, kind text, primary key (user_id, kind))",
+    "create table user_moderation_status (user_id uuid primary key, status text not null default 'active')",
   ];
   for (const statement of statements) await db.execute(sql.raw(statement));
   assert.equal((await listWorldHunters(query)).stats.total, 0);

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { currentSession } from "@/backend/auth/session";
 import { isMfaEnabled } from "@/backend/auth/mfa";
+import { flagUnauthorizedApi } from "@/backend/moderation/guard";
 import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 import { metricsSnapshot, activeStreamCount } from "@/backend/platform/observability/metrics";
 import { cacheStats, zeoStatus } from "@/services/ai/zeo";
@@ -34,7 +35,10 @@ async function readAudit(): Promise<RouteAudit | null> {
 export async function GET(request: Request) {
   const user = await currentSession();
   if (!user) return NextResponse.json({ error: "sign_in_required" }, { status: 401 });
-  if (user.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (user.role !== "admin") {
+    await flagUnauthorizedApi({ userId: user.id, request, path: "/api/admin/performance", method: "GET", write: false });
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
   if (!(await isMfaEnabled(user.id))) {
     return NextResponse.json({ error: "mfa_required", message: "Turn on two-step verification before using admin tools." }, { status: 403 });
   }

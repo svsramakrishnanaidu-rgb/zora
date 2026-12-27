@@ -22,6 +22,9 @@ export const POST = route(async (request: Request, context: Ctx) => {
   const { id } = await context.params;
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to join a guild." });
+  if (user.moderationStatus === "suspended") {
+    return json(403, { error: "account_suspended", message: "Your account is suspended. Guild actions are paused while the suspension is active." });
+  }
   const body = await readJson<{ action?: string }>(request);
   try {
     if (body.action === "leave") {

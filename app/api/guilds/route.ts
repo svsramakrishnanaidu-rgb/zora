@@ -16,6 +16,9 @@ export const GET = route(async () => {
 export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to create a guild." });
+  if (user.moderationStatus === "suspended") {
+    return json(403, { error: "account_suspended", message: "Your account is suspended. Guild actions are paused while the suspension is active." });
+  }
   const body = await readJson<{ name?: string; tag?: string; description?: string }>(request);
   const name = (body.name ?? "").trim();
   if (name.length < 3) return json(400, { error: "bad_name", message: "Guild name needs at least 3 characters." });

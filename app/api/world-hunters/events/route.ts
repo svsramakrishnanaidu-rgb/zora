@@ -10,6 +10,9 @@ export const maxDuration = 60;
 export async function GET(request: Request) {
   const user = await currentHunterSession();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (user.moderationStatus === "suspended") {
+    return NextResponse.json({ error: "account_suspended", message: "Your account is suspended. Live presence is paused while the suspension is active." }, { status: 403, headers: { "cache-control": "no-store" } });
+  }
 
   const prefs = user.hunter ?? await ensureHunterProfile(user.id);
   const showPresence = prefs.visible && prefs.showPresence;

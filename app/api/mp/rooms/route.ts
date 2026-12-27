@@ -20,6 +20,9 @@ type Body = { mode?: string; difficulty?: string; language?: string; visibility?
 export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to host a room." });
+  if (user.moderationStatus === "suspended") {
+    return json(403, { error: "account_suspended", message: "Your account is suspended. Multiplayer is not available while the suspension is active." });
+  }
   const limit = await rateLimit(`room-create:${user.id}`, 8, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many rooms in one minute." });
   const body = await readJson<Body>(request);

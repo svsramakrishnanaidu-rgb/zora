@@ -12,6 +12,9 @@ export async function GET(request: Request, context: { params: Promise<{ code: s
   const { code } = await context.params;
   const user = await currentSession();
   if (!user) return new Response("Sign in first.", { status: 401 });
+  if (user.moderationStatus === "suspended") {
+    return new Response("Your account is suspended. Multiplayer is not available while the suspension is active.", { status: 403, headers: { "cache-control": "no-store" } });
+  }
 
   const encoder = new TextEncoder();
   let closed = false;

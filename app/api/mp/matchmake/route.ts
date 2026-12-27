@@ -10,6 +10,9 @@ export const dynamic = "force-dynamic";
 export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to enter matchmaking." });
+  if (user.moderationStatus === "suspended") {
+    return json(403, { error: "account_suspended", message: "Your account is suspended. Matchmaking is not available while the suspension is active." });
+  }
   const limit = await rateLimit(`matchmake:${user.id}`, 20, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited" });
 
