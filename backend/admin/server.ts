@@ -142,7 +142,8 @@ export async function databaseHealth() {
   const handle = db();
   const started = Date.now();
   const tables = await handle.execute(sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`);
-  const rows = (tables as unknown as { rows?: { table_name: string }[] }).rows ?? [];
+  const tableRows = Array.isArray(tables) ? tables : (tables as unknown as { rows?: { table_name: string }[] })?.rows ?? [];
+  const rows = tableRows as { table_name: string }[];
   const profileRows = await handle.select({ n: sql<number>`count(*)` }).from(profiles);
   return {
     reachable: true,
