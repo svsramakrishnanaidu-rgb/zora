@@ -3,7 +3,7 @@
 ## Build
 - Command: `npm run build` (next build --webpack).
 - Result: PASS (prior session).
-- Output: `freebuff-sites-build` (OpenNext).
+- Output: OpenNext preview bundle.
 
 ## Preview
 - URL: https://zora-ed67zk-preview.freebuff.site

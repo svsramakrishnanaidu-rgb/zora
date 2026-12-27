@@ -21,7 +21,7 @@ const FORBIDDEN_PATTERNS = [
   { label: "database file", pattern: /\.(db|sqlite|sqlite3|sqlite3-.*|db-.*)$/i },
   { label: "TypeScript build cache", pattern: /\.tsbuildinfo$/ },
   { label: "private grading references", pattern: /(^|\/)qa\/references\// },
-  { label: "local Freebuff artifacts", pattern: /(^|\/)\.freebuff\// },
+  { label: "local preview artifacts", pattern: /(^|\/)\.(?:zora|freebuff)\// },
   { label: "temporary test directory", pattern: /(^|\/)\.tmp-/ },
 ];
 

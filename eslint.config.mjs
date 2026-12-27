@@ -19,6 +19,7 @@ export default defineConfig([
   globalIgnores([
     "node_modules/**",
     ".next/**",
+    "zora-sites-build/**",
     "freebuff-sites-build/**",
     ".open-next/**",
     ".wrangler/**",

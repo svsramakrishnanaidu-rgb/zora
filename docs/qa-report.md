@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | `/help` prefetched `/developer` and logged 404 | `app/developer/` had only `[slug]`, no index page, while `/help` linked to `/developer` twice | Added `app/developer/page.tsx` operator guide (env var names only, no values) | QA sweep on local and live: 0 console errors |
 | Direct `/learn/[track]/[n]` URL for the open task was read-only; Check Answer and Hint stayed disabled | `TrackView` set `review = fixedN !== undefined \|\| completed` | `review = completed`; locked tasks still show the lock panel | QA sweep clicks Check Answer on `/learn/HTML/1` and checks the honest "Grading unavailable" text; pass |
-| Live preview logged a CSP error on every page | Freebuff Sites injects the Cloudflare Web Analytics beacon, which the CSP blocked | Added `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src` in `next.config.ts` | QA sweep on live preview: 46 visits, 0 issues |
+| Live preview logged a CSP error on every page | The preview host injects the Cloudflare Web Analytics beacon, which the CSP blocked | Added `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src` in `next.config.ts` | QA sweep on live preview: 46 visits, 0 issues |
 | Roadmap groups flickered, self-expanded and changed scroll | Controlled `<details open>` plus one `openBand` state | Native `<details>` in `components/RoadmapGroup.tsx` (earlier pass) | `tests/integration/test-roadmap.ts`: 36 passed, 0 failed, local and live |
 
 ## Checks run

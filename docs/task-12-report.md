@@ -19,7 +19,7 @@ Live check with `curl`, after the final deploy and publish:
 | `/account` | 307 (middleware redirect to sign-in, as designed) |
 
 Static assets returned 200 in the earlier check. The site is a Next.js 16.5 app
-built with OpenNext for Cloudflare Workers and served by Freebuff Sites.
+built with OpenNext for Cloudflare Workers and served on the Zora preview site.
 
 ## 2. The 500 error and the fix
 
@@ -45,7 +45,7 @@ Also changed for the build:
   resolved by the OpenNext bundler.
 - `@electric-sql/pglite` is excluded from the Worker bundle and its `require`
   is wrapped in `try/catch`; the preview has no local database.
-- `freebuff.wrangler.jsonc` sets `html_handling: none` and
+- `zora.wrangler.jsonc` sets `html_handling: none` and
   `not_found_handling: none`.
 
 ## 3. Checks run

@@ -6,7 +6,7 @@ const SESSION_COOKIE = "zora_session";
 // frame document (/runner-frame.html), which has a separate policy.
 const MAIN_CSP = [
   "default-src 'self'",
-  // static.cloudflareinsights.com is the Web Analytics beacon that Freebuff Sites adds to hosted pages.
+  // static.cloudflareinsights.com is the Web Analytics beacon that the preview host adds to hosted pages.
   "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",

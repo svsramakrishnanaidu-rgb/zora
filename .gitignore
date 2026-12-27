@@ -6,6 +6,7 @@ node_modules/
 .next/
 .open-next/
 out/
+zora-sites-build/
 freebuff-sites-build/
 .wrangler/
 .vercel/
@@ -77,6 +78,7 @@ Thumbs.db
 *.swp
 
 # Deployment artifacts
+.zora/
 .freebuff/
 
 # Local QA databases

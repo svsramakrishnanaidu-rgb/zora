@@ -179,7 +179,7 @@ function pickCommand(candidates: (string | undefined)[], file: string): LocalAda
 
 function localAdapterFor(track: string): LocalAdapter | null {
   if (track === "PY") return pickCommand(["python", "python3"], "main.py");
-  if (track === "JS") return pickCommand(["node", process.env.FREEBUFF_BUN, "bun"], "main.js");
+  if (track === "JS") return pickCommand(["node", process.env.ZORA_BUN || process.env.FREEBUFF_BUN, "bun"], "main.js");
   if (track === "TS") return null;
   return null;
 }

@@ -139,7 +139,7 @@ function parseResults(stdout: string, expectedCount: number): { ok: true; values
 }
 
 async function runJsNode(code: string, spec: NativeSpec): Promise<{ results: CaseRun[] } | { infra: string } | { error: string }> {
-  const bun = process.env.FREEBUFF_BUN || "bun";
+  const bun = process.env.ZORA_BUN || process.env.FREEBUFF_BUN || "bun";
   const dir = mkdtempSync(join(tmpdir(), "zora-native-js-"));
   try {
     await createSource(dir, "learner.mjs", code);

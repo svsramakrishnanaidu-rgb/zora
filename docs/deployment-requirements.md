@@ -4,7 +4,7 @@ ZORA can serve the Learn interface even when a language runner is unavailable. C
 
 ## Build
 
-Use **Node.js 24** with the versions in [the project manifest](../package.json) and [.nvmrc](../.nvmrc). The build uses webpack. The OpenNext output directory is `freebuff-sites-build`.
+Use **Node.js 24** with the versions in [the project manifest](../package.json) and [.nvmrc](../.nvmrc). The build uses webpack. For local Cloudflare previews, use `zora.open-next.config.ts` and `zora.wrangler.jsonc`. Stage the worker entry and assets under `zora-sites-build/` before running `wrangler dev --config zora.wrangler.jsonc`. Set `ZORA_BUN` to override the Bun executable.
 
 ```bash
 npm ci
