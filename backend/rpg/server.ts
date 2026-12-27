@@ -176,11 +176,9 @@ export async function saveRpgSettings(userId: string, rpg: unknown) {
   if (!rpg || typeof rpg !== "object") throw new Error("bad_rpg");
   const text = JSON.stringify(rpg);
   if (text.length > 8000) throw new Error("rpg_too_large");
-  const rows = await db.select({ settings: profiles.settings }).from(profiles).where(eq(profiles.userId, userId)).limit(1);
-  const settings = (rows[0]?.settings as Record<string, unknown> | undefined) ?? {};
   await db
     .update(profiles)
-    .set({ settings: { ...settings, rpg }, updatedAt: new Date() })
+    .set({ settings: sql`${profiles.settings} || jsonb_build_object('rpg', ${text}::jsonb)`, updatedAt: new Date() })
     .where(eq(profiles.userId, userId));
   return { saved: true };
 }

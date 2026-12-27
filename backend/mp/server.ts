@@ -205,9 +205,10 @@ async function settleIfDone(roomId: string) {
     const deltaA = ratingDelta({ won: a.userId === winner.userId, opponentRating: ratingOf(b.userId), ownRating: ratingOf(a.userId) });
     const deltaB = ratingDelta({ won: b.userId === winner.userId, opponentRating: ratingOf(a.userId), ownRating: ratingOf(b.userId) });
     for (const [player, delta] of [[a, deltaA], [b, deltaB]] as const) {
-      const row = profilesRows.find((item) => item.userId === player.userId);
-      const settings = (row?.settings as Record<string, unknown> | undefined) ?? {};
-      await handle.update(profiles).set({ settings: { ...settings, mpRating: ratingOf(player.userId) + delta } }).where(eq(profiles.userId, player.userId));
+      await handle
+        .update(profiles)
+        .set({ settings: sql`${profiles.settings} || jsonb_build_object('mpRating', to_jsonb(${ratingOf(player.userId) + delta}::int))` })
+        .where(eq(profiles.userId, player.userId));
     }
   }
 }
@@ -325,9 +326,10 @@ export async function listNotifications(userId: string) {
 
 export async function saveNotificationPrefs(userId: string, prefs: NotificationPrefs) {
   const handle = db();
-  const rows = await handle.select({ settings: profiles.settings }).from(profiles).where(eq(profiles.userId, userId)).limit(1);
-  const settings = (rows[0]?.settings as Record<string, unknown> | undefined) ?? {};
-  await handle.update(profiles).set({ settings: { ...settings, notifications: prefs } }).where(eq(profiles.userId, userId));
+  await handle
+    .update(profiles)
+    .set({ settings: sql`${profiles.settings} || jsonb_build_object('notifications', ${JSON.stringify(prefs)}::jsonb)` })
+    .where(eq(profiles.userId, userId));
 }
 
 export async function getNotificationPrefs(userId: string) {

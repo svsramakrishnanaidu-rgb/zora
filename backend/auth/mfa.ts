@@ -7,7 +7,7 @@ import {
   scryptSync,
   timingSafeEqual,
 } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/backend/db/index";
 import { profiles, users } from "@/database/schema";
 
@@ -223,18 +223,25 @@ export async function saveMfaConfig(userId: string, config: MfaConfig): Promise<
       });
     return;
   }
-  const settings = isRecord(rows[0].settings) ? { ...rows[0].settings, [MFA_KEY_PATH]: config } : { [MFA_KEY_PATH]: config };
-  await db.update(profiles).set({ settings, updatedAt: new Date() }).where(eq(profiles.userId, userId));
+  // Merge only the mfa key atomically so a concurrent settings write cannot drop it.
+  await db
+    .update(profiles)
+    .set({
+      settings: sql`${profiles.settings} || jsonb_build_object(${MFA_KEY_PATH}::text, ${JSON.stringify(config)}::jsonb)`,
+      updatedAt: new Date(),
+    })
+    .where(eq(profiles.userId, userId));
 }
 
 export async function clearMfaConfig(userId: string): Promise<void> {
   const db = getDb();
   if (!db) throw new Error("db_not_configured");
-  const rows = await db.select({ settings: profiles.settings }).from(profiles).where(eq(profiles.userId, userId)).limit(1);
-  if (!rows[0] || !isRecord(rows[0].settings)) return;
-  const settings = { ...rows[0].settings };
-  delete settings[MFA_KEY_PATH];
-  await db.update(profiles).set({ settings, updatedAt: new Date() }).where(eq(profiles.userId, userId));
+  const rows = await db.select({ userId: profiles.userId }).from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  if (!rows[0]) return;
+  await db
+    .update(profiles)
+    .set({ settings: sql`${profiles.settings} - ${MFA_KEY_PATH}::text`, updatedAt: new Date() })
+    .where(eq(profiles.userId, userId));
 }
 
 export type SecondFactorResult =

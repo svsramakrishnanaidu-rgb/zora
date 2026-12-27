@@ -256,7 +256,10 @@ export async function updateHunterPrefs(
   if (profileRows[0]) {
     await handle
       .update(profiles)
-      .set({ settings: mergeSettings(profileRows[0].settings, nextWh), updatedAt: new Date() })
+      .set({
+        settings: sql`${profiles.settings} || jsonb_build_object('worldHunters', ${JSON.stringify(nextWh)}::jsonb)`,
+        updatedAt: new Date(),
+      })
       .where(eq(profiles.userId, userId));
   } else {
     const userRows = await handle.select({ name: users.name }).from(users).where(eq(users.id, userId)).limit(1);
@@ -297,7 +300,10 @@ export async function recordHunterLastSeen(userId: string, at: string): Promise<
     if (!rows[0]) return;
     const wh = parseWhSettings(rows[0].settings);
     wh.lastSeenAt = at;
-    await handle.update(profiles).set({ settings: mergeSettings(rows[0].settings, wh) }).where(eq(profiles.userId, userId));
+    await handle
+      .update(profiles)
+      .set({ settings: sql`${profiles.settings} || jsonb_build_object('worldHunters', ${JSON.stringify(wh)}::jsonb)` })
+      .where(eq(profiles.userId, userId));
   } catch {
     // Approximate last-seen is best effort.
   }
@@ -400,7 +406,10 @@ export async function syncHunterToDirectory(userId: string, options: { notify?: 
   // Keep merged settings written when an older profile did not have defaults yet.
   if (profile && JSON.stringify(profile.settings) !== JSON.stringify(mergeSettings(profile.settings, mergedWh))) {
     try {
-      await handle.update(profiles).set({ settings: mergeSettings(profile.settings, mergedWh) }).where(eq(profiles.userId, userId));
+      await handle
+        .update(profiles)
+        .set({ settings: sql`${profiles.settings} || jsonb_build_object('worldHunters', ${JSON.stringify(mergedWh)}::jsonb)` })
+        .where(eq(profiles.userId, userId));
     } catch {
       /* ignore */
     }
