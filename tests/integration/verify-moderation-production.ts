@@ -119,6 +119,8 @@ async function waitSignedIn(page: Page, email: string) {
 
 async function submitLogin(page: Page, email: string, password: string) {
   await page.locator("#email").waitFor({ state: "visible", timeout: 30000 });
+  // Wait for the client form to hydrate before typing and submitting.
+  await page.waitForLoadState("networkidle").catch(() => null);
   await page.fill("#email", email);
   await page.fill("#password", password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
