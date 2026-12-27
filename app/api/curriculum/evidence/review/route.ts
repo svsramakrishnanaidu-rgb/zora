@@ -26,6 +26,7 @@ export async function GET() {
   if (user.role !== "mentor" && user.role !== "admin") {
     return json(403, { error: "forbidden", message: "Reviewer role required." });
   }
+  if (user.moderationStatus === "suspended") return json(403, { error: "account_suspended", message: "Suspended accounts cannot review evidence." });
   const db = getDb();
   if (!db) return json(503, { error: "db_not_configured" });
   const rows = await db.select().from(projects).where(eq(projects.status, "pending"));
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
   if (user.role !== "mentor" && user.role !== "admin") {
     return json(403, { error: "forbidden", message: "Reviewer role required." });
   }
+  if (user.moderationStatus === "suspended") return json(403, { error: "account_suspended", message: "Suspended accounts cannot review evidence." });
   let body: { id?: unknown; decision?: unknown; feedback?: unknown };
   try {
     body = (await request.json()) as typeof body;

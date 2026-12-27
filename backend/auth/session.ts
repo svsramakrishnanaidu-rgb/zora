@@ -1,13 +1,19 @@
 import { cookies } from "next/headers";
-import { and, eq, getTableColumns, gt, isNull, ne } from "drizzle-orm";
+import { and, eq, getTableColumns, gt, isNull, ne, sql } from "drizzle-orm";
 import { getDb } from "@/backend/db/index";
-import { hunterProfiles, learnerProgress, profileCustomizations, profiles, sessions, users } from "@/database/schema";
+import { hunterProfiles, learnerProgress, profileCustomizations, profiles, sessions, userModerationStatus, users } from "@/database/schema";
 import { ApiError } from "@/backend/platform/http";
 import { daysFromNow, hashToken, newToken } from "@/backend/auth/tokens";
 import { withoutMfaFields } from "@/backend/auth/mfa";
 
 export const SESSION_COOKIE = "zora_session";
 const SESSION_DAYS = 30;
+
+export type ModerationState = "active" | "warned" | "suspended";
+
+export function normalizeModerationState(value: unknown): ModerationState {
+  return value === "suspended" ? "suspended" : value === "warned" ? "warned" : "active";
+}
 
 export type SessionUser = {
   id: string;
@@ -16,7 +22,25 @@ export type SessionUser = {
   role: "learner" | "mentor" | "admin";
   emailVerified: boolean;
   sessionId: string;
+  moderationStatus: ModerationState;
 };
+
+/**
+ * A database that has not applied migration 0010 yet must not lock users out.
+ * Session reads retry once without the moderation join when that table is missing.
+ */
+async function moderationSafe<T>(withJoin: () => Promise<T[]>, withoutJoin: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return await withJoin();
+  } catch (error) {
+    if (error instanceof Error && /user_moderation_status|42P01|does not exist/i.test(error.message)) {
+      return withoutJoin();
+    }
+    throw error;
+  }
+}
+
+const ACTIVE_MODERATION = sql<string>`'active'`;
 
 export async function createSession(userId: string, request: Request) {
   const db = getDb();
@@ -62,22 +86,46 @@ export async function currentHunterSession() {
   if (!db) return null;
   const condition = await sessionCondition();
   if (!condition) return null;
-  const [row] = await db
-    .select({
-      id: users.id,
-      sessionId: sessions.id,
-      hunter: {
-        publicId: hunterProfiles.publicId,
-        visible: hunterProfiles.visible,
-        showPresence: hunterProfiles.showPresence,
-      },
-    })
-    .from(sessions)
-    .innerJoin(users, eq(users.id, sessions.userId))
-    .leftJoin(hunterProfiles, eq(hunterProfiles.userId, users.id))
-    .where(condition)
-    .limit(1);
-  return row ?? null;
+  const rows = await moderationSafe(
+    () =>
+      db
+        .select({
+          id: users.id,
+          sessionId: sessions.id,
+          moderationStatus: userModerationStatus.status,
+          hunter: {
+            publicId: hunterProfiles.publicId,
+            visible: hunterProfiles.visible,
+            showPresence: hunterProfiles.showPresence,
+          },
+        })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(hunterProfiles, eq(hunterProfiles.userId, users.id))
+        .leftJoin(userModerationStatus, eq(userModerationStatus.userId, users.id))
+        .where(condition)
+        .limit(1),
+    () =>
+      db
+        .select({
+          id: users.id,
+          sessionId: sessions.id,
+          moderationStatus: ACTIVE_MODERATION,
+          hunter: {
+            publicId: hunterProfiles.publicId,
+            visible: hunterProfiles.visible,
+            showPresence: hunterProfiles.showPresence,
+          },
+        })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(hunterProfiles, eq(hunterProfiles.userId, users.id))
+        .where(condition)
+        .limit(1),
+  );
+  const row = rows[0];
+  if (!row) return null;
+  return { ...row, moderationStatus: normalizeModerationState(row.moderationStatus) };
 }
 
 export async function currentSession(): Promise<SessionUser | null> {
@@ -86,19 +134,39 @@ export async function currentSession(): Promise<SessionUser | null> {
   const condition = await sessionCondition();
   if (!condition) return null;
 
-  const rows = await db
-    .select({
-      sessionId: sessions.id,
-      id: users.id,
-      email: users.email,
-      name: users.name,
-      role: users.role,
-      emailVerifiedAt: users.emailVerifiedAt,
-    })
-    .from(sessions)
-    .innerJoin(users, eq(users.id, sessions.userId))
-    .where(condition)
-    .limit(1);
+  const rows = await moderationSafe(
+    () =>
+      db
+        .select({
+          sessionId: sessions.id,
+          id: users.id,
+          email: users.email,
+          name: users.name,
+          role: users.role,
+          emailVerifiedAt: users.emailVerifiedAt,
+          moderationStatus: userModerationStatus.status,
+        })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(userModerationStatus, eq(userModerationStatus.userId, users.id))
+        .where(condition)
+        .limit(1),
+    () =>
+      db
+        .select({
+          sessionId: sessions.id,
+          id: users.id,
+          email: users.email,
+          name: users.name,
+          role: users.role,
+          emailVerifiedAt: users.emailVerifiedAt,
+          moderationStatus: ACTIVE_MODERATION,
+        })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .where(condition)
+        .limit(1),
+  );
 
   const row = rows[0];
   if (!row) return null;
@@ -109,6 +177,7 @@ export async function currentSession(): Promise<SessionUser | null> {
     role: row.role,
     emailVerified: Boolean(row.emailVerifiedAt),
     sessionId: row.sessionId,
+    moderationStatus: normalizeModerationState(row.moderationStatus),
   };
 }
 
@@ -118,21 +187,43 @@ export async function currentSessionWithProfile(): Promise<{ user: SessionUser; 
   if (!db) return null;
   const condition = await sessionCondition();
   if (!condition) return null;
-  const rows = await db
-    .select({
-      sessionId: sessions.id,
-      id: users.id,
-      email: users.email,
-      name: users.name,
-      role: users.role,
-      emailVerifiedAt: users.emailVerifiedAt,
-      profile: getTableColumns(profiles),
-    })
-    .from(sessions)
-    .innerJoin(users, eq(users.id, sessions.userId))
-    .leftJoin(profiles, eq(profiles.userId, users.id))
-    .where(condition)
-    .limit(1);
+  const rows = await moderationSafe(
+    () =>
+      db
+        .select({
+          sessionId: sessions.id,
+          id: users.id,
+          email: users.email,
+          name: users.name,
+          role: users.role,
+          emailVerifiedAt: users.emailVerifiedAt,
+          moderationStatus: userModerationStatus.status,
+          profile: getTableColumns(profiles),
+        })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(userModerationStatus, eq(userModerationStatus.userId, users.id))
+        .leftJoin(profiles, eq(profiles.userId, users.id))
+        .where(condition)
+        .limit(1),
+    () =>
+      db
+        .select({
+          sessionId: sessions.id,
+          id: users.id,
+          email: users.email,
+          name: users.name,
+          role: users.role,
+          emailVerifiedAt: users.emailVerifiedAt,
+          moderationStatus: ACTIVE_MODERATION,
+          profile: getTableColumns(profiles),
+        })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(profiles, eq(profiles.userId, users.id))
+        .where(condition)
+        .limit(1),
+  );
   const row = rows[0];
   if (!row) return null;
   const profile = row.profile?.userId ? withoutMfaFields(row.profile as typeof profiles.$inferSelect) : null;
@@ -144,6 +235,7 @@ export async function currentSessionWithProfile(): Promise<{ user: SessionUser; 
       role: row.role,
       emailVerified: Boolean(row.emailVerifiedAt),
       sessionId: row.sessionId,
+      moderationStatus: normalizeModerationState(row.moderationStatus),
     },
     profile,
   };
@@ -159,23 +251,47 @@ export async function currentSessionWithProgress(): Promise<{
   if (!db) return null;
   const condition = await sessionCondition();
   if (!condition) return null;
-  const rows = await db
-    .select({
-      sessionId: sessions.id,
-      id: users.id,
-      email: users.email,
-      name: users.name,
-      role: users.role,
-      emailVerifiedAt: users.emailVerifiedAt,
-      progress: learnerProgress.state,
-      appearance: profileCustomizations.config,
-    })
-    .from(sessions)
-    .innerJoin(users, eq(users.id, sessions.userId))
-    .leftJoin(learnerProgress, eq(learnerProgress.userId, users.id))
-    .leftJoin(profileCustomizations, eq(profileCustomizations.userId, users.id))
-    .where(condition)
-    .limit(1);
+  const rows = await moderationSafe(
+    () =>
+      db
+        .select({
+          sessionId: sessions.id,
+          id: users.id,
+          email: users.email,
+          name: users.name,
+          role: users.role,
+          emailVerifiedAt: users.emailVerifiedAt,
+          moderationStatus: userModerationStatus.status,
+          progress: learnerProgress.state,
+          appearance: profileCustomizations.config,
+        })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(userModerationStatus, eq(userModerationStatus.userId, users.id))
+        .leftJoin(learnerProgress, eq(learnerProgress.userId, users.id))
+        .leftJoin(profileCustomizations, eq(profileCustomizations.userId, users.id))
+        .where(condition)
+        .limit(1),
+    () =>
+      db
+        .select({
+          sessionId: sessions.id,
+          id: users.id,
+          email: users.email,
+          name: users.name,
+          role: users.role,
+          emailVerifiedAt: users.emailVerifiedAt,
+          moderationStatus: ACTIVE_MODERATION,
+          progress: learnerProgress.state,
+          appearance: profileCustomizations.config,
+        })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(learnerProgress, eq(learnerProgress.userId, users.id))
+        .leftJoin(profileCustomizations, eq(profileCustomizations.userId, users.id))
+        .where(condition)
+        .limit(1),
+  );
   const row = rows[0];
   if (!row) return null;
   return {
@@ -186,6 +302,7 @@ export async function currentSessionWithProgress(): Promise<{
       role: row.role,
       emailVerified: Boolean(row.emailVerifiedAt),
       sessionId: row.sessionId,
+      moderationStatus: normalizeModerationState(row.moderationStatus),
     },
     progress: row.progress ?? null,
     appearance: row.appearance ?? null,
@@ -202,6 +319,15 @@ export async function requireRole(...roles: SessionUser["role"][]): Promise<Sess
   const user = await requireSession();
   if (!roles.includes(user.role)) {
     throw new ApiError(403, "forbidden", "You do not have access to this resource.");
+  }
+  return user;
+}
+
+/** Signed-in account that is not suspended. Use for protected actions and competitive APIs. */
+export async function requireActiveSession(): Promise<SessionUser> {
+  const user = await requireSession();
+  if (user.moderationStatus === "suspended") {
+    throw new ApiError(403, "account_suspended", "Your account is suspended. Open the account standing page to appeal.");
   }
   return user;
 }

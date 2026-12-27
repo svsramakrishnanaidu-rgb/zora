@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/backend/db/index";
 import { auditLogs, profiles, users } from "@/database/schema";
 import { verifyPassword } from "@/backend/auth/password";
-import { currentSessionWithProfile, destroyCurrentSession, requireSession } from "@/backend/auth/session";
+import { currentSessionWithProfile, destroyCurrentSession, requireActiveSession } from "@/backend/auth/session";
+import { flagPayloadManipulation } from "@/backend/moderation/guard";
 import { withoutMfaFields } from "@/backend/auth/mfa";
 import { badRequest, json, readJson, route, tooMany, unauthorized } from "@/backend/platform/http";
 import { rateLimit } from "@/backend/platform/rate-limit";
@@ -22,13 +23,15 @@ export const GET = route(async () => {
 
 /** Updates the signed-in user's display name and syncs the World Hunters directory. */
 export const PATCH = route(async (request) => {
-  const user = await requireSession();
+  const user = await requireActiveSession();
   const limit = await rateLimit(`me-patch:${user.id}`, 30, 60_000);
   if (!limit.ok) throw tooMany("Too many changes. Try again in a moment.");
   const db = getDb();
   if (!db) return json(503, { error: "db_not_configured", message: "Accounts need a database." });
 
-  const body = await readJson<{ displayName?: string; name?: string }>(request);
+  const body = await readJson<{ displayName?: string; name?: string } & Record<string, unknown>>(request);
+  const manipulation = await flagPayloadManipulation({ userId: user.id, request, path: "/api/me", body }).catch(() => null);
+  if (manipulation?.recorded) throw badRequest("Only the display name can be changed.", "unexpected_fields");
   const displayName = String(body.displayName ?? body.name ?? "").trim();
   if (displayName.length < 2 || displayName.length > 40) {
     throw badRequest("Name must be 2 to 40 characters.", "bad_name");
@@ -55,7 +58,7 @@ export const PATCH = route(async (request) => {
 
 /** Deletes the account and its rows. Password accounts need the password; OAuth accounts type DELETE. */
 export const DELETE = route(async (request) => {
-  const user = await requireSession();
+  const user = await requireActiveSession();
   const limit = await rateLimit(`me-delete:${user.id}`, 5, 60 * 60 * 1000);
   if (!limit.ok) throw tooMany("Too many attempts. Try again later.");
   const db = getDb();

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppShell } from "@/frontend/components/AppShell";
 import { Badge, Panel } from "@/frontend/components/ui";
+import { ReportUserButton } from "@/frontend/components/moderation/ReportUserButton";
 
 export const dynamic = "force-dynamic";
 
@@ -54,9 +55,10 @@ export default async function DeveloperPage({ params }: { params: Promise<{ slug
         </Panel>
       )}
 
-      <div className="mt-3 flex gap-1.5">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link href="/career" className="caption-3 text-cyan hover:underline">Career centre</Link>
         <Link href="/dashboard" className="caption-3 text-cyan hover:underline">Dashboard</Link>
+        {profile ? <ReportUserButton targetSlug={slug} targetName={profile.name} /> : null}
       </div>
     </AppShell>
   );

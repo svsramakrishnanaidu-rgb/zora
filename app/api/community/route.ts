@@ -42,6 +42,9 @@ type Body = {
 export const POST = route(async (request) => {
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to join the discussion." });
+  if (user.moderationStatus === "suspended") {
+    return json(403, { error: "account_suspended", message: "Your account is suspended. Community actions are paused while the suspension is active." });
+  }
   const limit = await rateLimit(`community:${user.id}`, 20, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited", message: "Slow down for a minute." });
   const payload = await readJson<Body>(request);

@@ -33,6 +33,9 @@ export const GET = route(async (request: Request, context: Ctx) => {
   const { code } = await context.params;
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to open a match." });
+  if (user.moderationStatus === "suspended") {
+    return json(403, { error: "account_suspended", message: "Your account is suspended. Multiplayer is not available while the suspension is active." });
+  }
   try {
     return json(200, await roomState(code, user.id));
   } catch (error) {
@@ -44,6 +47,9 @@ export const POST = route(async (request: Request, context: Ctx) => {
   const { code } = await context.params;
   const user = await currentSession();
   if (!user) return json(401, { error: "sign_in_required", message: "Sign in to play a match." });
+  if (user.moderationStatus === "suspended") {
+    return json(403, { error: "account_suspended", message: "Your account is suspended. Multiplayer is not available while the suspension is active." });
+  }
   const body = await readJson<{
     action?: string;
     ready?: boolean;

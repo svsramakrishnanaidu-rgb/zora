@@ -5,6 +5,7 @@ import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 import { DEFAULT_PROFILE_CONFIG, normalizeProfileConfig } from "@/packages/shared/profile-config";
 import { getProfileConfigForUser, saveProfileConfigForUser } from "@/backend/profile/server";
 import { syncHunterToDirectory } from "@/backend/world-hunters/server";
+import { flagPayloadManipulation } from "@/backend/moderation/guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,11 +30,18 @@ export async function PUT(request: Request) {
   if (!limit.ok) return reply({ ok: false, message: "Too many changes. Try again in a moment." }, 429);
   const user = await currentSession();
   if (!user) return reply({ ok: false, signedIn: false, message: "Sign in to save profile customization across devices." }, 401);
+  if (user.moderationStatus === "suspended") {
+    return reply({ ok: false, error: "account_suspended", signedIn: true, message: "Your account is suspended. Profile changes are paused while the suspension is active." }, 403);
+  }
   let body: unknown;
   try {
     body = await request.json();
   } catch {
     return reply({ ok: false, message: "Bad request." }, 400);
+  }
+  const manipulation = await flagPayloadManipulation({ userId: user.id, request, path: "/api/profile/customization", body }).catch(() => null);
+  if (manipulation?.recorded) {
+    return reply({ ok: false, error: "unexpected_fields", message: "Only appearance settings are accepted." }, 400);
   }
   try {
     const config = await saveProfileConfigForUser(user.id, normalizeProfileConfig(body));
