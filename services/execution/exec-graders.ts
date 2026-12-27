@@ -201,11 +201,11 @@ function adapterFor(track: string): { adapter: Adapter | null; reason?: string }
     const local = localAdapterFor(track);
     return local ? { adapter: local } : { adapter: null, reason: `The ${track} runner is not installed locally.` };
   }
-  if (provider !== "paiza") {
+  if (provider !== "paiza" && provider !== "none") {
     const local = localAdapterFor(track);
     if (local) return { adapter: local };
   }
-  if (provider === "paiza" && PAIZA[track]) {
+  if ((provider === "paiza" || provider === "") && PAIZA[track] && (provider === "paiza" || !localAdapterFor(track))) {
     return { adapter: { kind: "paiza", language: PAIZA[track] } };
   }
   if (remote) {
