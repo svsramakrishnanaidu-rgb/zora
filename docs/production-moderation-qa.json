@@ -1,0 +1,292 @@
+{
+  "generatedAt": "2026-12-27T06:05:08.564Z",
+  "baseUrl": "https://zora-snowy.vercel.app",
+  "phase": "after-restore",
+  "accounts": {
+    "admin": {
+      "email": "qa.mod.6310.admin@zora-qa.test",
+      "name": "QA Admin 6310"
+    },
+    "reporter": {
+      "email": "qa.mod.6310.alpha@zora-qa.test",
+      "name": "QA Alpha 6310"
+    },
+    "target": {
+      "email": "qa.mod.6310.bravo@zora-qa.test",
+      "name": "QA Bravo 6310"
+    }
+  },
+  "passed": 53,
+  "failures": [],
+  "checks": {
+    "admin_mfa_required_gate_ui": {
+      "ok": true,
+      "detail": "Skip to content\nDashboard\nLearn\nPractice\nPlayground\nRoadmap\n\nHUNTER\n\nCharacter\nQuests\nArena\nWorld Hunters\nAchievements\n\nMORE\n\nLearning\nFinal Dungeon\nSkill tree\nAnalytics\nPlanner\nLearning twin\nMistake dungeon\nProject generator\nStory\nBoss battles\nProfessor Zora\n",
+      "at": "2026-12-27T06:01:01.260Z"
+    },
+    "admin_mfa_enabled_via_ui": {
+      "ok": true,
+      "detail": "MFA enabled with TOTP code from /account panel; recovery codes shown",
+      "at": "2026-12-27T06:01:09.229Z"
+    },
+    "admin_mfa_login_challenge_ui": {
+      "ok": true,
+      "detail": "password + TOTP code screen accepted; admin panel loaded",
+      "at": "2026-12-27T06:01:40.066Z"
+    },
+    "admin_panel_moderation_tab_after_mfa": {
+      "ok": true,
+      "detail": "search by email returned the target row",
+      "at": "2026-12-27T06:01:48.081Z"
+    },
+    "alpha_signed_in_browser": {
+      "ok": true,
+      "detail": "session email matches",
+      "at": "2026-12-27T06:01:58.460Z"
+    },
+    "bravo_signed_in_browser": {
+      "ok": true,
+      "detail": "session email matches",
+      "at": "2026-12-27T06:02:08.574Z"
+    },
+    "existing_pages_load_signed_in": {
+      "ok": true,
+      "detail": "{\"/dashboard\":200,\"/learn\":200,\"/leaderboard\":200,\"/world-hunters\":200}",
+      "at": "2026-12-27T06:02:12.568Z"
+    },
+    "report_submitted_from_profile_ui": {
+      "ok": true,
+      "detail": "World Hunters card -> Report user -> category/description/evidence -> sent",
+      "at": "2026-12-27T06:02:17.716Z"
+    },
+    "report_reporter_confidential": {
+      "ok": true,
+      "detail": "target standing page shows zero warnings and no reporter details",
+      "at": "2026-12-27T06:02:20.813Z"
+    },
+    "admin_sees_report_details_and_evidence": {
+      "ok": true,
+      "detail": "open\nxp_farming · normal\n12/27/2026, 11:32:18 AM\n\nTarget: QA Bravo 6310 (qa.mod.6310.bravo@zora-qa.test)\n\nReporter (confidential): QA Alpha 6310 qa.mod.6310.alpha@zora-qa.test\n\nQA production report 6309: learner claimed many quests quickly with no visible work.\n\nEvidence: {\"note\":\"Server logs show r",
+      "at": "2026-12-27T06:02:24.250Z"
+    },
+    "admin_sees_confidential_reporter": {
+      "ok": true,
+      "detail": "reporter shown as confidential to admin",
+      "at": "2026-12-27T06:02:24.250Z"
+    },
+    "admin_sees_report_evidence": {
+      "ok": true,
+      "detail": "category and evidence JSON visible",
+      "at": "2026-12-27T06:02:24.250Z"
+    },
+    "report_review_dismiss_no_auto_warning": {
+      "ok": true,
+      "detail": "{\"status\":\"active\",\"warnings\":0}",
+      "at": "2026-12-27T06:02:31.139Z"
+    },
+    "warning_1_api_state": {
+      "ok": true,
+      "detail": "{\"status\":\"warned\",\"warningCount\":1,\"strike\":1}",
+      "at": "2026-12-27T06:02:35.234Z"
+    },
+    "warning_1_standing_page_ui": {
+      "ok": true,
+      "detail": "standing page shows Active warnings: 1 of 3 and Warning 1 of 3",
+      "at": "2026-12-27T06:02:37.106Z"
+    },
+    "warning_1_banner_ui": {
+      "ok": true,
+      "detail": "dashboard banner shows warning 1 and reason",
+      "at": "2026-12-27T06:02:39.363Z"
+    },
+    "warning_1_notification": {
+      "ok": true,
+      "detail": "[\"Warning 1 of 3: QA warning 1: fast quest claims reviewed.\"]",
+      "at": "2026-12-27T06:02:41.306Z"
+    },
+    "warning_2_api_state": {
+      "ok": true,
+      "detail": "{\"status\":\"warned\",\"warningCount\":2,\"strike\":2}",
+      "at": "2026-12-27T06:02:45.261Z"
+    },
+    "warning_2_standing_page_ui": {
+      "ok": true,
+      "detail": "standing page shows Active warnings: 2 of 3 and Serious warning 2 of 3",
+      "at": "2026-12-27T06:02:47.121Z"
+    },
+    "warning_2_banner_ui": {
+      "ok": true,
+      "detail": "dashboard banner shows warning 2 and reason",
+      "at": "2026-12-27T06:02:48.740Z"
+    },
+    "warning_2_notification": {
+      "ok": true,
+      "detail": "[\"Serious warning 2 of 3: QA warning 2: repeated suspicious claim pattern.\",\"Warning 1 of 3: QA warning 1: fast quest claims reviewed.\"]",
+      "at": "2026-12-27T06:02:49.584Z"
+    },
+    "warning_3_api_state": {
+      "ok": true,
+      "detail": "{\"status\":\"warned\",\"warningCount\":3,\"strike\":3}",
+      "at": "2026-12-27T06:02:54.022Z"
+    },
+    "warning_3_standing_page_ui": {
+      "ok": true,
+      "detail": "standing page shows Active warnings: 3 of 3 and Final warning 3 of 3",
+      "at": "2026-12-27T06:02:55.908Z"
+    },
+    "warning_3_banner_ui": {
+      "ok": true,
+      "detail": "dashboard banner shows warning 3 and reason",
+      "at": "2026-12-27T06:02:58.132Z"
+    },
+    "warning_3_notification": {
+      "ok": true,
+      "detail": "[\"Final warning 3 of 3. A further confirmed violation suspends your account: QA warning 3: final warning after server review.\",\"Serious warning 2 of 3: QA warning 2: repeated suspicious claim pattern.\",\"Warning 1 of 3: QA warning 1: fast quest claims reviewed.\"]",
+      "at": "2026-12-27T06:02:59.936Z"
+    },
+    "fourth_strike_suspends_account_admin_ui": {
+      "ok": true,
+      "detail": "{\"status\":\"suspended\",\"warnings\":4,\"reason\":\"QA warning 4: fourth confirmed violation. Account suspended.\"}",
+      "at": "2026-12-27T06:03:02.359Z"
+    },
+    "fourth_strike_revokes_old_session": {
+      "ok": true,
+      "detail": "{\"sessionUser\":null,\"claimStatus\":401}",
+      "at": "2026-12-27T06:03:03.810Z"
+    },
+    "suspended_standing_page_ui": {
+      "ok": true,
+      "detail": "suspension block, reason, date and warning history rendered",
+      "at": "2026-12-27T06:03:11.365Z"
+    },
+    "suspension_banner_ui": {
+      "ok": true,
+      "detail": "dashboard alert shows suspension reason",
+      "at": "2026-12-27T06:03:13.069Z"
+    },
+    "suspended_blocks_server_xp_claim": {
+      "ok": true,
+      "detail": "{\"status\":403,\"error\":\"account_suspended\"}",
+      "at": "2026-12-27T06:03:15.437Z"
+    },
+    "suspended_blocks_task_submission": {
+      "ok": true,
+      "detail": "{\"status\":403,\"error\":\"account_suspended\"}",
+      "at": "2026-12-27T06:03:17.068Z"
+    },
+    "suspended_blocks_progress_sync": {
+      "ok": true,
+      "detail": "{\"status\":403,\"error\":\"account_suspended\"}",
+      "at": "2026-12-27T06:03:17.489Z"
+    },
+    "suspended_blocks_multiplayer_room": {
+      "ok": true,
+      "detail": "{\"status\":403,\"error\":\"account_suspended\"}",
+      "at": "2026-12-27T06:03:17.920Z"
+    },
+    "suspended_blocks_profile_change": {
+      "ok": true,
+      "detail": "{\"status\":403,\"error\":\"account_suspended\"}",
+      "at": "2026-12-27T06:03:18.353Z"
+    },
+    "suspended_allows_standing_and_read_progress": {
+      "ok": true,
+      "detail": "{\"status\":200,\"standing\":\"suspended\",\"progressRead\":200}",
+      "at": "2026-12-27T06:03:19.732Z"
+    },
+    "suspension_notification_stored": {
+      "ok": true,
+      "detail": "suspension notification present",
+      "at": "2026-12-27T06:03:20.468Z"
+    },
+    "appeal_submitted_ui": {
+      "ok": true,
+      "detail": "{\"status\":\"pending\"}",
+      "at": "2026-12-27T06:03:23.744Z"
+    },
+    "duplicate_open_appeal_blocked": {
+      "ok": true,
+      "detail": "{\"status\":409,\"error\":\"appeal_pending\"}",
+      "at": "2026-12-27T06:03:24.510Z"
+    },
+    "admin_sees_appeal": {
+      "ok": true,
+      "detail": "appeal shows suspension reason",
+      "at": "2026-12-27T06:03:25.901Z"
+    },
+    "appeal_reviewed_and_rejected_admin_ui": {
+      "ok": true,
+      "detail": "Under review -> Reject with note",
+      "at": "2026-12-27T06:03:31.666Z"
+    },
+    "appeal_rejected_seen_by_user_ui": {
+      "ok": true,
+      "detail": "rejected badge, decision note, still suspended, new appeal form available",
+      "at": "2026-12-27T06:03:34.659Z"
+    },
+    "appeal_rejected_notification": {
+      "ok": true,
+      "detail": "rejection notification present",
+      "at": "2026-12-27T06:03:35.345Z"
+    },
+    "second_appeal_submitted_ui": {
+      "ok": true,
+      "detail": "appeal 2 pending",
+      "at": "2026-12-27T06:03:38.319Z"
+    },
+    "appeal_approved_admin_ui": {
+      "ok": true,
+      "detail": "Approved; warnings kept in history",
+      "at": "2026-12-27T06:03:45.433Z"
+    },
+    "appeal_approved_restores_account_and_apis": {
+      "ok": true,
+      "detail": "{\"status\":\"warned\",\"suspension\":null,\"warnings\":4,\"claimStatus\":200,\"claimOk\":true}",
+      "at": "2026-12-27T06:03:50.615Z"
+    },
+    "appeal_approved_notification": {
+      "ok": true,
+      "detail": "approval notification present",
+      "at": "2026-12-27T06:03:51.570Z"
+    },
+    "admin_manual_suspend_ui": {
+      "ok": true,
+      "detail": "{\"reason\":\"QA manual suspension before Supabase restore check.\"}",
+      "at": "2026-12-27T06:03:56.019Z"
+    },
+    "manual_suspend_revokes_session": {
+      "ok": true,
+      "detail": "old session is signed out",
+      "at": "2026-12-27T06:03:56.452Z"
+    },
+    "manual_suspend_seen_by_user_ui": {
+      "ok": true,
+      "detail": "{\"claimStatus\":403,\"error\":\"account_suspended\"}",
+      "at": "2026-12-27T06:04:04.390Z"
+    },
+    "admin_mfa_session_persists": {
+      "ok": true,
+      "detail": "existing MFA-enabled admin session still loads moderation",
+      "at": "2026-12-27T06:04:50.527Z"
+    },
+    "supabase_manual_unsuspension_restores_account_ui": {
+      "ok": true,
+      "detail": "{\"status\":\"warned\",\"suspension\":null,\"warningCount\":4}",
+      "at": "2026-12-27T06:05:03.162Z"
+    },
+    "restored_user_apis_allowed": {
+      "ok": true,
+      "detail": "{\"claimStatus\":200,\"claimOk\":true,\"checkStatus\":200}",
+      "at": "2026-12-27T06:05:07.765Z"
+    },
+    "suspension_lifted_notification": {
+      "ok": true,
+      "detail": "suspension lifted notification present",
+      "at": "2026-12-27T06:05:08.472Z"
+    }
+  },
+  "phaseNote": "After Supabase zora_restore_user manual unsuspension.",
+  "evidenceDir": "docs/qa-evidence",
+  "targetUserId": "a465197c-8d7a-4508-9528-03fb41a57b52",
+  "adminUserId": "633b4e4a-79f8-4d9a-8098-0e795d912f90"
+}
