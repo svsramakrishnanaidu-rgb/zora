@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-27T06:17:25.001Z",
+  "generatedAt": "2026-12-27T07:31:12.377Z",
   "baseUrl": "https://zora-snowy.vercel.app",
   "checks": {
     "self_online_card": "QA Local One shows Online",
-    "registered_hunter_visible_offline": "QA Bravo 6310 OFFLINE Level 1 · E · Beginner Hunter E 0 achievements EQUIPPED BADGES No equipped badges yet. TECHNOLOGY STACK 0 mastered · 0 learning No public language progress ye",
+    "registered_hunter_visible_offline": "QA Local Two OFFLINE Level 1 · E · Beginner Hunter E 0 achievements EQUIPPED BADGES No equipped badges yet. TECHNOLOGY STACK 0 mastered · 1 learning TS TypeScriptFEATURED 1/100 LEA",
     "live_presence_online": "QA Local Two card became Online for QA Local One",
-    "api_presence_status": "FAILED: status=offline",
+    "api_presence_status": "status=online",
     "privacy_hide_presence": "card shows Status private",
     "privacy_restore_presence": "card restored to Online",
     "privacy_hide_card": "card removed from directory",
@@ -15,14 +15,12 @@
     "search_filter": "search narrowed to QA Local Two",
     "sort_control": "Online first, Highest level, Most achievements, Longest streak, Most languages mastered, Alphabetical",
     "status_filter": "1 online cards",
-    "pagination_api_page_two": "page=1, rows=13, total=13",
-    "pagination_api_clamps_high_page": "page=1, last=1, rows=13",
+    "pagination_api_page_two": "page=1, rows=12, total=12",
+    "pagination_api_clamps_high_page": "page=1, last=1, rows=12",
     "mobile_no_horizontal_overflow": "overflow=0px",
     "tab_close_marks_offline": "QA Local Two card became Offline after tab close",
     "no_browser_errors": "none"
   },
-  "failures": [
-    "api_presence_status: status=offline"
-  ],
-  "passed": false
+  "failures": [],
+  "passed": true
 }
