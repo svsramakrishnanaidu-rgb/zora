@@ -46,9 +46,9 @@ export default function AdminPage() {
     setError(null);
     const query = section === "moderation" && searchTerm !== undefined ? `&search=${encodeURIComponent(searchTerm)}` : "";
     const response = await fetch(`/api/admin?section=${section}${query}`);
+    const data = (await response.json().catch(() => ({}))) as Record<string, unknown> & { message?: string; error?: string };
     if (response.status === 401) { setError("Sign in with an admin account."); return; }
-    if (response.status === 403) { setError("Your account does not have the admin role."); return; }
-    const data = (await response.json().catch(() => ({}))) as Record<string, unknown> & { message?: string };
+    if (response.status === 403 && data.error !== "mfa_required") { setError("Your account does not have the admin role."); return; }
     if (!response.ok) { setError(data.message ?? "The admin request failed."); return; }
     if (section === "overview") setOverview(data as unknown as Overview);
     if (section === "users") setUsers((data.users as UserRow[]) ?? []);

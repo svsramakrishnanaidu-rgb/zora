@@ -38,10 +38,23 @@ async function loginContext(browser: Browser, email: string, viewport = { width:
   const context = await browser.newContext({ viewport });
   const response = await context.request.post(`${BASE}/api/auth/login`, { data: { email, password: PASSWORD } });
   if (response.status() !== 200) throw new Error(`login failed for ${email}: HTTP ${response.status()}`);
-  const setCookie = response.headers()["set-cookie"] ?? "";
-  const match = /zora_session=([^;]+)/.exec(setCookie);
-  if (match) {
-    await context.addCookies([{ name: "zora_session", value: match[1], domain: "127.0.0.1", path: "/" }]);
+  const baseUrl = new URL(BASE);
+  const existing = await context.cookies(BASE);
+  if (!existing.some((cookie) => cookie.name === "zora_session")) {
+    const setCookie = response.headers()["set-cookie"] ?? "";
+    const match = /zora_session=([^;]+)/.exec(setCookie);
+    if (match) {
+      await context.addCookies([
+        {
+          name: "zora_session",
+          value: match[1],
+          domain: baseUrl.hostname,
+          path: "/",
+          secure: baseUrl.protocol === "https:",
+          sameSite: "Lax",
+        },
+      ]);
+    }
   }
   return context;
 }
@@ -161,7 +174,15 @@ async function main() {
 
     const page2Api = await contextA.request.get(`${BASE}/api/world-hunters?page=2`);
     const page2Json = (await page2Api.json()) as { rows?: unknown[]; page?: number; pageSize?: number; filteredTotal?: number };
-    check("pagination_api_clamped_page", page2Api.status() === 200 && page2Json.page === 1 && page2Json.pageSize === 20 && page2Json.rows?.length === page2Json.filteredTotal, `page=${page2Json.page}, rows=${page2Json.rows?.length}, total=${page2Json.filteredTotal}`);
+    const total = page2Json.filteredTotal ?? 0;
+    const pageSize = page2Json.pageSize ?? 0;
+    const expectedPage = total > pageSize ? 2 : 1;
+    const expectedRows = total > pageSize ? Math.min(pageSize, total - pageSize) : total;
+    check("pagination_api_page_two", page2Api.status() === 200 && pageSize === 20 && page2Json.page === expectedPage && page2Json.rows?.length === expectedRows, `page=${page2Json.page}, rows=${page2Json.rows?.length}, total=${total}`);
+    const clampApi = await contextA.request.get(`${BASE}/api/world-hunters?page=999`);
+    const clampJson = (await clampApi.json()) as { rows?: unknown[]; page?: number; pageSize?: number; filteredTotal?: number };
+    const lastPage = Math.max(1, Math.ceil(total / pageSize));
+    check("pagination_api_clamps_high_page", clampApi.status() === 200 && clampJson.page === lastPage && (clampJson.rows?.length ?? 0) >= 1, `page=${clampJson.page}, last=${lastPage}, rows=${clampJson.rows?.length}`);
 
     // Mobile layout sanity while A is online.
     await pageA.setViewportSize({ width: 390, height: 844 });

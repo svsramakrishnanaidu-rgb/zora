@@ -1,5 +1,5 @@
 {
-  "note": "Maps the version-controlled Drizzle SQL files to Supabase migration versions recorded in production supabase_migrations.schema_migrations. This lets Supabase CLI db push apply only pending migrations without duplicate history. Versions 1-10 were already applied in production as of 2026-12-25; 0008_background_jobs is pending. 0009 maps to the existing production enable_rls_public_tables version and lets fresh staging apply the policy.",
+  "note": "Maps the version-controlled Drizzle SQL files to Supabase migration versions recorded in production supabase_migrations.schema_migrations. This lets Supabase CLI db push apply only pending migrations without duplicate history. All listed versions, including 0008_background_jobs (20261226000000) and 0010_moderation (20261227000000), are recorded in production as of 2026-12-27. 0009 maps to the existing production enable_rls_public_tables version and lets fresh staging apply the policy.",
   "migrations": [
     {
       "version": "20261220131424",

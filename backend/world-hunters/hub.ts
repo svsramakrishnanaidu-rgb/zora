@@ -99,6 +99,28 @@ class WorldHuntersHub {
     await this.startPromise;
   }
 
+  /**
+   * Waits briefly for the cross-instance presence observer to connect on a
+   * cold serverless instance. Requests that read presence can then include
+   * remote hunters instead of reporting them offline during startup.
+   */
+  async waitForPresenceReady(timeoutMs = 1500): Promise<void> {
+    if (this.started) return;
+    const start = this.ensureStarted().catch(() => undefined);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    try {
+      await Promise.race([
+        start,
+        new Promise<void>((resolve) => {
+          timer = setTimeout(resolve, timeoutMs);
+          timer.unref?.();
+        }),
+      ]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   private async start(): Promise<void> {
     const admin = getSupabaseAdmin();
     if (!admin) {
