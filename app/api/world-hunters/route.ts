@@ -33,7 +33,7 @@ export const GET = route(async (request) => {
   const { searchParams } = new URL(request.url);
   const prefs = user.hunter ?? await ensureHunterProfile(user.id);
   const hub = getWorldHuntersHub();
-  void hub.ensureStarted().catch(() => undefined);
+  await hub.waitForPresenceReady();
   const keys = searchParams.getAll("hunter");
   if (keys.length) {
     const rows = await getWorldHunterCards(keys, hub.getPresenceSnapshot(), prefs.publicId);
