@@ -89,6 +89,8 @@ class WorldHuntersHub {
   private statuses: PresenceMap = {};
   private directoryTimer: ReturnType<typeof setTimeout> | null = null;
   private presenceTimer: ReturnType<typeof setTimeout> | null = null;
+  private presenceReady: Promise<void> | null = null;
+  private markPresenceSynced: (() => void) | null = null;
 
   async ensureStarted(): Promise<void> {
     if (this.started) return;
@@ -104,13 +106,17 @@ class WorldHuntersHub {
    * cold serverless instance. Requests that read presence can then include
    * remote hunters instead of reporting them offline during startup.
    */
-  async waitForPresenceReady(timeoutMs = 1500): Promise<void> {
-    if (this.started) return;
-    const start = this.ensureStarted().catch(() => undefined);
+  async waitForPresenceReady(timeoutMs = 2000): Promise<void> {
+    if (this.started && !this.presenceReady) return;
+    const flow = (async () => {
+      await this.ensureStarted();
+      // Wait for the first presence sync so the snapshot includes remote hunters.
+      if (this.presenceReady) await this.presenceReady;
+    })().catch(() => undefined);
     let timer: ReturnType<typeof setTimeout> | null = null;
     try {
       await Promise.race([
-        start,
+        flow,
         new Promise<void>((resolve) => {
           timer = setTimeout(resolve, timeoutMs);
           timer.unref?.();
@@ -135,10 +141,16 @@ class WorldHuntersHub {
       return;
     }
     this.observerClient = client;
+    this.presenceReady = new Promise<void>((resolve) => {
+      this.markPresenceSynced = resolve;
+    });
     const channel = client.channel("world-hunters:presence", { config: { private: true } });
     channel
       .on("presence", { event: "sync" }, () => {
         this.recomputePresence();
+        this.markPresenceSynced?.();
+        this.markPresenceSynced = null;
+        this.presenceReady = null;
       })
       .on("broadcast", { event: "directory" }, (payload) => {
         const publicId = (payload as { payload?: { publicId?: string } })?.payload?.publicId;
@@ -154,6 +166,9 @@ class WorldHuntersHub {
       this.recomputePresence();
     } catch (error) {
       console.warn("world-hunters observer subscribe failed", error instanceof Error ? error.message : error);
+      this.presenceReady = null;
+      this.markPresenceSynced?.();
+      this.markPresenceSynced = null;
       try {
         await channel.unsubscribe();
       } catch {
