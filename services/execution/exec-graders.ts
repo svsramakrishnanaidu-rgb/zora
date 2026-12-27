@@ -440,7 +440,7 @@ async function runPaiza(adapter: PaizaAdapter, code: string, stdin: string): Pro
     // Cloudflare Workers caps subrequests per request. Poll less often and
     // keep the loop bounded so five graded cases stay under that cap.
     for (let i = 0; i < 30 && status !== "completed"; i += 1) {
-      await sleep(1200);
+      await sleep([300,500,800][Math.min(i,2)]);
       const poll = await withRetry(
         () =>
           paizaBreaker.execute(() =>

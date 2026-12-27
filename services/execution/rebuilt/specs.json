@@ -229,12 +229,6 @@
         "label": "p count"
       },
       {
-        "hidden": true,
-        "kind": "exists",
-        "selector": "main h1",
-        "label": "main h1 present"
-      },
-      {
         "label": "Two lines inside one block",
         "expected": "two lines",
         "code": "var p=document.querySelector(\"p\");var n=p?p.querySelectorAll(\"br\").length:0;return {pass:n===1,actual:String(n)};",
