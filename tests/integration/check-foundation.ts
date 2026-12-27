@@ -25,7 +25,7 @@ const tables = await db.query<{ table_name: string }>(
   "select table_name from information_schema.tables where table_schema = 'public' order by table_name",
 );
 const names = tables.rows.map((row) => row.table_name);
-check("migration creates all 48 tables", names.length === 48, names.join(", "));
+check("migration creates all 49 tables", names.length === 49, names.join(", "));
 
 const indexes = await db.query<{ indexname: string }>("select indexname from pg_indexes where schemaname = 'public'");
 const indexNames = indexes.rows.map((row) => row.indexname);

@@ -17,6 +17,7 @@ if (!url) {
 }
 
 const TABLES = [
+  "world_hunters_presence",
   "moderation_audit_logs",
   "suspension_appeals",
   "account_suspensions",
