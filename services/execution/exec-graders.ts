@@ -199,13 +199,13 @@ function adapterFor(track: string): { adapter: Adapter | null; reason?: string }
   }
   if (provider === "local") {
     const local = localAdapterFor(track);
-    return local ? { adapter: local } : { adapter: null, reason: `The ${track} runner is not installed locally.` };
+    if (local) return { adapter: local };
   }
-  if (provider !== "paiza" && provider !== "none") {
+  if (provider !== "none") {
     const local = localAdapterFor(track);
     if (local) return { adapter: local };
   }
-  if ((provider === "paiza" || provider === "") && PAIZA[track] && (provider === "paiza" || !localAdapterFor(track))) {
+  if (provider !== "none" && PAIZA[track]) {
     return { adapter: { kind: "paiza", language: PAIZA[track] } };
   }
   if (remote) {
