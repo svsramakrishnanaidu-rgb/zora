@@ -139,13 +139,13 @@ function parseResults(stdout: string, expectedCount: number): { ok: true; values
 }
 
 async function runJsNode(code: string, spec: NativeSpec): Promise<{ results: CaseRun[] } | { infra: string } | { error: string }> {
-  const bun = process.env.ZORA_BUN || process.env.FREEBUFF_BUN || "bun";
+  const node = process.env.ZORA_NODE_BIN || process.env.ZORA_BUN || process.env.FREEBUFF_BUN || "node";
   const dir = mkdtempSync(join(tmpdir(), "zora-native-js-"));
   try {
     await createSource(dir, "learner.mjs", code);
     await createSource(dir, "harness.mjs", JS_HARNESS);
     const all = [...spec.cases, ...spec.hidden];
-    const result = await runProcess(bun, [join(dir, "harness.mjs"), spec.op], dir, JSON.stringify(all));
+    const result = await runProcess(node, [join(dir, "harness.mjs"), spec.op], dir, JSON.stringify(all));
     if (!result.ok) return result.infra ? { infra: "The JavaScript runtime could not start." } : { error: result.error };
     if (result.exitCode !== 0) return { error: short(result.stderr) || `The program exited with code ${result.exitCode ?? "?"}.` };
     const parsed = parseResults(result.stdout, all.length);
