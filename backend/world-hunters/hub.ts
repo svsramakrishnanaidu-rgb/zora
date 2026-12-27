@@ -160,8 +160,10 @@ class WorldHuntersHub {
         select public_id, status
         from world_hunters_presence
         where show_presence = true and expires_at > now()
-      `)) as { rows?: Array<{ public_id: string; status: string }> };
-      const rows = result.rows ?? [];
+      `)) as unknown;
+      const rows = (Array.isArray(result)
+        ? result
+        : (result as { rows?: Array<{ public_id: string; status: string }> })?.rows ?? []) as Array<{ public_id: string; status: string }>;
       const remote = new Map<string, PresenceStatus>();
       for (const row of rows) {
         if (!row.public_id) continue;
