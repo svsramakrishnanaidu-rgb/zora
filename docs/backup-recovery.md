@@ -1,6 +1,6 @@
 # Backup and recovery
 
-The app has no built-in backup scheduler. Use the database provider's tooling, or `pg_dump`. This document is a procedure, not a tested automation.
+ZORA has GitHub Actions backup and restore-drill workflows. `database-backup.yml` dumps, verifies and encrypts the production `public` schema, data and row-count stats with AES-256-GCM. The artifact contains only `backup.enc` and `backup.enc.sha256`. `database-restore-drill.yml` restores one specific backup run into an allowlisted, disposable staging database and checks the checksum, tables, row counts and RLS. Both workflows stay disabled until their variables and secrets are set. Manual commands below remain a fallback.
 
 ## What to back up
 

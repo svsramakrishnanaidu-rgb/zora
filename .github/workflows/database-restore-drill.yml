@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       backup_run_id:
-        description: "Database backup workflow run ID (leave empty for the latest successful backup)"
-        required: false
+        description: "Database backup workflow run ID to restore (required)"
+        required: true
         type: string
 
 permissions:
@@ -21,7 +21,7 @@ env:
 
 jobs:
   restore-staging:
-    name: Restore latest production backup into staging
+    name: Restore a specific production backup into allowlisted staging
     if: ${{ vars.SUPABASE_RESTORE_DRILL_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     environment:
@@ -29,6 +29,8 @@ jobs:
     timeout-minutes: 30
     env:
       TARGET_DATABASE_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
+      PRODUCTION_DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
+      SUPABASE_STAGING_DB_ALLOWLIST: ${{ vars.SUPABASE_STAGING_DB_ALLOWLIST }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -38,53 +40,104 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - name: Check staging restore target secret
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Check restore configuration
         shell: bash
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          BACKUP_RUN_ID: ${{ inputs.backup_run_id }}
         run: |
           if [ -z "${TARGET_DATABASE_URL:-}" ]; then
             echo "::error::SUPABASE_STAGING_DB_URL secret is not set"
             exit 1
           fi
-      - name: Resolve backup run and artifact
-        id: backup
-        shell: bash
-        run: |
-          set -euo pipefail
-          run_id="${{ inputs.backup_run_id }}"
-          if [ -z "$run_id" ]; then
-            run_id=$(gh run list --repo "${{ github.repository }}" --workflow database-backup.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          fi
-          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
-            echo "::error::No successful Database backup run found. Run the backup workflow first."
+          if [ -z "${PRODUCTION_DATABASE_URL:-}" ]; then
+            echo "::error::SUPABASE_PRODUCTION_DB_URL secret is not set"
             exit 1
           fi
-          run_number=$(gh run view "$run_id" --repo "${{ github.repository }}" --json runNumber --jq '.runNumber')
+          if [ "${#BACKUP_ENCRYPTION_KEY}" -lt 32 ]; then
+            echo "::error::BACKUP_ENCRYPTION_KEY secret is not set or shorter than 32 characters"
+            exit 1
+          fi
+          if [ -z "${SUPABASE_STAGING_DB_ALLOWLIST:-}" ]; then
+            echo "::error::SUPABASE_STAGING_DB_ALLOWLIST repository variable is not set"
+            exit 1
+          fi
+          if [[ ! "${BACKUP_RUN_ID:-}" =~ ^[0-9]+$ ]]; then
+            echo "::error::backup_run_id must be a numeric Database backup workflow run ID"
+            exit 1
+          fi
+      - name: Verify restore target identity against staging allowlist
+        run: node infrastructure/ci/verify-restore-target.mjs
+      - name: Resolve and validate backup run
+        id: backup
+        shell: bash
+        env:
+          BACKUP_RUN_ID: ${{ inputs.backup_run_id }}
+        run: |
+          set -euo pipefail
+          run_id="$BACKUP_RUN_ID"
+          meta=$(gh run view "$run_id" --repo "${{ github.repository }}" --json path,status,conclusion,runNumber)
+          run_number=$(printf '%s' "$meta" | node -e '
+            let raw = "";
+            process.stdin.on("data", (chunk) => (raw += chunk));
+            process.stdin.on("end", () => {
+              let meta;
+              try { meta = JSON.parse(raw); } catch { console.error("Backup run metadata is not valid JSON"); process.exit(1); }
+              if (meta.path !== ".github/workflows/database-backup.yml") { console.error("Run is not a Database backup workflow run"); process.exit(1); }
+              if (meta.status !== "completed" || meta.conclusion !== "success") { console.error("Backup run did not complete successfully"); process.exit(1); }
+              if (!Number.isInteger(meta.runNumber) || meta.runNumber <= 0) { console.error("Backup run number is invalid"); process.exit(1); }
+              console.log(String(meta.runNumber));
+            });
+          ')
+          if [ -z "$run_number" ]; then
+            echo "::error::Could not resolve backup run"
+            exit 1
+          fi
           artifact="zora-db-backup-${run_number}"
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "run_number=$run_number" >> "$GITHUB_OUTPUT"
           echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
-          echo "Using backup run $run_id artifact $artifact"
-      - name: Download backup artifact
-        run: gh run download "${{ steps.backup.outputs.run_id }}" --repo "${{ github.repository }}" --name "${{ steps.backup.outputs.artifact }}" --dir backup
-      - name: Verify backup files and checksum manifest
-        run: node infrastructure/ci/verify-backup-files.mjs backup --verify-manifest
+          echo "Using backup run $run_id (run number $run_number), artifact $artifact"
+      - name: Download encrypted backup artifact
+        shell: bash
+        env:
+          BACKUP_RUN_ID: ${{ steps.backup.outputs.run_id }}
+          BACKUP_ARTIFACT: ${{ steps.backup.outputs.artifact }}
+        run: gh run download "$BACKUP_RUN_ID" --repo "${{ github.repository }}" --name "$BACKUP_ARTIFACT" --dir encrypted
+      - name: Verify encrypted artifact checksum and contents
+        run: node infrastructure/ci/verify-backup-artifact.mjs encrypted
+      - name: Decrypt backup bundle and verify checksum manifest
+        shell: bash
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          node infrastructure/ci/backup-crypto.mjs decrypt encrypted/backup.enc backup
+          node infrastructure/ci/verify-backup-files.mjs backup --verify-manifest
+          rm -rf encrypted
       - name: Ensure PostgreSQL client is available
         run: |
           command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
-      - name: Restore schema and data into staging (overwrites staging public schema)
+      - name: Restore schema and data into verified staging (overwrites staging public schema)
         shell: bash
         run: |
           set -euo pipefail
           psql "$TARGET_DATABASE_URL" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;'
           psql "$TARGET_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f backup/schema.sql
           psql "$TARGET_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f backup/data.sql
-      - name: Verify restored tables, RLS and row counts
-        run: node infrastructure/ci/verify-restored-database.mjs
+      - name: Verify restored tables, row counts and RLS
+        run: node infrastructure/ci/verify-restored-database.mjs backup/stats.json
       - name: Write summary
+        shell: bash
         run: |
           {
             echo "### Staging restore drill"
-            echo "- Backup artifact: \`${{ steps.backup.outputs.artifact }}\` from run \`${{ steps.backup.outputs.run_id }}\`"
-            echo "- Restored the production public schema and data into staging and verified tables, RLS and key row counts."
+            echo "- Backup artifact: \`${{ steps.backup.outputs.artifact }}\` from run [${{ steps.backup.outputs.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.backup.outputs.run_id }})"
+            echo "- Verified: staging target allowlist and not-production check, encrypted artifact checksum, decrypted file checksums, restored table list, row counts and RLS."
             echo "- Staging was overwritten by design. Re-run Database sync before using staging for migration verification."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove local backup files
+        if: always()
+        run: rm -rf backup encrypted

@@ -63,6 +63,8 @@ jobs:
           bun tests/integration/verify-moderation-db.ts
       - name: Worker process check
         run: bun tests/integration/verify-worker-process.ts
+      - name: Backup and restore drill synthetic checks
+        run: bun tests/integration/verify-backup-restore.ts
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=critical
       - name: Production build

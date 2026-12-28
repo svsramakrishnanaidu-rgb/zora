@@ -21,15 +21,27 @@ jobs:
     env:
       TARGET_DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
-      - name: Check production database secret
+      - name: Check backup secrets
         shell: bash
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
         run: |
           if [ -z "${TARGET_DATABASE_URL:-}" ]; then
             echo "::error::SUPABASE_PRODUCTION_DB_URL secret is not set"
+            exit 1
+          fi
+          if [ "${#BACKUP_ENCRYPTION_KEY}" -lt 32 ]; then
+            echo "::error::BACKUP_ENCRYPTION_KEY secret is not set or shorter than 32 characters"
             exit 1
           fi
       - name: Dump public schema and data
@@ -41,11 +53,34 @@ jobs:
           test -s backup/schema.sql
           test -s backup/data.sql
           ls -lh backup
+      - name: Snapshot public tables, RLS and row counts
+        run: node infrastructure/ci/snapshot-db-stats.mjs backup/stats.json
       - name: Verify backup files and write checksum manifest
         run: node infrastructure/ci/verify-backup-files.mjs backup --write-manifest
+      - name: Encrypt backup bundle and verify artifact
+        shell: bash
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          node infrastructure/ci/backup-crypto.mjs encrypt backup artifact/backup.enc
+          node infrastructure/ci/verify-backup-artifact.mjs artifact
+          rm -rf backup
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: zora-db-backup-${{ github.run_number }}
-          path: backup
+          path: artifact
           retention-days: 30
           if-no-files-found: error
+      - name: Write summary
+        shell: bash
+        run: |
+          {
+            echo "### Production database backup"
+            echo "- Public schema, data and row-count stats were verified and encrypted with AES-256-GCM before upload."
+            echo "- Artifact \`zora-db-backup-${{ github.run_number }}\` contains only \`backup.enc\` and its SHA-256 checksum."
+            echo "- The decryption key exists only as a GitHub Actions secret, outside the repository."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove local backup files
+        if: always()
+        run: rm -rf backup artifact
