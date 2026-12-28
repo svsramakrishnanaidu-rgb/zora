@@ -116,9 +116,15 @@ jobs:
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
       - name: Check production database secret
         shell: bash
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
         run: |
           if [ -z "${TARGET_DATABASE_URL:-}" ]; then
             echo "::error::SUPABASE_PRODUCTION_DB_URL secret is not set"
+            exit 1
+          fi
+          if [ "${#BACKUP_ENCRYPTION_KEY}" -lt 32 ]; then
+            echo "::error::BACKUP_ENCRYPTION_KEY secret is not set or shorter than 32 characters"
             exit 1
           fi
       - name: Prepare Supabase migration workdir
@@ -136,12 +142,23 @@ jobs:
           test -s "$RUNNER_TEMP/db-backup/schema.sql"
           test -s "$RUNNER_TEMP/db-backup/data.sql"
           ls -lh "$RUNNER_TEMP/db-backup"
+      - name: Snapshot production public tables, RLS and row counts
+        run: node infrastructure/ci/snapshot-db-stats.mjs "$RUNNER_TEMP/db-backup/stats.json"
       - name: Verify pre-migration backup files
         run: node infrastructure/ci/verify-backup-files.mjs "$RUNNER_TEMP/db-backup" --write-manifest
+      - name: Encrypt pre-migration backup bundle and verify artifact
+        shell: bash
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          node infrastructure/ci/backup-crypto.mjs encrypt "$RUNNER_TEMP/db-backup" "$RUNNER_TEMP/db-backup-artifact/backup.enc"
+          node infrastructure/ci/verify-backup-artifact.mjs "$RUNNER_TEMP/db-backup-artifact"
+          rm -rf "$RUNNER_TEMP/db-backup"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pre-migration-backup-${{ github.sha }}
-          path: ${{ runner.temp }}/db-backup
+          path: ${{ runner.temp }}/db-backup-artifact
           retention-days: 14
           if-no-files-found: error
       - name: Dry-run migrations on production
@@ -155,6 +172,6 @@ jobs:
           {
             echo "### Production database sync"
             echo "- Commit: \`${{ github.sha }}\`"
-            echo "- Pre-migration backup uploaded as artifact \`pre-migration-backup-${{ github.sha }}\` (14 days)."
+            echo "- Encrypted pre-migration backup uploaded as artifact \`pre-migration-backup-${{ github.sha }}\` (14 days); the decryption key is a GitHub Actions secret."
             echo "- Supabase CLI applied pending migrations and schema verification passed."
           } >> "$GITHUB_STEP_SUMMARY"

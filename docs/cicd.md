@@ -6,7 +6,8 @@ This project uses GitHub Actions for verification, Vercel CLI for application de
 
 - `.github/workflows/ci-cd.yml`: verify on pull requests and `main`, preview deployments on pull requests, and production deployment with smoke checks and automatic rollback.
 - `.github/workflows/database.yml`: path-filtered migration validation, staging sync and production sync.
-- `.github/workflows/database-backup.yml`: daily schema and data backup of the production `public` schema.
+- `.github/workflows/database-backup.yml`: daily encrypted backup of the production `public` schema, data and row-count stats.
+- `.github/workflows/database-restore-drill.yml`: manual restore of one chosen backup run into an allowlisted, disposable staging database, with checksum, table, row-count and RLS verification.
 
 The workflows require one-time repository configuration. Until those variables and secrets exist, deployment and database jobs are skipped by design and are reported as blocked, not as passing.
 
@@ -20,6 +21,8 @@ Create these repository variables (Settings → Secrets and variables → Action
 | `SUPABASE_STAGING_ENABLED` | `true` | Enables staging migration job in the database workflow |
 | `SUPABASE_PRODUCTION_ENABLED` | `true` | Enables production migration job only after staging succeeds |
 | `SUPABASE_BACKUP_ENABLED` | `true` | Enables the daily backup workflow |
+| `SUPABASE_RESTORE_DRILL_ENABLED` | `true` | Enables the manual restore drill workflow |
+| `SUPABASE_STAGING_DB_ALLOWLIST` | staging project ref (20 characters) | Explicit allowlist of staging database identities the restore drill may overwrite |
 | `PRODUCTION_URL` | `https://zora-snowy.vercel.app` | URL used for smoke checks and rollback decisions (optional; this is the default) |
 
 Create these repository secrets:
@@ -31,6 +34,7 @@ Create these repository secrets:
 | `VERCEL_PROJECT_ID` | `projectId` from `.vercel/project.json` (or Vercel project settings) |
 | `SUPABASE_STAGING_DB_URL` | Direct PostgreSQL connection URL for the staging Supabase database (not the transaction pooler for migration pushes) |
 | `SUPABASE_PRODUCTION_DB_URL` | Direct PostgreSQL connection URL for the production Supabase project `txymidpbzngxmdibgots` |
+| `BACKUP_ENCRYPTION_KEY` | Random key of at least 32 characters for AES-256-GCM backup encryption. Store it in a password manager. It must not be in the repository. |
 
 Create GitHub environments `staging` and `production` (Settings → Environments). Add required reviewers to `production` if production changes must wait for a manual approval. Routine changes then run through the same workflow without more manual steps.
 
@@ -87,7 +91,8 @@ Frontend-only changes therefore run application verification and deployment but 
 - `database/supabase/migrations.manifest.json` maps every SQL file to the version recorded in `supabase_migrations.schema_migrations` on production. Existing production versions are matched so Supabase CLI never reapplies them or creates duplicate history rows. `0009_enable_rls_public_tables.sql` maps to the existing production `enable_rls_public_tables` version (`20261220132059`) and gives a fresh staging database the same RLS policy. `0008_background_jobs.sql` maps to version `20261226000000`; it was applied to production on 2026-12-27 (table, indexes, RLS, no anon/authenticated grants) and recorded in `supabase_migrations.schema_migrations`. `0010_moderation.sql` is recorded as `20261227000000`.
 - `infrastructure/ci/prepare-supabase-migrations.mjs` validates that every SQL file appears once, the Drizzle journal matches, versions are unique 14-digit values, and no migration contains blocked destructive operations (`DROP TABLE/COLUMN/SCHEMA/DATABASE/INDEX`, `TRUNCATE`, `DELETE FROM`). Breaking changes need a separate reviewed plan and verified backup.
 - Supabase production already uses `supabase_migrations.schema_migrations`. The workflow uses direct database URLs; it does not run `supabase db reset` and never deletes data.
-- Production backup artifacts are exported before each migration. For long-term recovery, enable point-in-time recovery or scheduled backups in the Supabase project; GitHub artifact retention is limited (14 days for pre-migration backups, 30 days for scheduled backups).
+- Production backups are encrypted with AES-256-GCM before upload. The artifact contains only `backup.enc` and `backup.enc.sha256`; raw dumps stay on the runner and are deleted. The decryption key is a GitHub Actions secret. For long-term recovery, enable point-in-time recovery or scheduled backups in the Supabase project; GitHub artifact retention is limited (14 days for pre-migration backups, 30 days for scheduled backups).
+- The restore drill requires a specific `backup_run_id`. It verifies the target against `SUPABASE_STAGING_DB_ALLOWLIST` and rejects production before any schema change, then checks the encrypted artifact checksum, decrypted manifest checksums, table list, row counts and RLS.
 
 ## 4. Deployment and rollback
 

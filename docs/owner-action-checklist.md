@@ -6,21 +6,35 @@ GitHub repo: svsramakrishnanaidu-rgb/zora
 
 ## 1. GitHub Actions variables and secrets
 Dashboard: GitHub repo -> Settings -> Secrets and variables -> Actions.
+Open: https://github.com/svsramakrishnanaidu-rgb/zora/settings/secrets/actions
+Variables page: https://github.com/svsramakrishnanaidu-rgb/zora/settings/variables/actions
+Environments page: https://github.com/svsramakrishnanaidu-rgb/zora/settings/environments
 Create environment protection rules for `staging` and `production`.
+Enter values directly on these pages. Do not paste secrets into chat.
 
 Variables:
 - `VERCEL_DEPLOY_ENABLED` = true
 - `SUPABASE_STAGING_ENABLED` = true
 - `SUPABASE_PRODUCTION_ENABLED` = true
 - `SUPABASE_BACKUP_ENABLED` = true
+- `SUPABASE_RESTORE_DRILL_ENABLED` = true
+- `SUPABASE_STAGING_DB_ALLOWLIST` = the staging Supabase project ref (20 characters from the staging project URL)
 - `PRODUCTION_URL` = https://zora-snowy.vercel.app
 
-Secrets:
+Secrets (repository level):
 - `VERCEL_TOKEN` (Vercel account token)
 - `VERCEL_ORG_ID`
 - `VERCEL_PROJECT_ID`
-- `SUPABASE_STAGING_DB_URL`
-- `SUPABASE_PRODUCTION_DB_URL`
+- `SUPABASE_STAGING_DB_URL` (direct PostgreSQL URL of the dedicated staging database)
+- `SUPABASE_PRODUCTION_DB_URL` (direct PostgreSQL URL of production project `txymidpbzngxmdibgots`)
+- `BACKUP_ENCRYPTION_KEY` (random key of at least 32 characters; keep a copy in a password manager)
+
+### Backup and restore drill
+
+1. Make a dedicated disposable staging database. A second free Supabase project is enough; do not purchase a service. Create it at https://supabase.com/dashboard/projects and copy its direct PostgreSQL connection URL and its 20-character project ref.
+2. Add the variables and secrets above in GitHub.
+3. Run the backup workflow from https://github.com/svsramakrishnanaidu-rgb/zora/actions/workflows/database-backup.yml (Run workflow). The artifact must contain only `backup.enc` and `backup.enc.sha256`.
+4. Copy that backup run ID. Run the restore drill from https://github.com/svsramakrishnanaidu-rgb/zora/actions/workflows/database-restore-drill.yml and enter the backup run ID in `backup_run_id`. Both jobs must finish green; a skipped job is not a pass.
 
 ## 2. Persistent background worker
 Deploy `services/worker/worker.ts` to a persistent Node host (Render / Fly / Railway / VM).
