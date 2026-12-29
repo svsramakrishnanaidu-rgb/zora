@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { MAX_SOURCE, runTaskCode } from "@/services/execution/exec-graders";
+import { currentSession } from "@/backend/auth/session";
 import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 
 export const runtime = "nodejs";
@@ -38,6 +39,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const user = await currentSession().catch(() => null);
+  if (!user) return json(401, { error: "unauthorized", message: "Sign in to run code." });
   const limit = await rateLimit(clientKey(request, "execute"), 60, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many runs in one minute. Wait a moment." });
   if (Number(request.headers.get("content-length") ?? 0) > MAX_SOURCE * 2) {

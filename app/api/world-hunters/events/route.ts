@@ -61,6 +61,8 @@ export async function GET(request: Request) {
           void close();
         }
       }, 15000);
+      // The client heartbeat POST refreshes the presence row. This server ping
+      // only detects a dead stream; it does not extend the offline timeout.
 
       const close = async () => {
         if (closed) return;

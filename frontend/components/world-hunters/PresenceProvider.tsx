@@ -28,8 +28,9 @@ const PresenceContext = createContext<PresenceContextValue>({
 });
 
 const IDLE_AFTER_MS = 5 * 60 * 1000;
-// Keeps presence fresh while staying under the 30s stale cutoff.
-const HEARTBEAT_MS = 12 * 1000;
+// Keeps presence fresh under the 30s offline timeout. A lost heartbeat marks
+// the hunter Offline without relying on a browser unload event.
+const HEARTBEAT_MS = 10 * 1000;
 
 export function WorldHuntersPresenceProvider({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
   const [connected, setConnected] = useState(false);
@@ -78,9 +79,24 @@ export function WorldHuntersPresenceProvider({ enabled, children }: { enabled: b
         cache: "no-store",
         keepalive: true,
       });
-      // A delayed heartbeat must not overwrite a newer SSE session. On Vercel
-      // another instance may respond with 404 even though the stream is healthy.
-      if (!response.ok || payload.connectionId !== connectionIdRef.current) return;
+      // A delayed heartbeat must not overwrite a newer SSE session.
+      if (payload.connectionId !== connectionIdRef.current) return;
+      if (response.status === 404) {
+        // The server pruned this connection after the heartbeat timeout.
+        // Reopen the stream so the hunter returns Online automatically.
+        connectionIdRef.current = null;
+        setConnectionId(null);
+        setConnected(false);
+        try {
+          sourceRef.current?.close();
+        } catch {
+          /* ignore */
+        }
+        sourceRef.current = null;
+        window.dispatchEvent(new Event("zora:presence-reconnect"));
+        return;
+      }
+      if (!response.ok) return;
       const data = (await response.json().catch(() => null)) as { statuses?: LivePresenceMap } | null;
       if (data?.statuses && payload.connectionId === connectionIdRef.current) applyStatuses(data.statuses);
     } catch {
@@ -205,7 +221,7 @@ export function WorldHuntersPresenceProvider({ enabled, children }: { enabled: b
 
     const onOnline = () => {
       if (disposed) return;
-      if (!sourceRef.current || sourceRef.current.readyState === EventSource.CLOSED) {
+      if (!sourceRef.current || sourceRef.current.readyState !== EventSource.OPEN) {
         try {
           sourceRef.current?.close();
         } catch {
@@ -230,7 +246,23 @@ export function WorldHuntersPresenceProvider({ enabled, children }: { enabled: b
       markActive();
     };
 
+    const onReconnect = () => {
+      if (disposed) return;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      try {
+        sourceRef.current?.close();
+      } catch {
+        /* ignore */
+      }
+      sourceRef.current = null;
+      open();
+    };
+
     window.addEventListener("online", onOnline);
+    window.addEventListener("zora:presence-reconnect", onReconnect);
     window.addEventListener("offline", onOffline);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pointerdown", onPointer, { passive: true });
@@ -251,6 +283,7 @@ export function WorldHuntersPresenceProvider({ enabled, children }: { enabled: b
       if (reconnectTimer) clearTimeout(reconnectTimer);
       clearIdleTimer();
       window.removeEventListener("online", onOnline);
+      window.removeEventListener("zora:presence-reconnect", onReconnect);
       window.removeEventListener("offline", onOffline);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointerdown", onPointer);

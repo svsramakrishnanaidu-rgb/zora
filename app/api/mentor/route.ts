@@ -3,6 +3,7 @@ import { buildUserMessage, mentorSystemFor, type MentorContext } from "@/service
 import { providerSnapshot, streamChat } from "@/services/ai/gateway";
 import { languageFor } from "@/services/ai/languages";
 import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
+import { currentSession } from "@/backend/auth/session";
 import { hintInstruction } from "@/services/ai/hints";
 import { REPLY_RULES, shortReply } from "@/services/ai/brevity";
 import { computeBudget, isMode, requestedLength, type ResponseMode } from "@/services/ai/budget";
@@ -121,6 +122,8 @@ function cleanMemory(input: unknown): string[] {
 }
 
 export async function POST(request: Request) {
+  const user = await currentSession().catch(() => null);
+  if (!user) return json(401, { error: "unauthorized", message: "Sign in to continue." });
   const startedAt = Date.now();
   if (Number(request.headers.get("content-length") ?? 0) > 2_500_000) {
     return json(413, { error: "too_large", message: "Keep the image under about 1 MB." });

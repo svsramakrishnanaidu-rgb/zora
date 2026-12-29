@@ -1042,3 +1042,78 @@ html[data-perf-low-data="on"] img[data-decorative="true"] {
     bottom: 16rem !important;
   }
 }
+
+/* ---------- Learn code editor fullscreen ---------- */
+html.learn-editor-fullscreen-active,
+body.learn-editor-fullscreen-active {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+body[data-learn-fullscreen="true"] .zora-sidebar,
+body[data-learn-fullscreen="true"] .zora-topbar,
+body[data-learn-fullscreen="true"] .zeo-launcher,
+body[data-learn-fullscreen="true"] .moderation-notice,
+body[data-learn-fullscreen="true"] .zora-route-art {
+  visibility: hidden;
+  pointer-events: none;
+}
+body[data-learn-fullscreen="true"] .zora-app > div > main {
+  z-index: auto !important;
+}
+.learn-editor-fullscreen {
+  isolation: isolate;
+  overscroll-behavior: none;
+  z-index: 70;
+}
+.learn-editor-fullscreen__panel {
+  height: 100%;
+  max-height: 100dvh;
+}
+.learn-editor-fullscreen__toolbar {
+  min-height: 44px;
+}
+.learn-editor-fullscreen__editor > div {
+  min-height: 0 !important;
+  height: 100%;
+  max-width: 100%;
+}
+.learn-editor-fullscreen .cm-editor {
+  height: 100%;
+  max-width: 100%;
+}
+.learn-editor-fullscreen .cm-scroller {
+  overflow: auto !important;
+  max-width: 100%;
+  overscroll-behavior: contain;
+}
+.learn-editor-fullscreen .cm-gutters {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+.learn-editor-fullscreen__bottom {
+  height: clamp(150px, 30dvh, 250px);
+  max-height: 45dvh;
+}
+.learn-fs-btn {
+  min-height: 32px;
+  padding: 6px 8px !important;
+  gap: 4px !important;
+  font-size: 11px !important;
+  line-height: 16px !important;
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .learn-fs-btn {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+}
+@media (max-width: 399px) {
+  .learn-fs-btn {
+    padding: 6px 6px !important;
+  }
+  .learn-fs-btn svg {
+    display: none;
+  }
+}

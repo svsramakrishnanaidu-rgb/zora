@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { MAX_SOURCE, runSqlTask, runTaskCode } from "@/services/execution/exec-graders";
 import { getLab, getTrackTask } from "@/backend/curriculum/server";
+import { currentSession } from "@/backend/auth/session";
 import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 
 export const runtime = "nodejs";
@@ -19,6 +20,8 @@ function reply(body: unknown, status = 200) {
  * It never grades and never awards XP.
  */
 export async function POST(request: Request) {
+  const user = await currentSession().catch(() => null);
+  if (!user) return reply({ ok: false, error: "unauthorized", message: "Sign in to run code." }, 401);
   const limit = await rateLimit(clientKey(request, "curriculum-run"), 120, 60_000);
   if (!limit.ok) return reply({ ok: false, message: "Too many runs in one minute. Wait a moment." }, 429);
   if (Number(request.headers.get("content-length") ?? 0) > MAX_SOURCE * 2 + 8000) {

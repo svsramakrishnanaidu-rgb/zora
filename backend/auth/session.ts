@@ -332,12 +332,29 @@ export async function requireActiveSession(): Promise<SessionUser> {
   return user;
 }
 
+/** Clear live presence for revoked sessions on every instance. */
+async function disconnectPresenceSessions(sessionIds: string[]) {
+  if (sessionIds.length === 0) return;
+  try {
+    const { getWorldHuntersHub } = await import("@/backend/world-hunters/hub");
+    const hub = getWorldHuntersHub();
+    for (const sessionId of sessionIds) await hub.disconnectSession(sessionId);
+  } catch {
+    /* presence timeout still clears the rows if this fails */
+  }
+}
+
 export async function destroyCurrentSession() {
   const db = getDb();
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (db && token) {
-    await db.update(sessions).set({ revokedAt: new Date() }).where(eq(sessions.tokenHash, hashToken(token)));
+    const rows = await db
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(eq(sessions.tokenHash, hashToken(token)))
+      .returning({ id: sessions.id });
+    await disconnectPresenceSessions(rows.map((row) => row.id));
   }
   store.delete(SESSION_COOKIE);
 }
@@ -350,6 +367,7 @@ export async function revokeSessionById(userId: string, sessionId: string) {
     .set({ revokedAt: new Date() })
     .where(and(eq(sessions.id, sessionId), eq(sessions.userId, userId)))
     .returning({ id: sessions.id });
+  if (result.length > 0) await disconnectPresenceSessions([sessionId]);
   return result.length > 0;
 }
 
@@ -362,6 +380,7 @@ export async function revokeOtherSessions(userId: string, keepSessionId: string)
     .set({ revokedAt: new Date() })
     .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt), ne(sessions.id, keepSessionId)))
     .returning({ id: sessions.id });
+  await disconnectPresenceSessions(rows.map((row) => row.id));
   return rows.length;
 }
 
@@ -374,6 +393,7 @@ export async function revokeAllSessions(userId: string): Promise<number> {
     .set({ revokedAt: new Date() })
     .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
     .returning({ id: sessions.id });
+  await disconnectPresenceSessions(rows.map((row) => row.id));
   return rows.length;
 }
 

@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowsOut,
   BookmarkSimple,
+  CornersIn,
   CheckCircle,
   Clock,
   Flask,
@@ -21,6 +22,7 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import { useProgress } from "@/frontend/components/ProgressProvider";
+import { ModerationNoticeBanner, useModerationStanding } from "@/frontend/components/moderation/ModerationNotice";
 
 const CodeEditor = dynamic(() => import("@/frontend/components/CodeEditor").then((mod) => mod.CodeEditor), {
   ssr: false,
@@ -317,6 +319,8 @@ export function TaskWorkspace({
   const [retryNotice, setRetryNotice] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("output");
   const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenTab, setFullscreenTab] = useState<"input" | "output" | "tests">("input");
+  const moderationStanding = useModerationStanding(fullscreen);
   const [logTasks, setLogTasks] = useState<TaskLogItem[]>([]);
   const [logUnits, setLogUnits] = useState<TaskLogUnit[]>([]);
   const [logSearch, setLogSearch] = useState("");
@@ -339,7 +343,50 @@ export function TaskWorkspace({
   const saveTimer = useRef<number | null>(null);
   const latestCode = useRef(code);
   const gridRef = useRef<HTMLDivElement | null>(null);
+  const fullscreenReturnScrollRef = useRef(0);
   latestCode.current = code;
+
+  const exitFullscreen = useCallback(() => {
+    const returnScroll = fullscreenReturnScrollRef.current;
+    setFullscreen(false);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.querySelector<HTMLButtonElement>('[data-testid="learn-fullscreen-toggle"]')?.focus({ preventScroll: true });
+        window.scrollTo(0, returnScroll);
+      });
+    });
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (fullscreen) {
+      exitFullscreen();
+      return;
+    }
+    fullscreenReturnScrollRef.current = window.scrollY;
+    setFullscreenTab(tab === "tests" ? "tests" : tab === "output" && (runOutput !== null || checkResult !== null) ? "output" : "input");
+    setFullscreen(true);
+  };
+
+  /* Fullscreen owns the viewport: lock page scroll and close on Esc. */
+  useEffect(() => {
+    if (!fullscreen) return;
+    document.documentElement.classList.add("learn-editor-fullscreen-active");
+    document.body.classList.add("learn-editor-fullscreen-active");
+    document.body.dataset.learnFullscreen = "true";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      exitFullscreen();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.documentElement.classList.remove("learn-editor-fullscreen-active");
+      document.body.classList.remove("learn-editor-fullscreen-active");
+      delete document.body.dataset.learnFullscreen;
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [fullscreen, exitFullscreen]);
 
   const firstSampleInput = useMemo(() => {
     if (isTrack) return String(task.checks[0]?.input ?? "");
@@ -391,6 +438,7 @@ export function TaskWorkspace({
     setAdvanceHref(null);
     setTab("output");
     setFullscreen(false);
+    setFullscreenTab("input");
     setChecking(false);
     setRunning(false);
     checkingRef.current = false;
@@ -598,6 +646,7 @@ export function TaskWorkspace({
     setRunOutput(null);
     setPreviewHtml(null);
     setTab("output");
+    setFullscreenTab("output");
     const seq = ++runSeq.current;
     const requestTask = taskId;
     const wasRunning = attemptRunning;
@@ -709,6 +758,7 @@ export function TaskWorkspace({
     if (!code.trim()) {
       setCheckResult({ status: "unavailable", message: "Write some code before you check. Blank input is not a failed check.", results: [] });
       setTab("tests");
+      setFullscreenTab("tests");
       return;
     }
     checkingRef.current = true;
@@ -732,6 +782,7 @@ export function TaskWorkspace({
       else infraPausedRef.current = false;
       setCheckResult(result);
       setTab(result.status === "passed" ? "output" : "tests");
+      setFullscreenTab(result.status === "passed" ? "output" : "tests");
       const outcome = v2ApplyCheckOutcome(requestTask, result.status);
       if (result.status === "passed") {
         // Stop the timer immediately when the task is complete. The next task
@@ -901,6 +952,131 @@ export function TaskWorkspace({
   const categoryLabel = isTrack ? crumb.label : "Practice";
   const progressCount = isTrack ? task.n : payload.lab.n;
   const progressTotal = isTrack ? payload.total : payload.total;
+  const stdinLabel = runKey === "TS" ? "Custom input (function call)" : `Standard input ${runKey === "SQL" ? "(Dataset A, B or C)" : "(custom input)"}`;
+
+  const outputTabBody = (
+    <>
+      {runOutput ? (
+        <>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-dim">
+            <span>Run output{runOutput.ms ? ` · ${runOutput.ms} ms` : ""}</span>
+            {runOutput.runner ? <span className="rounded border border-line px-1.5 py-0.5 font-mono">{runOutput.runner}</span> : null}
+          </div>
+          {runOutput.executedInput ? (
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-dim">
+                Executed input{runOutput.inputSource ? ` · ${runOutput.inputSource === "custom" ? "custom" : "first sample"}` : ""}
+              </p>
+              <pre className="mt-1 overflow-auto rounded-lg border border-line-soft bg-abyss p-2 font-mono text-xs text-ink">{runOutput.executedInput}</pre>
+            </div>
+          ) : null}
+          {runOutput.actual !== undefined ? (
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-mint">Returned output</p>
+              <pre className="mt-1 overflow-auto rounded-lg border border-[#1f4d33] bg-[#0c1f16] p-2 font-mono text-xs text-[#b8f5cf]">{runOutput.actual}</pre>
+            </div>
+          ) : null}
+          {runOutput.error ? (
+            <p role="alert" className="rounded-lg border border-[#6a2530] bg-[#2a0d12] p-2 text-sm text-[#ffb3b3]">{runOutput.error}</p>
+          ) : null}
+          {runOutput.compileError ? (
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#ffb3b3]">Compilation error</p>
+              <pre className="mt-1 max-h-56 overflow-auto rounded-lg border border-[#6a2530] bg-[#2a0d12] p-2 font-mono text-xs text-[#ffb3b3]">{runOutput.compileError}</pre>
+            </div>
+          ) : null}
+          {runOutput.runError ? (
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#ffb3b3]">Runtime error</p>
+              <pre className="mt-1 max-h-56 overflow-auto rounded-lg border border-[#6a2530] bg-[#2a0d12] p-2 font-mono text-xs text-[#ffb3b3]">{runOutput.runError}</pre>
+            </div>
+          ) : null}
+          {runOutput.lines.length > 0 ? (
+            <pre className="max-h-72 overflow-auto rounded-lg border border-line-soft bg-abyss p-2 font-mono text-xs text-ink">{runOutput.lines.join("\n")}</pre>
+          ) : !runOutput.error && !runOutput.compileError && !runOutput.runError && runOutput.actual === undefined ? (
+            <p className="text-sm text-dim">The program ended with no output.</p>
+          ) : null}
+          {runOutput.kind === "sql" && runOutput.sqlFields && runOutput.sqlFields.length > 0 ? (
+            <div className="overflow-auto rounded-lg border border-line-soft">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-abyss text-dim">
+                  <tr>
+                    {runOutput.sqlFields.map((field) => (
+                      <th key={field} className="px-2 py-1.5 font-mono">{field}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(runOutput.sqlRows ?? []).map((row, i) => (
+                    <tr key={i} className="border-t border-line-soft">
+                      {runOutput.sqlFields!.map((field) => (
+                        <td key={field} className="px-2 py-1 font-mono text-ink">
+                          {row[field] === null || row[field] === undefined ? "NULL" : String(row[field])}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <p className="text-sm text-dim">Run your code to see output. Compilation errors, runtime errors and SQL rows appear here.</p>
+      )}
+      {previewHtml !== null ? (
+        <div>
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-dim">Live preview</p>
+          <iframe title="Live preview" sandbox="allow-scripts" srcDoc={previewHtml} className="h-72 w-full rounded-lg border border-line-soft bg-white" />
+        </div>
+      ) : null}
+    </>
+  );
+
+  const testsTabBody = (
+    <>
+      {checkResult && checkResult.status !== "passed" ? (
+        <Button size="sm" variant="secondary" onClick={checkAnswer} disabled={checking || running || review || completed}>
+          <ArrowClockwise size={13} aria-hidden="true" /> {checking ? "Retrying…" : "Retry Grading"}
+        </Button>
+      ) : null}
+      {checkResult ? (
+        <>
+          <p className={`rounded-lg border p-2 text-sm ${
+            checkResult.status === "passed"
+              ? "border-[#1f4d33] bg-[#0c1f16] text-[#b8f5cf]"
+              : checkResult.status === "failed"
+                ? "border-[#6a2530] bg-[#2a0d12] text-[#ffb3b3]"
+                : "border-[#6b5620] bg-[#2a2208] text-gold"
+          }`}>
+            {checkResult.message}
+          </p>
+          {checkResult.results.length > 0 ? (
+            <ul className="space-y-1.5">
+              {checkResult.results.map((row, i) => (
+                <li key={i} className={`rounded-lg border p-2 text-xs ${row.pass ? "border-[#1f4d33] bg-[#0c1f16]" : "border-[#6a2530] bg-[#2a0d12]"}`}>
+                  <div className="flex items-start gap-1.5">
+                    {row.pass ? <CheckCircle size={14} weight="fill" className="mt-0.5 shrink-0 text-mint" aria-hidden="true" /> : <XCircle size={14} weight="fill" className="mt-0.5 shrink-0 text-[#ffb3b3]" aria-hidden="true" />}
+                    <div className="min-w-0">
+                      <p className="font-medium text-ink">{row.label}</p>
+                      {!row.pass && (row.expected !== undefined || row.actual !== undefined) ? (
+                        <div className="mt-1 space-y-0.5 font-mono text-[11px]">
+                          {row.expected !== undefined ? <p className="text-muted">Expected: {row.expected}</p> : null}
+                          {row.actual !== undefined ? <p className="text-[#ffb3b3]">Actual: {row.actual}</p> : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      ) : (
+        <p className="text-sm text-dim">Press Check Answer to run all public and hidden tests. Failed tests stay highlighted with expected and actual output.</p>
+      )}
+    </>
+  );
 
   return (
     <div className="space-y-3">
@@ -1229,46 +1405,93 @@ export function TaskWorkspace({
         />
 
         {/* CENTER PANEL */}
-        <section className={`min-w-0 ${fullscreen ? "fixed inset-3 z-50 flex flex-col rounded-2xl border border-cyan bg-void p-3 shadow-2xl" : ""}`}>
-          <Panel className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-3 py-2">
-              <div className="flex items-center gap-2">
-                <span className="rounded-md border border-line bg-abyss px-2 py-1 font-mono text-[11px] text-muted">{filename}</span>
-                <span className="text-[11px] text-dim">Ctrl+Enter Run · Ctrl+Shift+Enter Check</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-dim">{saveStatus === "saving" ? "Saving…" : saveStatus === "saved" ? "Saved" : "Draft saved locally"}</span>
-                {resetConfirm ? (
-                  <>
-                    <Button size="sm" variant="danger" onClick={resetCode}>Confirm reset</Button>
-                    <Button size="sm" variant="ghost" onClick={() => setResetConfirm(false)}>Cancel</Button>
-                  </>
-                ) : (
-                  <Button size="sm" variant="ghost" onClick={() => setResetConfirm(true)}>
-                    <ArrowClockwise size={13} aria-hidden="true" /> Reset
+        <section
+          data-testid={fullscreen ? "learn-editor-fullscreen" : undefined}
+          role={fullscreen ? "dialog" : undefined}
+          aria-modal={fullscreen ? true : undefined}
+          aria-label={fullscreen ? "Learn code editor fullscreen" : undefined}
+          className={`min-w-0 ${
+            fullscreen
+              ? "learn-editor-fullscreen fixed inset-0 z-[70] flex h-dvh w-screen max-w-none flex-col overflow-hidden bg-void p-0"
+              : ""
+          }`}
+        >
+          <Panel className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ${fullscreen ? "learn-editor-fullscreen__panel rounded-none border-0" : ""}`}>
+            {fullscreen ? (
+              <header className="learn-editor-fullscreen__toolbar flex shrink-0 items-center justify-between gap-2 border-b border-line-soft bg-panel px-2 py-1.5 sm:px-3 sm:py-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="shrink-0 rounded-md border border-line bg-abyss px-1.5 py-1 font-mono text-[11px] text-muted">{filename}</span>
+                </div>
+                <div className="learn-editor-fullscreen__actions flex min-w-0 flex-wrap items-center justify-end gap-1.5">
+                  <Button size="sm" variant="secondary" className="learn-fs-btn" onClick={runCode} disabled={running || checking}>
+                    <Play size={13} weight="fill" aria-hidden="true" /> {running ? "Running…" : "Run Code"}
                   </Button>
-                )}
-                <Button size="sm" variant="ghost" onClick={formatCode} title="Clean trailing spaces and line endings">
-                  <TextAa size={13} aria-hidden="true" /> Format
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => setFullscreen((value) => !value)}>
-                  <ArrowsOut size={13} aria-hidden="true" /> {fullscreen ? "Exit" : "Fullscreen"}
-                </Button>
-                <Button size="sm" variant="secondary" onClick={runCode} disabled={running || checking}>
-                  <Play size={13} weight="fill" aria-hidden="true" /> {running ? "Running…" : "Run Code"}
-                </Button>
-                {running ? (
-                  <Button size="sm" variant="ghost" onClick={cancelRun} aria-label="Cancel Run Code">
-                    Cancel
+                  {running ? (
+                    <Button size="sm" variant="ghost" className="learn-fs-btn" onClick={cancelRun} aria-label="Cancel Run Code">
+                      Cancel
+                    </Button>
+                  ) : null}
+                  <Button size="sm" className="learn-fs-btn" onClick={checkAnswer} disabled={checking || running || review || completed}>
+                    <CheckCircle size={13} weight="fill" aria-hidden="true" /> {checking ? "Checking…" : "Check Answer"}
                   </Button>
-                ) : null}
-                <Button size="sm" onClick={checkAnswer} disabled={checking || running || review || completed}>
-                  <CheckCircle size={13} weight="fill" aria-hidden="true" /> {checking ? "Checking…" : "Check Answer"}
-                </Button>
+                  <Button
+                    data-testid="learn-fullscreen-toggle"
+                    size="sm"
+                    variant="ghost"
+                    className="learn-fs-btn"
+                    onClick={toggleFullscreen}
+                  >
+                    <CornersIn size={13} aria-hidden="true" /> Exit Fullscreen
+                  </Button>
+                </div>
+              </header>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md border border-line bg-abyss px-2 py-1 font-mono text-[11px] text-muted">{filename}</span>
+                  <span className="text-[11px] text-dim">Ctrl+Enter Run · Ctrl+Shift+Enter Check</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-dim">{saveStatus === "saving" ? "Saving…" : saveStatus === "saved" ? "Saved" : "Draft saved locally"}</span>
+                  {resetConfirm ? (
+                    <>
+                      <Button size="sm" variant="danger" onClick={resetCode}>Confirm reset</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setResetConfirm(false)}>Cancel</Button>
+                    </>
+                  ) : (
+                    <Button size="sm" variant="ghost" onClick={() => setResetConfirm(true)}>
+                      <ArrowClockwise size={13} aria-hidden="true" /> Reset
+                    </Button>
+                  )}
+                  <Button size="sm" variant="ghost" onClick={formatCode} title="Clean trailing spaces and line endings">
+                    <TextAa size={13} aria-hidden="true" /> Format
+                  </Button>
+                  <Button
+                    data-testid="learn-fullscreen-toggle"
+                    size="sm"
+                    variant="ghost"
+                    onClick={toggleFullscreen}
+                  >
+                    <ArrowsOut size={13} aria-hidden="true" /> Fullscreen
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={runCode} disabled={running || checking}>
+                    <Play size={13} weight="fill" aria-hidden="true" /> {running ? "Running…" : "Run Code"}
+                  </Button>
+                  {running ? (
+                    <Button size="sm" variant="ghost" onClick={cancelRun} aria-label="Cancel Run Code">
+                      Cancel
+                    </Button>
+                  ) : null}
+                  <Button size="sm" onClick={checkAnswer} disabled={checking || running || review || completed}>
+                    <CheckCircle size={13} weight="fill" aria-hidden="true" /> {checking ? "Checking…" : "Check Answer"}
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
 
-            <div className={`${fullscreen ? "min-h-0 flex-1" : "h-[360px] sm:h-[420px]"} w-full`} style={{ ["--editor-size" as string]: `${editorFontSize}px` }}>
+            {fullscreen ? <ModerationNoticeBanner standing={moderationStanding} variant="fullscreen" /> : null}
+
+            <div className={`${fullscreen ? "learn-editor-fullscreen__editor min-h-0 min-w-0 flex-1 overflow-hidden" : "h-[360px] sm:h-[420px]"} w-full max-w-full`} style={{ ["--editor-size" as string]: `${editorFontSize}px` }}>
               <CodeEditor
                 value={code}
                 language={editorLang}
@@ -1280,7 +1503,7 @@ export function TaskWorkspace({
               />
             </div>
 
-            {isProject && (
+            {isProject && !fullscreen && (
               <div className="border-t border-line-soft p-3" aria-label="Capstone submission">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">Submit project evidence</p>
                 <input
@@ -1305,34 +1528,99 @@ export function TaskWorkspace({
                 </div>
               </div>
             )}
-            <div className="border-t border-line-soft p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label htmlFor="stdin-input" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">
-                  {runKey === "TS" ? "Custom input (function call)" : `Standard input ${runKey === "SQL" ? "(Dataset A, B or C)" : "(custom input)"}`}
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setStdinInput(firstSampleInput)}
-                  className="text-[11px] text-cyan underline decoration-line underline-offset-4"
-                >
-                  Use first sample
-                </button>
+            {!fullscreen ? (
+              <div className="border-t border-line-soft p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="stdin-input" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">
+                    {stdinLabel}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setStdinInput(firstSampleInput)}
+                    className="text-[11px] text-cyan underline decoration-line underline-offset-4"
+                  >
+                    Use first sample
+                  </button>
+                </div>
+                <textarea
+                  id="stdin-input"
+                  value={stdinInput}
+                  onChange={(event) => setStdinInput(event.target.value)}
+                  rows={2}
+                  spellCheck={false}
+                  placeholder={firstSampleInput || (runKey === "TS" ? "formatTicket(Dev)" : "Type input for your program")}
+                  className="mt-1 w-full resize-y rounded-lg border border-line bg-abyss px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-cyan"
+                />
+                <p className="mt-1 text-[11px] text-dim">
+                  {runKey === "TS"
+                    ? "Run calls your exported function with this input, such as formatTicket(Dev) or areaRectangle(5.5, 2). Leave it empty to use the first sample. Run is unlimited and costs no XP."
+                    : "Run uses this input. It starts with the first sample input. Run is unlimited and costs no XP. Check Answer grades the current snapshot."}
+                </p>
               </div>
-              <textarea
-                id="stdin-input"
-                value={stdinInput}
-                onChange={(event) => setStdinInput(event.target.value)}
-                rows={2}
-                spellCheck={false}
-                placeholder={firstSampleInput || (runKey === "TS" ? "formatTicket(Dev)" : "Type input for your program")}
-                className="mt-1 w-full resize-y rounded-lg border border-line bg-abyss px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-cyan"
-              />
-              <p className="mt-1 text-[11px] text-dim">
-                {runKey === "TS"
-                  ? "Run calls your exported function with this input, such as formatTicket(Dev) or areaRectangle(5.5, 2). Leave it empty to use the first sample. Run is unlimited and costs no XP."
-                  : "Run uses this input. It starts with the first sample input. Run is unlimited and costs no XP. Check Answer grades the current snapshot."}
-              </p>
-            </div>
+            ) : (
+              <div className="learn-editor-fullscreen__bottom flex min-h-0 shrink-0 flex-col border-t border-line-soft bg-panel" data-testid="learn-fullscreen-panel">
+                <div className="flex shrink-0 items-center gap-1 border-b border-line-soft px-2 py-1.5" role="tablist" aria-label="Editor input and results">
+                  {([
+                    { id: "input", label: "Input", icon: TextAa },
+                    { id: "output", label: "Output", icon: Terminal },
+                    { id: "tests", label: "Tests", icon: Flask },
+                  ] as const).map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={fullscreenTab === item.id}
+                        onClick={() => {
+                          setFullscreenTab(item.id);
+                          if (item.id === "output" || item.id === "tests") setTab(item.id);
+                        }}
+                        className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                          fullscreenTab === item.id ? "bg-[#072839] text-cyan" : "text-muted hover:text-ink"
+                        }`}
+                      >
+                        <Icon size={12} aria-hidden="true" /> {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                  {fullscreenTab === "input" ? (
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label htmlFor="stdin-input-fullscreen" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">
+                          {stdinLabel}
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setStdinInput(firstSampleInput)}
+                          className="text-[11px] text-cyan underline decoration-line underline-offset-4"
+                        >
+                          Use first sample
+                        </button>
+                      </div>
+                      <textarea
+                        id="stdin-input-fullscreen"
+                        value={stdinInput}
+                        onChange={(event) => setStdinInput(event.target.value)}
+                        rows={2}
+                        spellCheck={false}
+                        placeholder={firstSampleInput || (runKey === "TS" ? "formatTicket(Dev)" : "Type input for your program")}
+                        className="w-full resize-y rounded-lg border border-line bg-abyss px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-cyan"
+                      />
+                      <p className="text-[11px] text-dim">
+                        {runKey === "TS"
+                          ? "Run calls your exported function with this input, such as formatTicket(Dev) or areaRectangle(5.5, 2). Leave it empty to use the first sample. Run is unlimited and costs no XP."
+                          : "Run uses this input. It starts with the first sample input. Run is unlimited and costs no XP. Check Answer grades the current snapshot."}
+                      </p>
+                    </div>
+                  ) : null}
+                  {fullscreenTab === "output" ? <div className="space-y-3">{outputTabBody}</div> : null}
+                  {fullscreenTab === "tests" ? <div className="space-y-2">{testsTabBody}</div> : null}
+                </div>
+              </div>
+            )}
           </Panel>
         </section>
 
@@ -1374,129 +1662,9 @@ export function TaskWorkspace({
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto p-3">
-              {tab === "output" ? (
-                <div className="space-y-3">
-                  {runOutput ? (
-                    <>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-dim">
-                        <span>Run output{runOutput.ms ? ` · ${runOutput.ms} ms` : ""}</span>
-                        {runOutput.runner ? <span className="rounded border border-line px-1.5 py-0.5 font-mono">{runOutput.runner}</span> : null}
-                      </div>
-                      {runOutput.executedInput ? (
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-dim">
-                            Executed input{runOutput.inputSource ? ` · ${runOutput.inputSource === "custom" ? "custom" : "first sample"}` : ""}
-                          </p>
-                          <pre className="mt-1 overflow-auto rounded-lg border border-line-soft bg-abyss p-2 font-mono text-xs text-ink">{runOutput.executedInput}</pre>
-                        </div>
-                      ) : null}
-                      {runOutput.actual !== undefined ? (
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-mint">Returned output</p>
-                          <pre className="mt-1 overflow-auto rounded-lg border border-[#1f4d33] bg-[#0c1f16] p-2 font-mono text-xs text-[#b8f5cf]">{runOutput.actual}</pre>
-                        </div>
-                      ) : null}
-                      {runOutput.error ? (
-                        <p role="alert" className="rounded-lg border border-[#6a2530] bg-[#2a0d12] p-2 text-sm text-[#ffb3b3]">{runOutput.error}</p>
-                      ) : null}
-                      {runOutput.compileError ? (
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#ffb3b3]">Compilation error</p>
-                          <pre className="mt-1 max-h-56 overflow-auto rounded-lg border border-[#6a2530] bg-[#2a0d12] p-2 font-mono text-xs text-[#ffb3b3]">{runOutput.compileError}</pre>
-                        </div>
-                      ) : null}
-                      {runOutput.runError ? (
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#ffb3b3]">Runtime error</p>
-                          <pre className="mt-1 max-h-56 overflow-auto rounded-lg border border-[#6a2530] bg-[#2a0d12] p-2 font-mono text-xs text-[#ffb3b3]">{runOutput.runError}</pre>
-                        </div>
-                      ) : null}
-                      {runOutput.lines.length > 0 ? (
-                        <pre className="max-h-72 overflow-auto rounded-lg border border-line-soft bg-abyss p-2 font-mono text-xs text-ink">{runOutput.lines.join("\n")}</pre>
-                      ) : !runOutput.error && !runOutput.compileError && !runOutput.runError && runOutput.actual === undefined ? (
-                        <p className="text-sm text-dim">The program ended with no output.</p>
-                      ) : null}
-                      {runOutput.kind === "sql" && runOutput.sqlFields && runOutput.sqlFields.length > 0 ? (
-                        <div className="overflow-auto rounded-lg border border-line-soft">
-                          <table className="w-full text-left text-xs">
-                            <thead className="bg-abyss text-dim">
-                              <tr>
-                                {runOutput.sqlFields.map((field) => (
-                                  <th key={field} className="px-2 py-1.5 font-mono">{field}</th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {(runOutput.sqlRows ?? []).map((row, i) => (
-                                <tr key={i} className="border-t border-line-soft">
-                                  {runOutput.sqlFields!.map((field) => (
-                                    <td key={field} className="px-2 py-1 font-mono text-ink">
-                                      {row[field] === null || row[field] === undefined ? "NULL" : String(row[field])}
-                                    </td>
-                                  ))}
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      ) : null}
-                    </>
-                  ) : (
-                    <p className="text-sm text-dim">Run your code to see output. Compilation errors, runtime errors and SQL rows appear here.</p>
-                  )}
-                  {previewHtml !== null ? (
-                    <div>
-                      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-dim">Live preview</p>
-                      <iframe title="Live preview" sandbox="allow-scripts" srcDoc={previewHtml} className="h-72 w-full rounded-lg border border-line-soft bg-white" />
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
+              {tab === "output" ? <div className="space-y-3">{outputTabBody}</div> : null}
 
-              {tab === "tests" ? (
-                <div className="space-y-2">
-                  {checkResult && checkResult.status !== "passed" ? (
-                    <Button size="sm" variant="secondary" onClick={checkAnswer} disabled={checking || running || review || completed}>
-                      <ArrowClockwise size={13} aria-hidden="true" /> {checking ? "Retrying…" : "Retry Grading"}
-                    </Button>
-                  ) : null}
-                  {checkResult ? (
-                    <>
-                      <p className={`rounded-lg border p-2 text-sm ${
-                        checkResult.status === "passed"
-                          ? "border-[#1f4d33] bg-[#0c1f16] text-[#b8f5cf]"
-                          : checkResult.status === "failed"
-                            ? "border-[#6a2530] bg-[#2a0d12] text-[#ffb3b3]"
-                            : "border-[#6b5620] bg-[#2a2208] text-gold"
-                      }`}>
-                        {checkResult.message}
-                      </p>
-                      {checkResult.results.length > 0 ? (
-                        <ul className="space-y-1.5">
-                          {checkResult.results.map((row, i) => (
-                            <li key={i} className={`rounded-lg border p-2 text-xs ${row.pass ? "border-[#1f4d33] bg-[#0c1f16]" : "border-[#6a2530] bg-[#2a0d12]"}`}>
-                              <div className="flex items-start gap-1.5">
-                                {row.pass ? <CheckCircle size={14} weight="fill" className="mt-0.5 shrink-0 text-mint" aria-hidden="true" /> : <XCircle size={14} weight="fill" className="mt-0.5 shrink-0 text-[#ffb3b3]" aria-hidden="true" />}
-                                <div className="min-w-0">
-                                  <p className="font-medium text-ink">{row.label}</p>
-                                  {!row.pass && (row.expected !== undefined || row.actual !== undefined) ? (
-                                    <div className="mt-1 space-y-0.5 font-mono text-[11px]">
-                                      {row.expected !== undefined ? <p className="text-muted">Expected: {row.expected}</p> : null}
-                                      {row.actual !== undefined ? <p className="text-[#ffb3b3]">Actual: {row.actual}</p> : null}
-                                    </div>
-                                  ) : null}
-                                </div>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </>
-                  ) : (
-                    <p className="text-sm text-dim">Press Check Answer to run all public and hidden tests. Failed tests stay highlighted with expected and actual output.</p>
-                  )}
-                </div>
-              ) : null}
+              {tab === "tests" ? <div className="space-y-2">{testsTabBody}</div> : null}
 
               {tab === "hints" ? (
                 <div className="space-y-2">

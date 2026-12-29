@@ -43,16 +43,15 @@ export async function POST(request: Request) {
   const code = typeof body.code === "string" ? body.code : "";
 
   const user = await currentSession().catch(() => null);
-  if (user) {
-    if (looksLikeSqlInjection(taskId)) {
-      await flagDatabaseManipulation({ userId: user.id, request, path: "/api/curriculum/check", field: "taskId", value: taskId }).catch(() => null);
-    }
-    const manipulation = await flagPayloadManipulation({ userId: user.id, request, path: "/api/curriculum/check", body }).catch(() => null);
-    if (manipulation?.recorded) {
-      return unavailable(400, "Extra fields are not accepted on a check request. Nothing was graded.", "unexpected_fields");
-    }
-    if (user.moderationStatus === "suspended") return unavailable(403, SUSPENDED_MESSAGE, "account_suspended");
+  if (!user) return unavailable(401, "Sign in to check answers.", "unauthorized");
+  if (looksLikeSqlInjection(taskId)) {
+    await flagDatabaseManipulation({ userId: user.id, request, path: "/api/curriculum/check", field: "taskId", value: taskId }).catch(() => null);
   }
+  const manipulation = await flagPayloadManipulation({ userId: user.id, request, path: "/api/curriculum/check", body }).catch(() => null);
+  if (manipulation?.recorded) {
+    return unavailable(400, "Extra fields are not accepted on a check request. Nothing was graded.", "unexpected_fields");
+  }
+  if (user.moderationStatus === "suspended") return unavailable(403, SUSPENDED_MESSAGE, "account_suspended");
 
   if (!/^(?:LAB|[A-Z]{1,4})-\d{3}$/.test(taskId)) {
     return unavailable(400, "Unknown task id. Nothing was graded.", "bad_task_id");

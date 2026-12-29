@@ -25,13 +25,19 @@ type Connection = {
 };
 
 const ACTIVE_LIMIT_MS = 5 * 60 * 1000;
-const STALE_LIMIT_MS = 30 * 1000;
+// A missing heartbeat (crash, network loss) marks the hunter Offline after this.
+const PRESENCE_TTL_MS = Math.min(120000, Math.max(10000, Number(process.env.ZORA_PRESENCE_TTL_MS ?? 30000) || 30000));
+const STALE_LIMIT_MS = PRESENCE_TTL_MS;
 // Per-instance cap protects one process from unbounded SSE connections.
 const MAX_CONNECTIONS = Math.max(1, Number(process.env.ZORA_PRESENCE_MAX_CONNECTIONS ?? 10000) || 10000);
 const PRUNE_INTERVAL_MS = 5 * 1000;
-const PRESENCE_TTL_MS = 45 * 1000;
 const PRESENCE_POLL_MS = 2 * 1000;
 const INSTANCE_ID = crypto.randomUUID().slice(0, 8);
+
+function resultRows<T>(result: unknown): T[] {
+  if (Array.isArray(result)) return result as T[];
+  return ((result as { rows?: T[] })?.rows ?? []) as T[];
+}
 
 const globalForHub = globalThis as unknown as { __zoraWorldHuntersHub?: WorldHuntersHub };
 
@@ -139,6 +145,10 @@ class WorldHuntersHub {
       const sessionId = (payload as { payload?: { sessionId?: string } })?.payload?.sessionId;
       if (sessionId) void this.disconnectSession(sessionId);
     });
+    channel.on("broadcast", { event: "prefs" }, (payload) => {
+      const data = (payload as { payload?: { userId?: string; active?: boolean } })?.payload;
+      if (data?.userId) this.applyRemotePreferences(data.userId, Boolean(data.active));
+    });
     try {
       await subscribeChannel(channel);
       this.observerChannel = channel;
@@ -156,14 +166,12 @@ class WorldHuntersHub {
     const handle = getDb();
     if (!handle) return;
     try {
-      const result = (await handle.execute(sql`
+      const result = await handle.execute(sql`
         select public_id, status
         from world_hunters_presence
         where show_presence = true and expires_at > now()
-      `)) as unknown;
-      const rows = (Array.isArray(result)
-        ? result
-        : (result as { rows?: Array<{ public_id: string; status: string }> })?.rows ?? []) as Array<{ public_id: string; status: string }>;
+      `);
+      const rows = resultRows<{ public_id: string; status: string }>(result);
       const remote = new Map<string, PresenceStatus>();
       for (const row of rows) {
         if (!row.public_id) continue;
@@ -179,7 +187,13 @@ class WorldHuntersHub {
     }
   }
 
-  private async upsertPresenceRow(connectionId: string, userId: string, publicId: string, status: PresenceStatus): Promise<void> {
+  private async upsertPresenceRow(
+    connectionId: string,
+    userId: string,
+    publicId: string,
+    status: PresenceStatus,
+    showPresence: boolean,
+  ): Promise<void> {
     const handle = getDb();
     if (!handle) return;
     const expiresAt = new Date(Date.now() + PRESENCE_TTL_MS).toISOString();
@@ -188,12 +202,12 @@ class WorldHuntersHub {
         insert into world_hunters_presence
           (connection_id, user_id, public_id, status, show_presence, last_seen_at, expires_at, instance_id)
         values
-          (${connectionId}, ${userId}::uuid, ${publicId}, ${status}, true, now(), ${expiresAt}::timestamptz, ${INSTANCE_ID})
+          (${connectionId}, ${userId}::uuid, ${publicId}, ${status}, ${showPresence}, now(), ${expiresAt}::timestamptz, ${INSTANCE_ID})
         on conflict (connection_id) do update set
           user_id = excluded.user_id,
           public_id = excluded.public_id,
           status = excluded.status,
-          show_presence = true,
+          show_presence = excluded.show_presence,
           last_seen_at = now(),
           expires_at = excluded.expires_at,
           instance_id = excluded.instance_id
@@ -235,6 +249,17 @@ class WorldHuntersHub {
       await handle.execute(sql`delete from world_hunters_presence where user_id = ${userId}::uuid`);
     } catch (error) {
       console.warn("world-hunters presence user delete failed", error instanceof Error ? error.message : error);
+    }
+  }
+
+  /** Connection ids start with the auth session id, so a sign-out clears every tab of that session. */
+  private async deletePresenceRowsForSession(sessionId: string): Promise<void> {
+    const handle = getDb();
+    if (!handle) return;
+    try {
+      await handle.execute(sql`delete from world_hunters_presence where connection_id like ${`${sessionId}:%`}`);
+    } catch (error) {
+      console.warn("world-hunters presence session delete failed", error instanceof Error ? error.message : error);
     }
   }
 
@@ -342,7 +367,7 @@ class WorldHuntersHub {
     listener: Listener,
   ): Promise<{ connectionId: string; cleanup: () => Promise<void> }> {
     if (this.connections.size >= MAX_CONNECTIONS) throw new Error("presence_capacity");
-    const connectionId = crypto.randomUUID();
+    const connectionId = `${sessionId}:${crypto.randomUUID()}`;
     const now = Date.now();
     const connection: Connection = {
       id: connectionId,
@@ -369,8 +394,9 @@ class WorldHuntersHub {
     void (async () => {
       try {
         if (!this.connections.has(connectionId)) return;
-        if (showPresence) await this.upsertPresenceRow(connectionId, userId, publicId, "online");
-        else await this.deletePresenceRow(connectionId);
+        // Hidden hunters keep a private row so tab/device heartbeats still work.
+        // The database reader exposes only rows where show_presence = true.
+        await this.upsertPresenceRow(connectionId, userId, publicId, "online", showPresence);
         this.applyPresenceSnapshot();
         void this.refreshPresenceFromDatabase();
       } catch {
@@ -417,28 +443,87 @@ class WorldHuntersHub {
 
   async updateConnectionStatus(connectionId: string, userId: string, status: PresenceStatus): Promise<boolean> {
     const connection = this.connections.get(connectionId);
-    if (!connection || connection.userId !== userId) return false;
-    const now = Date.now();
-    connection.seenAt = now;
-    if (status === "online") {
-      connection.status = "online";
-      connection.lastActivity = now;
-    } else if (connection.status !== "idle") {
-      connection.status = "idle";
+    if (connection && connection.userId === userId) {
+      const now = Date.now();
+      connection.seenAt = now;
+      if (status === "online") {
+        connection.status = "online";
+        connection.lastActivity = now;
+      } else if (connection.status !== "idle") {
+        connection.status = "idle";
+      }
+      this.applyPresenceSnapshot();
+      await this.upsertPresenceRow(connectionId, userId, connection.publicId, status, connection.showPresence);
+      void this.refreshPresenceFromDatabase();
+      return true;
     }
-    this.applyPresenceSnapshot();
-    if (connection.showPresence) await this.upsertPresenceRow(connectionId, userId, connection.publicId, status);
-    void this.refreshPresenceFromDatabase();
-    return true;
+    // The SSE stream may live on another serverless instance. Update its row.
+    const handle = getDb();
+    if (!handle) return false;
+    try {
+      const expiresAt = new Date(Date.now() + PRESENCE_TTL_MS).toISOString();
+      const result = await handle.execute(sql`
+        update world_hunters_presence
+        set status = ${status}, last_seen_at = now(), expires_at = ${expiresAt}::timestamptz
+        where connection_id = ${connectionId} and user_id = ${userId}::uuid
+        returning connection_id
+      `);
+      const ok = resultRows<{ connection_id: string }>(result).length > 0;
+      if (ok) void this.refreshPresenceFromDatabase();
+      return ok;
+    } catch (error) {
+      console.warn("world-hunters presence status failed", error instanceof Error ? error.message : error);
+      return false;
+    }
   }
 
   async heartbeat(connectionId: string, userId: string): Promise<boolean> {
     const connection = this.connections.get(connectionId);
-    if (!connection || connection.userId !== userId) return false;
-    connection.seenAt = Date.now();
-    if (connection.showPresence) await this.touchPresenceRow(connectionId);
-    void this.refreshPresenceFromDatabase();
-    return true;
+    if (connection && connection.userId === userId) {
+      connection.seenAt = Date.now();
+      await this.touchPresenceRow(connectionId);
+      void this.refreshPresenceFromDatabase();
+      return true;
+    }
+    // Heartbeats can land on a different instance than the SSE stream.
+    const handle = getDb();
+    if (!handle) return false;
+    try {
+      const expiresAt = new Date(Date.now() + PRESENCE_TTL_MS).toISOString();
+      const result = await handle.execute(sql`
+        update world_hunters_presence
+        set last_seen_at = now(), expires_at = ${expiresAt}::timestamptz
+        where connection_id = ${connectionId} and user_id = ${userId}::uuid
+        returning connection_id
+      `);
+      const ok = resultRows<{ connection_id: string }>(result).length > 0;
+      if (ok) void this.refreshPresenceFromDatabase();
+      return ok;
+    } catch (error) {
+      console.warn("world-hunters presence heartbeat failed", error instanceof Error ? error.message : error);
+      return false;
+    }
+  }
+
+  private applyRemotePreferences(userId: string, active: boolean): void {
+    for (const connection of this.connections.values()) {
+      if (connection.userId === userId) connection.showPresence = active;
+    }
+    this.applyPresenceSnapshot();
+  }
+
+  private async broadcastPreferences(userId: string, active: boolean): Promise<void> {
+    try {
+      if (this.observerChannel) {
+        await this.observerChannel.send({
+          type: "broadcast",
+          event: "prefs",
+          payload: { userId, active },
+        });
+      }
+    } catch {
+      /* the database poll reconciles other instances */
+    }
   }
 
   async updateUserPresence(userId: string, visible: boolean, showPresence: boolean): Promise<void> {
@@ -447,15 +532,18 @@ class WorldHuntersHub {
       if (connection.userId === userId) connection.showPresence = active;
     }
     this.applyPresenceSnapshot();
-    if (active) {
-      for (const connection of this.connections.values()) {
-        if (connection.userId === userId && connection.showPresence) {
-          await this.upsertPresenceRow(connection.id, userId, connection.publicId, connection.status);
-        }
+    const handle = getDb();
+    if (handle) {
+      try {
+        // Hidden rows stay private: the database reader filters show_presence.
+        await handle.execute(sql`
+          update world_hunters_presence set show_presence = ${active} where user_id = ${userId}::uuid
+        `);
+      } catch (error) {
+        console.warn("world-hunters presence privacy update failed", error instanceof Error ? error.message : error);
       }
-    } else {
-      await this.deletePresenceRowsForUser(userId);
     }
+    await this.broadcastPreferences(userId, active);
     void this.refreshPresenceFromDatabase();
   }
 
@@ -471,6 +559,8 @@ class WorldHuntersHub {
     for (const connection of [...this.connections.values()]) {
       if (connection.sessionId === sessionId) await this.unregisterConnection(connection.id, false);
     }
+    // Clear rows for this session on every instance. Other active sessions stay online.
+    await this.deletePresenceRowsForSession(sessionId);
     void this.refreshPresenceFromDatabase();
   }
 

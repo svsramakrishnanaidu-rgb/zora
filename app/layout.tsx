@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import "../frontend/styles/globals.css";
 import "../frontend/styles/zora-neon.css";
 import { ProgressProvider } from "@/frontend/components/ProgressProvider";
 import { SiteServices } from "@/frontend/components/SiteServices";
+import { currentSession } from "@/backend/auth/session";
+import { isPublicPage, loginNext } from "@/backend/auth/route-access";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
 
@@ -44,7 +48,21 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Verify the session on the server for every protected page. A cookie alone
+  // is not enough: revoked, expired and forged tokens redirect to sign-in.
+  const requested = (await headers()).get("x-zora-path");
+  if (requested) {
+    const target = new URL(requested, "http://zora.local");
+    if (!isPublicPage(target.pathname)) {
+      const session = await currentSession();
+      if (!session) {
+        const next = loginNext(target.pathname, target.search);
+        redirect(`/login?next=${encodeURIComponent(next)}`);
+      }
+    }
+  }
+
   return (
     <html lang="en" data-motion="normal" data-contrast="normal">
       <head>

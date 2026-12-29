@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { currentSession } from "@/backend/auth/session";
 import { SUPPLEMENT_KEYS } from "@/packages/curriculum/supplement-keys";
 
 /**
@@ -6,6 +7,8 @@ import { SUPPLEMENT_KEYS } from "@/packages/curriculum/supplement-keys";
  * never sent to the browser; only the explanation comes back.
  */
 export async function POST(request: Request) {
+  const user = await currentSession().catch(() => null);
+  if (!user) return NextResponse.json({ error: "unauthorized", message: "Sign in to continue." }, { status: 401 });
   let body: { lessonId?: unknown; choiceId?: unknown };
   try {
     body = (await request.json()) as { lessonId?: unknown; choiceId?: unknown };
