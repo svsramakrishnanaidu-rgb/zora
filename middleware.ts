@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isPublicApi, isPublicPage, loginNext } from "./backend/auth/route-access";
+import { isPublicApi, isPublicPage, isRunnerFramePage, loginNext } from "./backend/auth/route-access";
 
 const SESSION_COOKIE = "zora_session";
 
@@ -51,18 +51,6 @@ function withCsp(response: NextResponse, runner: boolean) {
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  if (pathname === "/runner-frame.html") {
-    const response = NextResponse.next();
-    response.headers.set("X-Content-Type-Options", "nosniff");
-    const mode = request.nextUrl.searchParams.get("mode");
-    if (mode === "sql" || mode === "py") return withCsp(response, true);
-    response.headers.set(
-      "Content-Security-Policy",
-      "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'",
-    );
-    return response;
-  }
-
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
 
   if (pathname.startsWith("/api/")) {
@@ -77,6 +65,17 @@ export function middleware(request: NextRequest) {
   }
 
   if (isPublicPage(pathname)) {
+    if (isRunnerFramePage(pathname)) {
+      const response = NextResponse.next();
+      response.headers.set("X-Content-Type-Options", "nosniff");
+      const mode = request.nextUrl.searchParams.get("mode");
+      if (mode === "sql" || mode === "py") return withCsp(response, true);
+      response.headers.set(
+        "Content-Security-Policy",
+        "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'",
+      );
+      return response;
+    }
     const headers = new Headers(request.headers);
     headers.set("x-zora-path", `${pathname}${search}`);
     return withCsp(NextResponse.next({ request: { headers } }), false);

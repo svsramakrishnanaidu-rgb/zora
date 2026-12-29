@@ -5,14 +5,20 @@
  */
 
 const PUBLIC_PAGES = new Set(["/login", "/register", "/reset", "/auth/callback"]);
+const RUNNER_FRAME_PAGES = new Set(["/runner-frame.html"]);
 
 function cleanPath(pathname: string): string {
   if (!pathname || pathname === "/") return "/";
   return pathname.replace(/\/+$/, "") || "/";
 }
 
+export function isRunnerFramePage(pathname: string): boolean {
+  return RUNNER_FRAME_PAGES.has(cleanPath(pathname));
+}
+
 export function isPublicPage(pathname: string): boolean {
-  return PUBLIC_PAGES.has(cleanPath(pathname));
+  const path = cleanPath(pathname);
+  return PUBLIC_PAGES.has(path) || RUNNER_FRAME_PAGES.has(path);
 }
 
 /** APIs that never return private account data and must work without a session. */
