@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  // Presence requires a verified session. Guests never publish or update presence.
   const user = await currentSession();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (user.moderationStatus === "suspended") {
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
   const connectionId = typeof body.connectionId === "string" ? body.connectionId : "";
-  if (!connectionId || connectionId.length > 80) {
+  if (!connectionId || connectionId.length > 80 || !connectionId.startsWith(`${user.sessionId}:`)) {
     return NextResponse.json({ error: "bad_connection" }, { status: 400 });
   }
   const hub = getWorldHuntersHub();
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
     );
   }
   return NextResponse.json(
-    { ok: true, status: status ?? "online", statuses: hub.getPresenceSnapshot() },
+    { ok: true, status: status ?? "online", statuses: hub.getPresenceSnapshot(), serverTime: new Date().toISOString() },
     { headers: { "cache-control": "no-store" } },
   );
 }

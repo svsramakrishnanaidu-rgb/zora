@@ -1,4 +1,5 @@
 import { json, readJson, route } from "@/backend/platform/http";
+import { currentSession } from "@/backend/auth/session";
 import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 
 export const runtime = "nodejs";
@@ -12,6 +13,8 @@ export const GET = route(async () => {
 
 /** Turns a short mentor answer into speech. Nothing is stored. */
 export const POST = route(async (request) => {
+  const user = await currentSession();
+  if (!user) return json(401, { error: "unauthorized", message: "Sign in to continue." });
   const limit = await rateLimit(clientKey(request, "ai-voice"), 10, 60_000);
   if (!limit.ok) return json(429, { error: "rate_limited", message: "Too many voice requests. Try again in a moment." });
 

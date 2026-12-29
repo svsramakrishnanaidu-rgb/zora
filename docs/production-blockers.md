@@ -61,7 +61,7 @@ Vercel environment variables needed:
 - `EMAIL_FROM`
 - `EMAIL_PROVIDER_API_KEY` or provider-specific key
 - OAuth client ID and secret for each provider
-- OAuth callback URL: `https://zora-snowy.vercel.app/api/auth/callback/<provider>`
+- OAuth callback URL (Supabase Auth PKCE): `https://zora-snowy.vercel.app/auth/callback` (the app exchanges the code on this page; configure this exact URL in Supabase Auth -> URL Configuration -> Redirect URLs and in each OAuth provider).
 
 Verify with one isolated test account, then remove the test data.
 

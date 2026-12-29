@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isPublicApi, isPublicPage, isRunnerFramePage, loginNext } from "./backend/auth/route-access";
 
 const SESSION_COOKIE = "zora_session";
 
@@ -40,45 +41,60 @@ function withCsp(response: NextResponse, runner: boolean) {
   return response;
 }
 
-function isPrivatePath(segments: string[]): boolean {
-  const first = (segments[0] ?? "").toLowerCase();
-  return first === "account" || first === "world-hunters";
-}
-
 /**
- * Cheap gate for private pages. It only checks that a cookie is present;
- * every API route still verifies the session against the database.
+ * Page and API gate for every ZORA route.
+ * - Auth pages (sign-in, sign-up, password recovery, OAuth callback) stay public.
+ * - Every other page redirects signed-out users to /login with the requested page.
+ * - Protected APIs return 401 JSON without a session cookie.
+ * - The server layout and each API route verify the session against the database.
  */
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const segments = pathname.split("/").filter(Boolean);
-  if (segments[0]?.toLowerCase() === "learn" && ["pls", "tsql"].includes((segments[1] ?? "").toLowerCase())) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/learn";
-    url.search = "";
-    return withCsp(NextResponse.redirect(url, 307), false);
-  }
-  if (pathname === "/runner-frame.html") {
-    const response = NextResponse.next();
-    response.headers.set("X-Content-Type-Options", "nosniff");
-    const mode = request.nextUrl.searchParams.get("mode");
-    if (mode === "sql" || mode === "py") return withCsp(response, true);
-    response.headers.set("Content-Security-Policy",
-      "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'");
-    return response;
-  }
-  if (!isPrivatePath(segments)) return withCsp(NextResponse.next(), false);
+  const { pathname, search } = request.nextUrl;
+
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+
+  if (pathname.startsWith("/api/")) {
+    if (isPublicApi(pathname)) return withCsp(NextResponse.next(), false);
+    if (!hasSession) {
+      return NextResponse.json(
+        { error: "unauthorized", message: "Sign in to continue." },
+        { status: 401, headers: { "cache-control": "no-store" } },
+      );
+    }
+    return withCsp(NextResponse.next(), false);
+  }
+
+  if (isPublicPage(pathname)) {
+    if (isRunnerFramePage(pathname)) {
+      const response = NextResponse.next();
+      response.headers.set("X-Content-Type-Options", "nosniff");
+      const mode = request.nextUrl.searchParams.get("mode");
+      if (mode === "sql" || mode === "py") return withCsp(response, true);
+      response.headers.set(
+        "Content-Security-Policy",
+        "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'",
+      );
+      return response;
+    }
+    const headers = new Headers(request.headers);
+    headers.set("x-zora-path", `${pathname}${search}`);
+    return withCsp(NextResponse.next({ request: { headers } }), false);
+  }
+
   if (!hasSession) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = `?next=${encodeURIComponent(pathname)}`;
-    return withCsp(NextResponse.redirect(url), false);
+    url.search = `?next=${encodeURIComponent(loginNext(pathname, search))}`;
+    return withCsp(NextResponse.redirect(url, 307), false);
   }
-  return withCsp(NextResponse.next(), false);
+
+  // The server layout verifies this cookie against the sessions table.
+  const headers = new Headers(request.headers);
+  headers.set("x-zora-path", `${pathname}${search}`);
+  return withCsp(NextResponse.next({ request: { headers } }), false);
 }
 
 export const config = {
-  // Page routes (no API, no hashed static assets) and the sandbox frame.
-  matcher: ["/((?!api/|_next/|.*\\..*).*)", "/runner-frame.html"],
+  // Page routes, API routes and the sandbox frame. Static files are excluded.
+  matcher: ["/((?!_next/|.*\\..*).*)", "/runner-frame.html"],
 };
