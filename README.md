@@ -4,6 +4,8 @@ ZORA turns data structures, algorithms and full-stack development into a coding 
 
 **[Start learning](https://zora-snowy.vercel.app/learn)** · **[Try a TypeScript task](https://zora-snowy.vercel.app/learn/TS/1)** · **[Roadmap](https://zora-snowy.vercel.app/roadmap)** · **[Architecture](docs/architecture/README.md)** · **[CI/CD](docs/cicd.md)**
 
+Sign in to access the learning workspace. Authentication pages remain public.
+
 ![ZORA Hunter overlooking a mountain citadel at twilight](public/assets/zora/Banners/hunter-banner.webp)
 
 ## Features
@@ -13,12 +15,22 @@ ZORA turns data structures, algorithms and full-stack development into a coding 
 | Learn | 15 active tracks, 100 tasks each, in-browser editing, sample runs and strict test grading |
 | Practice labs | 500 labs across 10 projects with feature-level checks and evidence review |
 | Hunter progression | XP, levels, ranks, badges, quests, chapters, boss challenges, story and skill tree |
-| Accounts | Email/password, email verification, password reset, sessions, OAuth with Supabase, Supabase access-token login |
+| Accounts | Mandatory sign-in for app pages, server-verified sessions, email/password, reset and OAuth with Supabase |
 | Professor Zora | Provider gateway, hints, local tutor fallback, streaming chat, memory, budgets and health checks |
 | Community | Leaderboard, guilds, multiplayer rooms, forum threads, notifications, public profiles |
-| World Hunters | Directory, presence, avatars and visibility preferences with server-side caps |
+| World Hunters | Authenticated site-wide presence, per-tab heartbeats, shared database state, directory and visibility preferences |
+| Moderation | Server-observed risk signals, warning history, report review, account suspension and appeals |
+| Learning workspace | Fullscreen learning mode, code editor, sample execution and test feedback |
 | Offline | PWA shell, IndexedDB progress cache and sync |
 | Operations | Shared cache, Redis rate limits, circuit breakers, retries, job queue, worker, metrics |
+
+## Current release and engineering evidence
+
+The application revision [`1c6e928`](https://github.com/svsramakrishnanaidu-rgb/zora/commit/1c6e928bbbc8f29f7b57e57ce454b8b43ded4426) was checked on December 30, 2026. GitHub reported successful build/test, dependency audit and repository secret scan, and CodeQL analysis. Vercel reported a successful deployment.
+
+[Auth and presence regression](tests/integration/verify-auth-presence.ts) · [Fullscreen regression](tests/integration/verify-learn-fullscreen.ts) · [Moderation documentation](docs/anti-cheat-moderation.md) · [Owner-action checklist](docs/owner-action-checklist.md)
+
+The 1,500 learning tasks and 500 labs describe curriculum size. Runtime availability varies by language and environment. A successful build does not establish that every task, external provider or load target works in production. The GitHub Actions-managed Vercel deployment jobs were skipped at the reviewed revision; the Vercel Git integration reported success. For a dated record of earlier performance measurements, see [final verification](docs/final-verification.md).
 
 ## Architecture
 
@@ -83,7 +95,7 @@ See [docs/architecture/dependency-map.md](docs/architecture/dependency-map.md) f
 Use Node.js 24 (pinned in `.nvmrc`), npm and Bun 1.3 or later.
 
 ```bash
-git clone https://github.com/svsramakrishnananaidu-rgb/zora.git
+git clone https://github.com/svsramakrishnanaidu-rgb/zora.git
 cd zora
 npm ci
 cp .env.example .env.local
@@ -143,15 +155,31 @@ flowchart TD
     D -- Yes --> F[Create session row with hashed token]
     F --> G[Set HttpOnly Secure SameSite cookie]
     G --> H[Protected page or API request]
-    H --> I[middleware cookie gate for private pages]
-    I --> J[Route handler session lookup with joined profile]
+    H --> I[middleware checks public allowlist and session cookie]
+    I --> J[Server layout or API validates session]
     J --> K[Authorize role and return data]
 ```
 
+- Authentication pages and the isolated static runner remain public. App pages require a verified session; protected APIs reject unauthenticated requests. Public API exceptions are defined in [route-access.ts](backend/auth/route-access.ts).
 - Passwords use salted hashing in `backend/auth/password.ts`.
 - Session token hashes live in the `sessions` table; private data is never cached.
 - OAuth callbacks and Supabase access-token login are handled in `app/api/auth/*` and `backend/auth/*`.
 - Register and reset emails use `backend/auth/email.ts`; without provider keys production hides links.
+
+## World Hunters presence
+
+```mermaid
+flowchart TD
+    A["Authenticated app layout"] --> B["Register tab connection"]
+    B --> C["Verify session and visibility"]
+    C --> D["Store heartbeat and expiry"]
+    D --> E["Aggregate active connections"]
+    E --> F["Publish allowed status to directory"]
+    G["Tab closes or heartbeat expires"] --> E
+    H["Sign out clears session connections"] --> E
+```
+
+Presence starts from the authenticated layout, so navigating between learning and dashboard pages can keep a hunter online. Closing one tab does not end another active connection. The [presence API](app/api/world-hunters/presence/route.ts), [migration](database/migrations/0011_world_hunters_presence.sql) and [local browser test](tests/integration/verify-auth-presence.ts) describe and exercise the implementation. Production cross-instance behavior still needs a dedicated live regression after the latest migration.
 
 ## Grading flow
 
@@ -248,9 +276,9 @@ flowchart TD
 - Secrets stay in `.env.local` or host environment variables; only `.env.example` and `.env.production.example` are tracked.
 - CI runs a tracked-file secret scan (`infrastructure/ci/check-repository-safety.mjs`).
 - Main pages use a CSP without `'unsafe-eval'`; the isolated `/runner-frame.html` sandbox has its own policy.
-- All public tables have RLS enabled; anonymous access returns no rows.
+- SQL migrations enable row-level security for application tables. Verify the deployed schema and policies when applying migrations.
 - Private learner data is never stored in the public cache.
 
 ## License
 
-Private project. All rights reserved.
+All rights reserved. Source is visible in this public repository; no open-source license is granted.
