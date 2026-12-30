@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/frontend/lib/supabase-browser";
 
@@ -21,12 +21,8 @@ function Callback() {
   const [mfaCode, setMfaCode] = useState("");
   const [mfaBusy, setMfaBusy] = useState(false);
   const [nextPath, setNextPath] = useState("/account");
-  const started = useRef(false);
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-
     const next = safeNext(params.get("next"));
     setNextPath(next);
     const code = params.get("code");
@@ -136,10 +132,6 @@ async function runExchange(
   code: string,
 ): Promise<ExchangeResult> {
   try {
-    const { data: existingSession } = await client.auth.getSession();
-    if (existingSession.session) {
-      return await syncSession(existingSession.session.access_token);
-    }
     const { data, error: exchangeError } = await client.auth.exchangeCodeForSession(code);
     if (exchangeError || !data.session) {
       return { ok: false, message: exchangeError?.message || "Could not complete sign-in." };
