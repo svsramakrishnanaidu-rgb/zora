@@ -47,7 +47,10 @@ export function LoginForm() {
       const next = nextDestination();
       const { error: oauthError } = await client.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+          ...(provider === "google" ? { queryParams: { prompt: "select_account" } } : {}),
+        },
       });
       if (oauthError) {
         setError(oauthError.message);
