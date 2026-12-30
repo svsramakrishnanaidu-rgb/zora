@@ -1117,3 +1117,42 @@ body[data-learn-fullscreen="true"] .zora-app > div > main {
     display: none;
   }
 }
+
+/* ---------- Studio (Playground) fullscreen ---------- */
+html.studio-fullscreen-active,
+body.studio-fullscreen-active {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+body[data-studio-fullscreen="true"] .zora-sidebar,
+body[data-studio-fullscreen="true"] .zora-topbar,
+body[data-studio-fullscreen="true"] .zeo-launcher,
+body[data-studio-fullscreen="true"] .moderation-notice,
+body[data-studio-fullscreen="true"] .zora-route-art,
+body[data-studio-fullscreen="true"] .cookie-banner,
+body[data-studio-fullscreen="true"] .zora-app footer {
+  visibility: hidden;
+  pointer-events: none;
+}
+body[data-studio-fullscreen="true"] .zora-app > div > main {
+  z-index: auto !important;
+}
+.studio-fullscreen {
+  isolation: isolate;
+  overscroll-behavior: none;
+  z-index: 70;
+}
+.studio-fullscreen .cm-editor {
+  height: 100%;
+  max-width: 100%;
+}
+.studio-fullscreen .cm-scroller {
+  overflow: auto !important;
+  max-width: 100%;
+  overscroll-behavior: contain;
+}
+.studio-fullscreen .cm-gutters {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}

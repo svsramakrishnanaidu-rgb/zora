@@ -21,8 +21,8 @@ export default function StudioPage() {
         <div>
           <h1 className="heading-4">Coding studio</h1>
           <p className="body-6 mt-1 max-w-[640px] text-muted">
-            Files, tabs and a real editor. JavaScript, Python, SQL and web previews run in this browser. Compiled languages need
-            a separate code service and say so when it is not connected.
+            Files, tabs and a real editor. JavaScript, Python, SQL and web previews run in this browser. TypeScript and compiled
+            languages use the code service and say so when it is not connected.
           </p>
         </div>
         <p className="caption-5 text-dim">Editor size {progress.settings.editorFontSize}px · change it in settings</p>

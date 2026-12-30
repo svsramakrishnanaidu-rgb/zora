@@ -30,6 +30,7 @@ import { HtmlPreview } from "@/frontend/components/HtmlPreview";
 import { MentorPanel } from "@/frontend/components/MentorPanel";
 import { Badge, Button, Modal, Panel } from "@/frontend/components/ui";
 import { Toaster, toast } from "@/frontend/components/Toaster";
+import { ModerationNoticeBanner, useModerationStanding } from "@/frontend/components/moderation/ModerationNotice";
 import { runInSandbox, runPython, checkSql } from "@/frontend/lib/runner";
 import { LANGUAGES, languageInfo, type RunKind, type StudioLang } from "@/frontend/lib/ide/templates";
 import { tidy } from "@/frontend/lib/ide/format";
@@ -101,16 +102,19 @@ export function IdeStudio() {
   const [speed, setSpeed] = useState(700);
   const [breakpoints, setBreakpoints] = useState<number[]>([]);
   const [compare, setCompare] = useState(false);
+  const moderationStanding = useModerationStanding(zen);
 
   const controller = useRef<AbortController | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
+  const fullscreenButtonRef = useRef<HTMLButtonElement>(null);
+  const returnScrollRef = useRef(0);
   const loaded = useRef(false);
 
   const active = files.find((file) => file.id === activeId) ?? files[0];
   const info = languageInfo(active.lang);
   const kind: RunKind = info.kind;
   const canRun = kind !== "unavailable";
-  const canCancel = kind === "browser-js" || kind === "remote";
+  const canCancel = kind === "browser-js" || kind === "browser-python" || kind === "browser-sql" || kind === "remote";
 
   useEffect(() => {
     const project = loadProject();
@@ -192,6 +196,7 @@ export function IdeStudio() {
     if (running || !canRun) return;
     setRunning(true);
     setBottom("output");
+    setMobileTab("output");
     setOutput([]);
     setProblems([]);
     setZora(null);
@@ -217,17 +222,19 @@ export function IdeStudio() {
         setZora({ ms: Math.round(result.ms || performance.now() - start), memory: null });
       } else if (kind === "browser-python") {
         setOutput([{ text: "Starting the Python engine. The first run downloads it.", tone: "muted" }]);
-        const result = await runPython(active.code, [], "solve");
-        setOutput(
-          (result.logs.length > 0 ? result.logs : ["(no stdout output)"]).map((text) => ({ text, tone: "normal" as const })),
-        );
+        const result = await runPython(active.code, [], "solve", input, abort.signal);
+        const lines = result.logs.map((text) => ({ text, tone: "normal" as const }));
         if (result.error) {
+          setOutput([...lines, { text: result.error, tone: "error" as const }]);
           setProblems([result.error]);
           pushLog(`Python error: ${result.error}`);
+        } else {
+          setOutput(lines.length > 0 ? lines : [{ text: "(no stdout output)", tone: "muted" }]);
+          pushLog(`Finished in ${Math.round(performance.now() - start)} ms`);
         }
         setZora({ ms: Math.round(performance.now() - start), memory: null });
       } else if (kind === "browser-sql") {
-        const result = await checkSql(active.code);
+        const result = await checkSql(active.code, abort.signal);
         if (result.error) {
           setProblems([result.error]);
           setOutput([{ text: result.error, tone: "error" }]);
@@ -271,16 +278,26 @@ export function IdeStudio() {
           error?: string;
         };
         if (!response.ok) {
-          setOutput([{ text: data.message ?? "The code service is not connected.", tone: "muted" }]);
-          setProblems([]);
+          const message = data.message ?? "The code service is not connected. Try again shortly.";
+          setOutput([{ text: message, tone: "error" }]);
+          setProblems([message]);
           pushLog(`Service unavailable (${data.error ?? response.status}).`);
         } else {
           const lines: { text: string; tone: "normal" | "error" }[] = [];
           if (data.stdout?.trim()) lines.push({ text: data.stdout, tone: "normal" });
           if (data.compileError?.trim()) lines.push({ text: data.compileError, tone: "error" });
           if (data.runError?.trim()) lines.push({ text: data.runError, tone: "error" });
+          const serviceMessage = data.message?.trim();
+          const exitError =
+            !data.compileError?.trim() && !data.runError?.trim() && !serviceMessage && data.exitCode && data.exitCode !== 0
+              ? `Program exited with code ${data.exitCode}.`
+              : "";
+          if (serviceMessage) lines.push({ text: serviceMessage, tone: "error" });
+          else if (exitError) lines.push({ text: exitError, tone: "error" });
           setOutput(lines.length > 0 ? lines : [{ text: "(no output)", tone: "muted" }]);
-          const found = [data.compileError, data.runError].filter((value): value is string => Boolean(value && value.trim()));
+          const found = [data.compileError, data.runError, serviceMessage, exitError].filter((value): value is string =>
+            Boolean(value && value.trim()),
+          );
           setProblems(found);
           setZora({ ms: Math.round(performance.now() - start), memory: data.memoryBytes ?? null });
           pushLog(`Finished, exit code ${data.exitCode ?? "unknown"}.`);
@@ -310,10 +327,12 @@ export function IdeStudio() {
   const checkTests = async () => {
     if (kind !== "browser-js") {
       setBottom("tests");
+      setMobileTab("output");
       setOutput([{ text: "Test cases run for JSON functions in JavaScript only. Other languages use the output panel.", tone: "muted" }]);
       return;
     }
     setBottom("tests");
+    setMobileTab("output");
     setRunning(true);
     const next = [...tests];
     for (const test of next) {
@@ -353,6 +372,17 @@ export function IdeStudio() {
     toast("Snapshot saved to this browser.", "ok");
   };
 
+  const exitZen = useCallback(() => {
+    const returnScroll = returnScrollRef.current;
+    setZen(false);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        fullscreenButtonRef.current?.focus({ preventScroll: true });
+        window.scrollTo(0, returnScroll);
+      });
+    });
+  }, []);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
@@ -362,14 +392,30 @@ export function IdeStudio() {
         toast("Snapshot saved to this browser.", "ok");
       }
     };
-    const onFullscreen = () => setZen(Boolean(document.fullscreenElement));
     window.addEventListener("keydown", onKey);
-    document.addEventListener("fullscreenchange", onFullscreen);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("fullscreenchange", onFullscreen);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [active.id, active.code]);
+
+  useEffect(() => {
+    if (!zen) return;
+    document.documentElement.classList.add("studio-fullscreen-active");
+    document.body.classList.add("studio-fullscreen-active");
+    document.body.dataset.studioFullscreen = "true";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (document.querySelector('[role="dialog"]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      exitZen();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.documentElement.classList.remove("studio-fullscreen-active");
+      document.body.classList.remove("studio-fullscreen-active");
+      delete document.body.dataset.studioFullscreen;
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [zen, exitZen]);
 
   const download = () => {
     const blob = new Blob([active.code], { type: "text/plain;charset=utf-8" });
@@ -391,19 +437,14 @@ export function IdeStudio() {
     }
   };
 
-  const toggleZen = async () => {
-    if (!shellRef.current) return;
-    try {
-      if (!document.fullscreenElement) {
-        await shellRef.current.requestFullscreen();
-        setZen(true);
-      } else {
-        await document.exitFullscreen();
-        setZen(false);
-      }
-    } catch {
-      toast("Fullscreen is blocked in this browser.", "warn");
+  const toggleZen = () => {
+    if (zen) {
+      exitZen();
+      return;
     }
+    returnScrollRef.current = window.scrollY;
+    setMobileTab("code");
+    setZen(true);
   };
 
   const addFile = () => {
@@ -425,9 +466,18 @@ export function IdeStudio() {
   const diffRows = diff ? lineDiff(diff.code, active.code) : [];
 
   return (
-    <div ref={shellRef} className="min-h-0 rounded-2xl border border-line bg-abyss">
+    <div
+      ref={shellRef}
+      data-testid="studio-shell"
+      data-fullscreen={zen ? "true" : undefined}
+      className={
+        zen
+          ? "studio-fullscreen fixed inset-0 z-[70] flex h-dvh w-screen max-w-none flex-col overflow-hidden rounded-none border-0 bg-void p-0"
+          : "min-h-0 rounded-2xl border border-line bg-abyss"
+      }
+    >
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-line px-2 py-2">
+      <div data-testid="studio-toolbar" className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line px-2 py-2">
         <label className="sr-only" htmlFor="studio-language">
           Language
         </label>
@@ -474,9 +524,12 @@ export function IdeStudio() {
           <DownloadSimple size={13} aria-hidden="true" />
         </Button>
         <button
+          ref={fullscreenButtonRef}
           type="button"
+          data-testid="studio-fullscreen-toggle"
           onClick={toggleZen}
-          aria-label={zen ? "Leave fullscreen" : "Fullscreen"}
+          aria-label={zen ? "Exit Fullscreen" : "Fullscreen"}
+          title={zen ? "Exit Fullscreen" : "Fullscreen"}
           className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-panel text-muted hover:text-ink"
         >
           {zen ? <CornersIn size={14} aria-hidden="true" /> : <CornersOut size={14} aria-hidden="true" />}
@@ -487,7 +540,9 @@ export function IdeStudio() {
         </span>
       </div>
 
-      <div className="border-b border-line px-2 py-1.5">
+      {zen ? <ModerationNoticeBanner standing={moderationStanding} variant="fullscreen" /> : null}
+
+      <div className="shrink-0 border-b border-line px-2 py-1.5">
         <p className="caption-5 text-dim">
           {info.note}
           {kind === "remote" && remoteReady === false ? " · No code service is connected, so Run will stop with a clear message." : ""}
@@ -496,7 +551,7 @@ export function IdeStudio() {
       </div>
 
       {/* Mobile tabs */}
-      <div className="flex border-b border-line md:hidden" role="tablist" aria-label="Workspace panels">
+      <div className="flex shrink-0 border-b border-line lg:hidden" role="tablist" aria-label="Workspace panels">
         {(["files", "code", "output", "mentor", "visualize"] as MobileTab[]).map((tab) => (
           <button
             key={tab}
@@ -513,9 +568,17 @@ export function IdeStudio() {
         ))}
       </div>
 
-      <div className="grid gap-0 lg:grid-cols-[240px_minmax(0,1fr)_290px]">
+      <div
+        className={`grid gap-0 lg:grid-cols-[240px_minmax(0,1fr)_290px] ${
+          zen ? "min-h-0 flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden" : ""
+        }`}
+      >
         {/* File explorer */}
-        <div className={`border-line p-2 lg:border-r ${mobileTab === "files" ? "block" : "hidden"} md:block`}>
+        <div
+          className={`border-line p-2 lg:border-r ${zen ? "min-h-0 overflow-y-auto" : ""} ${
+            mobileTab === "files" ? "block" : "hidden"
+          } lg:block`}
+        >
           <div className="mb-1.5 flex items-center justify-between">
             <p className="caption-5 tracking-[0.14em] text-dim uppercase">Files</p>
             <button type="button" onClick={addFile} aria-label="New file" className="rounded p-1 text-dim hover:text-ink">
@@ -558,7 +621,7 @@ export function IdeStudio() {
             className="w-full rounded-lg border border-line bg-panel px-2 py-1.5 font-mono text-xs text-ink outline-none focus:border-cyan"
           />
           <p className="caption-5 mt-1 text-dim">
-            JavaScript reads it as <code className="text-muted">INPUT</code>. Compiled languages read it as stdin.
+            JavaScript reads it as <code className="text-muted">INPUT</code>. Python and compiled languages read it as stdin.
           </p>
 
           <p className="caption-5 mt-3 mb-1 tracking-[0.14em] text-dim uppercase">Shortcuts</p>
@@ -571,8 +634,16 @@ export function IdeStudio() {
         </div>
 
         {/* Editor + bottom panel */}
-        <div className={`min-w-0 ${mobileTab === "code" || mobileTab === "output" ? "block" : "hidden"} lg:block`}>
-          <div className="flex items-center gap-1 overflow-x-auto border-b border-line px-1.5 py-1" role="tablist" aria-label="Open files">
+        <div
+          className={
+            zen
+              ? `min-w-0 flex min-h-0 flex-col overflow-hidden lg:flex ${
+                  mobileTab === "code" || mobileTab === "output" ? "" : "hidden"
+                }`
+              : `min-w-0 ${mobileTab === "code" || mobileTab === "output" ? "block" : "hidden"} lg:block`
+          }
+        >
+          <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-line px-1.5 py-1" role="tablist" aria-label="Open files">
             {files.map((file) => (
               <button
                 key={file.id}
@@ -589,7 +660,11 @@ export function IdeStudio() {
             ))}
           </div>
 
-          <div className={`${mobileTab === "output" ? "hidden" : "block"} h-[380px] md:h-[440px]`}>
+          <div
+            className={`${mobileTab === "output" ? "hidden lg:block" : "block"} ${
+              zen ? "min-h-0 flex-1" : "h-[380px] md:h-[440px]"
+            } w-full min-w-0`}
+          >
             <CodeEditor
               value={active.code}
               language={active.lang}
@@ -601,7 +676,7 @@ export function IdeStudio() {
           </div>
 
           {/* Bottom panel */}
-          <div className={`border-t border-line ${mobileTab === "code" ? "hidden" : "block"} md:block`}>
+          <div className={`shrink-0 border-t border-line ${mobileTab === "code" ? "hidden lg:block" : "block"}`}>
             <div className="flex items-center gap-1 overflow-x-auto px-1.5 pt-1" role="tablist" aria-label="Output panels">
               {(
                 [
@@ -633,7 +708,7 @@ export function IdeStudio() {
               ) : null}
             </div>
 
-            <div className="scrollbar-slim h-[190px] overflow-y-auto border-t border-line bg-[#0a1120] p-2.5 font-mono text-xs">
+            <div className={`scrollbar-slim overflow-y-auto border-t border-line bg-[#0a1120] p-2.5 font-mono text-xs ${zen ? "h-[clamp(140px,28dvh,220px)]" : "h-[190px]"}`}>
               {bottom === "output" ? (
                 output.length === 0 ? (
                   <p className="text-[#61708c]">Press Run. Output appears here.</p>
@@ -727,14 +802,18 @@ export function IdeStudio() {
           </div>
 
           {preview ? (
-            <div className="border-t border-line p-2">
-              <HtmlPreview html={preview} title="Preview" />
+            <div className="shrink-0 border-t border-line p-2">
+              <HtmlPreview html={preview} title="Preview" className={zen ? "h-48 w-full bg-white" : "h-64 w-full bg-white"} />
             </div>
           ) : null}
         </div>
 
         {/* Right: mentor + visualization */}
-        <div className={`min-w-0 border-line p-2 lg:border-l ${mobileTab === "mentor" || mobileTab === "visualize" ? "block" : "hidden"} lg:block`}>
+        <div
+          className={`min-w-0 border-line p-2 lg:border-l ${zen ? "min-h-0 overflow-y-auto" : ""} ${
+            mobileTab === "mentor" || mobileTab === "visualize" ? "block" : "hidden"
+          } lg:block`}
+        >
           <div className={mobileTab === "visualize" ? "hidden lg:block" : ""}>
             <MentorPanel code={active.code} compact />
           </div>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { MAX_SOURCE, runTaskCode } from "@/services/execution/exec-graders";
+import { MAX_SOURCE, runPlaygroundCode } from "@/services/execution/exec-graders";
 import { currentSession } from "@/backend/auth/session";
 import { clientKey, rateLimit } from "@/backend/platform/rate-limit";
 
@@ -59,14 +59,14 @@ export async function POST(request: Request) {
   if (!track) return json(400, { error: "bad_language" });
   if (!code.trim() || code.length > MAX_SOURCE) return json(400, { error: "bad_code" });
 
-  const result = await runTaskCode(`${track}-001`, code, stdin);
+  const result = await runPlaygroundCode(track, code, stdin);
   if (result.message && result.runner === "none") {
     return json(503, { error: "not_configured", message: result.message });
   }
   return json(200, {
     stdout: result.stdout,
     compileError: result.compileError,
-    runError: result.runError || (result.exitCode && result.exitCode !== 0 ? result.stderr : ""),
+    runError: result.runError || (result.exitCode && result.exitCode !== 0 && !result.compileError ? result.stderr : ""),
     exitCode: result.exitCode,
     timedOut: result.timedOut,
     elapsedMs: result.ms,

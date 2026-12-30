@@ -133,7 +133,7 @@
       var d = event.data || {};
       if (!d.pyRun || !py) return;
       try {
-        var payload = JSON.stringify({ code: String(d.code || ""), entry: d.entry, args: d.tests || [] });
+        var payload = JSON.stringify({ code: String(d.code || ""), entry: d.entry, args: d.tests || [], input: String(d.input || "") });
         var harness = [
           "import json, io, sys, traceback",
           "__d = json.loads(" + JSON.stringify(payload) + ")",
@@ -142,7 +142,9 @@
           "__error = None",
           "__buf = io.StringIO()",
           "__old = sys.stdout",
+          "__old_in = sys.stdin",
           "sys.stdout = __buf",
+          "sys.stdin = io.StringIO(__d.get('input', ''))",
           "try:",
           "    exec(compile(__d['code'], '<quest>', 'exec'), globals())",
           "    for __args in __d['args']:",
@@ -159,6 +161,7 @@
           "    __error = traceback.format_exc().strip().splitlines()[-1]",
           "finally:",
           "    sys.stdout = __old",
+          "    sys.stdin = __old_in",
           "__logs = __buf.getvalue().splitlines()",
           "json.dumps({'logs': __logs, 'results': __results, 'error': __error})"
         ].join("\n");
@@ -195,6 +198,8 @@
         var db = new engine.Database();
         db.run("CREATE TABLE players (id INTEGER PRIMARY KEY, name TEXT, xp INTEGER);");
         db.run("INSERT INTO players VALUES (1,'Asha',320),(2,'Bilal',150),(3,'Chen',0);");
+        db.run("CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, owner TEXT, done INTEGER);");
+        db.run("INSERT INTO tasks VALUES (1,'Explore arrays','Asha',0),(2,'Build a page','Bilal',1),(3,'Style a card','Chen',0);");
         var res = db.exec(d.code)[0];
         send({ type: "done", result: res ? { columns: res.columns, values: res.values } : null, error: null });
       } catch (error) {
