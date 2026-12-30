@@ -9,7 +9,7 @@ export type ModerationStanding = {
   status: "active" | "warned" | "suspended";
   warningCount: number;
   maxWarnings: number;
-  warnings: { id: string; strikeNumber: number; severity: string; reason: string; status: string; createdAt: string }[];
+  warnings: { id: string; strikeNumber: number; severity: string; reason: string; status: string; createdAt: string; acknowledgedAt?: string | null }[];
   suspension: { reason: string; startsAt: string } | null;
 };
 
@@ -58,13 +58,19 @@ export function ModerationNoticeBanner({
   standing: ModerationStanding | null;
   variant?: "page" | "fullscreen";
 }) {
+  const activeWarnings = (standing?.warnings ?? []).filter((item) => item.status === "active");
+  const latest = activeWarnings[0] ?? null;
+  const [hiddenWarningId, setHiddenWarningId] = useState<string | null>(null);
+  const [acknowledgingId, setAcknowledgingId] = useState<string | null>(null);
+  const [ackError, setAckError] = useState<{ warningId: string; message: string } | null>(null);
+
   if (!standing?.signedIn) return null;
-  const activeWarnings = (standing.warnings ?? []).filter((item) => item.status === "active");
   const fullscreen = variant === "fullscreen";
   const rowClass = fullscreen
     ? "relative z-0 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 text-xs sm:text-sm"
     : "moderation-notice relative z-20 mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm sm:mx-6 lg:mx-7";
 
+  // An active suspension notice always stays visible, independent of warning acknowledgments.
   if (standing.status === "suspended" && standing.suspension) {
     return (
       <div
@@ -85,8 +91,32 @@ export function ModerationNoticeBanner({
     );
   }
 
-  if (activeWarnings.length === 0) return null;
-  const latest = activeWarnings[0];
+  if (!latest || latest.acknowledgedAt || hiddenWarningId === latest.id) return null;
+
+  const acknowledge = async () => {
+    if (!latest || acknowledgingId) return;
+    setAcknowledgingId(latest.id);
+    setAckError(null);
+    try {
+      const response = await fetch("/api/moderation/warnings/acknowledge", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ warningId: latest.id }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { message?: string };
+      if (!response.ok) {
+        setAckError({ warningId: latest.id, message: data.message ?? "The warning could not be saved. Try again." });
+        return;
+      }
+      setHiddenWarningId(latest.id);
+      window.dispatchEvent(new Event("zora:moderation-changed"));
+    } catch {
+      setAckError({ warningId: latest.id, message: "The warning could not be saved. Check your connection and try again." });
+    } finally {
+      setAcknowledgingId(null);
+    }
+  };
+
   return (
     <div
       role="alert"
@@ -101,9 +131,24 @@ export function ModerationNoticeBanner({
           <span className="break-words">{latest.reason}</span>
         </span>
       </p>
-      <Link href="/suspended" className="shrink-0 text-xs font-bold text-[#FFD24D] underline underline-offset-2">
-        View warning history
-      </Link>
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+        {ackError && ackError.warningId === latest.id ? (
+          <span role="status" className="text-xs text-[#FFB3BF]">
+            {ackError.message}
+          </span>
+        ) : null}
+        <Link href="/suspended" className="shrink-0 text-xs font-bold text-[#FFD24D] underline underline-offset-2">
+          View warning history
+        </Link>
+        <button
+          type="button"
+          onClick={() => void acknowledge()}
+          disabled={acknowledgingId === latest.id}
+          className="shrink-0 rounded-md border border-[#FF914D]/60 bg-[#3a2410] px-2.5 py-1 text-xs font-bold text-[#FFE2B8] transition-colors hover:bg-[#4a2d12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD24D] disabled:opacity-60"
+        >
+          {acknowledgingId === latest.id ? "Saving…" : "Got it"}
+        </button>
+      </div>
     </div>
   );
 }
