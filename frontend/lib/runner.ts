@@ -298,7 +298,7 @@ export function checkStyles(css: string, checks: CssCheck[]): Promise<{ results:
 
 /* ---------- Extra languages ---------- */
 
-export async function runPython(code: string, tests: unknown[][], entry = "solve"): Promise<JsRun> {
+export async function runPython(code: string, tests: unknown[][], entry = "solve", stdin = "", signal?: AbortSignal): Promise<JsRun> {
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0";
@@ -313,7 +313,12 @@ export async function runPython(code: string, tests: unknown[][], entry = "solve
     const cleanup = () => {
       window.clearTimeout(timer);
       window.removeEventListener("message", onMessage);
+      signal?.removeEventListener("abort", onAbort);
       frame.remove();
+    };
+    const onAbort = () => {
+      cleanup();
+      reject(new Error("cancelled"));
     };
     const onMessage = (event: MessageEvent) => {
       const data = event.data as {
@@ -326,7 +331,7 @@ export async function runPython(code: string, tests: unknown[][], entry = "solve
       if (event.origin !== "null" || event.source !== frame.contentWindow || !data || !data.pySandbox) return;
       if (data.type === "ready") {
         ready = true;
-        frame.contentWindow?.postMessage({ pyRun: true, code, entry, tests }, "*");
+        frame.contentWindow?.postMessage({ pyRun: true, code, entry, tests, input: String(stdin ?? "") }, "*");
       }
       if (data.type === "fatal") {
         cleanup();
@@ -337,6 +342,13 @@ export async function runPython(code: string, tests: unknown[][], entry = "solve
         resolve({ results: data.results ?? [], logs: data.logs ?? [], error: data.error ?? null, ms: 0 });
       }
     };
+    if (signal) {
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+      signal.addEventListener("abort", onAbort);
+    }
     window.addEventListener("message", onMessage);
   });
 }
@@ -369,11 +381,13 @@ export async function runRemote(
   const problems = [data.compileError, data.runError].filter((value): value is string => Boolean(value && value.trim()));
   const error = problems.length > 0
     ? problems.join("\n")
-    : data.timedOut
-      ? "The program timed out."
-      : data.exitCode && data.exitCode !== 0
-        ? `Program exited with code ${data.exitCode}.`
-        : null;
+    : typeof data.message === "string" && data.message.trim()
+      ? data.message.trim()
+      : data.timedOut
+        ? "The program timed out."
+        : data.exitCode && data.exitCode !== 0
+          ? `Program exited with code ${data.exitCode}.`
+          : null;
   return {
     results: [],
     logs: logs.length > 0 ? logs : error ? [] : ["Program finished with no output."],
@@ -382,7 +396,7 @@ export async function runRemote(
   };
 }
 
-export async function checkSql(code: string): Promise<JsRun> {
+export async function checkSql(code: string, signal?: AbortSignal): Promise<JsRun> {
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0";
@@ -396,7 +410,12 @@ export async function checkSql(code: string): Promise<JsRun> {
     const cleanup = () => {
       window.clearTimeout(timer);
       window.removeEventListener("message", onMessage);
+      signal?.removeEventListener("abort", onAbort);
       frame.remove();
+    };
+    const onAbort = () => {
+      cleanup();
+      reject(new Error("cancelled"));
     };
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { sqlSandbox?: boolean; type?: string; error?: string; result?: unknown };
@@ -415,6 +434,13 @@ export async function checkSql(code: string): Promise<JsRun> {
         resolve({ results: [{ value, error: data.error ?? null, ms: 0 }], logs: [], error: data.error ?? null, ms: 0 });
       }
     };
+    if (signal) {
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+      signal.addEventListener("abort", onAbort);
+    }
     window.addEventListener("message", onMessage);
   });
 }

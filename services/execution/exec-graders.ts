@@ -1200,6 +1200,69 @@ export async function runTaskCode(taskId: string, code: string, stdin?: string):
   }
 }
 
+/**
+ * Runs free-form Playground code with the normal isolated adapters. It never
+ * applies task contracts, tests, grading or XP rules, so the same runtime is
+ * reused without changing Learn grading.
+ */
+export async function runPlaygroundCode(track: string, code: string, stdin = ""): Promise<TaskRunResult> {
+  const started = Date.now();
+  const { adapter, reason } = adapterFor(track);
+  if (!adapter) {
+    return {
+      ok: false,
+      stdout: "",
+      stderr: "",
+      compileError: "",
+      runError: "",
+      exitCode: null,
+      timedOut: false,
+      ms: Date.now() - started,
+      runner: "none",
+      message: `${reason ?? "The runner for this language is not available."} Your draft is kept.`,
+    };
+  }
+  try {
+    const run =
+      adapter.kind === "local"
+        ? await runLocal(adapter, code, stdin)
+        : adapter.kind === "paiza"
+          ? await runPaiza(adapter, code, stdin)
+          : await runRemote(adapter, code, stdin);
+    const ok = !run.infra && !run.timedOut && run.exitCode === 0;
+    return {
+      ok,
+      stdout: run.stdout,
+      stderr: run.stderr,
+      compileError: run.compileError ?? "",
+      runError: run.runError ?? (run.exitCode && run.exitCode !== 0 ? run.stderr : ""),
+      exitCode: run.exitCode,
+      timedOut: run.timedOut,
+      ms: Date.now() - started,
+      runner: run.runner ?? adapter.kind,
+      message: run.infra
+        ? "The language runtime could not start. Your draft is kept."
+        : run.timedOut
+          ? `No result in ${Math.round(RUN_TIMEOUT_MS / 1000)} s. The program may loop forever.`
+          : undefined,
+    };
+  } catch (error) {
+    const detail = error instanceof InfraError ? error.message : "The code service could not be reached.";
+    return {
+      ok: false,
+      stdout: "",
+      stderr: "",
+      compileError: "",
+      runError: "",
+      exitCode: null,
+      timedOut: false,
+      ms: Date.now() - started,
+      runner: adapter.kind,
+      message: `Run service problem: ${detail} Your draft is kept.`,
+    };
+  }
+}
+
 export type SqlRunResult = {
   ok: boolean;
   fields: string[];
