@@ -1,12 +1,28 @@
 # ZORA
 
+**Learning platform** · TypeScript · Next.js · PostgreSQL
+
+<table>
+<tr>
+<td width="48%" valign="top"><img src="public/assets/zora/Banners/hunter-banner.webp" alt="ZORA mountain citadel" width="100%"></td>
+<td width="52%" valign="top">
+<h3>Project overview</h3>
+<p>Deployed application; sign-in required</p>
+<p>Try an authenticated coding task or inspect the regression tests.</p>
+<p><a href="tests/integration/verify-xp-idempotency.ts">XP idempotency</a> · <a href="tests/integration/runner-isolation.mjs">Runner isolation</a></p>
+<p><a href="docs/architecture/README.md">Engineering notes</a> · <a href="https://github.com/svsramakrishnanaidu-rgb/zora/actions">Build history</a></p>
+</td></tr>
+</table>
+
+[Architecture](#architecture) · [Testing](#testing) · [Security](#security)
+
+---
+
 ZORA turns data structures, algorithms and full-stack development into a coding game. Write code in the browser, ask Professor Zora for a hint, and use real test results to refine your answer. First passes earn XP for your Hunter.
 
 **[Start learning](https://zora-snowy.vercel.app/learn)** · **[Try a TypeScript task](https://zora-snowy.vercel.app/learn/TS/1)** · **[Roadmap](https://zora-snowy.vercel.app/roadmap)** · **[Architecture](docs/architecture/README.md)** · **[CI/CD](docs/cicd.md)**
 
 Sign in to access the learning workspace. Authentication pages remain public.
-
-![ZORA Hunter overlooking a mountain citadel at twilight](public/assets/zora/Banners/hunter-banner.webp)
 
 ## Features
 
