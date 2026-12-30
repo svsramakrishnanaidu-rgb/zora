@@ -1,5 +1,5 @@
 {
-  "note": "Maps the version-controlled Drizzle SQL files to Supabase migration versions recorded in production supabase_migrations.schema_migrations. This lets Supabase CLI db push apply only pending migrations without duplicate history. Versions through 0010_moderation (20261227000000) and 0008_background_jobs (20261226000000) are recorded in production as of 2026-12-27. 0011_world_hunters_presence (20261228000000) is recorded after the shared presence table is applied. 0009 maps to the existing production enable_rls_public_tables version and lets fresh staging apply the policy.",
+  "note": "Maps the version-controlled Drizzle SQL files to Supabase migration versions recorded in production supabase_migrations.schema_migrations. This lets Supabase CLI db push apply only pending migrations without duplicate history. Versions through 0010_moderation (20261227000000) and 0008_background_jobs (20261226000000) are recorded in production as of 2026-12-27. 0011_world_hunters_presence (20261228000000) is recorded after the shared presence table is applied. 0012_warning_acknowledgments (20261230000000) is recorded after the acknowledgment column is applied. 0009 maps to the existing production enable_rls_public_tables version and lets fresh staging apply the policy.",
   "migrations": [
     {
       "version": "20261220131424",
@@ -65,6 +65,11 @@
       "version": "20261228000000",
       "name": "0011_world_hunters_presence",
       "source": "database/migrations/0011_world_hunters_presence.sql"
+    },
+    {
+      "version": "20261230000000",
+      "name": "0012_warning_acknowledgments",
+      "source": "database/migrations/0012_warning_acknowledgments.sql"
     }
   ]
 }

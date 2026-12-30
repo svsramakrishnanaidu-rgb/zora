@@ -112,6 +112,7 @@ export type UserWarningView = {
   status: string;
   createdAt: string;
   revokedAt: string | null;
+  acknowledgedAt: string | null;
 };
 
 function evidenceSummary(evidence: unknown): string[] {
@@ -151,6 +152,7 @@ export async function getUserStanding(userId: string) {
       status: row.status,
       createdAt: row.createdAt.toISOString(),
       revokedAt: row.revokedAt ? row.revokedAt.toISOString() : null,
+      acknowledgedAt: row.acknowledgedAt ? row.acknowledgedAt.toISOString() : null,
     })),
     suspension: activeSuspension
       ? {
@@ -180,6 +182,27 @@ export async function getUserStanding(userId: string) {
     })),
     reportCategories: REPORT_CATEGORIES,
   };
+}
+
+/**
+ * Marks one active warning as seen by its owner. This only sets the user-facing
+ * banner flag: it does not revoke the warning, change the strike count, change
+ * account status, or lift a suspension.
+ */
+export async function acknowledgeWarning(userId: string, warningId: string) {
+  const handle = db();
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidPattern.test(warningId)) {
+    throw new ModerationError("bad_warning", "Choose a warning to acknowledge.", 400);
+  }
+  const updated = await handle
+    .update(userWarnings)
+    .set({ acknowledgedAt: sql`coalesce(${userWarnings.acknowledgedAt}, now())` })
+    .where(and(eq(userWarnings.id, warningId), eq(userWarnings.userId, userId), eq(userWarnings.status, "active")))
+    .returning({ id: userWarnings.id, acknowledgedAt: userWarnings.acknowledgedAt });
+  const row = updated[0];
+  if (!row) throw new ModerationError("warning_not_found", "No active warning has that id.", 404);
+  return { id: row.id, acknowledgedAt: row.acknowledgedAt ? row.acknowledgedAt.toISOString() : null };
 }
 
 /* ------------------------------------------------------------------ */
