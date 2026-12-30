@@ -481,9 +481,21 @@ async function runInteractionChecks(browser: Browser) {
     await page.waitForTimeout(120);
     const nextCounter = await traceCounter();
     check("visualise: Next step advances the trace", Boolean(initialCounter) && nextCounter !== initialCounter, `${initialCounter} -> ${nextCounter}`);
+    await page.getByRole("button", { name: "Previous step", exact: true }).click();
+    await page.waitForTimeout(120);
+    check("visualise: Previous step moves the trace back", (await traceCounter()) === initialCounter, await traceCounter());
     await page.getByRole("button", { name: "Restart", exact: true }).click();
     await page.waitForTimeout(120);
     check("visualise: Restart resets the trace", (await traceCounter()) === initialCounter, await traceCounter());
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    const pauseVisible = await page.getByRole("button", { name: "Pause", exact: true }).isVisible();
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    check("visualise: Play and Pause toggle", pauseVisible && (await page.getByRole("button", { name: "Play", exact: true }).isVisible()));
+    const speedSlider = page.locator('input[aria-label="Execution speed"]');
+    await speedSlider.fill("300");
+    check("visualise: Execution speed is adjustable", (await speedSlider.inputValue()) === "300", await speedSlider.inputValue());
+    await page.getByText("Code with current line", { exact: true }).click();
+    check("visualise: Code with current line opens the trace code", (await page.locator("details[open] ol li").count()) > 3);
     await page.getByRole("button", { name: "Compare", exact: true }).click();
     check("visualise: Compare shows the comparison panel", await page.getByText("Compare with Insertion sort").isVisible());
     await page.getByRole("button", { name: /Break at line/ }).click();
@@ -525,6 +537,10 @@ async function runInteractionChecks(browser: Browser) {
     await page.unroute("**/api/execute");
     await runAndWait(page);
     check("unavailable runner: retry succeeds when the service is available", (await outputText(page)).includes("Total XP: 225"));
+
+    await page.locator('[aria-label="Output panels"]').getByRole("tab", { name: "Terminal", exact: true }).click();
+    const terminalText = await panelBodyText(page);
+    check("terminal: run log records runs, service failures, and successful retries", terminalText.includes("Run main.cpp") && terminalText.includes("Service unavailable") && terminalText.includes("Finished, exit code 0"), terminalText.slice(0, 300));
   } finally {
     await context.close();
   }
@@ -720,6 +736,11 @@ async function runMobileChecks(browser: Browser) {
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.body.dataset.studioFullscreen !== "true", null, { timeout: 5000 });
     check("mobile fullscreen: Escape exits fullscreen", !(await page.evaluate(() => document.body.dataset.studioFullscreen === "true")));
+
+    await workspaceTabs.getByRole("tab", { name: "AI", exact: true }).click();
+    check("mobile: AI tab shows the mentor panel", await page.locator('[data-testid="studio-shell"]').getByText("Professor Zora", { exact: true }).isVisible());
+    await workspaceTabs.getByRole("tab", { name: "visualize", exact: true }).click();
+    check("mobile: Visualize tab shows the visualiser", await page.locator("#algo-select").isVisible());
 
     // HTML preview on mobile.
     await workspaceTabs.getByRole("tab", { name: "code", exact: true }).click();
