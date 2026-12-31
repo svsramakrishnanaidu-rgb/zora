@@ -1,18 +1,33 @@
 {
-  "at": "2026-12-16T02:23:13.027Z",
-  "base": "https://zora-ed67zk-preview.freebuff.site",
-  "passed": 36,
+  "at": "2026-12-31T15:05:25.019Z",
+  "base": "http://127.0.0.1:3106",
+  "passed": 21,
   "failed": 0,
   "results": [
     {
-      "name": "desktop 1366x900: one toggle changes only its group",
+      "name": "desktop 1366x900: current stage renders",
       "pass": true,
-      "detail": "changed=1"
+      "detail": "Current stageIn ProgressCSS · Task 003ID selector border· Unit 1: Selectors, colors and backgroundsNext action: Task 002"
     },
     {
-      "name": "desktop 1366x900: lesson and quest links present",
+      "name": "desktop 1366x900: 17 milestones render",
       "pass": true,
-      "detail": "25 links, sample=/quest/dsa-01,/skill-tree,#main"
+      "detail": "17"
+    },
+    {
+      "name": "desktop 1366x900: every milestone has a status label and icon",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop 1366x900: locked stages state what unlocks them",
+      "pass": true,
+      "detail": "Practice labs,Final Dungeon"
+    },
+    {
+      "name": "desktop 1366x900: all links are valid internal routes",
+      "pass": true,
+      "detail": ""
     },
     {
       "name": "desktop 1366x900: no horizontal overflow",
@@ -20,69 +35,19 @@
       "detail": "1366/1366"
     },
     {
-      "name": "desktop 1366x900: no overlapping rows",
-      "pass": true,
-      "detail": "overlaps=0"
-    },
-    {
-      "name": "desktop 1366x900: no duplicate rows",
-      "pass": true,
-      "detail": "duplicates=0"
-    },
-    {
-      "name": "desktop 1366x900: Enter toggles once",
+      "name": "desktop 1366x900: no clipped cards",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "desktop 1366x900: Space toggles once",
+      "name": "desktop 1366x900: DSA filter shows 6 milestones",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "desktop 1366x900: no overlap or duplicate rows during 30 s idle",
-      "pass": true,
-      "detail": "worst=0"
-    },
-    {
-      "name": "desktop 1366x900: expanded groups unchanged for 30 s idle",
-      "pass": true,
-      "detail": "open=falsefalsetruetruetruetruetruetruetruetruetruetrue samples=60"
-    },
-    {
-      "name": "desktop 1366x900: scroll top and height unchanged for 30 s idle",
-      "pass": true,
-      "detail": "top=11526 height=12426"
-    },
-    {
-      "name": "desktop 1366x900: 50 rapid toggles end consistently",
+      "name": "desktop 1366x900: All languages restores 17 milestones",
       "pass": true,
       "detail": ""
-    },
-    {
-      "name": "desktop 1366x900: visible rows still valid after idle",
-      "pass": true,
-      "detail": "rows=106"
-    },
-    {
-      "name": "desktop 1366x900: no horizontal overflow after toggles",
-      "pass": true,
-      "detail": "1366/1366"
-    },
-    {
-      "name": "desktop 1366x900: choice survives reload",
-      "pass": true,
-      "detail": "falsefalsetruetruetruetruetruetruetruetruetruetrue -> falsefalsetruetruetruetruetruetruetruetruetruetrue"
-    },
-    {
-      "name": "desktop 1366x900: path switch restores original path choices",
-      "pass": true,
-      "detail": "falsefalsetruetruetruetruetruetruetruetruetruetrue -> falsefalsetruetruetruetruetruetruetruetruetruetrue"
-    },
-    {
-      "name": "desktop 1366x900: other path keeps its own choice",
-      "pass": true,
-      "detail": "truetruetruetruetrue -> truefalsetruetruetrue -> truefalsetruetruetrue"
     },
     {
       "name": "desktop 1366x900: zero console errors",
@@ -90,19 +55,29 @@
       "detail": ""
     },
     {
-      "name": "desktop 1366x900: toggling works when storage is blocked",
+      "name": "mobile 375x812: current stage renders",
+      "pass": true,
+      "detail": "Current stageIn ProgressCSS · Task 003ID selector border· Unit 1: Selectors, colors and backgroundsNext action: Task 002"
+    },
+    {
+      "name": "mobile 375x812: 17 milestones render",
+      "pass": true,
+      "detail": "17"
+    },
+    {
+      "name": "mobile 375x812: every milestone has a status label and icon",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "mobile 375x812: one toggle changes only its group",
+      "name": "mobile 375x812: locked stages state what unlocks them",
       "pass": true,
-      "detail": "changed=1"
+      "detail": "Practice labs,Final Dungeon"
     },
     {
-      "name": "mobile 375x812: lesson and quest links present",
+      "name": "mobile 375x812: all links are valid internal routes",
       "pass": true,
-      "detail": "25 links, sample=/quest/dsa-01,/skill-tree,#main"
+      "detail": ""
     },
     {
       "name": "mobile 375x812: no horizontal overflow",
@@ -110,77 +85,27 @@
       "detail": "375/375"
     },
     {
-      "name": "mobile 375x812: no overlapping rows",
-      "pass": true,
-      "detail": "overlaps=0"
-    },
-    {
-      "name": "mobile 375x812: no duplicate rows",
-      "pass": true,
-      "detail": "duplicates=0"
-    },
-    {
-      "name": "mobile 375x812: Enter toggles once",
+      "name": "mobile 375x812: no clipped cards",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "mobile 375x812: Space toggles once",
+      "name": "mobile 375x812: milestones stack vertically",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "mobile 375x812: no overlap or duplicate rows during 30 s idle",
-      "pass": true,
-      "detail": "worst=0"
-    },
-    {
-      "name": "mobile 375x812: expanded groups unchanged for 30 s idle",
-      "pass": true,
-      "detail": "open=falsefalsetruetruetruetruetruetruetruetruetruetrue samples=60"
-    },
-    {
-      "name": "mobile 375x812: scroll top and height unchanged for 30 s idle",
-      "pass": true,
-      "detail": "top=18870 height=19682"
-    },
-    {
-      "name": "mobile 375x812: 50 rapid toggles end consistently",
+      "name": "mobile 375x812: DSA filter shows 6 milestones",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "mobile 375x812: visible rows still valid after idle",
+      "name": "mobile 375x812: All languages restores 17 milestones",
       "pass": true,
-      "detail": "rows=106"
-    },
-    {
-      "name": "mobile 375x812: no horizontal overflow after toggles",
-      "pass": true,
-      "detail": "375/375"
-    },
-    {
-      "name": "mobile 375x812: choice survives reload",
-      "pass": true,
-      "detail": "falsefalsetruetruetruetruetruetruetruetruetruetrue -> falsefalsetruetruetruetruetruetruetruetruetruetrue"
-    },
-    {
-      "name": "mobile 375x812: path switch restores original path choices",
-      "pass": true,
-      "detail": "falsefalsetruetruetruetruetruetruetruetruetruetrue -> falsefalsetruetruetruetruetruetruetruetruetruetrue"
-    },
-    {
-      "name": "mobile 375x812: other path keeps its own choice",
-      "pass": true,
-      "detail": "truetruetruetruetrue -> truefalsetruetruetrue -> truefalsetruetruetrue"
+      "detail": ""
     },
     {
       "name": "mobile 375x812: zero console errors",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "mobile 375x812: toggling works when storage is blocked",
       "pass": true,
       "detail": ""
     }

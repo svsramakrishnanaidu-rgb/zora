@@ -493,11 +493,12 @@ export function TaskWorkspace({
     if (shownHints >= 5) setConfirmHint(false);
   }, [shownHints]);
 
-  /* Remember the last selection for the Resume card. */
+  /* Remember the last open selection for the Resume card. Reviewing a finished
+   * task must not change the active track or send Continue Learning elsewhere. */
   useEffect(() => {
-    if (!ready || locked) return;
+    if (!ready || locked || review || completed) return;
     v2SetLastTask(taskId, isTrack ? track : null);
-  }, [ready, locked, taskId, isTrack, track, v2SetLastTask]);
+  }, [ready, locked, review, completed, taskId, isTrack, track, v2SetLastTask]);
 
   /*
    * Automatic attempt lifecycle:

@@ -17,7 +17,7 @@ import {
   TOTAL_LEARN_TASKS,
   TRACK_LABELS,
   currentTaskNumber,
-  taskTrack,
+  nextStep,
   trackWins,
 } from "@/packages/curriculum/v2/engine";
 
@@ -72,10 +72,15 @@ export default function LearnPage() {
   }, [category, query, v2]);
 
   const completedLearn = ALL_TRACKS.reduce((sum, track) => sum + trackWins(v2, track), 0);
-  const lastTrack = v2.lastTask && !v2.lastTask.startsWith("LAB-") ? taskTrack(v2.lastTask) : null;
-  const activeTrack = lastTrack && ALL_TRACKS.includes(lastTrack as (typeof ALL_TRACKS)[number]) ? lastTrack : null;
-  const continueTrack = activeTrack ?? ALL_TRACKS.find((track) => trackWins(v2, track) < TASKS_PER_TRACK) ?? ALL_TRACKS[0];
-  const continueN = currentTaskNumber(v2, continueTrack) || 1;
+  const next = nextStep(v2);
+  const continueHref =
+    next.kind === "task" && next.track && next.n
+      ? `/learn/${next.track}/${next.n}`
+      : next.kind === "lab" && next.n
+        ? `/practice/${next.n}`
+        : next.kind === "final-dungeon"
+          ? "/final-dungeon"
+          : "/learn";
 
   return (
     <AppShell wide>
@@ -92,7 +97,7 @@ export default function LearnPage() {
             </p>
           </div>
           <Link
-            href={`/learn/${continueTrack}/${continueN}`}
+            href={continueHref}
             className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#BB86FC] px-5 text-sm font-extrabold text-[#1B1428] transition-colors hover:bg-[#D9B8FF]"
           >
             Continue learning <ArrowRight size={17} weight="bold" aria-hidden="true" />
