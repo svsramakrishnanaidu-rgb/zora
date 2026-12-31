@@ -336,6 +336,7 @@ type Ctx = {
   v2StartAttempt: (taskId: string, minutes: number) => void;
   v2PauseAttempt: (taskId: string) => void;
   accountSync: "idle" | "enabled" | "disabled";
+  accountSyncError: boolean;
   v2ResumeAttempt: (taskId: string) => void;
   v2SettleAttempt: (taskId: string) => { charged: number; frozen: boolean };
   v2RecordDungeonAttempt: (input: { evidence: string; passed: boolean; failed: string[] }) => void;
@@ -359,6 +360,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const [progress, setProgressState] = useState<Progress>(() => defaultProgress());
   const [ready, setReady] = useState(false);
   const [accountSync, setAccountSync] = useState<"idle" | "enabled" | "disabled">("idle");
+  const [accountSyncError, setAccountSyncError] = useState(false);
   const [appearance, setAppearance] = useState<ProfileConfig>(DEFAULT_PROFILE_CONFIG);
   const [appearanceUserId, setAppearanceUserId] = useState<string | null>(null);
   const appearanceRevision = useRef(0);
@@ -435,6 +437,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     if (!ready) return;
     let alive = true;
     const revision = appearanceRevision.current;
+    setAccountSync("idle");
+    setAccountSyncError(false);
     const applyLocalAppearance = () => {
       setAppearanceUserId(null);
       try {
@@ -445,7 +449,11 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       }
     };
     fetch("/api/progress", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
+      .then((response) => {
+        if (response.status === 401) return { signedIn: false };
+        if (!response.ok) throw new Error("progress_load_failed");
+        return response.json();
+      })
       .then(
         (data: { signedIn?: boolean; userId?: string | null; v2?: unknown; appearance?: unknown } | null) => {
           if (!alive) return;
@@ -458,8 +466,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
             }
             setAppearanceUserId(data.userId ?? null);
             setAccountSync("enabled");
+            setAccountSyncError(false);
           } else {
             setAccountSync("disabled");
+            setAccountSyncError(false);
             applyLocalAppearance();
           }
         },
@@ -467,6 +477,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {
         if (alive) {
           setAccountSync("disabled");
+          setAccountSyncError(true);
           applyLocalAppearance();
         }
       });
@@ -976,6 +987,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       v2StartAttempt,
       v2PauseAttempt,
       accountSync,
+      accountSyncError,
       v2ResumeAttempt,
       v2SettleAttempt,
       v2RecordDungeonAttempt,
@@ -991,7 +1003,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       lang: progress.settings.lang,
       prefs: progress.prefs,
     }),
-    [progress, ready, setPath, setLearningMode, markLevelDone, unmarkLevelDone, completeLevel, recordMistake, resolveMistake, gradeReviewFor, setPlan, addFocus, addNote, deleteNote, addFlashcard, reviewFlashcard, deleteFlashcard, setPrefs, patchRpg, setAvatar, clearLearningHistory, completeOnboarding, setSettings, setName, setConsent, saveDraft, v2SetGoal, v2SetActiveTrack, v2SetLastTask, v2SaveDraft, v2Award, v2UseHint, v2RecordFailure, v2ApplyCheckOutcome, v2StartAttempt, v2PauseAttempt, v2ResumeAttempt, v2SettleAttempt, v2RecordDungeonAttempt, appearance, appearanceUserId, saveAppearance, saveReflection, countAttempt, claimHint, award, reset, addTime, accountSync],
+    [progress, ready, setPath, setLearningMode, markLevelDone, unmarkLevelDone, completeLevel, recordMistake, resolveMistake, gradeReviewFor, setPlan, addFocus, addNote, deleteNote, addFlashcard, reviewFlashcard, deleteFlashcard, setPrefs, patchRpg, setAvatar, clearLearningHistory, completeOnboarding, setSettings, setName, setConsent, saveDraft, v2SetGoal, v2SetActiveTrack, v2SetLastTask, v2SaveDraft, v2Award, v2UseHint, v2RecordFailure, v2ApplyCheckOutcome, v2StartAttempt, v2PauseAttempt, v2ResumeAttempt, v2SettleAttempt, v2RecordDungeonAttempt, appearance, appearanceUserId, saveAppearance, saveReflection, countAttempt, claimHint, award, reset, addTime, accountSync, accountSyncError],
   );
 
   return (
