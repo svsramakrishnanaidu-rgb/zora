@@ -70,6 +70,11 @@
       "version": "20261230000000",
       "name": "0012_warning_acknowledgments",
       "source": "database/migrations/0012_warning_acknowledgments.sql"
+    },
+    {
+      "version": "20270101094559",
+      "name": "learning_pace_warning_policy",
+      "source": "database/migrations/0013_learning_pace_warning_policy.sql"
     }
   ]
 }

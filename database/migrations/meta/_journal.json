@@ -92,6 +92,13 @@
       "when": 1798646400000,
       "tag": "0012_warning_acknowledgments",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798796759000,
+      "tag": "0013_learning_pace_warning_policy",
+      "breakpoints": true
     }
   ]
 }
